@@ -15,6 +15,7 @@ import { clubsOf, getUser, getUserByEmail, normEmail, publicUser, type UserRow }
 import { exchangeCode, safeNext, startGoogle, takeState } from "./google";
 import { features } from "../lib/features";
 import { legalVersion, LEGAL_VERSION } from "../lib/legal";
+import { isAdmin } from "../admin/access";
 
 const app = new Hono<AppEnv>();
 app.use("/auth/*", csrf);
@@ -273,7 +274,7 @@ app.get("/api/me", slideSession, async (c) => {
   if (!u) { if (soft) return c.json({ user: null, clubs: [], current_club_id: null, role: null, person_ref: null, features: features(c.env) }); throw unauthorized(); }
   const m = c.get("membership");
   return c.json({ user: publicUser(u), clubs: await clubsOf(c.env, u.id), current_club_id: c.get("club")?.id ?? null,
-    role: m?.role ?? null, person_ref: m?.person_ref ?? null, features: features(c.env) });
+    role: m?.role ?? null, person_ref: m?.person_ref ?? null, features: features(c.env), admin: isAdmin(c) });
 });
 
 app.patch("/api/me", requireUser, async (c) => {

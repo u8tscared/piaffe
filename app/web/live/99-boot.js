@@ -74,7 +74,7 @@ PL.start=function(o){o=o||{};if(started){location.reload();return}
       fatal('Pas de connexion','Impossible de joindre '+PL.brandName()+'. Vérifiez votre réseau, puis réessayez.',function(){started=false;routed=true;PL.start(o)})});return}
     fatal('Service momentanément indisponible',PL.msg(e))})};
 
-function afterMe(me,o){PL.user=me.user||{};PL.clubs=me.clubs||[];
+function afterMe(me,o){PL.user=me.user||{};PL.clubs=me.clubs||[];PL.admin=!!me.admin;
   if(PL.authMsg){try{setTimeout(function(){P.toast(esc(PL.authMsg),{icon:'info',ms:5200})},1500)}catch(e){}PL.authMsg=null}
   if(/^\/(connexion|inscription|mot-de-passe-oublie|lien-magique)$/.test(PATH))clean('/');
   if(PL.justSignedUp&&PL.user&&PL.user.email_verified===false&&!PL.verifySeen){PL.verifySeen=true;PL.auth('verify',{});return}
