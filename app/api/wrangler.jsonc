@@ -2,6 +2,8 @@
   // Stabl : API + application web servies par un seul Worker (même origine, cookies simples).
   "name": "piaffe",
   "main": "src/index.ts",
+  // Domaine de l'application : app.stablapp.fr (zone stablapp.fr sur le compte Cloudflare Stabl).
+  "routes": [{ "pattern": "app.stablapp.fr", "custom_domain": true }],
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "../web/dist", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/ics/*", "/auth/*", "/webhooks/*", "/mcp", "/mcp/*", "/oauth/*", "/.well-known/*", "/admin", "/admin/*", "/c/*", "/s/*"] },
