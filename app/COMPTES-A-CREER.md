@@ -71,3 +71,9 @@ Coût : compte gratuit jusqu'à 1 000 factures par mois ; par l'API 0,01 € HT 
 
 ## 6. Robot de migration (rien à installer chez le client)
 Il tourne sur Cloudflare Browser Rendering. Palier gratuit : 10 minutes de navigateur par jour (une ou deux migrations). Workers Paid : 10 h de navigateur par mois, puis 0,09 $ par heure, soit environ 20 à 40 migrations par mois sans frais en plus. Rien d'autre à activer : le binding suffit et `wrangler deploy` crée le Durable Object. Réglages (sessions par club et par heure, délai d'inactivité) dans `app/api/src/robot/reglages.ts`.
+
+## Déploiement automatique (en place depuis le 29/11/2026)
+Chaque push sur `main` de GitHub republie Stabl (Cloudflare Workers Builds, Worker « piaffe », compte Cloudflare Stabl) :
+- dossier racine `app/api`, commande de build `node ../web/build.js` ;
+- commande de déploiement `npx wrangler d1 migrations apply piaffe --remote && npx wrangler deploy --var MAIL_PROVIDER:resend --var APP_URL:https://app.stablapp.fr` ;
+- pas de build de prévisualisation. Les secrets restent ceux enregistrés sur le Worker. Suivi : Cloudflare › piaffe › Deployments.
