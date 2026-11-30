@@ -17,7 +17,7 @@ const exists = (p) => { try { fs.accessSync(p); return true; } catch (e) { retur
 const PROBE = process.argv.includes('--probe');
 
 const VERSION = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12);
-const coreFiles = ['brand.js', 'horse.inc.js', 'icons.js', 'data.js', 'engine.js'].filter((f) => exists(path.join(DEMO, 'core', f)));
+const coreFiles = ['brand.js', 'horse.inc.js', 'icons.js', 'data.js', 'engine.js', 'honnete.js'].filter((f) => exists(path.join(DEMO, 'core', f)));
 const mods = fs.readdirSync(path.join(DEMO, 'modules')).filter((f) => f.endsWith('.js')).sort();
 const liveAll = fs.readdirSync(path.join(WEB, 'live')).filter((f) => f.endsWith('.js')).sort();
 const livePre = liveAll.filter((f) => f.startsWith('00-'));

@@ -48,29 +48,29 @@ var MODS=[
   r:'planning',v:'g-planning',t:'p-adh-reserver',alt:'Planning de la semaine : reprises, cavaliers, taux de remplissage'},
  {id:'chevaux',d:'hz',ic:'horse',n:'Chevaux et soins',s:'Fiches, soins, véto, maréchal',h:['Chaque cheval suivi,','rien n’est oublié.'],
   p:'Une fiche par cheval : identité SIRE, soins, ferrure, travail de la semaine, ration et coûts. Le vétérinaire et le maréchal ont leur propre espace.',
-  u:[['Fiche complète en un numéro','le SIRE remplit la race, la robe et les origines.'],['Rappels de soins','vaccins, vermifuges, maréchal, dentiste.'],['Charge de travail surveillée','Stabl signale les chevaux au-dessus de leur plafond.'],['Le propriétaire voit tout','journal, soins et factures de son cheval.']],
-  f:[['Essentiel','fiches chevaux'],['Club','soins, rappels, véto et maréchal'],['Domaine','élevage, vente, caméras']],
+  u:[['Identité complète','SIRE, puce, origines, et le lien vers sa fiche IFCE.'],['Rappels de soins','vaccins, vermifuges, maréchal, dentiste.'],['Charge de travail surveillée','Stabl signale les chevaux au-dessus de leur plafond.'],['Le propriétaire voit tout','journal, soins et factures de son cheval.']],
+  f:[['Essentiel','fiches chevaux'],['Club','soins, rappels, véto et maréchal'],['Domaine','élevage et vente de chevaux']],
   r:'chevaux',v:'g-chevaux',t:'p-emp-soins',alt:'Chevaux : liste des chevaux, chevaux à surveiller, coût moyen par cheval'},
  {id:'adherents',d:'acc',ic:'members',n:'Adhérents',s:'Familles, pensions, contrats',h:['Une famille, un payeur,','tous les cavaliers.'],
-  p:'Fiches complètes, inscriptions en ligne, licences FFE en lot, pensions et demi-pensions. Chaque cavalier a son espace sur téléphone.',
-  u:[['Inscriptions en ligne','certificat et autorisations déjà joints.'],['Licences FFE en lot','toutes les licences de la saison en un envoi.'],['Pensions et demi-pensions','le contrat, le cheval et la facture reliés.'],['Contrats signés sur téléphone','modèle rempli, signature, archive.']],
+  p:'Fiches complètes, inscriptions en ligne, licences FFE suivies, pensions et demi-pensions. Chaque cavalier a son espace sur téléphone.',
+  u:[['Inscriptions en ligne','certificat et autorisations déjà joints.'],['Licences FFE suivies','qui est licencié, qui ne l’est pas, liste prête pour la FFE.'],['Pensions et demi-pensions','le contrat, le cheval et la facture reliés.'],['Contrats signés sur téléphone','modèle rempli, signature, archive.']],
   f:[['Essentiel','fiches, familles, espace cavalier'],['Club','pensions, contrats, coachs et concours']],
   r:'adherents',v:'g-adherents',t:'p-adh-accueil',alt:'Adhérents : cavaliers, inscriptions à valider, licences FFE'},
  {id:'facturation',d:'mo',ic:'invoice',n:'Facturation',s:'Factures, paiements, relances',h:['Les factures du mois,','en un seul geste.'],
   p:'Forfaits, pensions et prestations se facturent seuls, au bon taux de TVA. Carte, prélèvement, chèques-vacances : chaque paiement retrouve sa facture.',
-  u:[['Facture électronique prête','obligatoire pour les clubs en septembre 2027.'],['Prélèvement automatique','les pensions passent chaque mois, sans relance.'],['Relances en un clic','le lien de paiement est dans le message.'],['Comptabilité sans ressaisie','banque rapprochée, TVA, export FEC.']],
+  u:[['Facture électronique prête','obligatoire pour les clubs en septembre 2027.'],['Prélèvement automatique','les pensions passent chaque mois, sans relance.'],['Relances en un clic','le lien de paiement est dans le message.'],['Comptabilité sans ressaisie','TVA par taux et export FEC pour votre comptable.']],
   f:[['Essentiel','factures, facture électronique, carte'],['Club','prélèvement, relances, compta'],['Domaine','comptes séparés par activité']],
   r:'facturation',v:'g-facturation',t:'p-adh-paiements',alt:'Facturation : factures prêtes, encaissements du mois'},
- {id:'equipe',d:'tm',ic:'team',n:'Équipe',s:'Pointage, tournée, congés',h:['Plannings, pointage et paie,','enfin réunis.'],
+ {id:'equipe',d:'tm',ic:'team',n:'Équipe',s:'Pointage, tournée, congés',h:['Plannings, pointage et congés,','enfin réunis.'],
   p:'Chaque salarié a sa journée sur son téléphone : la tournée des boxes, les soins, les consignes. Même sans réseau au fond de l’écurie.',
-  u:[['Pointage au téléphone','fini les feuilles à recopier.'],['Tournée et soins','box après box, coché sur place.'],['Échéances suivies','diplômes, PSC1, fin de CDD.'],['Export vers la paie','PayFit ou Silae, sans ressaisie.']],
+  u:[['Pointage au téléphone','fini les feuilles à recopier.'],['Tournée et soins','box après box, coché sur place.'],['Échéances suivies','diplômes, PSC1, fin de CDD.'],['Heures prêtes pour la paie','export des heures pointées pour votre comptable.']],
   f:[['Club','appli équipe complète'],['Domaine','rôles et droits sur mesure']],
   r:'equipe',v:'g-equipe',t:'p-emp-pointage',alt:'Équipe : salariés en poste, échéances à traiter'},
- {id:'outils',d:'cr',ic:'plug',n:'Vos outils reliés',s:'Reprise, banque, compta, paie',h:['Vos anciens outils,','reliés ou repris.'],
-  p:'Vous quittez votre ancien logiciel sans rien ressaisir, et Stabl se branche sur ce que vous gardez : banque, comptable, paie, agendas, FFE.',
-  u:[['Reprise de l’ancien logiciel','Kavalog, Equimondo, Excel : le robot copie tout.'],['Banque et comptable reliés','Qonto, Pennylane, Tiime, export FEC.'],['Paie et signature','PayFit, Silae, Yousign.'],['Stabl dans Claude et ChatGPT','avec vos droits, pas plus.']],
-  f:[['Essentiel','import Excel, agendas'],['Club','reprise faite avec vous, banque, compta, paie'],['Domaine','API, Claude et ChatGPT']],
-  r:'connecteurs',v:'g-connecteurs',alt:'Connecteurs : banque, comptabilité, paie, agendas, FFE'}
+ {id:'outils',d:'cr',ic:'plug',n:'Vos outils reliés',s:'Reprise, compta, agendas',h:['Vos anciens outils,','reliés ou repris.'],
+  p:'Vous quittez votre ancien logiciel sans rien ressaisir, et Stabl se branche sur ce que vous gardez : votre comptable, vos agendas, Claude et ChatGPT. La banque et la FFE arrivent ensuite.',
+  u:[['Reprise de l’ancien logiciel','Kavalog, Equimondo, Excel : le robot copie tout.'],['Votre comptable servi','export FEC lu par Pennylane, Tiime, Sage, Cegid.'],['Agendas synchronisés','Google, Apple et Outlook, mis à jour seuls.'],['Stabl dans Claude et ChatGPT','avec vos droits, pas plus.']],
+  f:[['Essentiel','import Excel, agendas'],['Club','reprise faite avec vous, accès comptable'],['Domaine','API, Claude et ChatGPT']],
+  r:'connecteurs',v:'g-connecteurs',alt:'Connecteurs : comptabilité, agendas, Claude et ChatGPT'}
 ];
 (function(){var rail=$('#recRail'),ch=$('#recCh');if(!rail)return;
   put(rail,'<p class="rr-t">Les six blocs</p><ol>'+MODS.map(function(m,i){return '<li><a class="d-'+m.d+'" href="#b-'+m.id+'" data-i="'+i+'"><span class="rr-n">'+(i+1)+'</span><span class="rr-i">'+I(m.ic)+'</span><span class="rr-x"><b>'+m.n+'</b><small>'+m.s+'</small></span><i class="rr-p"></i></a></li>'}).join('')+'</ol><a class="rr-cta lien" '+demo('cockpit')+'>Tout voir dans la démo'+I('arrow')+'</a>');
@@ -124,7 +124,7 @@ var QA=[
  {q:'Qui n’a pas payé ce mois-ci ?',ic:'invoice',d:'mo',re:/pay|impay|relan|retard|doit/i,lu:'Facturation</b> et <b>Adhérents',
   t:'<b>7 familles vous doivent 2 073 €</b>, sur 7 factures en retard. La plus ancienne a 57 jours.',
   c:tb(['Payeur','Retard','Dû'],[['Chloé Roux','26 j','640 €'],['Juliette Bertrand','27 j','390 €'],['Léa Martin','2 j','520 €']],'et 4 autres familles pour 523 €'),
-  a:{t:'Relancer 7 familles pour 2 073 €',r:[['Canal','E-mail, puis SMS'],['Paiement','Lien carte ou SEPA dans le message']],ok:'7 relances envoyées'}},
+  a:{t:'Relancer 7 familles pour 2 073 €',r:[['Canal','E-mail'],['Paiement','Lien carte ou SEPA dans le message']],ok:'7 relances envoyées'}},
  {q:'Quels chevaux ont trop travaillé ?',ic:'gauge',d:'hz',re:/travaill|charge|fatigu|cheva/i,lu:'Planning</b> et <b>Chevaux',
   t:'<b>2 chevaux de club dépassent leur plafond de la semaine.</b> Hermès est le plus sollicité : 14 h pour un plafond de 12 h.',
   c:tb(['Cheval','Semaine','Plafond'],[['Hermès',bar(14,12)+'14 h','12 h'],['Sirius du Moulin',bar(16,16)+'16 h','16 h'],['Jazz',bar(4,16)+'4 h','16 h']]),
@@ -132,7 +132,7 @@ var QA=[
  {q:'Remplis les places libres de samedi',ic:'planning',d:'rd',re:/place|samedi|rempli|complet|attente/i,lu:'Planning',
   t:'Samedi, il reste <b>9 places sur 54</b>, sur 4 reprises. 5 cavaliers attendent une place : je peux leur proposer les créneaux libres.',
   c:tb(['Reprise','Inscrits','Libres'],[['10 h · Galop 3-4','7/10','3'],['11 h · Baby poney','6/8','2'],['14 h · Galop 5-6','5/8','3'],['15 h · Galop 2','9/10','1']]),
-  a:{t:'Proposer 9 places aux listes d’attente',r:[['Règle','Premier arrivé, place tenue 2 h'],['Canal','Notification, puis SMS']],ok:'Places proposées à 5 cavaliers'}},
+  a:{t:'Proposer 9 places aux listes d’attente',r:[['Règle','Premier arrivé, place tenue 2 h'],['Canal','E-mail']],ok:'Places proposées à 5 cavaliers'}},
  {q:'Prépare les factures de pension',ic:'euro',d:'tm',re:/factur|pension|brouillon/i,lu:'Pensions</b> et <b>Facturation',
   t:'J’ai préparé <b>25 factures de pension pour décembre</b>, pour <b>13 000 € TTC</b>. Elles sont en brouillon : rien n’est envoyé.',
   c:tb(['Cheval','Payeur','Montant'],[['Ulysse de la Roche','Léa Martin','520 €'],['Uranus','Aurélie André','520 €'],['Xanthos','Hélène Bernard','520 €']],'et 22 autres factures'),
@@ -174,16 +174,16 @@ var OFFRES=[
  {n:'Club',p:149,v:1,pour:'Le centre équestre complet',qui:'Centre équestre avec enseignement, pensions et une équipe.',
   base:'Tout Essentiel, sans limite, et en plus',l:['Chevaux et équipe illimités','Pensions et demi-pensions facturées seules','Prélèvement automatique et relances','Soins, véto et maréchal','Appli équipe : pointage, tournée, congés','Stabl AI, site du club, compta','Reprise de vos données faite avec vous']},
  {n:'Domaine',p:289,pour:'Grandes structures',qui:'Plus de 60 chevaux, plusieurs activités (club, pension, élevage, commerce) ou une annexe.',
-  base:'Tout Club, et en plus',l:['Jusqu’à 3 sites ou activités, comptes séparés','Élevage et vente de chevaux','8 caméras d’écurie incluses','Rapports par activité et budget','Rôles et droits sur mesure','API, Claude et ChatGPT','Interlocuteur dédié, formation sur place']}];
+  base:'Tout Club, et en plus',l:['Jusqu’à 3 sites ou activités, comptes séparés','Élevage et vente de chevaux','Rapports par activité et budget','Rôles et droits sur mesure','API, Claude et ChatGPT','Interlocuteur dédié, formation sur place']}];
 /* détail : [libellé, Essentiel, Club, Domaine] ; 1 = inclus, 0 = non, texte = valeur */
 var DETAIL=[
  ['Votre écurie',null,[['Chevaux','25','Illimités','Illimités'],['Comptes pour l’équipe','2','Illimités','Illimités'],['Cavaliers et familles','Illimités','Illimités','Illimités'],['Sites ou activités séparées','1','1','Jusqu’à 3']]],
  ['Planning','planning',[['Reprises, stages, balades, cours particuliers',1,1,1],['Réservation et annulation en ligne par les cavaliers',1,1,1],['Agendas synchronisés (Google, Apple, Outlook)',1,1,1],['Montoir composé automatiquement',0,1,1],['Rattrapages et liste d’attente',0,1,1]]],
- ['Chevaux et soins','horse',[['Fiches chevaux avec numéro SIRE',1,1,1],['Soins, ferrure, vermifuges, vaccins, avec rappels',0,1,1],['Espace vétérinaire et maréchal',0,1,1],['Charge de travail et alimentation',0,1,1],['Certificat d’engagement et de connaissance',0,1,1],['Élevage et vente de chevaux',0,0,1],['Caméras d’écurie','En option','En option','8 incluses']]],
- ['Adhérents','members',[['Fiches cavaliers et familles, un payeur par famille',1,1,1],['Espace cavalier sur téléphone',1,1,1],['Inscriptions en ligne et licences FFE en lot',1,1,1],['Pensions et demi-pensions',0,1,1],['Contrats signés en ligne',0,1,1],['Espace coach et concours',0,1,1],['Messagerie, SMS, e-mails et sondages',0,1,1],['Organisation de concours avec bénévoles',0,0,1]]],
+ ['Chevaux et soins','horse',[['Fiches chevaux avec numéro SIRE',1,1,1],['Soins, ferrure, vermifuges, vaccins, avec rappels',0,1,1],['Espace vétérinaire et maréchal',0,1,1],['Charge de travail et alimentation',0,1,1],['Certificat d’engagement et de connaissance',0,1,1],['Élevage et vente de chevaux',0,0,1]]],
+ ['Adhérents','members',[['Fiches cavaliers et familles, un payeur par famille',1,1,1],['Espace cavalier sur téléphone',1,1,1],['Inscriptions en ligne et suivi des licences FFE',1,1,1],['Pensions et demi-pensions',0,1,1],['Contrats signés en ligne',0,1,1],['Espace coach et concours',0,1,1],['Messagerie, e-mails et sondages',0,1,1],['Organisation de concours avec bénévoles',0,0,1]]],
  ['Facturation','invoice',[['Factures et facture électronique (obligatoire en 2027)',1,1,1],['Paiement en ligne par carte',1,1,1],['Facturation automatique des pensions et forfaits',0,1,1],['Prélèvement SEPA automatique',0,1,1],['Relance des impayés',0,1,1],['Accès comptable, TVA et export FEC',0,1,1],['Boutique et site internet du club',0,1,1],['Comptes et factures séparés par activité',0,0,1],['Rapports par activité et budget',0,0,1]]],
- ['Équipe','team',[['Appli équipe : tournée, soins, consignes',0,1,1],['Pointage, plannings et congés',0,1,1],['Échéances des diplômes et export vers la paie',0,1,1],['Rôles et droits sur mesure',0,0,1]]],
- ['Outils et accompagnement','plug',[['Import de vos fichiers Excel ou CSV',1,1,1],['Reprise de l’ancien logiciel, faite avec vous',0,1,1],['Stabl AI, l’assistant de l’écurie',0,1,1],['Banque, comptable et paie reliés',0,1,1],['API, Claude et ChatGPT',0,0,1],['Aide','Par e-mail','Par téléphone','Interlocuteur dédié'],['Formation de l’équipe sur place',0,0,1]]]];
+ ['Équipe','team',[['Appli équipe : tournée, soins, consignes',0,1,1],['Pointage, plannings et congés',0,1,1],['Échéances des diplômes et export des heures',0,1,1],['Rôles et droits sur mesure',0,0,1]]],
+ ['Outils et accompagnement','plug',[['Import de vos fichiers Excel ou CSV',1,1,1],['Reprise de l’ancien logiciel, faite avec vous',0,1,1],['Stabl AI, l’assistant de l’écurie',0,1,1],['Accès de votre comptable et export FEC',0,1,1],['API, Claude et ChatGPT',0,0,1],['Aide','Par e-mail','Par téléphone','Interlocuteur dédié'],['Formation de l’équipe sur place',0,0,1]]]];
 function virg(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function offres(an){put($('#offres'),OFFRES.map(function(o,i){return '<article class="of'+(o.v?' vedette':'')+'" data-r style="--i:'+i+'">'+(o.v?'<span class="of-tag">La plus choisie</span>':'')+
     '<p class="of-pour">'+o.pour+'</p><h3>'+o.n+'</h3><p class="of-p">'+o.qui+'</p><div class="of-prix"><b>'+fr(an?o.p*10:o.p)+'</b><span class="of-u">€ HT<br>'+(an?'par an':'par mois')+'</span></div><p class="of-an">'+(an?'Soit '+virg(o.p*10/12)+' € HT par mois, 2 mois offerts':'Sans engagement, résiliable en un clic')+'</p>'+
@@ -203,6 +203,11 @@ var FAQ=[['Combien de temps faut-il pour démarrer ?','Une après‑midi. La cr�
  ['Suis-je engagé ?','Non. L’abonnement mensuel se résilie en un clic. Vos données vous appartiennent : l’export complet est disponible à tout moment.'],
  ['Que se passe-t-il après les 30 jours d’essai ?','Pendant l’essai, vous avez tout Club. Ensuite, vous choisissez une formule. Sinon, rien n’est perdu : vos données restent consultables et exportables.'],
  ['Les cavaliers doivent-ils installer une application ?','Non, un lien suffit. Ils peuvent aussi ajouter Stabl à l’écran d’accueil de leur téléphone en un geste. Un parent paie pour toute la famille.'],
+ ['Dois-je utiliser toutes les fonctions ?','Non. À l’inscription, vous dites ce que vous faites (reprises, pensions, poneys, concours, élevage) et le matériel que vous avez. Stabl n’affiche que ce qui vous sert. Une fonction coupée disparaît des menus, des résumés et des alertes, sans perte de données, et revient d’un geste dans les réglages.'],
+ ['Les calculs (prés, rations, TVA) sont-ils fiables ?','Chaque calcul a un bouton « Comment c’est calculé » : la formule, les sources (IFCE, textes officiels) et les réglages. Vous changez les valeurs pour coller à votre sol, vos chevaux et votre comptabilité. Ce sont des repères : votre vétérinaire et votre comptable gardent le dernier mot.'],
+ ['Stabl est-il relié à la FFE et à l’IFCE ?','Pas encore directement. Stabl prépare vos licences et vos engagements, et vous les validez sur le site de la FFE comme aujourd’hui. La demande d’agrément auprès de la FFE, pour les envoyer depuis Stabl, est en préparation. Pour l’IFCE, chaque fiche cheval garde le SIRE, la puce et le lien vers sa fiche officielle.'],
+ ['Faut-il du matériel connecté ?','Non. La grande majorité des clubs n’en a pas, et Stabl n’en a pas besoin. Les caméras et capteurs (abreuvoirs, silo, température) arriveront plus tard, pour ceux qui en ont.'],
+ ['Où sont mes données ?','Chez Cloudflare, stockées dans l’Union européenne, chiffrées et sauvegardées. Vous pouvez tout exporter à tout moment, et chaque adhérent peut demander l’export ou l’effacement de ses données.'],
  ['Stabl AI peut-il agir sans moi ?','Non. Il lit vos données pour répondre et vous montre chaque action avant de la faire. Il agit avec vos droits, pas plus, et tout est noté dans un journal.'],
  ['Mes données sont-elles en sécurité ?','Elles sont chiffrées et sauvegardées automatiquement. Chaque rôle ne voit que ce qui le concerne, et Stabl respecte le RGPD, avec l’export et l’effacement par adhérent.']];
 put($('#faqL'),FAQ.map(function(f,i){return '<div class="qr'+(i===0?' ouvert':'')+'"><button type="button" aria-expanded="'+(i===0)+'" aria-controls="rep'+i+'" id="q'+i+'"><span>'+f[0]+'</span><span class="pm">'+I('plus')+'</span></button><div class="rep" id="rep'+i+'" role="region" aria-labelledby="q'+i+'"><div><p>'+f[1]+'</p></div></div></div>'}).join(''));
