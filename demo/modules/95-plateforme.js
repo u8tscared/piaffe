@@ -528,80 +528,64 @@ var MCP_URL='https://app.stablapp.fr/mcp',API_URL='https://app.stablapp.fr/api/v
 /* ---------- Catalogue (issu de l’audit des intégrations) ---------- */
 var CATS=['Paiement','Banque','Comptabilité','Facture électronique','Signature','RH et paie','Communication','Calendrier','Caméras et capteurs','Fédéral et public','Reprise de données','IA et plateforme'];
 var CC={'Paiement':'var(--c1)','Banque':'var(--c2)','Comptabilité':'var(--c7)','Facture électronique':'var(--c3)','Signature':'var(--c5)','RH et paie':'var(--c6)','Communication':'var(--c4)','Calendrier':'var(--c3)','Caméras et capteurs':'var(--c2)','Fédéral et public':'var(--c1)','Reprise de données':'var(--c5)','IA et plateforme':'var(--c1)'};
-function K(n,cat,l,dir,st,d,sync,ic){return {id:norm(n).replace(/[^a-z0-9]+/g,'-'),n:n,cat:cat,l:l,dir:dir,st:st,d:d,sync:sync||[],ic:ic}}
+/* Statut honnête (30/11/2026) : « on » branché et utilisé par le club, « off » branché et prêt à relier, « assist » par fichier,
+   « soon » pas encore disponible, « dem » sur demande à l’équipe, « agr » demande d’agrément en cours.
+   Les statuts soon, dem et agr sont gardés dans av : ni la démo ni l’application ne peuvent les faire passer pour « Disponible ». */
+function K(n,cat,l,dir,st,d,sync,ic){return {id:norm(n).replace(/[^a-z0-9]+/g,'-'),n:n,cat:cat,l:l,dir:dir,st:st,av:/^(soon|dem|agr)$/.test(st)?st:'',d:d,sync:sync||[],ic:ic}}
 D.connectors=D.connectors||[
- K('Stripe','Paiement','St','B','on','Carte bancaire et prélèvement SEPA en ligne, liens de paiement.',['Paiements et remboursements','Mandats SEPA','Litiges et rejets']),
- K('GoCardless','Paiement','Go','B','on','Mandats et prélèvements SEPA récurrents pour les forfaits et les pensions.',['Mandats signés','Échéancier des prélèvements','Rejets']),
- K('SumUp','Paiement','Su','B','on','Terminal de paiement de l’accueil et du club-house, relié à la caisse.',['Ventes au comptoir','Tickets de caisse']),
- K('Chèque-Vacances Connect','Paiement','CV','B','on','Chèques-vacances dématérialisés de l’ANCV, acceptés en ligne.',['Paiements ANCV','Bordereaux de remise']),
- K('Chèques et coupons sport','Paiement','Ch','S','on','Bordereaux de remise de chèques, chèques-vacances papier et coupons sport.',['Bordereaux PDF','Suivi des remises'],'doc'),
- K('Remise SEPA en fichier','Paiement','Sp','S','on','Fichier de prélèvements pain.008 à déposer chez votre banque.',['Fichier pain.008','Retour des rejets'],'bank'),
- K('Pass’Sport','Paiement','PS','B','assist','Codes Pass’Sport saisis à l’inscription, liste de déclaration prête pour le portail de l’État.',['Codes acceptés','Liste à déclarer']),
- K('Mollie','Paiement','Mo','B','off','Paiement en ligne européen, carte et virement instantané.',['Paiements','Remboursements']),
- K('Zettle','Paiement','Ze','B','off','Terminal de paiement mobile pour les concours et les stages.',['Ventes au comptoir']),
- K('Qonto','Banque','Qo','E','on','Vos opérations bancaires arrivent seules et se rapprochent des factures.',['Opérations du compte','Rapprochement automatique','Pièces justificatives']),
- K('Bridge','Banque','Br','E','off','Agrégation bancaire : plus de 300 banques françaises en lecture seule.',['Opérations','Soldes']),
- K('Powens','Banque','Pw','E','off','Agrégation bancaire en lecture seule, agréée en France.',['Opérations','Soldes']),
- K('Relevés bancaires en fichier','Banque','Rb','E','on','Import de relevés CSV, OFX ou CAMT.053 quand votre banque n’est pas reliée.',['Opérations importées'],'upload'),
- K('Pennylane','Comptabilité','Pe','B','on','Factures, encaissements et pièces envoyés à votre comptable en continu.',['Factures et avoirs','Encaissements','Plan comptable et TVA']),
- K('Export FEC','Comptabilité','FEC','S','on','Fichier des écritures comptables, lisible par tous les logiciels de comptabilité.',['Écritures de la période'],'download'),
- K('Tiime','Comptabilité','Ti','S','off','Écritures de ventes et pièces envoyées à Tiime.',['Factures','Encaissements']),
- K('Cegid','Comptabilité','Ce','S','off','Export au format Cegid Loop et Quadra pour les cabinets comptables.',['Écritures','Journal de ventes']),
- K('Sage','Comptabilité','Sa','S','off','Export des écritures au format Sage.',['Écritures','Journal de ventes']),
- K('EBP','Comptabilité','EB','S','off','Export des écritures au format EBP.',['Écritures','Journal de ventes']),
- K('Isagri et Agiris','Comptabilité','Is','S','off','Comptabilité et paie agricoles, très présentes dans la filière équine.',['Écritures','Variables de paie']),
- K('QuickBooks','Comptabilité','QB','S','off','Export des factures et des encaissements vers QuickBooks.',['Factures','Encaissements']),
- K('Plateforme agréée de facturation','Facture électronique','Fx','B','on','Réception des factures électroniques de vos fournisseurs. Émission en Factur-X prête pour septembre 2027.',['Factures fournisseurs reçues','Émission Factur-X','E-reporting des ventes']),
- K('Chorus Pro','Facture électronique','CP','S','off','Factures aux collectivités (mairies, centres de loisirs) via la plateforme agréée.',['Factures déposées','Statuts de traitement']),
- K('Yousign','Signature','Yo','B','on','Signature électronique des contrats de pension, d’inscription et de travail.',['Contrats envoyés','Signatures et preuves','Relances']),
- K('Docusign','Signature','Do','B','off','Signature électronique pour les clubs déjà équipés.',['Contrats envoyés','Signatures']),
- K('Dropbox Sign','Signature','DS','B','off','Signature électronique simple, sans compte pour le signataire.',['Contrats envoyés','Signatures']),
- K('PayFit','RH et paie','Pf','B','on','Heures, absences et primes envoyées chaque mois. Convention IDCC 7026.',['Variables de paie','Absences et congés','Nouveaux salariés']),
- K('Silae','RH et paie','Si','S','off','Export des variables de paie pour les cabinets qui utilisent Silae.',['Variables de paie']),
- K('Export de paie','RH et paie','Xp','S','on','Heures normales, supplémentaires et absences en CSV ou Excel.',['Variables de paie'],'download'),
- K('Lucca','RH et paie','Lu','B','off','Congés et absences synchronisés avec le planning de l’équipe.',['Absences','Soldes de congés']),
- K('Combo','RH et paie','Co','B','off','Planning du personnel et pointages.',['Plannings','Pointages']),
- K('Skello','RH et paie','Sk','B','off','Planning du personnel et pointages.',['Plannings','Pointages']),
- K('Brevo','Communication','Bv','S','on','E-mails et SMS envoyés depuis Stabl, avec le suivi des remises.',['E-mails transactionnels','Campagnes','SMS'],'mail'),
- K('WhatsApp Business','Communication','Wa','B','on','Rappels de reprise et réponses des familles dans la messagerie de Stabl.',['Messages envoyés','Réponses reçues'],'chat'),
- K('Notifications push','Communication','Np','S','on','Notifications sur l’application des adhérents et de l’équipe.',['iPhone, Android et navigateur'],'bell'),
- K('Twilio','Communication','Tw','S','off','SMS de secours et numéros dédiés.',['SMS']),
- K('Google Agenda','Calendrier','GA','B','on','Les reprises et les soins apparaissent dans l’agenda de chacun.',['Reprises et stages','Rendez-vous de soins','Indisponibilités des coachs'],'planning'),
- K('Apple Calendrier','Calendrier','iC','S','on','Flux d’agenda personnel par abonnement, pour iPhone et Mac.',['Flux ICS par personne'],'planning'),
- K('Outlook et Microsoft 365','Calendrier','Ou','B','off','Agenda des reprises et des rendez-vous dans Outlook.',['Reprises','Rendez-vous'],'planning'),
- K('Caméras ONVIF et RTSP','Caméras et capteurs','Cam','E','on','Vos caméras IP existantes, toutes marques, en direct dans Stabl.',['8 caméras reliées','Direct et relecture 30 jours','Journal des visionnages'],'camera'),
- K('Capteurs par MQTT','Caméras et capteurs','Mq','E','on','Abreuvoirs, sondes et balances envoient leurs mesures à Stabl.',['6 capteurs reliés','Alertes paramétrables'],'sensor'),
- K('Abreuvoirs, balances et sondes','Caméras et capteurs','Ab','E','on','Consommation d’eau, poids, température et humidité par box.',['Mesures en continu','Seuils d’alerte'],'drop'),
- K('Seaver','Caméras et capteurs','Se','E','off','Sangle connectée : durée, allures et sauts de chaque séance.',['Séances de travail']),
- K('Equisense','Caméras et capteurs','Eq','E','off','Capteur de séance : symétrie, cadence, temps par allure.',['Séances de travail']),
- K('Arioneo','Caméras et capteurs','Ar','E','off','Equimetre : fréquence cardiaque et vitesse à l’entraînement.',['Séances de travail','Fréquence cardiaque']),
- K('Nightwatch','Caméras et capteurs','Ni','E','off','Licol connecté de surveillance des coliques.',['Alertes de détresse']),
- K('Contrôle d’accès','Caméras et capteurs','Ac','B','off','Portail et sellerie ouverts selon les droits de chacun.',['Ouvertures','Badges'],'lock'),
- K('Domotique','Caméras et capteurs','Dm','B','off','Éclairage de carrière et arrosage pilotés depuis le planning.',['Éclairage','Relais'],'bolt'),
- K('FFE Club SIF, licences','Fédéral et public','FFE','B','agr','Télétransmission des licences réservée aux solutions agréées par la FFE. L’agrément de Stabl est à obtenir.',['Prise et renouvellement de licences']),
- K('FFE Club SIF, fichiers','Fédéral et public','FFE','E','assist','Import de vos exports de licenciés et de concours club. Stabl prépare les lots, vous les saisissez dans votre espace FFE.',['Fichier des licenciés','Concours club (XML)','Lots de licences à saisir']),
- K('FFE Connect','Fédéral et public','FC','B','agr','Connexion des cavaliers avec leur compte FFE : licence, galops et assurance remontent dans leur fiche. Ouverture soumise à l’accord de la FFE, demande déposée.',['Connexion avec le compte FFE','Licence et galops du cavalier','Assurance fédérale']),
- K('FFE Compet','Fédéral et public','FFE','E','assist','Import des engagements et des résultats exportés depuis FFE Compet (CSV ou XLS).',['Engagements','Listes de départ','Résultats']),
- K('Déclaration de concours','Fédéral et public','DUC','S','assist','Stabl prépare les données de votre concours, la déclaration se fait sur le site de la FFE.',['Récapitulatif prêt à saisir']),
- K('IFCE, données ouvertes','Fédéral et public','If','E','on','La fiche d’un cheval se remplit à partir de son numéro SIRE : nom, race, robe, origines.',['Identité des équidés','Généalogie']),
- K('SIRE, démarches','Fédéral et public','SI','S','on','Rappels des démarches à faire : lieu de détention, changement de propriétaire.',['Rappels et liens vers votre espace SIRE']),
- K('Registre d’élevage','Fédéral et public','Re','S','on','Registre tenu à jour par les soins saisis, archivé en PDF chaque trimestre.',['Export PDF trimestriel'],'doc'),
- K('Kavalog','Reprise de données','Ka','E','assist','Reprise de vos exports Kavalog : la correspondance des colonnes est déjà connue.',['Adhérents et familles','Chevaux','Forfaits et soldes','Factures ouvertes']),
+ K('Stripe','Paiement','St','B','on','Carte bancaire et prélèvement SEPA en ligne, liens de paiement. L’argent arrive sur le compte Stripe du club.',['Paiements et remboursements','Mandats SEPA','Factures réglées']),
+ K('Chèques, espèces et coupons','Paiement','Ch','S','on','Chèques, espèces, virements, chèques-vacances et coupons sport ANCV enregistrés sur la facture.',['Règlements saisis à l’accueil','Reste à payer'],'doc'),
+ K('Pass’Sport','Paiement','PS','B','assist','Codes Pass’Sport saisis à l’inscription et déduits de la facture. Le remboursement se demande sur le portail de l’État.',['Codes acceptés','Liste à déclarer']),
+ K('GoCardless','Paiement','Go','B','soon','Prélèvements SEPA récurrents. En attendant, le prélèvement SEPA passe par Stripe.',['Mandats','Échéancier']),
+ K('SumUp','Paiement','Su','B','soon','Terminal de paiement de l’accueil relié à la caisse.',['Ventes au comptoir']),
+ K('Chèque-Vacances Connect','Paiement','CV','B','soon','Chèques-vacances dématérialisés de l’ANCV payés en ligne.',['Paiements ANCV']),
+ K('Mollie','Paiement','Mo','B','dem','Paiement en ligne européen, carte et virement instantané.',['Paiements','Remboursements']),
+ K('Qonto','Banque','Qo','E','soon','Lecture des opérations du compte pour pointer les factures. Pas encore disponible : le pointage se fait à la main.',['Opérations du compte','Pointage des factures']),
+ K('Agrégation bancaire','Banque','Br','E','soon','Lecture seule des opérations de votre banque par un prestataire agréé (Bridge, Powens).',['Opérations','Soldes']),
+ K('Relevés bancaires en fichier','Banque','Rb','E','soon','Import d’un relevé CSV ou OFX quand votre banque n’est pas reliée.',['Opérations importées'],'upload'),
+ K('Export FEC','Comptabilité','FEC','S','on','Fichier des écritures comptables conforme, lisible par les logiciels de comptabilité.',['Écritures de l’exercice'],'download'),
+ K('Accès du comptable','Comptabilité','Ac','S','on','Votre expert-comptable a son propre accès : factures, journal des ventes et des encaissements, archive PDF du mois.',['Journal des ventes (CSV)','Encaissements (CSV)','Factures du mois (ZIP)'],'accounting'),
+ K('Pennylane','Comptabilité','Pe','S','assist','Par le fichier FEC et le journal des ventes, que Pennylane sait importer. Pas de liaison directe pour l’instant.',['Écritures','Journal des ventes']),
+ K('Tiime, Sage, Cegid, Quadra','Comptabilité','Ti','S','assist','Par le fichier FEC, que ces logiciels importent. Pas de liaison directe.',['Écritures','Journal des ventes']),
+ K('EBP, Isagri, QuickBooks','Comptabilité','EB','S','dem','Format d’export propre à ces logiciels : à demander à l’équipe Stabl.',['Écritures']),
+ K('Facture électronique Factur-X','Facture électronique','Fx','B','on','Chaque facture est émise en Factur-X (PDF et données). Transmission par une plateforme agréée pour l’obligation de 2026-2027.',['Émission Factur-X','Factures fournisseurs reçues','E-reporting des ventes']),
+ K('Chorus Pro','Facture électronique','CP','S','soon','Factures aux collectivités (mairies, centres de loisirs).',['Factures déposées']),
+ K('Yousign','Signature','Yo','B','soon','Signature électronique avancée par un prestataire. En attendant, le contrat est accepté en ligne dans Stabl, avec la date et l’heure gardées.',['Contrats envoyés','Preuves de signature']),
+ K('Docusign','Signature','Do','B','dem','Pour les clubs déjà équipés.',['Contrats envoyés']),
+ K('Export des heures','RH et paie','Xp','S','on','Heures normales, supplémentaires et absences en tableur, à transmettre à votre gestionnaire de paie.',['Heures et absences du mois'],'download'),
+ K('PayFit','RH et paie','Pf','B','soon','Envoi des heures et absences chaque mois. Stabl ne fait pas la paie.',['Variables de paie']),
+ K('Silae','RH et paie','Si','S','dem','Export des variables de paie pour les cabinets qui utilisent Silae.',['Variables de paie']),
+ K('E-mails du club','Communication','Em','S','on','Confirmations, relances, factures et messages envoyés par e-mail au nom du club, avec le suivi des envois.',['E-mails envoyés','Adresses en erreur'],'mail'),
+ K('Notifications sur le téléphone','Communication','Np','S','soon','Alerte sur le téléphone des adhérents et de l’équipe (par exemple « Rentrer Caramel au box à 16 h 30 »). En attendant, rappel par e-mail.',['iPhone, Android'],'bell'),
+ K('SMS','Communication','Sm','S','soon','SMS de rappel et d’urgence.',['SMS']),
+ K('WhatsApp Business','Communication','Wa','B','soon','Rappels et réponses des familles.',['Messages']),
+ K('Google Agenda','Calendrier','GA','S','on','Abonnement à un agenda : les reprises, les soins et les concours apparaissent dans Google Agenda.',['Reprises et stages','Rendez-vous de soins','Concours'],'planning'),
+ K('Apple Calendrier','Calendrier','iC','S','on','Le même abonnement, pour iPhone et Mac.',['Agenda personnel'],'planning'),
+ K('Outlook','Calendrier','Ou','S','on','Le même abonnement, pour Outlook et Microsoft 365.',['Agenda personnel'],'planning'),
+ K('Caméras IP','Caméras et capteurs','Cam','E','soon','Vos caméras de boxes et de pistes dans Stabl, avec des modèles compatibles.',['Direct','Relecture'],'camera'),
+ K('Capteurs d’écurie','Caméras et capteurs','Mq','E','soon','Abreuvoirs, silos, sondes de température et d’humidité.',['Mesures','Seuils d’alerte'],'sensor'),
+ K('Capteurs de séance','Caméras et capteurs','Eq','E','soon','Sangles et capteurs de travail (Equisense, Seaver, Arioneo) : durée, allures, fréquence cardiaque.',['Séances de travail']),
+ K('FFE Club SIF, licences','Fédéral et public','FFE','B','agr','La prise de licence depuis un logiciel est réservée aux solutions agréées par la FFE. Stabl prépare sa demande d’agrément.',['Prise et renouvellement de licences']),
+ K('FFE, fichiers','Fédéral et public','FFE','E','assist','Stabl lit vos exports de licenciés (n° de licence reconnu) et prépare la liste des licences et des galops. Vous la saisissez sur FFE Club SIF.',['Fichier des licenciés','Listes à saisir sur FFE Club SIF']),
+ K('FFE Compet','Fédéral et public','FFE','E','assist','Stabl prépare la liste des engagements. Vous engagez sur FFE Compet, puis vous gardez les résultats dans Stabl.',['Liste des engagements','Résultats saisis']),
+ K('IFCE, fiche publique','Fédéral et public','If','S','assist','Vous saisissez le n° SIRE et le n° de puce. Stabl ouvre la fiche publique du cheval sur infochevaux.ifce.fr pour la consulter. Aucune liaison directe avec l’IFCE.',['Lien vers infochevaux.ifce.fr']),
+ K('IFCE et SIRE, liaison','Fédéral et public','SI','B','soon','Vérifier l’identité d’un cheval et déclarer un lieu de détention depuis Stabl. Pas encore possible.',['Identité des équidés']),
+ K('Kavalog','Reprise de données','Ka','E','assist','Reprise de vos données Kavalog : la correspondance des colonnes est déjà connue.',['Adhérents et familles','Chevaux','Forfaits et soldes','Factures ouvertes']),
  K('Equimondo','Reprise de données','Em','E','assist','Reprise de vos exports Equimondo, avec détection des doublons.',['Adhérents','Chevaux','Réservations']),
- K('Equionline','Reprise de données','Eo','E','assist','Reprise de vos exports Equionline : cavaliers, chevaux, forfaits en cours et soldes, avec la correspondance des colonnes déjà prête.',['Cavaliers et familles','Chevaux','Forfaits et soldes','Historique des réservations']),
- K('GCE, Horse-Manager et autres','Reprise de données','Au','E','assist','Tout logiciel qui exporte en Excel ou en CSV. Notre équipe vous aide gratuitement.',['Adhérents','Chevaux','Factures']),
- K('AssoConnect et HelloAsso','Reprise de données','As','E','assist','Reprise des adhésions et des paiements depuis un logiciel d’association.',['Adhérents','Adhésions']),
+ K('HelloAsso et autres','Reprise de données','As','E','assist','Tout logiciel qui exporte en Excel ou en CSV. Notre équipe vous aide gratuitement.',['Adhérents','Chevaux','Adhésions']),
  K('Excel et CSV','Reprise de données','Xl','E','on','Glissez un fichier : Stabl reconnaît les colonnes et repère les doublons.',['Tous vos tableaux'],'grid'),
- K('Photos et PDF','Reprise de données','Ph','E','on','Photo d’un tableau, d’un cahier ou d’un livret : Stabl le transforme en données.',['Tableaux papier','Livrets et factures'],'image'),
  K('Serveur MCP Stabl','IA et plateforme','MCP','B','on','Votre écurie devient interrogeable par Claude ou ChatGPT, avec les droits de la personne connectée.',['18 outils','Connexion en un clic','Lecture seule par défaut'],'mcp'),
  K('Claude','IA et plateforme','Cl','B','on','Relié par le serveur MCP avec les droits de Claire Dumont.',['Lecture de l’écurie','Ajouts permis, toujours confirmés']),
  K('ChatGPT','IA et plateforme','GP','B','on','Relié par le serveur MCP avec les droits de Manon Lemoine (employée).',['Lecture seule']),
- K('API REST publique','IA et plateforme','API','B','on','Toutes vos données accessibles par programme, avec des clés à portée limitée.',['32 ressources','Bac à sable'],'api'),
- K('Webhooks','IA et plateforme','Wh','S','on','Stabl prévient vos outils dès qu’un événement se produit.',['18 événements','Signature et rejeu'],'webhook'),
- K('Zapier','IA et plateforme','Za','B','off','Reliez Stabl à des milliers d’applications sans écrire de code.',['Déclencheurs','Actions']),
- K('Make','IA et plateforme','Mk','B','off','Scénarios d’automatisation visuels à partir des événements de Stabl.',['Déclencheurs','Actions']),
- K('n8n','IA et plateforme','n8','B','off','Automatisation libre, que vous pouvez héberger vous-même.',['Déclencheurs','Actions'])];
-var STL={on:['Connecté','ok'],off:['Disponible','line'],assist:['Export assisté','acc'],agr:['Agrément à obtenir','warn']};
+ K('API d’import','IA et plateforme','API','E','on','Envoyez vos données à Stabl par programme, avec une clé à portée limitée.',['Adhérents, chevaux, forfaits, factures'],'api'),
+ K('Webhooks','IA et plateforme','Wh','S','soon','Prévenir vos outils dès qu’un événement se produit.',['Événements'],'webhook'),
+ K('Zapier et Make','IA et plateforme','Za','B','soon','Relier Stabl à d’autres applications sans écrire de code.',['Déclencheurs','Actions'])];
+D.connectors.forEach(function(k){if(k.av===undefined)k.av=''});
+var STL={on:['Connecté','ok'],off:['Disponible','line'],assist:['Par fichier','acc'],agr:['Demande d’agrément en préparation','warn'],soon:['Bientôt','soon'],dem:['Sur demande','line']};
+/* statut affiché : celui de av d’abord (jamais « Disponible » pour ce qui n’existe pas) */
+function kst(k){return k.av||k.st}
+/* catalogue visible : la catégorie Caméras et capteurs seulement si le club en a */
+function KL(){var hw=P.feat('cameras')||P.feat('capteurs');return D.connectors.filter(function(k){return hw||k.cat!=='Caméras et capteurs'})}
 var DIRL={E:['Vers Stabl','download'],S:['Depuis Stabl','upload'],B:['Synchronisé','swap']};
 var KCOL=['var(--c1)','var(--c3)','var(--c4)','var(--c5)','var(--c6)','var(--c7)'];
 function kcol(k){if(k.ic)return CC[k.cat];var h=0;k.n.split('').forEach(function(c){h=(h*17+c.charCodeAt(0))%997});return KCOL[h%KCOL.length]}
@@ -648,10 +632,8 @@ D.mcpCalls=[
  {t:'Hier, 16 h 20',cl:'ChatGPT',who:'s09',tool:'adherents',args:'{"filtre":"licence_a_renouveler"}',res:'23 licences à renouveler',ms:187,st:'ok'},
  {t:'Hier, 16 h 19',cl:'ChatGPT',who:'s09',tool:'club',args:'{}',res:'Écurie des Tilleuls, rôle employée',ms:92,st:'ok'}];
 D.apiKeys=D.apiKeys||[
- {id:'k1',n:'Site web du club, planning public',pre:'pk_live_7Fq2',sc:['lecture:club'],made:'12 sept.',last:'il y a 2 min',exp:'Sans expiration',st:'on',calls:1204},
- {id:'k2',n:'Cabinet Fidélis, export comptable',pre:'pk_live_Xa91',sc:['lecture:finance'],made:'3 oct.',last:'hier à 23 h 00',exp:'Expire le 3 janv.',st:'on',calls:46},
- {id:'k3',n:'Abreuvoirs connectés, envoi des mesures',pre:'pk_live_m8Kd',sc:['ecriture:mesures'],made:'18 oct.',last:'il y a 40 s',exp:'Sans expiration',st:'on',calls:592},
- {id:'k4',n:'Script de test de Thomas',pre:'pk_test_0bZt',sc:['lecture:club','ecriture:planning'],made:'28 oct.',last:'2 nov.',exp:'Révoquée le 2 nov.',st:'off',calls:0}];
+ {id:'k1',n:'Reprise des données de Kavalog',pre:'pk_live_7Fq2',sc:['import'],made:'12 sept.',last:'14 sept.',exp:'Sans expiration',st:'on',calls:38},
+ {id:'k2',n:'Script de test de Thomas',pre:'pk_live_0bZt',sc:['import'],made:'28 oct.',last:'2 nov.',exp:'Révoquée le 2 nov.',st:'off',calls:0}];
 var EVENTS=['adherent.cree','adherent.modifie','cheval.arrive','cheval.parti','inscription.creee','inscription.annulee','seance.annulee','presence.saisie','facture.emise','facture.payee','paiement.echoue','prelevement.rejete','contrat.signe','soin.enregistre','soin.en_retard','carte.epuisee','document.expire','mesure.alerte'];
 D.webhooks=D.webhooks||[
  {id:'w1',n:'Comptabilité du cabinet',url:'https://hooks.fidelis-compta.example/stabl',ev:['facture.emise','facture.payee','prelevement.rejete'],ok:99.6,last:'il y a 12 min',on:true},
@@ -859,34 +841,42 @@ function toolSheet(t){
   var sh=sheet();X.bindCopy(sh);sh.querySelector('[data-c]').onclick=function(){sh.close()};
 }
 function connSheet(k){
-  var st=STL[k.st],dir=DIRL[k.dir],ffe=k.cat==='Fédéral et public'&&/FFE|Déclaration/.test(k.n),rep=k.cat==='Reprise de données';
-  var body='<div class="stack" style="--g:16px"><div class="hrow" style="--g:14px">'+klogo(k,'lg')+'<div class="grow"><div class="b" style="font-size:16px">'+k.n+'</div><div class="s mut">'+k.cat+'</div></div>'+U.chip(st[0],st[1],true)+'</div><p style="font-size:14.5px;line-height:1.5">'+k.d+'</p>'+
-   (k.st==='agr'?'<div class="note warn">'+ICON('info','sm')+'<span>La FFE ne propose pas d’accès public à ses services. La télétransmission des licences est réservée aux solutions agréées. Stabl a déposé sa demande d’agrément : nous n’annonçons pas de date. En attendant, utilisez l’export assisté.</span></div>':'')+
-   (k.st==='assist'&&ffe?'<div class="note">'+ICON('info','sm')+'<span>Il n’existe pas de connexion directe avec la FFE. Vous exportez le fichier depuis votre espace club, Stabl le lit. Dans l’autre sens, Stabl prépare le lot et vous le saisissez côté FFE.</span></div>':'')+
-   '<div><div class="b s" style="margin-bottom:8px">Ce qui circule</div><div class="card flat list">'+k.sync.map(function(s){return '<div class="li">'+ICON(dir[1],'sm')+'<div class="grow t" style="font-weight:500">'+s+'</div><span class="xs mut">'+dir[0]+'</span></div>'}).join('')+'</div></div>'+
-   (k.st==='on'?'<dl class="pf-kv"><dt>Dernière synchronisation</dt><dd>il y a '+(3+k.n.length%9)+' min, sans erreur</dd><dt>Connecté par</dt><dd>Claire Dumont, le '+(2+k.n.length%26)+' septembre</dd><dt>Compte</dt><dd>'+D.club.name+'</dd></dl><div class="card flat list"><div class="li"><div class="grow"><div class="t">Synchronisation automatique</div><div class="s">Toutes les 15 minutes et à chaque changement</div></div>'+U.tog(true)+'</div><div class="li"><div class="grow"><div class="t">M’alerter en cas d’erreur</div><div class="s">Notification et e-mail à la gérante</div></div>'+U.tog(true)+'</div></div>':'')+'</div>';
-  var foot=k.st==='on'?'<button class="btn danger" data-off>Déconnecter</button><button class="btn pri" data-sync>'+ICON('refresh','sm')+'Synchroniser maintenant</button>':k.st==='agr'?'<button class="btn" data-alt>Utiliser l’export assisté</button><button class="btn pri" data-warn>'+ICON('bell','sm')+'Me prévenir à l’agrément</button>':k.st==='assist'?'<button class="btn" data-c>Fermer</button><button class="btn pri" data-imp>'+ICON('upload','sm')+(rep?'Reprendre mes données':'Importer un fichier exporté')+'</button>':'<button class="btn" data-c>Fermer</button><button class="btn pri" data-on>'+ICON('plug','sm')+'Connecter '+k.n+'</button>';
-  P.sheet({title:k.n,icon:'plug',body:body,foot:foot});var sh=sheet(),q=function(s){return sh.querySelector(s)};
+  var s=kst(k),st=STL[s],dir=DIRL[k.dir],ffe=k.cat==='Fédéral et public'&&/FFE/.test(k.n),rep=k.cat==='Reprise de données',live=s==='on'&&!k.ic&&k.n==='Stripe';
+  var body='<div class="stack" style="--g:16px"><div class="hrow" style="--g:14px">'+klogo(k,'lg')+'<div class="grow"><div class="b" style="font-size:16px">'+k.n+'</div><div class="s mut">'+k.cat+'</div></div>'+(s==='soon'?P.soon('Pas encore disponible'):U.chip(st[0],st[1],true))+'</div><p style="font-size:14.5px;line-height:1.5">'+k.d+'</p>'+
+   (s==='agr'?'<div class="note warn">'+ICON('info','sm')+'<span>La FFE ne propose pas d’accès public à ses services. La prise de licence depuis un logiciel est réservée aux solutions agréées. Stabl prépare sa demande d’agrément : nous n’annonçons pas de date. En attendant, Stabl prépare la liste et vous la saisissez sur FFE Club SIF.</span></div>':'')+
+   (s==='assist'&&ffe?'<div class="note">'+ICON('info','sm')+'<span>Il n’existe pas de connexion directe avec la FFE. Vous exportez le fichier depuis votre espace club, Stabl le lit. Dans l’autre sens, Stabl prépare la liste et vous la saisissez côté FFE.</span></div>':'')+
+   (s==='soon'?P.soonBox('Pas encore disponible','Cette liaison n’existe pas encore dans Stabl. Elle est montrée pour que vous puissiez nous dire si elle vous serait utile : les demandes des clubs décident de l’ordre.'):'')+
+   (s==='dem'?'<div class="note">'+ICON('chat','sm')+'<span>Pas de liaison toute prête. Dites-nous ce dont vous avez besoin : l’équipe Stabl regarde avec vous ce qui est possible, souvent par un fichier.</span></div>':'')+
+   '<div><div class="b s" style="margin-bottom:8px">Ce qui circule</div><div class="card flat list">'+k.sync.map(function(x){return '<div class="li">'+ICON(dir[1],'sm')+'<div class="grow t" style="font-weight:500">'+x+'</div><span class="xs mut">'+dir[0]+'</span></div>'}).join('')+'</div></div>'+
+   (s==='on'?'<dl class="pf-kv"><dt>État</dt><dd>En service, sans erreur</dd><dt>Activé par</dt><dd>Claire Dumont</dd><dt>Compte</dt><dd>'+D.club.name+'</dd></dl>'+(live?'<div class="card flat list"><div class="li"><div class="grow"><div class="t">M’alerter en cas d’erreur</div><div class="s">Par e-mail à la gérante</div></div>'+U.tog(true)+'</div></div>':''):'')+'</div>';
+  var foot=s==='on'?'<button class="btn danger" data-off>Désactiver</button><span class="grow"></span><button class="btn pri" data-c>Fermer</button>'
+   :s==='agr'?'<button class="btn" data-alt>Utiliser les fichiers FFE</button><button class="btn pri" data-warn>'+ICON('bell','sm')+'Me prévenir par e-mail</button>'
+   :s==='assist'?'<button class="btn" data-c>Fermer</button><button class="btn pri" data-imp>'+ICON('upload','sm')+(rep?'Reprendre mes données':'Importer un fichier')+'</button>'
+   :s==='soon'?'<button class="btn" data-c>Fermer</button><button class="btn pri" data-want>'+ICON('bell','sm')+'Ça m’intéresse</button>'
+   :s==='dem'?'<button class="btn" data-c>Fermer</button><button class="btn pri" data-want>'+ICON('send','sm')+'Demander à l’équipe Stabl</button>'
+   :'<button class="btn" data-c>Fermer</button><button class="btn pri" data-on>'+ICON('plug','sm')+'Activer '+k.n+'</button>';
+  P.sheet({title:k.n,icon:'plug',body:body,foot:foot});var sh=sheet(),q=function(x){return sh.querySelector(x)};
   if(q('[data-c]'))q('[data-c]').onclick=function(){sh.close()};
-  if(q('[data-off]'))q('[data-off]').onclick=function(){k.st='off';sh.close();P.rerender();P.toast(k.n+' est déconnecté',{undo:function(){k.st='on';P.rerender()}})};
-  if(q('[data-sync]'))q('[data-sync]').onclick=function(){var b=this;b.disabled=true;b.innerHTML='Synchronisation en cours';setTimeout(function(){if(b.isConnected){b.disabled=false;b.innerHTML=ICON('check','sm')+'À jour'}P.toast(k.n+' est à jour')},P.RM?0:900)};
-  if(q('[data-on]'))q('[data-on]').onclick=function(){var b=this;b.disabled=true;b.innerHTML='Connexion à '+k.n;setTimeout(function(){k.st='on';if(sh.isConnected)sh.close();P.rerender();P.toast(k.n+' est connecté aux Tilleuls')},P.RM?0:1000)};
+  if(q('[data-off]'))q('[data-off]').onclick=function(){k.st='off';sh.close();P.rerender();P.toast(k.n+' est désactivé',{undo:function(){k.st='on';P.rerender()}})};
+  if(q('[data-on]'))q('[data-on]').onclick=function(){var b=this;b.disabled=true;b.innerHTML='Activation de '+k.n;setTimeout(function(){k.st='on';if(sh.isConnected)sh.close();P.rerender();P.toast(k.n+' est activé')},P.RM?0:900)};
   if(q('[data-imp]'))q('[data-imp]').onclick=function(){sh.close();P.go('import',{src:k.id})};
-  if(q('[data-alt]'))q('[data-alt]').onclick=function(){sh.close();connSheet(D.connectors.find(function(x){return x.n==='FFE Club SIF, fichiers'}))};
-  if(q('[data-warn]'))q('[data-warn]').onclick=function(){sh.close();P.toast('Vous serez prévenue dès que l’agrément FFE sera obtenu',{icon:'bell'})};
+  if(q('[data-want]'))q('[data-want]').onclick=function(){sh.close();P.toast(s==='dem'?'Demande envoyée à l’équipe Stabl : « '+k.n+' »':'Noté : nous vous écrirons quand « '+k.n+' » sera prêt',{icon:'send'})};
+  if(q('[data-alt]'))q('[data-alt]').onclick=function(){sh.close();connSheet(D.connectors.find(function(x){return x.n==='FFE, fichiers'}))};
+  if(q('[data-warn]'))q('[data-warn]').onclick=function(){sh.close();P.toast('Vous serez prévenue par e-mail dès que la FFE aura répondu',{icon:'mail'})};
 }
+var KSC=[['import','Envoyer des adhérents, chevaux, forfaits et factures à Stabl'],['lecture','Lire les données du club par programme',1]];
 function keySheet(){
-  P.sheet({title:'Créer une clé API',icon:'key',body:'<div class="stack" style="--g:14px"><label class="field"><span>Nom de la clé</span><input class="in" data-n value="Tableau de bord de la mairie"></label>'+
-    '<div class="field"><span>Environnement</span>'+U.seg([['live','Production'],['test','Bac à sable (écurie fictive)']],'live','data-env')+'</div>'+
-    '<div class="field"><span>Portée : ce que la clé a le droit de faire</span><div class="card flat list">'+SCOPES.concat([['ecriture:mesures','Envoyer des mesures de capteurs']]).map(function(s,i){return '<label class="li pf-tap" style="cursor:pointer">'+U.chk(i===0,'ks'+i)+'<div class="grow"><div class="pf-mono">'+s[0]+'</div><div class="s">'+s[1]+'</div></div></label>'}).join('')+'</div></div>'+
+  P.sheet({title:'Créer une clé API',icon:'key',body:'<div class="stack" style="--g:14px"><label class="field"><span>Nom de la clé</span><input class="in" data-n value="Reprise depuis mon ancien logiciel"></label>'+
+    
+    '<div class="field"><span>Portée : ce que la clé a le droit de faire</span><div class="card flat list">'+KSC.map(function(s,i){return '<div class="li">'+(s[2]?'<span>'+P.soon('Pas encore disponible')+'</span>':U.chk(true,'ks'+i))+'<div class="grow"><div class="pf-mono">'+s[0]+'</div><div class="s">'+s[1]+'</div></div></div>'}).join('')+'</div></div>'+
     '<label class="field"><span>Expiration</span><select class="in" data-exp><option>Dans 90 jours</option><option>Dans 1 an</option><option>Sans expiration</option></select></label><div data-out></div></div>',
    foot:'<button class="btn" data-c>Annuler</button><button class="btn pri" data-mk>'+ICON('key','sm')+'Créer la clé</button>'});
   var sh=sheet();sh.querySelector('[data-c]').onclick=function(){sh.close()};
-  sh.querySelector('[data-mk]').onclick=function(){var env=sh.querySelector('[data-env][aria-selected="true"]').getAttribute('data-env'),sc=$$('.chk',sh).map(function(c,i){return c.getAttribute('aria-checked')==='true'?SCOPES.concat([['ecriture:mesures']])[i][0]:null}).filter(Boolean);
+  sh.querySelector('[data-mk]').onclick=function(){var env='live',sc=['import'];
     if(!sc.length){P.toast('Choisissez au moins un droit pour cette clé',{icon:'alert'});return}
     var key='pk_'+env+'_Tq4n8ZrL2vXc7HyB9mKd3WfA',name=sh.querySelector('[data-n]').value||'Nouvelle clé';
     D.apiKeys.unshift({id:'k'+Date.now(),n:name,pre:key.slice(0,12),sc:sc,made:'aujourd’hui',last:'jamais utilisée',exp:sh.querySelector('[data-exp]').value==='Sans expiration'?'Sans expiration':'Expire '+sh.querySelector('[data-exp]').value.toLowerCase(),st:'on',calls:0,fresh:true});
-    sh.querySelector('.sb').innerHTML='<div class="stack pop" style="--g:14px"><div class="note ok">'+ICON('checkc','sm')+'<span><b>Clé créée.</b> Copiez-la maintenant : pour votre sécurité, elle ne sera plus jamais affichée en entier.</span></div>'+pre(key,{title:name})+'<dl class="pf-kv"><dt>Portée</dt><dd class="pf-mono">'+sc.join(', ')+'</dd><dt>Limite</dt><dd>120 requêtes par minute</dd></dl>'+pre('curl '+API_URL+'/ecuries \\\n  -H "Authorization: Bearer '+key+'"',{title:'Premier appel'})+'</div>';X.bindCopy(sh);
+    sh.querySelector('.sb').innerHTML='<div class="stack pop" style="--g:14px"><div class="note ok">'+ICON('checkc','sm')+'<span><b>Clé créée.</b> Copiez-la maintenant : pour votre sécurité, elle ne sera plus jamais affichée en entier.</span></div>'+pre(key,{title:name})+'<dl class="pf-kv"><dt>Portée</dt><dd class="pf-mono">'+sc.join(', ')+'</dd><dt>Limite</dt><dd>600 appels par minute</dd></dl>'+pre('curl -X POST '+API_URL+'/import/jobs \\\n  -H "Authorization: Bearer '+key+'"',{title:'Premier appel'})+'</div>';X.bindCopy(sh);
     sh.querySelector('.sf').innerHTML='<button class="btn pri" data-end>J’ai copié la clé</button>';sh.querySelector('[data-end]').onclick=function(){sh.close();P.rerender()}};
 }
 function hookSheet(w){
@@ -911,19 +901,16 @@ function logSheet(l){var w=D.webhooks.find(function(x){return x.id===l.w})||D.we
 
 /* ---------- Documentation intégrée ---------- */
 function endpoints(){
-  var h=D.horse('h01'),late=D.invoices.filter(function(i){return i.status==='en retard'}).slice(0,2),ms=D.members.filter(function(m){return m.forfait==='f3'}).slice(0,2);
+  var ms=D.members.slice(0,2);
   return [
-   {m:'GET',p:'/adherents',t:'Lister les adhérents',d:'Pagination par curseur. Filtrez par forfait, licence ou date de modification pour synchroniser un autre outil.',q:'?forfait=carte&limite=2',
-    res:{donnees:ms.map(function(m){return {id:m.id,prenom:m.first,nom:m.last,galop:m.galop,licence_ffe:{numero:m.lic,millesime:m.licence==='2027'?2027:null},forfait:'carte_10_seances',solde_centimes:Math.round(m.balance*100),ref_externe:null}}),curseur_suivant:'c_8fK2mQ',donnees_au:'2026-11-17T09:41:00+01:00'}},
-   {m:'GET',p:'/chevaux/{id}',t:'Lire la fiche d’un cheval',d:'Identité, box, propriétaire, ration et prochains soins. Les données de santé demandent le droit lecture:sante.',q:'',path:'/chevaux/h01',
-    res:{id:h.id,nom:h.name,sire:h.sire,race:h.breed,robe:h.coat,ne_en:h.born,box:h.box,statut:'pension_complete',proprietaire:{id:h.owner,nom:D.name(h.owner)},ration:{foin_kg:h.ration.hay,granules_kg:h.ration.grain},prochain_soin:{type:'marechal',date:D.iso(D.day(2)),intervenant:'Benoît Gautier'}}},
-   {m:'POST',p:'/inscriptions',t:'Inscrire un cavalier à une séance',d:'Écriture idempotente : rejouer la même clé ne crée pas de doublon. La carte de séances est débitée si besoin.',body:{adherent:'m044',seance:'l23',debiter_carte:true},idem:true,code:201,
-    res:{id:'ins_5Tg81',adherent:'m044',seance:{id:'l23',titre:'Galop 2',debut:'2026-11-21T15:00:00+01:00',lieu:'Grand manège'},cheval_attribue:null,carte:{seances_restantes:6},cree_le:'2026-11-17T09:41:03+01:00'}},
-   {m:'GET',p:'/factures',t:'Factures en retard',d:'Montants en centimes et en euros, dates au format ISO. Triez par ancienneté pour préparer des relances.',q:'?statut=en_retard&limite=2',
-    res:{donnees:late.map(function(i){return {id:i.id,client:i.member,libelle:i.label,montant_centimes:i.amount*100,montant:F.eur(i.amount),tva:i.vat,echeance:i.due,jours_de_retard:-F.days(i.due)}}),total:D.invoices.filter(function(i){return i.status==='en retard'}).length,curseur_suivant:'c_2Lp0xA'}},
-   {m:'POST',p:'/mesures',t:'Envoyer une mesure de capteur',d:'Vos abreuvoirs, balances et sondes écrivent ici. Les seuils d’alerte se règlent dans Stabl.',body:{capteur:'abreuvoir-b23',type:'eau_litres_heure',valeur:3.1,mesure_le:'2026-11-17T09:40:00+01:00'},code:202,
-    res:{id:'mes_9Qw2',accepte:true,alerte:{niveau:'attention',message:'Consommation en baisse de 40 % au box B23'}}},
-   {m:'SIG',p:'Signature d’un webhook',t:'Vérifier qu’un envoi vient de Stabl',d:'Recalculez la signature avec votre secret et comparez-la à l’en-tête Stabl-Signature. Refusez tout envoi de plus de cinq minutes.',sig:true}];
+   {m:'POST',p:'/import/jobs',t:'Ouvrir un import',d:'Un import regroupe tout ce que vous envoyez. Avec dry_run, Stabl simule sans rien écrire et vous rend le rapport.',body:{source:'kavalog',dry_run:true},code:201,res:{job_id:'imp_4Hq2mX',statut:'ouvert'}},
+   {m:'POST',p:'/import/jobs/{id}/items',t:'Envoyer des fiches',d:'Jusqu’à 500 fiches par appel, autant d’appels que nécessaire. Chaque fiche garde l’identifiant de votre ancien logiciel : renvoyer la même fiche la met à jour, sans doublon.',path:'/import/jobs/imp_4Hq2mX/items',
+    body:{coll:'members',items:ms.map(function(m,i){return {external_id:'K-'+(1234+i),data:{first:m.first,last:m.last,galop:m.galop,lic:m.lic}}})},res:{recus:2,total:2}},
+   {m:'POST',p:'/import/jobs/{id}/commit',t:'Appliquer l’import',d:'Crée ou met à jour les fiches. La réponse donne le compte par type de fiche, les doublons repérés et les champs manquants.',path:'/import/jobs/imp_4Hq2mX/commit',body:{},
+    res:{statut:'termine',crees:{members:146,horses:38},mis_a_jour:{members:2},avertissements:[{coll:'members',external_id:'K-1301',message:'Adresse e-mail en double avec K-1188'}]}},
+   {m:'GET',p:'/import/jobs/{id}',t:'Suivre un import',d:'État et rapport complet d’un import.',path:'/import/jobs/imp_4Hq2mX',res:{job_id:'imp_4Hq2mX',source:'kavalog',statut:'termine',objets:186}},
+   {m:'POST',p:'/import/jobs/{id}/rollback',t:'Annuler un import',d:'Retire tout ce que cet import a créé. Le reste de votre club ne bouge pas.',path:'/import/jobs/imp_4Hq2mX/rollback',body:{},res:{statut:'annule',retires:184}},
+   {m:'POST',p:'/import/csv',t:'Importer un fichier',d:'Un fichier CSV ou Excel exporté d’un autre logiciel : Stabl reconnaît les colonnes (nom, galop, n° de licence, SIRE…).',body:{fichier:'adherents.csv'},res:{coll:'members',lignes:148,colonnes_reconnues:9}}];
 }
 function reqCode(e,lang){
   var url=API_URL+(e.path||e.p)+(e.q||''),key='pk_live_7Fq2…',b=e.body?JSON.stringify(e.body,null,2):null;
@@ -968,48 +955,46 @@ function tabMCP(ctx){
    D.mcpCalls.map(function(c){var p=D.person(c.who),s=ST[c.st];return '<div class="pfc-call"><span class="tm num">'+c.t+'</span><span class="w1 ellip"><b>'+c.cl+'</b> · '+p.first+'</span><span class="t1" style="min-width:0"><div class="pf-mono ellip">'+c.tool+'</div><div class="a">'+esc(c.args)+'</div></span><span class="r1 ellip'+(c.st==='no'?' badc':'')+'">'+c.res+'</span><span class="s1" style="text-align:right">'+U.chip(c.st==='ok'?c.ms+' ms':s[0],s[1])+'</span></div>'}).join('')+'</div></div>';
   return h}
 
+function kfilter(){return KL().filter(function(k){var s=kst(k);return (CX.cat==='Tous'||k.cat===CX.cat)&&(CX.st==='all'||(CX.st==='on'?s==='on':CX.st==='soon'?/^(soon|dem|agr)$/.test(s):s==='off'||s==='assist'))&&(!CX.q||norm(k.n+' '+k.cat+' '+k.d).indexOf(norm(CX.q))>=0)})}
 function tabCat(){
-  var L=D.connectors.filter(function(k){return (CX.cat==='Tous'||k.cat===CX.cat)&&(CX.st==='all'||(CX.st==='on'?k.st==='on':k.st!=='on'))&&(!CX.q||norm(k.n+' '+k.cat+' '+k.d).indexOf(norm(CX.q))>=0)});
-  var K=D.connectors,nOn=K.filter(function(k){return k.st==='on'}).length,nAs=K.filter(function(k){return k.st==='assist'||k.st==='agr'}).length,nOff=K.filter(function(k){return k.st==='off'}).length;
+  var L=kfilter(),K=KL(),cats=CATS.filter(function(c){return K.some(function(k){return k.cat===c})}),
+   nOn=K.filter(function(k){return kst(k)==='on'}).length,nRd=K.filter(function(k){var s=kst(k);return s==='off'||s==='assist'}).length,nSo=K.filter(function(k){return /^(soon|dem|agr)$/.test(kst(k))}).length;
   var h='<div class="stack" style="--g:14px"><div class="pfc-sum">'+
-   '<button class="card tint d-acc pfc-st" data-kst="on"><span class="ico sm">'+ICON('plug')+'</span><b class="big num"><span data-count="'+nOn+'">'+nOn+'</span>'+'</b><span>connecteurs actifs</span><div class="lgs">'+K.filter(function(k){return k.st==='on'&&!k.ic}).slice(0,5).map(function(k){return klogo(k,'sm')}).join('')+'</div></button>'+
-   '<button class="card tint d-argent pfc-st" data-kst="off"><span class="ico sm">'+ICON('plus')+'</span><b class="big num"><span data-count="'+nOff+'">'+nOff+'</span>'+'</b><span>à connecter en un clic</span></button>'+
-   '<div class="card tint d-cavaliers pfc-st"><span class="ico sm">'+ICON('import')+'</span><b class="big num"><span data-count="'+nAs+'">'+nAs+'</span>'+'</b><span>en export assisté ou agrément</span></div>'+
-   '<div class="card tint d-chevaux pfc-st pfc-ask"><span class="ico sm">'+ICON('bulb')+'</span><b class="t">Il vous manque un outil ?</b><span>Notre équipe ajoute un connecteur en moins de trois semaines.</span><button class="btn sm dark" data-ask2>'+ICON('send','sm')+'Demander un connecteur</button></div></div>'+
-   '<div class="pfc-filter"><div class="search grow" style="min-width:220px;max-width:380px"><span>'+ICON('search','sm')+'</span><input class="in" data-kq placeholder="Qonto, Stripe, Pennylane…" value="'+esc(CX.q)+'"></div>'+U.seg([['all','Tous'],['on','Connectés'],['off','À connecter']],CX.st,'data-kst')+'</div>'+
-   '<div class="pfc-cats scroll-x">'+['Tous'].concat(CATS).map(function(c){var n=c==='Tous'?D.connectors.length:D.connectors.filter(function(k){return k.cat===c}).length;return '<button class="tag" data-manual data-kc="'+c+'" aria-pressed="'+(c===CX.cat)+'">'+c+' <span style="opacity:.6">'+n+'</span></button>'}).join('')+'</div><div data-klist>';
+   '<button class="card tint d-acc pfc-st" data-kst="on"><span class="ico sm">'+ICON('plug')+'</span><b class="big num"><span data-count="'+nOn+'">'+nOn+'</span></b><span>en service aux Tilleuls</span><div class="lgs">'+K.filter(function(k){return kst(k)==='on'&&!k.ic}).slice(0,5).map(function(k){return klogo(k,'sm')}).join('')+'</div></button>'+
+   '<button class="card tint d-argent pfc-st" data-kst="off"><span class="ico sm">'+ICON('check')+'</span><b class="big num"><span data-count="'+nRd+'">'+nRd+'</span></b><span>prêts, en un clic ou par fichier</span></button>'+
+   '<button class="card tint d-cavaliers pfc-st" data-kst="soon"><span class="ico sm">'+ICON('clock')+'</span><b class="big num"><span data-count="'+nSo+'">'+nSo+'</span></b><span>bientôt ou sur demande</span></button>'+
+   '<div class="card tint d-chevaux pfc-st pfc-ask"><span class="ico sm">'+ICON('bulb')+'</span><b class="t">Il vous manque un outil ?</b><span>Dites-le-nous : les demandes des clubs décident de ce que nous relions ensuite.</span><button class="btn sm dark" data-ask2>'+ICON('send','sm')+'Demander un connecteur</button></div></div>'+
+   '<div class="note">'+ICON('shield','sm')+'<span>Ce catalogue dit les choses telles qu’elles sont : « Connecté » et « Disponible » marchent aujourd’hui, « Par fichier » passe par un export, « Bientôt » et « Sur demande » ne sont pas encore reliés.</span></div>'+
+   '<div class="pfc-filter"><div class="search grow" style="min-width:0;max-width:380px"><span>'+ICON('search','sm')+'</span><input class="in" data-kq placeholder="Stripe, FEC, Google Agenda…" value="'+esc(CX.q)+'"></div>'+U.seg([['all','Tous'],['on','En service'],['off','Prêts'],['soon','Bientôt']],CX.st,'data-kst')+'</div>'+
+   '<div class="pfc-cats scroll-x">'+['Tous'].concat(cats).map(function(c){var n=c==='Tous'?K.length:K.filter(function(k){return k.cat===c}).length;return '<button class="tag" data-manual data-kc="'+c+'" aria-pressed="'+(c===CX.cat)+'">'+c+' <span style="opacity:.6">'+n+'</span></button>'}).join('')+'</div><div data-klist>';
   h+=catList(L)+'</div></div>';return h}
 function catList(L){
-  if(!L.length)return U.empty('plug','Aucun connecteur ne correspond','Dites-nous ce qu’il vous manque, nous l’ajoutons au catalogue.','<button class="btn sm pri" data-ask>Demander un connecteur</button>');
+  if(!L.length)return U.empty('plug','Aucun connecteur ne correspond','Dites-nous ce qu’il vous manque, nous le notons pour la suite.','<button class="btn sm pri" data-ask>Demander un connecteur</button>');
   var h='';(CX.cat==='Tous'&&!CX.q?CATS:[null]).forEach(function(c){var l=c?L.filter(function(k){return k.cat===c}):L;if(!l.length)return;
-    if(c)h+='<div class="pfc-cg"><span class="ico sm">'+ICON(CICO[c]||'plug')+'</span>'+c+'<span>'+l.filter(function(k){return k.st==='on'}).length+' connecté'+(l.filter(function(k){return k.st==='on'}).length>1?'s':'')+' sur '+l.length+'</span></div>';
-    h+='<div class="pfc-grid" style="margin-top:12px">'+l.map(function(k){var dl=DIRL[k.dir];return '<button class="card hover pfc-k st-'+k.st+'" data-k="'+k.id+'"><div class="tp">'+klogo(k,'lg')+'<span class="chip pfc-sc '+STL[k.st][1]+'">'+STL[k.st][0]+'</span></div><div class="nm">'+k.n+'</div><div class="ds">'+k.d+'</div><div class="ft"><span class="ct">'+ICON(dl[1],'sm')+(c?dl[0]:k.cat)+'</span><span class="go">'+(k.st==='off'?'Connecter':'Ouvrir')+ICON('arrow','sm')+'</span></div></button>'}).join('')+'</div>'});
+    var n=l.filter(function(k){return kst(k)==='on'}).length;
+    if(c)h+='<div class="pfc-cg"><span class="ico sm">'+ICON(CICO[c]||'plug')+'</span>'+c+'<span>'+n+' en service sur '+l.length+'</span></div>';
+    h+='<div class="pfc-grid" style="margin-top:12px">'+l.map(function(k){var dl=DIRL[k.dir],s=kst(k);return '<button class="card hover pfc-k st-'+s+'" data-k="'+k.id+'"><div class="tp">'+klogo(k,'lg')+(s==='soon'?P.soon('Pas encore disponible'):'<span class="chip pfc-sc '+STL[s][1]+'">'+STL[s][0]+'</span>')+'</div><div class="nm">'+k.n+'</div><div class="ds">'+k.d+'</div><div class="ft"><span class="ct">'+ICON(dl[1],'sm')+(c?dl[0]:k.cat)+'</span><span class="go">'+(s==='off'?'Activer':s==='soon'||s==='dem'?'En savoir plus':'Ouvrir')+ICON('arrow','sm')+'</span></div></button>'}).join('')+'</div>'});
   return h}
 
 function tabAPI(ctx){
-  var EP=endpoints(),e=EP[CX.ep],hrs=[4,2,1,1,3,22,61,118,164,142,0,0,0,0,0,0,0,0,0,0,0,0,0,0],used=1842;
-  var h='<div class="stack'+(X.q?'':' rise')+'" style="--g:14px"><div class="g3"><div class="card span2"><div class="ch" style="padding-bottom:6px"><div><h3>Clés API</h3><div class="xs mut" style="margin-top:2px">Une clé par usage, avec le moins de droits possible</div></div><button class="btn sm pri" data-do="key">'+ICON('plus','sm')+'Créer une clé</button></div>'+
-    D.apiKeys.map(function(k,i){return '<div class="pf-row'+(k.fresh?' pop':'')+'" style="'+(k.st==='off'?'opacity:.55':'')+'"><span class="av sq" style="--c:var(--surface-2);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)">'+ICON('key')+'</span><div class="grow"><div class="t ellip">'+esc(k.n)+'</div><div class="hrow wrap" style="--g:6px;margin-top:3px"><span class="pf-mono" style="color:var(--mut)">'+k.pre+'…</span>'+k.sc.map(function(s){return '<span class="pfc-le'+(/ecriture/.test(s)?' w':'')+'" style="text-transform:none;letter-spacing:0;font-family:var(--f-mono);font-weight:500">'+s+'</span>'}).join('')+'</div></div><div class="hide-s" style="text-align:right;flex:none"><div class="s">'+k.last+'</div><div class="xs mut">'+k.exp+'</div></div>'+(k.st==='on'?'<button class="btn sm danger" data-rev="'+i+'">Révoquer</button>':'<span class="chip bad">Révoquée</span>')+'</div>'}).join('')+'</div>'+
-   '<div class="card"><div class="ch"><h3>Limites de débit</h3><span class="chip ok dot">Dans les limites</span></div><div class="cb stack" style="--g:12px"><div><div class="hrow sp" style="margin-bottom:6px"><span class="s mut">Aujourd’hui</span><b class="num s">'+F.num(used)+' / 10 000 requêtes</b></div>'+U.bar(used/100)+'</div><div><div class="hrow sp" style="margin-bottom:6px"><span class="s mut">Pic sur une minute</span><b class="num s">38 / 120 par clé</b></div>'+U.bar(38/1.2,'var(--c3)')+'</div>'+
-    C.bars(hrs.slice(0,10),['0 h','','2 h','','4 h','','6 h','','8 h',''],{h:230,fmt:function(v){return Math.round(v)}})+'<div class="xs mut">Au-delà, l’API répond 429 avec l’en-tête Retry-After. Les en-têtes RateLimit indiquent ce qu’il vous reste.</div></div></div></div>';
-
-  h+='<div class="card"><div class="ch" style="padding-bottom:6px"><div><h3>Webhooks</h3><div class="xs mut" style="margin-top:2px">Stabl prévient vos outils dès qu’un événement se produit. '+EVENTS.length+' événements disponibles.</div></div><button class="btn sm" data-do="hook">'+ICON('plus','sm')+'Ajouter un webhook</button></div>'+
-    D.webhooks.map(function(w,i){return '<div class="pf-row" data-hook="'+i+'" style="cursor:pointer"><span class="av sq" style="--c:var(--acc-pale);color:var(--acc)">'+ICON('webhook')+'</span><div class="grow"><div class="t">'+esc(w.n)+'</div><div class="pf-mono ellip" style="color:var(--mut);font-size:13px">'+esc(w.url)+'</div><div class="hrow wrap" style="--g:5px;margin-top:5px">'+w.ev.map(function(e){return '<span class="chip pf-mono" style="font-size:13px;height:20px">'+e+'</span>'}).join('')+'</div></div><div class="hide-s" style="text-align:right;flex:none"><div class="s b '+(w.ok<95?'warnc':'okc')+' num">'+String(w.ok).replace('.',',')+' % de réussite</div><div class="xs mut">Dernier envoi '+w.last+'</div></div><button class="tog" role="switch" aria-checked="'+w.on+'" data-manual data-won="'+i+'" title="Activer ou suspendre"></button></div>'}).join('')+
-    '<div class="hrow sp" style="padding:12px 16px 8px;border-top:1px solid var(--line);background:var(--surface-2)"><b class="s">Journal des envois</b><span class="xs mut">Conservé 30 jours, rejouable</span></div>'+
-    D.webhookLog.map(function(l,i){var w=D.webhooks.find(function(x){return x.id===l.w})||{n:'Webhook supprimé'};return '<div class="pfc-wl'+(l.fresh?' pop':'')+'" data-wl="'+i+'"><span class="tm num">'+l.t+'</span><span class="pf-mono ellip">'+l.ev+'</span><span class="u ellip mut">'+esc(w.n)+(l.next?' · <span class="warnc">'+l.next+'</span>':'')+'</span><span class="hrow" style="--g:8px"><span class="xs mut num hide-s">'+l.ms+' ms'+(l.tr>1?' · '+l.tr+' essais':'')+'</span><span class="pfc-code'+(l.code>=400?' e':'')+'">'+l.code+'</span></span></div>'}).join('')+'</div>';
-  D.apiKeys.forEach(function(k){k.fresh=false});D.webhookLog.forEach(function(l){l.fresh=false});
-
-  h+='<div class="card" style="overflow:hidden"><div class="ch" style="padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap"><div><h3>Documentation</h3><div class="xs mut" style="margin-top:2px"><span class="pf-mono">'+API_URL+'</span> · JSON · OpenAPI 3.1 · 32 ressources</div></div><div class="hrow wrap" style="--g:8px">'+U.seg([['curl','cURL'],['js','JavaScript'],['py','Python']],CX.lang,'data-lang')+'<button class="btn sm" data-oas>'+ICON('download','sm')+'OpenAPI</button></div></div>'+
-   '<div class="pfc-doc"><nav>'+EP.map(function(x,i){return '<button class="pfc-ep" data-ep="'+i+'" aria-current="'+(i===CX.ep)+'"><span class="p"><span class="pfc-m '+x.m+'">'+(x.sig?'HMAC':x.m)+'</span><span>'+(x.sig?'webhooks':x.p)+'</span></span><small>'+x.t+'</small></button>'}).join('')+'</nav>'+
-   '<div class="pfc-dbody"><div><div class="hrow wrap" style="--g:8px"><h3 style="font-size:17px">'+e.t+'</h3>'+(e.idem?'<span class="chip acc">Idempotent</span>':'')+'</div><p class="s mut" style="margin-top:4px;font-size:13.5px;max-width:70ch">'+e.d+'</p></div>'+
-    pre(reqCode(e,CX.lang),{title:e.sig?'Vérification':'Requête'})+(e.sig?'':'<div class="hrow wrap" style="--g:10px"><button class="btn sm dark" data-try>'+ICON('play','sm')+'Essayer dans le bac à sable</button><span class="s mut" data-status>Réponse attendue</span></div><div class="pfc-res" data-res>'+pre(JSON.stringify(e.res,null,2),{title:(e.code||200)+' '+({200:'OK',201:'Created',202:'Accepted'}[e.code||200])})+'</div>')+'</div></div></div></div>';
+  var EP=endpoints(),e=EP[CX.ep]||EP[0];if(!EP[CX.ep])CX.ep=0;
+  var ok=function(t,soon){return '<div class="hrow" style="--g:10px;align-items:flex-start">'+ICON(soon?'clock':'checkc','sm')+'<span class="s">'+t+(soon?' '+P.soon('Pas encore disponible'):'')+'</span></div>'};
+  var h='<div class="stack'+(X.q?'':' rise')+'" style="--g:14px"><div class="g3"><div class="card span2"><div class="ch" style="padding-bottom:6px"><div><h3>Clés d’API</h3><div class="xs mut" style="margin-top:2px">Pour envoyer vos données à Stabl par programme. Une clé par usage.</div></div><button class="btn sm pri" data-do="key">'+ICON('plus','sm')+'Créer une clé</button></div>'+
+    D.apiKeys.map(function(k,i){return '<div class="pf-row'+(k.fresh?' pop':'')+'" style="'+(k.st==='off'?'opacity:.55':'')+'"><span class="av sq" style="--c:var(--surface-2);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line)">'+ICON('key')+'</span><div class="grow" style="min-width:0"><div class="t ellip">'+esc(k.n)+'</div><div class="hrow wrap" style="--g:6px;margin-top:3px"><span class="pf-mono" style="color:var(--mut)">'+k.pre+'…</span>'+k.sc.map(function(x){return '<span class="pfc-le" style="text-transform:none;letter-spacing:0;font-family:var(--f-mono);font-weight:500">'+x+'</span>'}).join('')+'</div></div><div class="hide-s" style="text-align:right;flex:none"><div class="s">'+k.last+'</div><div class="xs mut">'+k.exp+'</div></div>'+(k.st==='on'?'<button class="btn sm danger" data-rev="'+i+'">Révoquer</button>':'<span class="chip bad">Révoquée</span>')+'</div>'}).join('')+'</div>'+
+   '<div class="card"><div class="ch"><h3>Ce que l’API fait aujourd’hui</h3></div><div class="cb stack" style="--g:10px">'+ok('Import des adhérents, chevaux, forfaits, factures, soins et stocks')+ok('Simulation avant d’écrire, annulation d’un import')+ok('Lecture des données par programme',1)+'<div class="xs mut">600 appels par minute au plus. Au-delà, l’API répond 429.</div></div></div></div>';
+  h+='<div class="card"><div class="ch" style="padding-bottom:6px;flex-wrap:wrap"><div><div class="hrow" style="--g:8px"><h3>Webhooks</h3>'+P.soon('Pas encore disponible')+'</div><div class="xs mut" style="margin-top:2px">Prévenir vos outils dès qu’une facture est payée ou qu’un cavalier s’inscrit.</div></div><button class="btn sm" data-do="hook">'+ICON('bell','sm')+'Ça m’intéresse</button></div><div class="cb">'+P.soonBox('Pas encore disponible','Les webhooks ne sont pas encore en service. Dites-nous quel outil vous voulez prévenir : les demandes des clubs décident de l’ordre.')+'</div></div>';
+  D.apiKeys.forEach(function(k){k.fresh=false});
+  h+='<div class="card" style="overflow:hidden"><div class="ch" style="padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap"><div><h3>Documentation de l’API d’import</h3><div class="xs mut" style="margin-top:2px;overflow-wrap:anywhere"><span class="pf-mono">'+API_URL+'</span> · JSON · clé avec le droit import</div></div><div class="hrow wrap" style="--g:8px">'+U.seg([['curl','cURL'],['js','JavaScript'],['py','Python']],CX.lang,'data-lang')+'<button class="btn sm" data-oas>'+ICON('download','sm')+'OpenAPI</button></div></div>'+
+   '<div class="pfc-doc"><nav>'+EP.map(function(x,i){return '<button class="pfc-ep" data-ep="'+i+'" aria-current="'+(i===CX.ep)+'"><span class="p"><span class="pfc-m '+x.m+'">'+x.m+'</span><span>'+x.p+'</span></span><small>'+x.t+'</small></button>'}).join('')+'</nav>'+
+   '<div class="pfc-dbody"><div><h3 style="font-size:17px">'+e.t+'</h3><p class="s mut" style="margin-top:4px;font-size:13.5px;max-width:70ch">'+e.d+'</p></div>'+
+    pre(reqCode(e,CX.lang),{title:'Requête'})+'<div class="pfc-res">'+pre(JSON.stringify(e.res,null,2),{title:(e.code||200)+' '+({200:'OK',201:'Created'}[e.code||200])})+'</div></div></div></div></div>';
   return h}
 
 function renderConn(el,ctx){
   if(ctx.params.tab){CX.tab=ctx.params.tab;delete ctx.params.tab}
-  var nOn=D.connectors.filter(function(k){return k.st==='on'}).length;
-  el.innerHTML=U.ph('Connecteurs','Reliez l’écurie à votre IA, à votre banque et à vos outils. '+nOn+' connecteurs actifs sur '+D.connectors.length+'.','<button class="btn hide-s" data-go="assistant" data-p-tab="journal">'+ICON('shield','sm')+'Journal des actions</button>')+
-   '<div style="margin:-6px 0 18px">'+U.tabs([['mcp',ICON('mcp','sm')+' Serveur MCP'],['cat',ICON('plug','sm')+' Catalogue <span class="chip" style="margin-left:4px">'+D.connectors.length+'</span>'],['api',ICON('api','sm')+' API et webhooks']],CX.tab,'data-cx')+'</div><div data-body>'+(CX.tab==='mcp'?tabMCP(ctx):CX.tab==='cat'?tabCat():tabAPI(ctx))+'</div>';
+  var nOn=KL().filter(function(k){return kst(k)==='on'}).length;
+  el.innerHTML=U.ph('Connecteurs','Reliez l’écurie à votre IA, à votre comptable et à vos outils. '+nOn+' en service, et ce qui arrive bientôt.','<button class="btn hide-s" data-go="assistant" data-p-tab="journal">'+ICON('shield','sm')+'Journal des actions</button>')+
+   '<div style="margin:-6px 0 18px">'+U.tabs([['mcp',ICON('mcp','sm')+' Serveur MCP'],['cat',ICON('plug','sm')+' Catalogue <span class="chip" style="margin-left:4px">'+KL().length+'</span>'],['api',ICON('api','sm')+' API']],CX.tab,'data-cx')+'</div><div data-body>'+(CX.tab==='mcp'?tabMCP(ctx):CX.tab==='cat'?tabCat():tabAPI(ctx))+'</div>';
   on(el,'[data-cx]',function(b){if(CX.tab===b.getAttribute('data-cx'))return;CX.tab=b.getAttribute('data-cx');CX.sw=1;P.rerender()});
   if(CX.sw){CX.sw=0;var bd=el.querySelector('[data-body]');if(bd)bd.classList.add('pf-sw')}
   var q=function(s){return el.querySelector(s)};
@@ -1028,24 +1013,23 @@ function renderConn(el,ctx){
   }else if(CX.tab==='cat'){
     var list=q('[data-klist]');
     function bindK(){on(list,'[data-k]',function(b){connSheet(D.connectors.find(function(k){return k.id===b.getAttribute('data-k')}))});var a=list.querySelector('[data-ask]');if(a)a.onclick=function(){P.toast('Demande envoyée à l’équipe Stabl : « '+CX.q+' »',{icon:'send'})}}
-    function refresh(){var L=D.connectors.filter(function(k){return (CX.cat==='Tous'||k.cat===CX.cat)&&(CX.st==='all'||(CX.st==='on'?k.st==='on':k.st!=='on'))&&(!CX.q||norm(k.n+' '+k.cat+' '+k.d).indexOf(norm(CX.q))>=0)});list.innerHTML=catList(L);bindK()}
+    function refresh(){list.innerHTML=catList(kfilter());bindK()}
     bindK();q('[data-kq]').oninput=function(){CX.q=this.value;refresh()};
     on(el,'[data-kc]',function(b){CX.cat=b.getAttribute('data-kc');$$('[data-kc]',el).forEach(function(x){x.setAttribute('aria-pressed',x===b)});refresh()});
     on(el,'[data-kst]',function(b){CX.st=b.getAttribute('data-kst');$$('.seg [data-kst]',el).forEach(function(x){x.setAttribute('aria-selected',x.getAttribute('data-kst')===CX.st)});refresh();if(b.classList.contains('pfc-st')){var t=q('.pfc-filter');if(t)t.scrollIntoView({behavior:P.RM?'auto':'smooth',block:'start'})}});
-    var a2=q('[data-ask2]');if(a2)a2.onclick=function(){P.sheet({title:'Demander un connecteur',icon:'plug',body:'<div class="stack" style="--g:14px"><p class="s mut">Dites-nous quel outil vous utilisez. Nous vous écrivons dès qu’il est disponible, souvent en moins de trois semaines.</p><label class="field"><span>Nom de l’outil</span><input class="in" placeholder="Par exemple : Equisoft, Horsepay…"></label><label class="field"><span>Ce que vous voulez relier</span><textarea class="in" rows="3" placeholder="Les factures, les licences, les mesures…"></textarea></label></div>',foot:'<button class="btn pri" data-sd>'+ICON('send','sm')+'Envoyer la demande</button>'});var sh=sheet();sh.querySelector('[data-sd]').onclick=function(){sh.close();P.toast('Demande envoyée à l’équipe Stabl',{icon:'send'})}};
+    var a2=q('[data-ask2]');if(a2)a2.onclick=function(){P.sheet({title:'Demander un connecteur',icon:'plug',body:'<div class="stack" style="--g:14px"><p class="s mut">Dites-nous quel outil vous utilisez. Nous vous écrivons si nous le relions. Les demandes des clubs décident de l’ordre.</p><label class="field"><span>Nom de l’outil</span><input class="in" placeholder="Par exemple : Equisoft, Horsepay…"></label><label class="field"><span>Ce que vous voulez relier</span><textarea class="in" rows="3" placeholder="Les factures, les licences, les paiements…"></textarea></label></div>',foot:'<button class="btn pri" data-sd>'+ICON('send','sm')+'Envoyer la demande</button>'});var sh=sheet();sh.querySelector('[data-sd]').onclick=function(){sh.close();P.toast('Demande envoyée à l’équipe Stabl',{icon:'send'})}};
   }else{
     X.bindCopy(el);
     on(el,'[data-rev]',function(b){var k=D.apiKeys[+b.getAttribute('data-rev')],o=k.exp;k.st='off';k.exp='Révoquée aujourd’hui';P.rerender();P.toast('Clé « '+k.n+' » révoquée, elle ne fonctionne plus',{undo:function(){k.st='on';k.exp=o;P.rerender()}})});
     on(el,'[data-won]',function(b,e){e.stopPropagation();var w=D.webhooks[+b.getAttribute('data-won')];w.on=!w.on;b.setAttribute('aria-checked',w.on);P.toast(w.on?'Webhook actif':'Webhook suspendu, les événements sont mis en attente')});
     on(el,'[data-hook]',function(b){hookSheet(D.webhooks[+b.getAttribute('data-hook')])});
     on(el,'[data-wl]',function(b){logSheet(D.webhookLog[+b.getAttribute('data-wl')])});
-    q('[data-do="key"]').onclick=keySheet;q('[data-do="hook"]').onclick=function(){hookSheet()};
+    q('[data-do="key"]').onclick=keySheet;q('[data-do="hook"]').onclick=function(){P.toast('Noté : nous vous écrirons quand les webhooks seront prêts',{icon:'send'})};
     function keepY(){var v=el.closest('.view'),y=v.scrollTop;X.quiet();v.style.scrollBehavior='auto';v.scrollTop=y;v.style.scrollBehavior=''}
     on(el,'[data-ep]',function(b){CX.ep=+b.getAttribute('data-ep');keepY()});
     on(el,'[data-lang]',function(b){CX.lang=b.getAttribute('data-lang');keepY()});
-    q('[data-oas]').onclick=function(){P.XF('file','stabl-openapi.json',JSON.stringify({openapi:'3.1.0',info:{title:'API Stabl',version:'1.0.0'},servers:[{url:API_URL}],components:{securitySchemes:{cle:{type:'http',scheme:'bearer'}}},security:[{cle:[]}],paths:{'/members':{get:{summary:'Lister les adhérents'}},'/horses':{get:{summary:'Lister les chevaux'}},'/lessons':{get:{summary:'Lister les reprises'}},'/invoices':{get:{summary:'Lister les factures'}},'/import/csv':{post:{summary:'Importer un fichier CSV'}}}},null,2),'Description OpenAPI 3.1 téléchargée')};
-    var tr=q('[data-try]');if(tr)tr.onclick=function(){var r=q('[data-res]'),s=q('[data-status]');r.style.opacity=.25;s.textContent='Appel en cours';tr.disabled=true;setTimeout(function(){if(!r.isConnected)return;r.style.opacity=1;tr.disabled=false;s.innerHTML='<b class="okc">'+(endpoints()[CX.ep].code||200)+'</b> en '+(96+CX.ep*23)+' ms · <span class="pf-mono">RateLimit-Remaining: '+(81-CX.ep)+'</span>'},P.RM?0:650)};
-  }
+    q('[data-oas]').onclick=function(){P.XF('file','stabl-import-openapi.json',JSON.stringify({openapi:'3.1.0',info:{title:'API d’import Stabl',version:'1.0.0'},servers:[{url:API_URL}],components:{securitySchemes:{cle:{type:'http',scheme:'bearer'}}},security:[{cle:[]}],paths:{'/import/jobs':{post:{summary:'Ouvrir un import'}},'/import/jobs/{id}':{get:{summary:'Suivre un import'}},'/import/jobs/{id}/items':{post:{summary:'Envoyer des fiches'}},'/import/jobs/{id}/commit':{post:{summary:'Appliquer l’import'}},'/import/jobs/{id}/rollback':{post:{summary:'Annuler un import'}},'/import/csv':{post:{summary:'Importer un fichier CSV ou Excel'}}}},null,2),'Description OpenAPI téléchargée')};
+      }
   if(ctx.params.do){var d=ctx.params.do;delete ctx.params.do;setTimeout(function(){var b=el.querySelector('[data-do="'+d+'"]');if(b)b.click()},80)}
 }
 P.mod({id:'connecteurs',role:'gerant',group:'Plateforme',title:'Connecteurs',icon:'plug',n:20,phoneTitle:'Connecteurs',short:'Connecteurs',render:renderConn});
@@ -1373,6 +1357,37 @@ P.css(`
 .pfr-h{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .pfr-h h2{font-size:22px;letter-spacing:-.03em}
 .pfr-h p{color:var(--mut);font-size:13.5px;margin-top:4px;max-width:66ch}
+.pff{padding:22px;display:flex;flex-direction:column;gap:18px;margin-bottom:22px;overflow:hidden}
+.pff-top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.pff-ttl{display:flex;gap:14px;align-items:flex-start;min-width:0;flex:1 1 320px}
+.pff-ttl h3{font:800 20px var(--f-display);letter-spacing:-.02em;margin:2px 0 4px}
+.pff-ttl p{font-size:14.5px;line-height:1.5;color:var(--ink-2);margin:0;max-width:62ch}
+.pff-type{display:flex;align-items:center;gap:12px;min-width:0;flex:0 1 330px;padding:10px 14px 10px 10px;border-radius:var(--r-md);background:var(--acc-pale);box-shadow:inset 0 0 0 1px var(--acc-line,var(--line));text-align:left;transition:box-shadow var(--t-2) var(--e-out),transform var(--t-2) var(--e-out)}
+.pff-type:hover{box-shadow:inset 0 0 0 2px var(--acc)}.pff-type:active{transform:scale(.985)}
+.pff-type small{display:block;font-size:13px;color:var(--mut)}.pff-type b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pff-type .grow{min-width:0}
+.pff-chg{display:inline-flex;align-items:center;gap:4px;font-size:13.5px;font-weight:650;color:var(--acc-deep,var(--acc));flex:none}
+.pff-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;align-items:start}
+.pff-f{display:flex;align-items:center;gap:12px;padding:14px;border-radius:var(--r-md);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);min-width:0;transition:background var(--t-3) var(--e-out),box-shadow var(--t-3) var(--e-out)}
+.pff-f.on{background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--acc-line,var(--acc))}
+.pff-ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--surface);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line);transition:background var(--t-3) var(--e-out),color var(--t-3) var(--e-out),transform .45s var(--e-spring)}
+.pff-f.on .pff-ic{background:var(--acc-pale);color:var(--acc);box-shadow:none;transform:scale(1.06)}
+.pff-tx{flex:1;min-width:0}.pff-n{font-weight:650;font-size:15px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pff-d{font-size:13px;color:var(--mut);line-height:1.4;margin-top:2px}
+.pff-foot{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding-top:14px;border-top:1px solid var(--line)}
+.pff-cnt{font-size:14px;color:var(--ink-2);flex:none}.pff-cnt b{font:800 20px var(--f-display);color:var(--ink);margin-right:4px;display:inline-block}
+.pff-bump{animation:pffBump .6s var(--e-spring)}
+@keyframes pffBump{0%{transform:scale(1)}40%{transform:scale(1.35);color:var(--acc)}100%{transform:scale(1)}}
+.pff-fx{display:flex;gap:6px;flex-wrap:wrap;min-width:0}
+.pff-chip{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 10px 0 7px;border-radius:999px;font-size:13px;font-weight:600;animation:pffIn .5s var(--e-spring) both;animation-delay:calc(var(--i)*70ms)}
+.pff-chip svg.i{width:15px;height:15px}
+.pff-chip.add{background:var(--ok-pale);color:var(--ok)}.pff-chip.rem{background:var(--surface-2);color:var(--mut);text-decoration:line-through;box-shadow:inset 0 0 0 1px var(--line)}
+@keyframes pffIn{from{opacity:0;transform:translateY(6px) scale(.9)}to{opacity:1;transform:none}}
+.nv.pff-new{animation:pffNav 2.2s var(--e-out)}
+@keyframes pffNav{0%{background:var(--acc-pale);box-shadow:inset 0 0 0 2px var(--acc)}70%{background:var(--acc-pale);box-shadow:inset 0 0 0 2px transparent}100%{background:transparent}}
+.pfr-gh2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 12px}.pfr-gh2 h3{font:800 17px var(--f-display)}
+@container main (max-width:760px){.pff{padding:16px}.pff-type{flex:1 1 100%}.pff-g{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){.pff-chip,.nv.pff-new,.pff-bump{animation:none}}
 .pfr-r{display:flex;align-items:center;gap:14px;padding:13px 16px;min-width:0;min-height:60px}
 .pfr-r+.pfr-r{border-top:1px solid var(--line)}
 .pfr-r .t{font-weight:600;font-size:13.5px}.pfr-r .d{font-size:13px;color:var(--mut);margin-top:1px}
@@ -1457,18 +1472,40 @@ var TARIFS=D.pfTarifs=D.pfTarifs||D.forfaits.filter(function(f){return f.price})
  {n:'Pension complète en box',k:'Pension',p:520,u:'par mois',tva:20,web:false},{n:'Pension au pré',k:'Pension',p:310,u:'par mois',tva:20,web:false},{n:'Cours particulier',k:'Séance',p:38,u:'l’heure',tva:5.5,web:true},{n:'Stage à la journée',k:'Stage',p:65,u:'par jour',tva:5.5,web:true},{n:'Coaching en concours',k:'Concours',p:25,u:'par épreuve',tva:20,web:false},{n:'Transport en concours',k:'Concours',p:35,u:'par cheval',tva:20,web:false},{n:'Licence FFE pratiquant',k:'Licence',p:40,u:'par an',tva:0,web:true}]);
 var NOTIFS=[['Rappel de reprise','La veille à 18 h',[1,0,0,0]],['Reprise annulée ou déplacée','Tout de suite',[1,1,1,1]],['Place libérée en liste d’attente','Tout de suite, tenue 2 h',[1,0,1,0]],['Facture disponible','À l’émission',[1,1,0,0]],['Paiement échoué ou prélèvement rejeté','Tout de suite',[1,1,1,0]],['Relance d’impayé','À 7, 15 et 30 jours',[0,1,1,0]],['Contrat à signer','À l’envoi, puis rappel à 3 jours',[1,1,0,0]],['Soin prévu pour mon cheval','La veille, pour les propriétaires',[1,1,0,1]],['Alerte santé ou capteur','Tout de suite, pour l’équipe',[1,0,1,0]],['Stock sous le seuil','Le matin, pour la gérante',[1,1,0,0]],['Résultats de concours','Le soir même',[1,0,0,1]]];
 var RG={sec:'modules',role:'gerant',pr:1,tint:P.prefs.get('club:tint','var(--c1)')};
-var SECS=[['Pour moi',[['prefs','Mes préférences','sliders'],['etab','Établissement et rôle','swap']]],['Personnaliser',[['modules','Modules et vues','grid'],['roles','Rôles et permissions','shield'],['club','Identité du club','palette']]],['Fonctionnement',[['tarifs','Tarifs et forfaits','tag'],['inst','Pistes et installations','arena'],['resa','Réservation et annulation','calendar_add'],['notifs','Notifications','bell']]],['Compte',[['secu','Sécurité et RGPD','lock'],['abo','Abonnement Stabl','card'],['aide','Aide et tutoriels','info']]]];
+var SECS=[['Pour moi',[['prefs','Mes préférences','sliders'],['etab','Établissement et rôle','swap']]],['Personnaliser',[['modules','Fonctions et modules','grid'],['roles','Rôles et permissions','shield'],['club','Identité du club','palette']]],['Fonctionnement',[['tarifs','Tarifs et forfaits','tag'],['inst','Pistes et installations','arena'],['resa','Réservation et annulation','calendar_add'],['notifs','Notifications','bell']]],['Compte',[['secu','Sécurité et RGPD','lock'],['abo','Abonnement Stabl','card'],['aide','Aide et tutoriels','info']]]];
 function head(t,p,act,perso){return '<div class="pfr-h"><div><div class="hrow" style="--g:8px;margin-bottom:6px"><span class="chip '+(perso?'':'acc')+'">'+ICON(perso?'user':'stable','sm')+(perso?'Préférence personnelle':'Réglage de l’établissement')+'</span></div><h2>'+t+'</h2><p>'+p+'</p></div>'+(act?'<div class="hrow wrap" style="--g:8px">'+act+'</div>':'')+'</div>'}
 function row(t,d,ctl,cls){return '<div class="pfr-r'+(cls?' '+cls:'')+'"><div class="grow"><div class="t">'+t+'</div>'+(d?'<div class="d">'+d+'</div>':'')+'</div><div class="ctl">'+ctl+'</div></div>'}
 function sel(opts,cur,attr){return '<select class="in" '+(attr||'')+'>'+opts.map(function(o){return '<option'+(o===cur?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'}
 function stp(v,attr){return '<div class="pfr-stp" '+(attr||'')+'><button class="btn sm icon ghost" data-s="-1" title="Moins">'+ICON('minus','sm')+'</button><b>'+v+'</b><button class="btn sm icon ghost" data-s="1" title="Plus">'+ICON('plus','sm')+'</button></div>'}
 
+
+/* ---------- Fonctions de mon club : type de club et une bascule par fonction (P.FEATS) ---------- */
+var FICO={reprises:'planning',pensions:'owner',poneys:'helmet',compet:'trophy',elevage:'heart',cameras:'camera',capteurs:'sensor'};
+/* écrans liés à chaque fonction : masqués quand la fonction est coupée, rendus quand elle revient */
+var FMAP={reprises:{gerant:['planning','cours'],employe:['emp-cours','emp-planning'],adherent:['adh-reserver','adh-progression']},
+ pensions:{gerant:['pensions'],adherent:['adh-demipension']},
+ compet:{gerant:['competitions'],adherent:['adh-concours'],coach:['coach-concours']},
+ cameras:{gerant:['cameras']}};
+function featCard(){
+  var pf=P.profile(),fx=RG.fx,n=P.modsFor('gerant').length,live=P.real&&P.real();
+  return '<div class="card pff'+(fx?' pff-fx':'')+'"><div class="pff-top"><div class="pff-ttl"><span class="ico lg d-acc">'+ICON('sliders','lg')+'</span><div><h3>Fonctions de mon club</h3><p>Chaque club choisit ce qu’il utilise. Ce qui est désactivé disparaît des menus, des résumés et des alertes, sans perte de données.</p></div></div>'+
+   '<button class="pff-type" data-pftype title="Changer de type de club"><span class="ico">'+ICON(pf?pf.icon:'stable')+'</span><span class="grow"><small>Type de club</small><b>'+esc(pf?pf.label:'Toutes les fonctions')+'</b></span><span class="pff-chg">'+(live?'Modèle':'Changer')+ICON('down','sm')+'</span></button></div>'+
+   '<div class="pff-g">'+P.FEATS.map(function(f){var on=P.feat(f[0]),soon=!!P.SOON[f[0]];
+     return '<div class="pff-f'+(on?' on':'')+'" data-ff="'+f[0]+'"><span class="pff-ic">'+ICON(FICO[f[0]]||'grid')+'</span><div class="pff-tx"><div class="pff-n">'+esc(f[1])+(soon?' '+P.soon(P.SOON[f[0]]):'')+'</div><div class="pff-d">'+esc(f[2])+'</div></div><button class="tog" role="switch" aria-checked="'+on+'" data-manual data-feat="'+f[0]+'" title="'+(on?'Désactiver':'Activer')+' : '+esc(f[1])+'"></button></div>'}).join('')+'</div>'+
+   '<div class="pff-foot"><span class="pff-cnt"><b class="num" data-pffn>'+n+'</b> écrans dans le menu du gérant</span><span class="pff-fx" aria-live="polite">'+(fx?fx.add.map(function(m,i){return '<span class="pff-chip add" style="--i:'+i+'">'+ICON('plus','sm')+esc(m)+'</span>'}).join('')+fx.rem.map(function(m,i){return '<span class="pff-chip rem" style="--i:'+(i+fx.add.length)+'">'+ICON('minus','sm')+esc(m)+'</span>'}).join(''):'<span class="xs mut">Touchez une fonction pour voir les écrans qui s’ajoutent ou disparaissent.</span>')+'</span></div></div>'}
+function featSet(k,v){
+  var before=P.modsFor('gerant').map(function(m){return m.id}),T=function(id){var m=P.mods[id];return m?m.title:id};
+  P.setFeat(k,v);if(k==='elevage')P.prefs.set('elevage',!!v);
+  var mp=FMAP[k]||{};Object.keys(mp).forEach(function(r){var off=P.prefs.off(r).slice();mp[r].forEach(function(id){if(!P.mods[id])return;var i=off.indexOf(id);if(v&&i>=0)off.splice(i,1);if(!v&&i<0)off.push(id)});P.store.set('off:'+r,off)});
+  var after=P.modsFor('gerant').map(function(m){return m.id});
+  RG.fx={add:after.filter(function(i){return before.indexOf(i)<0}).map(T),rem:before.filter(function(i){return after.indexOf(i)<0}).map(T),ids:after.filter(function(i){return before.indexOf(i)<0})};
+  return RG.fx}
 function secModules(){
   var role=RG.role,off=P.prefs.off(role),L=cat(role),act=L.filter(function(m){return isOn(m,off)&&!m.sub}),g=null,h='',pv='',pg=null;
   L.forEach(function(m){if(m.group!==g){g=m.group;h+='<div class="pfr-gh"><span>'+g+'</span></div>'}var o=isOn(m,off);
     h+='<div class="pfr-r" style="min-height:56px"><span class="av sq" style="--c:'+(o?'var(--acc-pale)':'var(--bg-2)')+';color:var(--'+(o?'acc':'mut-2')+')">'+ICON(m.icon)+'</span><div class="grow"'+(o?'':' style="opacity:.6"')+'><div class="t">'+m.title+'</div><div class="d">'+m.d+'</div></div><div class="ctl">'+(m.lock?'<span class="chip">'+ICON('lock','sm')+'Toujours actif</span>':'<button class="tog" role="switch" aria-checked="'+o+'" data-manual data-mod="'+m.id+'" title="Activer ou masquer '+m.title+'"></button>')+'</div></div>'});
   act.forEach(function(m,i){if(m.group!==pg){pg=m.group;pv+='<div class="pfr-mg">'+pg+'</div>'}pv+='<div class="pfr-mn'+(i===0?' on':'')+'">'+ICON(m.icon)+m.title+'</div>'});
-  return head('Modules et vues','Choisissez ce que chacun voit. Un module masqué disparaît du menu, de la recherche et de l’application : aucune entrée grisée.','<button class="btn sm" data-reset>'+ICON('refresh','sm')+'Rétablir les modules par défaut</button>')+
+  return head('Fonctions et modules','Choisissez ce que votre club utilise, puis ce que chacun voit. Un module masqué disparaît du menu, de la recherche et de l’application : aucune entrée grisée.','<button class="btn sm" data-reset>'+ICON('refresh','sm')+'Rétablir les modules par défaut</button>')+featCard()+'<div class="pfr-gh2"><h3>Écrans par vue</h3><span class="xs mut">Affinez écran par écran, pour chaque vue.</span></div>'+
    '<div class="hrow sp wrap">'+U.seg(Object.keys(RL).map(function(r){var n=CAT[r].filter(function(c){return !c[6]}).length-P.prefs.off(r).filter(function(i){return CAT[r].some(function(c){return c[0]===i&&!c[6]})}).length;return [r,RL[r]+' <span class="mut" style="font-weight:500">'+n+'</span>']}),role,'data-vr')+(role==='gerant'?'<div class="hrow wrap" style="--g:6px"><span class="xs mut">Partir d’un modèle</span>'+PRESETS.map(function(p,i){return '<button class="tag" data-manual data-preset="'+i+'">'+p[0]+'</button>'}).join('')+'</div>':'')+'</div>'+
    '<div class="pfr-2"><div class="card" style="overflow:hidden">'+h+'</div><div class="card pfr-prev"><div class="eyebrow" style="margin-bottom:4px">Menu de la vue '+RL[role].toLowerCase()+'</div><div class="xs mut" style="margin-bottom:6px">'+act.length+' écrans actifs sur '+L.filter(function(m){return !m.sub}).length+'</div>'+pv+'</div></div>'}
 
@@ -1640,6 +1677,13 @@ function renderSet(el,ctx){
   var S=RG.sec;
   if(S==='modules'){
     function setOff(list){keep(function(){P.prefs.setOff(RG.role,list)})}
+    var pt=q('[data-pftype]');if(pt)pt.onclick=function(){P.profileSheet(false)};
+    if(RG.fx){var fx=RG.fx;RG.fx=null;var nb=q('[data-pffn]');if(nb&&!P.RM){nb.classList.add('pff-bump')}
+      fx.ids.forEach(function(id){var a=P.$('.nv[data-go="'+id+'"]',P.app());if(a){a.classList.add('pff-new');setTimeout(function(){a.classList.remove('pff-new')},2400)}})}
+    on(el,'[data-feat]',function(b){var k=b.getAttribute('data-feat'),v=b.getAttribute('aria-checked')!=='true',f=P.FEATS.filter(function(x){return x[0]===k})[0];
+      b.setAttribute('aria-checked',v);var row=b.closest('.pff-f');if(row)row.classList.toggle('on',v);
+      setTimeout(function(){var fx=featSet(k,v);keep(function(){P.renderShell()});
+        P.toast((v?'« '+f[1]+' » est activé':'« '+f[1]+' » est désactivé')+(fx.add.length||fx.rem.length?' : '+(fx.add.length?fx.add.length+' écran'+(fx.add.length>1?'s':'')+' ajouté'+(fx.add.length>1?'s':''):fx.rem.length+' écran'+(fx.rem.length>1?'s':'')+' retiré'+(fx.rem.length>1?'s':''))+' du menu':''),{icon:'checkc',undo:function(){featSet(k,!v);RG.fx=null;keep(function(){P.renderShell()})}})},P.RM?0:260)});
     function elevTog(v){var off=P.prefs.off('gerant').filter(function(x){return x!=='elevage'}),was=P.prefs.get('elevage',true)!==false&&P.prefs.off('gerant').indexOf('elevage')<0,on=v===undefined?!was:v;P.prefs.set('elevage',on);if(!on)off.push('elevage');setOff(off);if(v===undefined)P.toast(on?'Élevage activé : l’onglet Reproduction apparaît sur les fiches des juments':'Élevage masqué : l’onglet Reproduction disparaît des fiches',{icon:'heart',undo:function(){elevTog(was)}})}
     on(el,'[data-vr]',function(b){RG.role=b.getAttribute('data-vr');keep(P.rerender)});
     on(el,'[data-mod]',function(b){if(b.getAttribute('data-mod')==='elevage'){elevTog();return}var id=b.getAttribute('data-mod'),off=P.prefs.off(RG.role).slice(),i=off.indexOf(id),t=b.closest('.pfr-r').querySelector('.t').textContent;if(i>=0)off.splice(i,1);else off.push(id);setOff(off);P.toast(i>=0?'« '+t+' » est de retour dans la vue '+RL[RG.role].toLowerCase():'« '+t+' » est masqué pour la vue '+RL[RG.role].toLowerCase(),{undo:function(){var o=P.prefs.off(RG.role).slice(),k=o.indexOf(id);if(k>=0)o.splice(k,1);else o.push(id);setOff(o)}})});
