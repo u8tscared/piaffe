@@ -43,7 +43,10 @@
     journal: '<path d="M6 4h10l3 3v13H6z"/><path d="M9 10h7M9 13h7M9 16h4"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/>',
     x: '<path d="M6 6l12 12M18 6 6 18"/>',
-    out: '<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/>'
+    out: '<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
+    phone: '<path d="M6.5 4h3l1.5 4-2 1.3a10 10 0 0 0 5.2 5.2L15.5 12.5l4 1.5v3a2 2 0 0 1-2 2A15.5 15.5 0 0 1 4.5 6a2 2 0 0 1 2-2z"/>',
+    pin: '<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',
+    web: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.6 2.5 14.4 0 17M12 3.5c-2.5 2.6-2.5 14.4 0 17"/>'
   };
   function ico(n) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + P[n] + '</svg>'; }
 
@@ -408,63 +411,274 @@
     $('#savenote').onclick = function () { save({ note: $('#note').value }, 'Note enregistrée.'); };
   }
 
-  /* ---------- Prospection ---------- */
-  var PST = [['a_contacter', 'À contacter', 'info'], ['contacte', 'Contacté', 'warn'], ['demo', 'Démo', 'gold'], ['client', 'Client', 'ok'], ['perdu', 'Pas intéressé', 'mut']];
-  function pName(s) { var x = PST.filter(function (p) { return p[0] === s; })[0]; return x ? x[1] : s; }
+  /* ---------- Prospection : la tournée de Lyon ---------- */
+  // Statuts pensés pour le terrain : on appelle d'abord, on rappelle, puis on passe sur place.
+  var PST = [['a_appeler', 'À appeler', 'info', '#3a86ef'], ['appele', 'Appelé', 'rd', '#8262f0'], ['rappeler', 'À rappeler', 'warn', '#ef9f2c'],
+    ['visite_prevue', 'Visite prévue', 'gold', '#d4a20b'], ['interesse', 'Intéressé', 'ok', '#11864f'], ['pas_interesse', 'Pas intéressé', 'mut', '#b4b9c8'], ['client', 'Client', 'navy', '#0a1636']];
+  function pst(s) { return PST.filter(function (p) { return p[0] === s; })[0] || [s, s, 'mut', '#b4b9c8']; }
+  function pName(s) { return pst(s)[1]; }
+  function pTag(s) { var p = pst(s); return '<span class="tag ' + p[2] + '">' + esc(p[1]) + '</span>'; }
+  var SECT = {
+    lyon: ['Lyon et première couronne', 'Dans Lyon ou juste à côté'],
+    ouest: ['Ouest', 'Tassin, Lentilly, Lissieu, Pierres Dorées'],
+    nord: ['Nord', 'Monts d’Or, Val de Saône, Dombes'],
+    dombes: ['Nord-Est', 'Miribel, Côtière, plaine de l’Ain'],
+    est: ['Est', 'Genas, Saint-Priest, Nord-Isère'],
+    sud_est: ['Sud', 'Chandieu, Ozon, Vienne'],
+    sud_ouest: ['Sud-Ouest', 'Vallée du Garon, Mornant, Monts du Lyonnais'],
+    autre: ['Ajoutés à la main', 'Hors annuaire FFE']
+  };
+  var SECT_ORDER = ['lyon', 'ouest', 'nord', 'dombes', 'est', 'sud_est', 'sud_ouest', 'autre'];
+  var FFE_ST = { CLAG: 'Club agréé FFE (établissement professionnel)', CLAF: 'Club affilié FFE (association)', ORAG: 'Organisateur agréé FFE', ORAF: 'Organisateur affilié FFE', EC: 'Écurie de compétition FFE' };
+  var FFE_LAB = { ecole_francaise: 'École Française d’Équitation', PCF: 'Poney Club de France', CCF: 'Cheval Club de France', BEA: 'Bien-être animal', EHMENT: 'Équi Handi Mental', centre_tourisme: 'Centre de tourisme équestre' };
+  function kindName(k) { return k === 'club' ? 'Club' : k === 'ecurie' ? 'Écurie' : 'À préciser'; }
+  function telHref(t) { return 'tel:' + String(t || '').replace(/[^0-9+]/g, '').replace(/^0/, '+33'); }
+  function mapsHref(p) {
+    var dest = p.address ? [p.address, p.postcode, p.city].filter(Boolean).join(' ') : (p.lat ? p.lat + ',' + p.lng : p.city || p.name);
+    return 'https://www.google.com/maps/dir/?api=1&travelmode=driving&destination=' + encodeURIComponent(dest);
+  }
+  function siteName(u) { return String(u || '').replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, ''); }
+  /* Dates de rappel et de visite : heure de Paris, « AAAA-MM-JJTHH:MM ». */
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function localStr(d, withTime) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + (withTime ? 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes()) : ''); }
+  function parseLocal(s) { if (!s) return null; var m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(s); return m ? new Date(+m[1], +m[2] - 1, +m[3], m[4] ? +m[4] : 9, m[5] ? +m[5] : 0) : null; }
+  function dayDiff(d) { var a = new Date(); a.setHours(0, 0, 0, 0); var b = new Date(d); b.setHours(0, 0, 0, 0); return Math.round((b - a) / 864e5); }
+  function when(s) {
+    var d = parseLocal(s); if (!d) return '';
+    var n = dayDiff(d), t = /T\d/.test(s) ? ' à ' + pad(d.getHours()) + 'h' + pad(d.getMinutes()) : '';
+    var w = n === 0 ? 'aujourd’hui' : n === 1 ? 'demain' : n === -1 ? 'hier' : n > 1 && n < 7 ? d.toLocaleDateString('fr-FR', { weekday: 'long' }) : d.toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' });
+    return w + t;
+  }
+  function late(s) { var d = parseLocal(s); return !!d && d.getTime() < Date.now() - 30 * 60e3; }
+  function nextStep(p) {
+    if (p.visit_at && p.status === 'visite_prevue') return '<span class="due' + (late(p.visit_at) ? ' late' : '') + '">Visite ' + esc(when(p.visit_at)) + '</span>';
+    if (p.callback_at && p.status === 'rappeler') return '<span class="due' + (late(p.callback_at) ? ' late' : '') + '">Rappel ' + esc(when(p.callback_at)) + '</span>';
+    return '';
+  }
+  function tomorrow10() { var d = new Date(); d.setDate(d.getDate() + 1); d.setHours(10, 0, 0, 0); return localStr(d, true); }
+
+  var PROSP_VIEWS = [['tournee', 'Tournées'], ['liste', 'Liste'], ['carte', 'Carte']];
   function vProspection(arg, query) {
-    var st = query.statut || '', q = query.q || '';
-    return api('/admin/api/prospects?statut=' + encodeURIComponent(st) + '&q=' + encodeURIComponent(q)).then(function (d) {
-      var total = PST.reduce(function (a, p) { return a + (d.counts[p[0]] || 0); }, 0);
-      var h = head('Prospection', 'Centres équestres à démarcher. Rien ne part tout seul : vous écrivez depuis votre messagerie.', '<button class="btn" id="imp">Importer un CSV</button><button class="btn pri" id="add">Ajouter un centre</button>');
-      h += '<div class="toolbar"><label class="search">' + ico('search') + '<span class="sr">Rechercher</span><input id="q" type="search" placeholder="Nom, ville, e-mail" value="' + esc(q) + '"></label><div class="chips">' +
-        [['', 'Tous', total]].concat(PST.map(function (p) { return [p[0], p[1], d.counts[p[0]] || 0]; })).map(function (f) {
-          return '<button class="chip" data-st="' + f[0] + '" aria-pressed="' + (f[0] === st) + '">' + f[1] + '<b>' + num(f[2]) + '</b></button>';
-        }).join('') + '</div></div>';
-      h += table(['Centre', 'E-mail', 'Source', 'Statut', 'Dernier contact', 'Notes'], d.prospects.map(function (p) {
-        return { href: '#/prospection/' + p.id, cells: ['<b>' + esc(p.name) + '</b><span class="s">' + esc(p.city || '') + '</span>', p.email ? '<span style="white-space:nowrap">' + esc(p.email) + '</span>' : '—', esc(p.source || '—'),
-          '<select data-pst="' + esc(p.id) + '" aria-label="Statut de ' + esc(p.name) + '" style="width:auto;padding:5px 10px;font-size:14px">' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === p.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>',
-          p.last_contact_at ? ago(p.last_contact_at) : '—', '<span class="s" style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink-2)">' + esc(p.notes || '') + '</span>'] };
-      }), total ? 'Aucun centre ne correspond.' : 'Aucun prospect. Importez un fichier CSV (colonnes nom, ville, e-mail, source) ou ajoutez un centre.');
+    var vue = query.vue || 'tournee', st = query.statut || '', typ = query.type || '', dist = query.dist || '', q = query.q || '';
+    return api('/admin/api/prospects').then(function (d) {
+      var all = d.prospects, ql = q.toLowerCase(), qd = q.replace(/[^0-9]/g, '');
+      var c = {}; PST.forEach(function (p) { c[p[0]] = 0; }); all.forEach(function (p) { c[p.status] = (c[p.status] || 0) + 1; });
+      var due = all.filter(function (p) { return (p.status === 'rappeler' && p.callback_at && dayDiff(parseLocal(p.callback_at)) <= 0) || (p.status === 'visite_prevue' && p.visit_at && dayDiff(parseLocal(p.visit_at)) <= 0); });
+      var soon = all.filter(function (p) { return (p.status === 'rappeler' && p.callback_at) || (p.status === 'visite_prevue' && p.visit_at); })
+        .sort(function (a, b) { return String(a.status === 'rappeler' ? a.callback_at : a.visit_at).localeCompare(String(b.status === 'rappeler' ? b.callback_at : b.visit_at)); });
+      var list = all.filter(function (p) {
+        if (st && p.status !== st) return false;
+        if (typ && p.kind !== typ) return false;
+        if (dist && !(p.km != null && p.km <= +dist)) return false;
+        if (ql && !((p.name + ' ' + (p.city || '') + ' ' + (p.contact_name || '') + ' ' + (p.email || '')).toLowerCase().indexOf(ql) >= 0 || (qd.length >= 4 && String(p.phone || '').replace(/\D/g, '').indexOf(qd) >= 0))) return false;
+        return true;
+      });
+      var contacted = all.filter(function (p) { return p.status !== 'a_appeler'; }).length;
+      var ffe = all.filter(function (p) { return p.ffe_number; }).length;
+      var h = head('Prospection', ffe ? 'La tournée de Lyon : ' + plural(ffe, 'structure', 'structures') + ' de l’annuaire FFE à moins de 35' + NB + 'km. On appelle d’abord, puis on passe sur place.' : 'Centres équestres à démarcher. Rien ne part tout seul : vous appelez et vous notez.',
+        '<button class="btn" id="imp">Importer un CSV</button><button class="btn pri" id="add">Ajouter un centre</button>');
+      h += '<div class="grid kpis fade">' +
+        pk('a_appeler', 'À appeler', c.a_appeler, plural(contacted, 'déjà contacté', 'déjà contactés') + ' sur ' + num(all.length), 't-tm') +
+        pk('rappeler', 'À rappeler', c.rappeler, due.filter(function (p) { return p.status === 'rappeler'; }).length ? plural(due.filter(function (p) { return p.status === 'rappeler'; }).length, 'rappel', 'rappels') + ' pour aujourd’hui' : 'rien pour aujourd’hui', 't-mo') +
+        pk('visite_prevue', 'Visites prévues', c.visite_prevue, soon.filter(function (p) { return p.status === 'visite_prevue'; })[0] ? 'prochaine ' + when(soon.filter(function (p) { return p.status === 'visite_prevue'; })[0].visit_at) : 'aucune pour l’instant', 't-rd') +
+        pk('interesse', 'Intéressés', c.interesse, c.client ? plural(c.client, 'client signé', 'clients signés') : 'aucun client signé pour l’instant', 't-hz') +
+        pk('pas_interesse', 'Pas intéressés', c.pas_interesse, c.appele ? plural(c.appele, 'appel sans résultat noté', 'appels sans résultat noté') : 'chaque appel a un résultat', '') +
+        '</div>';
+      if (soon.length) {
+        h += '<section class="card fade agenda" style="margin-top:14px"><h2>À faire' + (due.length ? ' <span class="tag warn">' + plural(due.length, 'pour aujourd’hui', 'pour aujourd’hui') + '</span>' : '') + '</h2><ul class="rows">' +
+          soon.slice(0, 8).map(function (p) {
+            return '<li><a class="nm" href="#/prospection/' + esc(p.id) + qs(query) + '">' + esc(p.name) + '</a><span class="s-city">' + esc(p.city || '') + '</span><span class="r">' + nextStep(p) +
+              (p.phone ? ' <a class="btn sm" href="' + telHref(p.phone) + '">Appeler</a>' : '') + '</span></li>';
+          }).join('') + '</ul>' + (soon.length > 8 ? '<p class="empty">et ' + (soon.length - 8) + ' autres : filtrez sur « À rappeler » ou « Visite prévue ».</p>' : '') + '</section>';
+      }
+      h += '<div class="toolbar ptool" style="margin-top:16px"><div class="seg" role="tablist" aria-label="Affichage">' + PROSP_VIEWS.map(function (v) {
+        return '<button role="tab" data-vue="' + v[0] + '" aria-selected="' + (v[0] === vue) + '">' + v[1] + '</button>';
+      }).join('') + '</div><label class="search">' + ico('search') + '<span class="sr">Rechercher</span><input id="q" type="search" placeholder="Nom, commune, contact, téléphone" value="' + esc(q) + '"></label></div>';
+      h += '<div class="toolbar ptool"><div class="chips">' + [['', 'Tous', all.length]].concat(PST.map(function (p) { return [p[0], p[1], c[p[0]] || 0]; })).map(function (f) {
+        return '<button class="chip" data-f="statut" data-v="' + f[0] + '" aria-pressed="' + (f[0] === st) + '">' + (f[0] ? '<i class="sd" style="background:' + pst(f[0])[3] + '"></i>' : '') + f[1] + '<b>' + num(f[2]) + '</b></button>';
+      }).join('') + '</div></div>';
+      h += '<div class="toolbar ptool"><div class="chips">' + [['', 'Clubs et écuries'], ['club', 'Clubs'], ['ecurie', 'Écuries et organisateurs']].map(function (f) {
+        return '<button class="chip" data-f="type" data-v="' + f[0] + '" aria-pressed="' + (f[0] === typ) + '">' + f[1] + '</button>';
+      }).join('') + '</div><div class="chips">' + [['', 'Jusqu’à 35 km'], ['25', 'Moins de 25 km'], ['15', 'Moins de 15 km']].map(function (f) {
+        return '<button class="chip" data-f="dist" data-v="' + f[0] + '" aria-pressed="' + (f[0] === dist) + '">' + f[1] + '</button>';
+      }).join('') + '</div></div>';
+      h += '<p class="count">' + plural(list.length, 'fiche', 'fiches') + (list.length !== all.length ? ' sur ' + num(all.length) : '') + '</p>';
+      if (!all.length) h += '<div class="card"><p class="empty">Aucun prospect. Importez un fichier CSV (colonnes nom, ville, e-mail, source) ou ajoutez un centre.</p></div>';
+      else if (!list.length) h += '<div class="card"><p class="empty">Aucune fiche ne correspond à ces filtres.</p></div>';
+      else if (vue === 'liste') h += prospList(list, query);
+      else if (vue === 'carte') h += prospMap(list, all, query);
+      else h += prospTours(list, all, query, !!(st || q));
       return { html: h, after: function () {
         var inp = $('#q'), t;
-        inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { go('prospection', null, { statut: st, q: inp.value.trim() }, true); }, 280); });
+        var nextQ = function (k, v) { var o = { vue: vue === 'tournee' ? '' : vue, statut: st, type: typ, dist: dist, q: inp.value.trim() }; o[k] = v; if (o.vue === 'tournee') o.vue = ''; return o; };
+        inp.addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { go('prospection', null, nextQ('q', inp.value.trim()), true); }, 250); });
         if (q) { inp.focus(); inp.setSelectionRange(q.length, q.length); }
-        $$('.chip[data-st]').forEach(function (b) { b.onclick = function () { go('prospection', null, { statut: b.getAttribute('data-st'), q: inp.value.trim() }); }; });
+        $$('.chip[data-f]').forEach(function (b) { b.onclick = function () { var f = b.getAttribute('data-f'); go('prospection', null, nextQ(f === 'statut' ? 'statut' : f, b.getAttribute('data-v'))); }; });
+        $$('.kpi[data-st]').forEach(function (b) { b.onclick = function () { go('prospection', null, nextQ('statut', b.getAttribute('data-st') === st ? '' : b.getAttribute('data-st'))); }; });
+        $$('.seg [data-vue]').forEach(function (b) { b.onclick = function () { go('prospection', null, nextQ('vue', b.getAttribute('data-vue'))); }; });
+        $$('.more-btn').forEach(function (b) { b.onclick = function () { var u = b.previousElementSibling; u.hidden = !u.hidden; b.textContent = u.hidden ? 'Voir les ' + u.children.length + ' autres' : 'Replier'; }; });
         $$('select[data-pst]').forEach(function (s) {
           s.onclick = function (e) { e.stopPropagation(); };
-          s.onchange = function () { api('/admin/api/prospects/' + s.getAttribute('data-pst'), { method: 'PATCH', json: { status: s.value } }).then(function () { toast('Statut : ' + pName(s.value) + '.'); refreshBehind(); }).catch(fail); };
+          s.onchange = function () { quickStatus(s.getAttribute('data-pst'), s.value); };
+        });
+        $$('[data-open]').forEach(function (el) {
+          el.addEventListener('click', function (e) { if (e.target.closest('a,button,select')) return; location.hash = '#/prospection/' + el.getAttribute('data-open') + qs(query); });
+          el.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target === el) { e.preventDefault(); location.hash = '#/prospection/' + el.getAttribute('data-open') + qs(query); } });
         });
         bindRows(document);
         $('#add').onclick = function () { prospectForm(null); };
         $('#imp').onclick = importForm;
-        var back = '#/prospection' + qs({ statut: st, q: q });
-        if (arg) { var p = d.prospects.filter(function (x) { return x.id === arg; })[0]; if (p) prospectForm(p, back); }
+        if (arg) openProspect(arg, '#/prospection' + qs(query));
       } };
     });
   }
+  function pk(s, l, v, sub, t) { return '<button type="button" class="card kpi ' + (t || '') + '" data-st="' + s + '"><div class="lbl">' + l + '</div><div class="val">' + num(v || 0) + '</div><div class="sub">' + esc(sub) + '</div></button>'; }
+  /** Changer le statut depuis la liste ; « À rappeler » et « Visite prévue » demandent une date. */
+  function quickStatus(id, s) {
+    if (s === 'rappeler' || s === 'visite_prevue') { location.hash = '#/prospection/' + id + qs(parse().query); return refreshBehind(); }
+    api('/admin/api/prospects/' + id + '/events', { json: { kind: 'note', status: s } }).then(function () { toast('Statut : ' + pName(s) + '.'); refreshBehind(); }).catch(fail);
+  }
+  function pRow(p, query) {
+    return '<li class="pr" data-open="' + esc(p.id) + '" tabindex="0"><i class="sd" style="background:' + pst(p.status)[3] + '" title="' + esc(pName(p.status)) + '"></i>' +
+      '<div class="who"><b>' + esc(p.name) + '</b><span>' + esc(p.city || '—') + (p.km != null ? ' · ' + String(p.km).replace('.', ',') + NB + 'km' : '') + ' · ' + kindName(p.kind) + (p.contact_name ? ' · ' + esc(p.contact_name) : '') + '</span>' + (nextStep(p) ? '<span>' + nextStep(p) + '</span>' : '') + '</div>' +
+      '<div class="act">' + (p.status !== 'a_appeler' ? pTag(p.status) : '') + (p.phone ? '<a class="btn sm call" href="' + telHref(p.phone) + '" aria-label="Appeler ' + esc(p.name) + '">' + ico('phone') + '<span>Appeler</span></a>' : '<span class="tag mut">Pas de numéro</span>') + '</div></li>';
+  }
+  function prospTours(list, all, query, full) {
+    var groups = {};
+    list.forEach(function (p) { var k = SECT[p.sector] ? p.sector : 'autre'; (groups[k] = groups[k] || []).push(p); });
+    return '<div class="tours fade">' + SECT_ORDER.filter(function (k) { return groups[k]; }).map(function (k) {
+      var g = groups[k], whole = all.filter(function (p) { return (SECT[p.sector] ? p.sector : 'autre') === k; });
+      var done = whole.filter(function (p) { return p.status !== 'a_appeler'; }).length, hot = whole.filter(function (p) { return p.status === 'interesse' || p.status === 'visite_prevue' || p.status === 'client'; }).length;
+      var towns = {}; g.forEach(function (p) { if (p.city) towns[p.city] = (towns[p.city] || 0) + 1; });
+      var top = Object.keys(towns).sort(function (a, b) { return towns[b] - towns[a]; }).slice(0, 4).join(', ');
+      var kms = g.filter(function (p) { return p.km != null; }).map(function (p) { return p.km; });
+      return '<section class="card tour"><header><div><h2>' + esc(SECT[k][0]) + '</h2><p>' + esc(top || SECT[k][1]) + (kms.length ? ' · de ' + Math.round(Math.min.apply(null, kms)) + ' à ' + Math.round(Math.max.apply(null, kms)) + NB + 'km' : '') + '</p></div>' +
+        '<div class="tour-n"><b>' + num(g.length) + '</b><span>' + (g.length > 1 ? 'fiches' : 'fiche') + '</span></div></header>' +
+        '<div class="prog" title="' + done + ' contactés sur ' + whole.length + '"><i style="width:' + (whole.length ? Math.round(done / whole.length * 100) : 0) + '%"></i></div>' +
+        '<p class="prog-l">' + plural(done, 'contacté', 'contactés') + ' sur ' + num(whole.length) + (hot ? ' · <b>' + plural(hot, 'piste chaude', 'pistes chaudes') + '</b>' : '') + '</p>' +
+        '<ul class="plist">' + g.map(function (p, i) { return (!full && i === 8 ? '</ul><ul class="plist more" hidden>' : '') + pRow(p, query); }).join('') + '</ul>' +
+        (!full && g.length > 8 ? '<button type="button" class="btn sm more-btn">Voir les ' + (g.length - 8) + ' autres</button>' : '') + '</section>';
+    }).join('') + '</div>';
+  }
+  function prospList(list, query) {
+    return table(['Centre', 'Commune', 'Distance', 'Type', 'Téléphone', 'Statut', 'Prochaine étape', 'Dernier contact'], list.map(function (p) {
+      return { href: '#/prospection/' + p.id + qs(query), num: [2], cells: ['<b>' + esc(p.name) + '</b>' + (p.contact_name ? '<span class="s">' + esc(p.contact_name) + '</span>' : ''), esc(p.city || '—'), p.km != null ? String(p.km).replace('.', ',') + NB + 'km' : '—', kindName(p.kind),
+        p.phone ? '<a class="nw" href="' + telHref(p.phone) + '">' + esc(p.phone) + '</a>' : '—',
+        '<select data-pst="' + esc(p.id) + '" aria-label="Statut de ' + esc(p.name) + '" class="sel-sm">' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === p.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>',
+        nextStep(p) || '—', p.last_contact_at ? ago(p.last_contact_at) : '—'] };
+    }), 'Aucune fiche.');
+  }
+  /** Carte sans fond de carte : Lyon au centre, cercles de 10, 20 et 30 km, un point par fiche. */
+  function prospMap(list, all, query) {
+    var C = [45.764, 4.8357], R = 36, S = 300, k = S / R, cos = Math.cos(C[0] * Math.PI / 180);
+    var xy = function (p) { return [S + (p.lng - C[1]) * 111.32 * cos * k, S - (p.lat - C[0]) * 110.57 * k]; };
+    var g = '<svg viewBox="0 0 ' + 2 * S + ' ' + 2 * S + '" class="pmap" role="img" aria-label="Carte des fiches autour de Lyon">';
+    g += '<defs><radialGradient id="pg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#e7ecff"/><stop offset="1" stop-color="#f6f7fb"/></radialGradient></defs><circle cx="' + S + '" cy="' + S + '" r="' + (S - 2) + '" fill="url(#pg)"/>';
+    [10, 20, 30].forEach(function (r) { g += '<circle cx="' + S + '" cy="' + S + '" r="' + r * k + '" fill="none" stroke="#c9d2ee" stroke-dasharray="3 5"/><text x="' + (S + 4) + '" y="' + (S - r * k - 4) + '" class="ml">' + r + ' km</text>'; });
+    [['N', S, 18], ['S', S, 2 * S - 8], ['O', 10, S + 5], ['E', 2 * S - 18, S + 5]].forEach(function (t) { g += '<text x="' + t[1] + '" y="' + t[2] + '" class="mc">' + t[0] + '</text>'; });
+    g += '<g class="mdots">' + list.filter(function (p) { return p.lat; }).sort(function (a, b) { return a.status === 'a_appeler' ? -1 : b.status === 'a_appeler' ? 1 : 0; }).map(function (p) {
+      var c = xy(p), hot = p.status !== 'a_appeler' && p.status !== 'pas_interesse';
+      return '<a href="#/prospection/' + esc(p.id) + qs(query) + '"><circle cx="' + c[0].toFixed(1) + '" cy="' + c[1].toFixed(1) + '" r="' + (hot ? 7 : 5.5) + '" fill="' + pst(p.status)[3] + '" stroke="#fff" stroke-width="1.5"><title>' + esc(p.name + ' · ' + (p.city || '') + ' · ' + pName(p.status)) + '</title></circle></a>';
+    }).join('') + '</g>';
+    g += '<circle cx="' + S + '" cy="' + S + '" r="6" fill="#0a1636"/><text x="' + (S + 10) + '" y="' + (S + 4) + '" class="mlyon">Lyon</text></svg>';
+    var noGeo = list.filter(function (p) { return !p.lat; }).length;
+    return '<section class="card fade mapcard">' + g + '<div class="mleg">' + PST.map(function (p) { return '<span><i class="sd" style="background:' + p[3] + '"></i>' + p[1] + '</span>'; }).join('') + '</div>' +
+      '<p class="empty">Touchez un point pour ouvrir la fiche. Distances à vol d’oiseau depuis la place Bellecour.' + (noGeo ? ' ' + plural(noGeo, 'fiche sans position n’apparaît', 'fiches sans position n’apparaissent') + ' pas.' : '') + '</p></section>';
+  }
+
+  /* Fiche d'un centre : appeler, noter l'appel, prévoir le rappel ou la visite, journal. */
+  function openProspect(id, back) {
+    api('/admin/api/prospects/' + id).then(function (d) {
+      var p = d.prospect, lab = String(p.labels || '').split('|').map(function (x) { return FFE_LAB[x]; }).filter(Boolean);
+      var h = drawerHead(p.name, esc([p.city, p.km != null ? String(p.km).replace('.', ',') + NB + 'km de Lyon' : ''].filter(Boolean).join(' · ')), pTag(p.status) + ' <span class="tag">' + kindName(p.kind) + '</span>');
+      h += '<div class="body">';
+      h += '<div class="actions big">' + (p.phone ? '<a class="btn pri" href="' + telHref(p.phone) + '">' + ico('phone') + 'Appeler ' + esc(p.phone) + '</a>' : '') + (p.phone2 ? '<a class="btn" href="' + telHref(p.phone2) + '">' + ico('phone') + esc(p.phone2) + '</a>' : '') +
+        '<a class="btn" href="' + mapsHref(p) + '" target="_blank" rel="noopener">' + ico('pin') + 'Itinéraire</a>' + (p.website ? '<a class="btn" href="' + esc(p.website) + '" target="_blank" rel="noopener">' + ico('web') + 'Site</a>' : '') +
+        (p.email ? '<a class="btn" href="mailto:' + esc(p.email) + '">Écrire</a>' : '') + '</div>';
+      var fact = function (l, v, cls) { return '<div class="fact' + (cls ? ' ' + cls : '') + '"><div class="lbl">' + l + '</div><div class="val">' + v + '</div></div>'; };
+      h += '<div class="facts">' + fact('Prochaine étape', nextStep(p) || (p.status === 'a_appeler' ? 'Premier appel' : '—')) + fact('Appels passés', num(p.calls || 0)) + fact('Dernier contact', p.last_contact_at ? ago(p.last_contact_at) : 'jamais') + '</div>';
+      // Noter l'appel
+      var tmpl = { kind: 'appel', status: p.status === 'a_appeler' ? '' : p.status };
+      h += '<section class="card note-call"><h2>Noter</h2><div class="seg seg-sm" role="radiogroup" aria-label="Type">' + [['appel', 'Un appel'], ['visite', 'Une visite'], ['note', 'Une note']].map(function (k) {
+        return '<button type="button" role="radio" data-kind="' + k[0] + '" aria-checked="' + (k[0] === tmpl.kind) + '">' + k[1] + '</button>';
+      }).join('') + '</div>' +
+        '<p class="lbl-s">Résultat</p><div class="outs">' + [['noresp', 'Pas de réponse', '#ef9f2c']].concat(PST.filter(function (x) { return x[0] !== 'a_appeler'; }).map(function (x) { return [x[0], x[1], x[3]]; })).map(function (o) {
+          return '<button type="button" class="chip" data-out="' + o[0] + '" aria-pressed="false"><i class="sd" style="background:' + o[2] + '"></i>' + o[1] + '</button>';
+        }).join('') + '</div>' +
+        '<div class="form-row" id="dates"><label class="f" id="cb-l" hidden>Rappeler le<input type="datetime-local" id="cb" value="' + esc(p.callback_at && p.callback_at.length > 10 ? p.callback_at : tomorrow10()) + '"></label>' +
+        '<label class="f" id="vi-l" hidden>Visite le<input type="datetime-local" id="vi" value="' + esc(p.visit_at && p.visit_at.length > 10 ? p.visit_at : '') + '"></label></div>' +
+        '<label class="f">Ce qui a été dit<textarea id="ntext" placeholder="Qui a répondu, nombre de chevaux et de cavaliers, logiciel actuel, ce qui coince…"></textarea></label>' +
+        '<label class="f">Personne à demander<input type="text" id="ncontact" value="' + esc(p.contact_name || '') + '" placeholder="Prénom, rôle (gérant, moniteur…)"></label>' +
+        '<div class="actions"><button class="btn pri" id="nsave" type="button">Enregistrer</button></div></section>';
+      // Infos
+      h += '<section class="card"><h2>Infos</h2><dl class="kv">' +
+        (p.address ? kvp('Adresse', esc([p.address, [p.postcode, p.city].filter(Boolean).join(' ')].filter(Boolean).join(', '))) : (p.city ? kvp('Commune', esc(p.city)) : '')) +
+        (p.phone ? kvp('Téléphone', '<a href="' + telHref(p.phone) + '">' + esc(p.phone) + '</a>' + (p.phone2 ? ' · <a href="' + telHref(p.phone2) + '">' + esc(p.phone2) + '</a>' : '')) : '') +
+        (p.website ? kvp('Site', '<a href="' + esc(p.website) + '" target="_blank" rel="noopener">' + esc(siteName(p.website)) + '</a>') : '') +
+        (p.email ? kvp('E-mail', '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>') : '') +
+        (p.ffe_status ? kvp('FFE', esc(FFE_ST[p.ffe_status] || p.ffe_status) + (p.ffe_number ? ' · n°' + NB + esc(p.ffe_number) : '')) : '') +
+        (lab.length ? kvp('Labels FFE', lab.map(function (l) { return '<span class="tag">' + esc(l) + '</span>'; }).join(' ')) : '') +
+        (p.source ? kvp('Source', esc(p.source)) : '') + '</dl>' +
+        '<label class="f" style="margin-top:12px">Notes permanentes<textarea id="pnotes" placeholder="Ce qu’il faut savoir avant d’appeler ou d’y aller">' + esc(p.notes || '') + '</textarea></label>' +
+        '<div class="actions" style="margin-top:8px"><button class="btn sm" id="psave" type="button">Enregistrer les notes</button><button class="btn sm" id="pedit" type="button">Modifier la fiche</button></div></section>';
+      // Journal
+      h += '<section class="card"><h2>Journal</h2>' + (d.events.length ? '<ol class="tl">' + d.events.map(function (e) {
+        var k = { appel: 'Appel', visite: 'Visite', note: e.text ? 'Note' : 'Statut' }[e.kind] || e.kind;
+        return '<li><i class="sd" style="background:' + pst(e.status)[3] + '"></i><div><b>' + k + '</b>' + (e.status ? ' · ' + esc(pName(e.status)) : '') + '<span class="tl-at">' + dt(e.at) + (e.by_name || e.by_email ? ' · ' + esc(e.by_name || e.by_email) : '') + '</span>' + (e.text ? '<p>' + esc(e.text) + '</p>' : '') + '</div></li>';
+      }).join('') + '</ol>' : '<p class="empty">Rien pour l’instant. Le premier appel apparaîtra ici.</p>') + '</section>';
+      h += '</div>';
+      openDrawer(h, back);
+      var dr = $('#drawer'), kind = tmpl.kind, out = '';
+      var sync = function () {
+        var st = out === 'noresp' ? 'rappeler' : out;
+        $('#cb-l', dr).hidden = st !== 'rappeler'; $('#vi-l', dr).hidden = st !== 'visite_prevue';
+        if (st === 'visite_prevue' && !$('#vi', dr).value) { var v = new Date(); v.setDate(v.getDate() + 2); v.setHours(14, 0, 0, 0); $('#vi', dr).value = localStr(v, true); }
+      };
+      $$('[data-kind]', dr).forEach(function (b) { b.onclick = function () { kind = b.getAttribute('data-kind'); $$('[data-kind]', dr).forEach(function (x) { x.setAttribute('aria-checked', String(x === b)); }); $$('[data-out=noresp]', dr)[0].hidden = kind !== 'appel'; if (kind !== 'appel' && out === 'noresp') { out = ''; $$('[data-out]', dr).forEach(function (x) { x.setAttribute('aria-pressed', 'false'); }); } sync(); }; });
+      $$('[data-out]', dr).forEach(function (b) { b.onclick = function () { var v = b.getAttribute('data-out'); out = out === v ? '' : v; $$('[data-out]', dr).forEach(function (x) { x.setAttribute('aria-pressed', String(x.getAttribute('data-out') === out)); }); sync(); }; });
+      $('#nsave', dr).onclick = function () {
+        var st = out === 'noresp' ? 'rappeler' : out, text = $('#ntext', dr).value.trim();
+        if (out === 'noresp') text = 'Pas de réponse' + (text ? '. ' + text : '');
+        if (!st && !text) return toast(kind === 'note' ? 'Écrivez une note.' : 'Choisissez un résultat ou écrivez ce qui a été dit.', true);
+        var b = { kind: kind, status: st, text: text };
+        if (st === 'rappeler') b.callback_at = $('#cb', dr).value;
+        if (st === 'visite_prevue') b.visit_at = $('#vi', dr).value;
+        var contact = $('#ncontact', dr).value.trim(), btn = this; btn.disabled = true;
+        (contact !== (p.contact_name || '') ? api('/admin/api/prospects/' + p.id, { method: 'PATCH', json: { contact_name: contact } }) : Promise.resolve())
+          .then(function () { return api('/admin/api/prospects/' + p.id + '/events', { json: b }); })
+          .then(function () { toast(kind === 'appel' ? 'Appel noté.' : kind === 'visite' ? 'Visite notée.' : 'Note enregistrée.'); refreshBehind(); openProspect(p.id, back); })
+          .catch(function (e) { btn.disabled = false; fail(e); });
+      };
+      $('#psave', dr).onclick = function () { api('/admin/api/prospects/' + p.id, { method: 'PATCH', json: { notes: $('#pnotes', dr).value } }).then(function () { toast('Notes enregistrées.'); refreshBehind(); }).catch(fail); };
+      $('#pedit', dr).onclick = function () { prospectForm(p, back); };
+    }).catch(function (e) { fail(e); });
+  }
+  function kvp(k, v) { return '<dt>' + k + '</dt><dd>' + v + '</dd>'; }
   function prospectForm(p, back) {
     var v = p || {};
-    var h = drawerHead(p ? p.name : 'Nouveau centre', p ? esc(p.city || '') : 'Une adresse e-mail professionnelle, avec son origine.', p ? '<span class="tag">' + esc(pName(p.status)) + '</span>' : '');
+    var h = drawerHead(p ? 'Modifier la fiche' : 'Nouveau centre', p ? esc(p.name) : 'Un centre équestre, un poney-club ou une écurie à démarcher.', '');
     h += '<div class="body"><form id="pf" class="grid" style="gap:10px">' +
       '<label class="f">Nom du centre<input type="text" name="name" required value="' + esc(v.name || '') + '"></label>' +
-      '<div class="form-row"><label class="f">Ville<input type="text" name="city" value="' + esc(v.city || '') + '"></label><label class="f">Téléphone<input type="text" name="phone" value="' + esc(v.phone || '') + '"></label></div>' +
-      '<div class="form-row"><label class="f">E-mail professionnel<input type="email" name="email" value="' + esc(v.email || '') + '"></label><label class="f">Origine de l’adresse<input type="text" name="source" placeholder="Annuaire FFE, salon, site du centre…" value="' + esc(v.source || '') + '"></label></div>' +
-      (p ? '<label class="f">Statut<select name="status">' + PST.map(function (x) { return '<option value="' + x[0] + '"' + (x[0] === p.status ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label>' : '') +
-      '<label class="f">Notes<textarea name="notes" placeholder="Qui appeler, ce qui a été dit, prochaine étape…">' + esc(v.notes || '') + '</textarea></label>' +
+      '<div class="form-row"><label class="f">Commune<input type="text" name="city" value="' + esc(v.city || '') + '"></label><label class="f">Personne à demander<input type="text" name="contact_name" value="' + esc(v.contact_name || '') + '"></label></div>' +
+      '<label class="f">Adresse<input type="text" name="address" value="' + esc(v.address || '') + '"></label>' +
+      '<div class="form-row"><label class="f">Téléphone<input type="tel" name="phone" value="' + esc(v.phone || '') + '"></label>' + (p ? '<label class="f">Autre téléphone<input type="tel" name="phone2" value="' + esc(v.phone2 || '') + '"></label>' : '<label class="f">Site<input type="text" name="website" value="' + esc(v.website || '') + '"></label>') + '</div>' +
+      (p ? '<label class="f">Site<input type="text" name="website" value="' + esc(v.website || '') + '"></label>' : '') +
+      '<div class="form-row"><label class="f">E-mail professionnel<input type="email" name="email" value="' + esc(v.email || '') + '"></label><label class="f">Origine des coordonnées<input type="text" name="source" placeholder="Annuaire FFE, salon, site du centre…" value="' + esc(v.source || '') + '"></label></div>' +
+      (p ? '' : '<label class="f">Notes<textarea name="notes" placeholder="Ce qu’il faut savoir avant d’appeler">' + esc(v.notes || '') + '</textarea></label>') +
       '<div class="actions"><button class="btn pri" type="submit">' + (p ? 'Enregistrer' : 'Ajouter') + '</button>' +
-      (p && p.email ? '<a class="btn" href="mailto:' + esc(p.email) + '">Écrire</a>' : '') +
-      (p ? '<button class="btn danger" type="button" id="pdel">Supprimer</button>' : '') + '</div></form></div>';
+      (p ? '<button class="btn" type="button" id="pback">Retour à la fiche</button><button class="btn danger" type="button" id="pdel">Supprimer</button>' : '') + '</div></form></div>';
     openDrawer(h, back);
     $('#pf').onsubmit = function (e) {
       e.preventDefault();
       var f = new FormData(e.target), b = {};
       f.forEach(function (val, key) { b[key] = String(val); });
       (p ? api('/admin/api/prospects/' + p.id, { method: 'PATCH', json: b }) : api('/admin/api/prospects', { json: b }))
-        .then(function () { toast(p ? 'Centre enregistré.' : 'Centre ajouté.'); closeDrawer(); refreshBehind(); }).catch(fail);
+        .then(function (r) { toast(p ? 'Fiche enregistrée.' : 'Centre ajouté.'); refreshBehind(); if (p) openProspect(p.id, back); else location.hash = '#/prospection/' + r.id; }).catch(fail);
     };
+    var bk = $('#pback'); if (bk) bk.onclick = function () { openProspect(p.id, back); };
     var del = $('#pdel');
     if (del) del.onclick = function () {
-      confirmDlg({ title: 'Supprimer ce centre', text: '<b>' + esc(p.name) + '</b> et ses notes seront effacés de la liste de prospection.', ok: 'Supprimer', danger: true })
+      confirmDlg({ title: 'Supprimer ce centre', text: '<b>' + esc(p.name) + '</b>, ses notes et son journal seront effacés de la prospection.', ok: 'Supprimer', danger: true })
         .then(function (x) { return x && api('/admin/api/prospects/' + p.id, { method: 'DELETE', json: { confirm: true } }); })
         .then(function (r) { if (r) { toast('Centre supprimé.'); closeDrawer(); refreshBehind(); } }).catch(fail);
     };
@@ -533,7 +747,7 @@
     'admin.club.password_reset_link': 'Lien de réinitialisation envoyé', 'admin.club.suspend': 'Club suspendu', 'admin.club.reactivate': 'Club réactivé',
     'admin.club.view_start': 'Vue « en tant que » ouverte', 'admin.club.view_end': 'Vue « en tant que » fermée', 'admin.migration.resimulate': 'Simulation relancée',
     'admin.support.update': 'Message de support traité', 'admin.prospect.create': 'Prospect ajouté', 'admin.prospect.import': 'Prospects importés',
-    'admin.prospect.update': 'Prospect modifié', 'admin.prospect.delete': 'Prospect supprimé'
+    'admin.prospect.update': 'Prospect modifié', 'admin.prospect.delete': 'Prospect supprimé', 'admin.prospect.event': 'Appel, visite ou note'
   };
   function detail(e) {
     var d = e.data || {};
@@ -545,6 +759,7 @@
     if (e.action === 'admin.prospect.create' || e.action === 'admin.prospect.delete') return d.name || '';
     if (e.action === 'admin.support.update') return d.status && SUP[d.status] ? SUP[d.status][0] : '';
     if (e.action === 'admin.prospect.update') return d.status ? pName(d.status) : '';
+    if (e.action === 'admin.prospect.event') return ({ appel: 'Appel', visite: 'Visite', note: 'Note' }[d.kind] || '') + (d.status ? ' · ' + pName(d.status) : '');
     return '';
   }
   function vJournal() {
@@ -592,6 +807,7 @@
       if (!r.arg) return closeDrawer();
       if (r.view === 'clubs') return openClub(r.arg, '#/clubs' + qs(r.query));
       if (r.view === 'migrations') return openJob(r.arg, '#/migrations');
+      if (r.view === 'prospection') return openProspect(r.arg, '#/prospection' + qs(r.query));
     }
     if (!r.arg) closeDrawer();
     renderNav(r.view);
