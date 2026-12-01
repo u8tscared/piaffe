@@ -1,3 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /onboarding/
+
 Sitemap: https://stablapp.fr/sitemap.xml
