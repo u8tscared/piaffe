@@ -55,7 +55,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:10px 0 4p
 .fichier tr.nonpris b{color:var(--mut);font-weight:500}
 .fichier .ia{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e8ecff;color:#2a3aa8;font:700 11px/1.5 Inter,system-ui,sans-serif;vertical-align:1px}
 #tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 18px}
-.t{border-radius:20px;padding:16px;animation:mont .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}.t .big{font-size:32px;line-height:1.1;margin:4px 0 2px}.t small{opacity:.85;font-size:13px}
+.t{border-radius:20px;padding:16px;animation:mont .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}.t .big{font-size:32px;line-height:1.1;margin:4px 0 2px;white-space:nowrap}.t .big.long{font-size:clamp(20px,2.2vw,26px);line-height:1.45}.t{min-width:0;overflow:hidden}.t small{opacity:.85;font-size:13px}
 .rd{background:var(--rd-bg);color:var(--rd-ink)}.hz{background:var(--hz-bg);color:var(--hz-ink)}.mo{background:var(--mo-bg);color:var(--mo-ink)}.tm{background:var(--tm-bg);color:var(--tm-ink)}.cr{background:var(--cr-bg);color:var(--cr-ink)}
 #avert h3{margin:0 0 8px;font-size:17px}#avert ul{margin:0;padding:0;list-style:none}#avert li{border-left:3px solid var(--warn);background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:15px}
 #avert ul.discret li{border-color:var(--line)}.bravo{background:var(--hz-bg);color:var(--hz-ink);border-radius:14px;padding:12px 16px}
@@ -257,7 +257,7 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:12px;line-heigh
 </section>
 
 <div class="nav" id="nav"><button class="bouton second retour" id="retour" type="button">Retour</button><a class="lien passer" id="passer" href="#">Passer cette étape</a><button class="bouton" id="continuer" type="button">Continuer</button></div>
-<footer>Les marques et logos cités appartiennent à leurs propriétaires ; Stabl n’est pas affilié à ces éditeurs.<br>Passerelle Stabl · prototype. Les fichiers déposés sont lus dans ce navigateur et ne sont envoyés nulle part tant que vous n’importez pas.</footer>
+<footer>Les marques et logos cités appartiennent à leurs propriétaires ; Stabl n’est pas affilié à ces éditeurs.<br>Passerelle Stabl. Les fichiers déposés sont lus dans ce navigateur et ne sont envoyés nulle part tant que vous n’importez pas.</footer>
 </main>
 <script type="module" src="app.mjs"></script>
 </body></html>

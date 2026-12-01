@@ -23,7 +23,9 @@ export function construirePaquet(tables, options = {}) {
   }
   // Ordre utile : les personnes d'abord, puis ce qui s'y rattache.
   const ordre = ['adherents', 'equipe', 'prestations', 'chevaux', 'factures', 'reglements', 'reprises', 'soins', 'fournisseurs', 'stocks'];
-  lues.sort((a, b) => ordre.indexOf(a.source.type) - ordre.indexOf(b.source.type));
+  // À type égal, le tableau le plus détaillé d'abord (ex. factures Excel avant l'export comptable, dont les libellés sont génériques).
+  const detail = r => Object.keys(r.colonnes || {}).length;
+  lues.sort((a, b) => ordre.indexOf(a.source.type) - ordre.indexOf(b.source.type) || detail(b) - detail(a));
   for (const r of lues) P['ajouter_' + r.source.type](r);
   // Comptabilité (FEC) : le résumé est joint ; les clients et les factures arrivent par les tables ci-dessus.
   for (const t of tables) if (t.comptabilite) P.comptabilite = t.comptabilite;
@@ -156,7 +158,9 @@ class Paquet {
       const c = {
         _idSource: e.id_source ? r.fichier + '#' + e.id_source : null,
         nom: V.joliNom(nom), prenom: V.joliNom(prenom), naissance, sexe: V.sexePersonne(e.sexe),
-        email: mail, telephone: telBrut || tel2, telephone2: telBrut ? tel2 : null,
+        // Le portable d'abord (SMS, accès sur téléphone), le fixe en second.
+        ...(() => { const fixe = t => /^\+33[1-59]/.test(t || ''); const [a, b] = telBrut && tel2 && fixe(telBrut) && !fixe(tel2) ? [tel2, telBrut] : [telBrut || tel2, telBrut ? tel2 : null]; return { telephone: a, telephone2: b }; })(),
+        email: mail,
         adresse: (e.adresse || cp || ville) ? { ligne1: V.texte(e.adresse), ligne2: V.texte(e.adresse2), code_postal: cp, ville: ville ? V.joliNom(ville) : null } : null,
         licence: V.licence(e.licence) ? { numero: V.licence(e.licence), annee: licAnnee, type: V.texte(e.licence_type) } : null,
         galop: V.galop(e.galop), certificat_medical: V.date(e.certificat) || (V.ouiNon(e.certificat) ? 'fourni' : null),
@@ -310,8 +314,17 @@ class Paquet {
       const e = enregistrement(r, l);
       const montant = V.montant(e.montant); if (montant === null) continue;
       const p = this.client(e, r.fichier, n);
-      this.reglements.push({ ref: 'rg' + String(this.reglements.length + 1).padStart(5, '0'), date: V.date(e.date), client: p?.ref || null, montant, moyen: V.moyen(e.moyen),
-        facture: V.texte(e.facture), reference: V.texte(e.reference), remise: V.texte(e.remise), origine: [{ fichier: r.fichier, ligne: n }] });
+      const date = V.date(e.date), reference = V.texte(e.reference), facture = V.texte(e.facture);
+      // Le même règlement lu dans deux exports (liste des règlements et export comptable) ne compte qu'une fois :
+      // même référence et même montant, ou même jour, même montant et même client quand une référence manque.
+      const double = this.reglements.find(x => x.montant === montant && !x.origine.some(o => o.fichier === r.fichier) &&
+        ((reference && x.reference) ? x.reference === reference : (x.date === date && x.client && x.client === (p?.ref || null))));
+      if (double) {
+        for (const [k, v] of Object.entries({ date, client: p?.ref || null, moyen: V.moyen(e.moyen), facture, reference, remise: V.texte(e.remise) })) if (v && !double[k]) double[k] = v;
+        double.origine.push({ fichier: r.fichier, ligne: n }); continue;
+      }
+      this.reglements.push({ ref: 'rg' + String(this.reglements.length + 1).padStart(5, '0'), date, client: p?.ref || null, montant, moyen: V.moyen(e.moyen),
+        facture, reference, remise: V.texte(e.remise), origine: [{ fichier: r.fichier, ligne: n }] });
     }
   }
 
@@ -420,7 +433,7 @@ class Paquet {
         responsables: this.personnes.filter(p => p.roles.includes('responsable')).length,
         foyers: new Set(this.personnes.map(p => p.foyer).filter(Boolean)).size,
         fiches_fusionnees: this.fusions,
-        chevaux: this.chevaux.length, chevaux_proprietaires: this.chevaux.filter(c => c.type !== 'club').length,
+        chevaux: this.chevaux.length, chevaux_proprietaires: this.chevaux.filter(c => c.type === 'proprietaire' || (c.type === 'demi_pension' && c.proprietaire)).length,
         prestations: this.prestations.length, factures: this.factures.length,
         chiffre_factures_ttc: Math.round(this.factures.reduce((a, f) => a + f.total_ttc, 0) * 100) / 100,
         impayes_factures_ttc: Math.round(impayes * 100) / 100, soldes_negatifs_fiches: Math.round(soldes * 100) / 100,

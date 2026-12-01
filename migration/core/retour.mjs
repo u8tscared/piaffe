@@ -13,6 +13,9 @@ export const ENTETES_KAVALOG = {
   chevaux: ['Nom du cheval', 'N° SIRE', 'UELN', 'N° transpondeur', 'Année de naissance', 'Sexe', 'Race', 'Robe', 'Taille', 'Type', 'Propriétaire', 'Box', 'Date entrée', 'Pension', 'Observations'],
   factures: ['N° facture', 'Date', 'Code client', 'Client', 'Désignation', 'Qté', 'PU TTC', 'Taux TVA', 'Total TTC', 'Réglé', 'Mode de règlement'],
   reglements: ['Date règlement', 'Code client', 'Client', 'Montant', 'Mode de règlement', 'N° facture', 'N° chèque', 'Bordereau'],
+  // Payeurs et responsables qui ne montent pas (comme l'export « Clients » de Kavalog) : sans ce fichier, leurs
+  // coordonnées (adresse, e-mail, téléphone) et leur solde seraient perdus au retour.
+  clients: ['Code client', 'Civilité', 'Nom', 'Prénom', 'Adresse', 'CP', 'Ville', 'Téléphone', 'Portable', 'E-mail', 'Solde'],
 };
 
 const MOYEN = { carte: 'Carte bancaire', prelevement: 'Prélèvement', virement: 'Virement', cheque: 'Chèque', especes: 'Espèces', cheque_vacances: 'Chèques vacances', coupon_sport: 'Coupon sport', pass_sport: "Pass'Sport", en_ligne: 'Paiement en ligne', autre: 'Autre' };
@@ -74,7 +77,16 @@ export function tablesRetour(paquet) {
     TYPE[c.type] || '', nomClient(parRef.get(c.proprietaire)), c.box || '', dateFr(c.arrivee), c.pension || '', c.notes || '']);
   // Code client : celui du client, ou pour un parent celui de son premier enfant (c'est ainsi que Kavalog relie le payeur).
   const enfantDe = new Map(); for (const p of paquet.personnes) for (const r of p.responsables || []) if (!enfantDe.has(r)) enfantDe.set(r, p.ref);
-  const codeClient = ref => { if (!ref) return ''; const p = parRef.get(ref); if (lignesPersonnes.includes(p)) return code.get(ref); return enfantDe.has(ref) ? code.get(enfantDe.get(ref)) : ''; };
+  // Un payeur qui avait son propre code dans l'ancien logiciel (« C0001 ») le retrouve.
+  const codePropre = p => !!(p && (p.ids_source || []).length);
+  const codeClient = ref => { if (!ref) return ''; const p = parRef.get(ref); if (lignesPersonnes.includes(p) || codePropre(p)) return code.get(ref); return enfantDe.has(ref) ? code.get(enfantDe.get(ref)) : ''; };
+  const dansCavaliers = new Set(lignesPersonnes.map(p => p.ref));
+  const payeurs = new Set([...estResponsable, ...paquet.factures.map(f => f.client), ...(paquet.reglements || []).map(r => r.client)].filter(Boolean));
+  const fixe = t => /^(\+33|0)[1-59]/.test(String(t || '').replace(/[\s.]/g, ''));   // « +33478… » (passerelle) ou « 04 78 … » (Stabl)
+  const civilite = p => p.sexe === 'F' ? 'Mme' : p.sexe === 'M' ? 'M.' : '';
+  const clients = paquet.personnes.filter(p => !dansCavaliers.has(p.ref) && payeurs.has(p.ref)).map(p => [codeClient(p.ref), civilite(p), String(p.nom || '').toUpperCase(), p.prenom || '',
+    p.adresse?.ligne1 || '', p.adresse?.code_postal || '', p.adresse?.ville || '', telFr(fixe(p.telephone) ? p.telephone : fixe(p.telephone2) ? p.telephone2 : ''),
+    telFr(!fixe(p.telephone) ? p.telephone : !fixe(p.telephone2) ? p.telephone2 : ''), p.email || '', typeof p.solde === 'number' ? montantFr(p.solde) : '']);
   const factures = [];
   for (const f of paquet.factures) {
     const lignes = f.lignes.length ? f.lignes : [{ libelle: 'Prestation', quantite: 1, prix_unitaire_ttc: f.total_ttc, tva: null, total_ttc: f.total_ttc }];
@@ -88,13 +100,13 @@ export function tablesRetour(paquet) {
     });
   }
   const reglements = (paquet.reglements || []).map(r => [dateFr(r.date), codeClient(r.client), nomClient(parRef.get(r.client)), montantFr(r.montant), MOYEN[r.moyen] || '', r.facture || '', r.reference || '', r.remise || '']);
-  return { cavaliers, chevaux, factures, reglements };
+  return { cavaliers, chevaux, factures, reglements, clients };
 }
 
-// Les quatre fichiers, prêts à télécharger : [{ nom, texte, octets }].
+// Les fichiers, prêts à télécharger : [{ nom, texte, octets }] (clients.csv seulement s'il y a des payeurs à part).
 export function retour(paquet) {
   const t = tablesRetour(paquet);
-  return ['cavaliers', 'chevaux', 'factures', 'reglements'].map(k => {
+  return ['cavaliers', 'chevaux', 'factures', 'reglements', 'clients'].filter(k => k !== 'clients' || t.clients.length).map(k => {
     const texte = versCSV(ENTETES_KAVALOG[k], t[k]);
     return { nom: k + '.csv', texte, octets: encoderWindows1252(texte), lignes: t[k].length };
   });
@@ -154,7 +166,7 @@ export function depuisRecords({ members = [], horses = [], invoices = [], paymen
     galop: typeof d.galop === 'number' ? d.galop : null, certificat_medical: d.certDate || (d.cert ? 'fourni' : null), droit_image: d.photo ?? null,
     responsables: (d.guardians || []).map(g => refDe.get(String(sansExt(g)))).filter(Boolean), foyer: d.fam || null, mineur: d.minor ?? null,
     solde: typeof d.balance === 'number' ? d.balance : null, inscription: d.since ? d.since + '-09-01' : null, notes: d.notes || null,
-    ids_source: d.code ? ['stabl#' + d.code] : [], origine: [], _forfait: d.forfait ? (forfaitNom.get(String(sansExt(d.forfait))) || null) : null,
+    ids_source: (d.sourceCode || d.code) ? ['stabl#' + (d.sourceCode || d.code)] : [], origine: [], _forfait: d.forfait ? (forfaitNom.get(String(sansExt(d.forfait))) || null) : null,
   }));
   const abonnements = personnes.filter(p => p._forfait).map(p => ({ personne: p.ref, libelle: p._forfait, prestation: null }));
   for (const p of personnes) delete p._forfait;
@@ -169,7 +181,8 @@ export function depuisRecords({ members = [], horses = [], invoices = [], paymen
     const avoir = d.status === 'avoir' || total < 0;
     const reste = avoir ? 0 : (typeof d.rest === 'number' ? d.rest : d.status === 'payée' ? 0 : null);
     const paye = typeof d.paid === 'number' ? d.paid : reste !== null ? Math.round((total - reste) * 100) / 100 : null;
-    return { ref: 'fa' + String(i + 1).padStart(5, '0'), numero: String(d.id || id || 'F' + (i + 1)), date: d.date || null, echeance: d.due || null,
+    // Le numéro d'origine (« FA2026-00121 ») plutôt que l'identifiant interne de Stabl (« F-IMP-0001 »).
+    return { ref: 'fa' + String(i + 1).padStart(5, '0'), numero: String(d.number || d.id || id || 'F' + (i + 1)), date: d.date || null, echeance: d.due || null,
       client: refDe.get(String(sansExt(d.member))) || null, client_nom: null,
       lignes: d.lines?.length ? d.lines : [{ libelle: d.label || 'Prestation', quantite: 1, prix_unitaire_ttc: total, tva: d.vat ?? null, total_ttc: total }],
       total_ttc: total, paye, reste, statut: avoir ? 'avoir' : STATUT[d.status] || 'inconnu', moyen: INV_MOYEN[d.method] || null, avoir, origine: [] };

@@ -190,7 +190,9 @@ function renderConnectors(el){var mgr=PL.isManager();
         sh.querySelector('[data-ok]').onclick=function(){var y=this;btnBusy(y,true);PL.del('/api/mcp/grants/'+encodeURIComponent(id)).then(function(){sh.close();P.toast(n+' n’a plus accès au club',{icon:'shield'});run()},function(e){btnBusy(y,false);PL.fail(e,'Connecteurs')})}}})})}
 
 /* ---------- Import (fichier ou outil de migration) ---------- */
-function renderImport(el){var A=(PL.onbData&&PL.onbData.answers)||{},sw=A.software||'',legacy=['kavalog','equimondo','pegase'].indexOf(sw)>=0,name={kavalog:'Kavalog',equimondo:'Equimondo',pegase:'Pégase'}[sw]||'votre ancien logiciel';
+function renderImport(el){var A=(PL.onbData&&PL.onbData.answers)||{},
+  /* logiciel remplacé, choisi à l'onboarding (answers.migration.tools) ; answers.software dans les anciens comptes */
+  sw=A.software||(((A.migration&&A.migration.tools)||[]).filter(function(t){return t&&t.action==='replace'&&['kavalog','equimondo','pegase'].indexOf(t.id)>=0})[0]||{}).id||'',legacy=['kavalog','equimondo','pegase'].indexOf(sw)>=0,name={kavalog:'Kavalog',equimondo:'Equimondo',pegase:'Pégase'}[sw]||'votre ancien logiciel';
   el.innerHTML=ph('Importer vos données','Adhérents, chevaux, forfaits : reprenez tout sans ressaisie.')+
     '<div class="g2" style="gap:16px"><div class="card pad"><span class="ico">'+ICON('upload')+'</span><h3 style="margin:12px 0 6px">Depuis un fichier Excel ou CSV</h3><p class="lv-note">Nous reconnaissons les colonnes et vous montrons un aperçu : rien n’est enregistré avant votre accord.</p>'+
       '<div class="lv-drop" style="margin-top:14px" tabindex="0">'+ICON('upload')+'<b>Déposez votre fichier ici</b><span>ou cliquez pour le choisir (CSV, 10 Mo au plus)</span><input type="file" accept=".csv,text/csv,.txt" hidden></div><div class="lv-imp"></div></div>'+
@@ -220,7 +222,16 @@ PL.invoiceToDemo=function(x){var c=x.customer||{},tot=x.total_ttc!=null?x.total_
   if((st==='envoyée')&&x.due_date&&x.due_date<PL.isoDay()&&due>0)st='en retard';
   return {id:x.number||x.id,_id:x.id,member:c.ref||'',label:x.label||'Facture',amount:tot/100,left:Math.max(0,due)/100,vat:0,date:(x.issue_date||x.created_at||'').slice(0,10),due:(x.due_date||'').slice(0,10),status:st,method:x.payment_method||'',live:x}};
 /* factures : dernière liste gardée sur l'appareil pour la consultation hors ligne */
-PL.loadInvoices=function(){var k='inv:'+PL.clubId,use=function(l){PL.invoices=l;PL.setColl('invoices',l.map(PL.invoiceToDemo));PL.derive();return l};
+/* factures reprises d'un autre logiciel (records « invoices » posés par l'import) : affichées avec celles de Stabl,
+   en lecture seule, sous la même forme que l'API pour que totaux, retards et écrans les comptent */
+var IMP_ST={'payée':'paid','en retard':'overdue','envoyée':'sent','annulée':'cancelled','brouillon':'draft'};
+PL.importedInvoices=function(){var rec=(PL.server&&Array.isArray(PL.server.invoices)?PL.server.invoices:[]);
+  return rec.filter(function(r){return r&&(r.imported||r.readonly)}).map(function(r){var avoir=r.status==='avoir'||(+r.amount<0),tot=Math.round((+r.amount||0)*100),rest=Math.round((+r.rest||0)*100);
+    return {id:'imp:'+r.id,imported:true,rec:r,number:r.number||r.id,kind:avoir?'credit_note':'invoice',status:avoir?'issued':(IMP_ST[r.status]||'sent'),customer:{ref:r.member||'',name:r.member&&D.name?D.name(r.member):''},
+      label:r.label||'Facture',issue_date:r.date||'',due_date:r.due||'',total_ttc:Math.abs(tot),paid_amount:Math.max(0,tot-rest),amount_due:avoir?0:rest,payment_method:''}})};
+PL.loadInvoices=function(){var k='inv:'+PL.clubId,use=function(l){var seen={};l.forEach(function(x){if(x&&x.number)seen[x.number]=1});
+    l=l.filter(function(x){return !x.imported}).concat(PL.importedInvoices().filter(function(x){return !seen[x.number]}));
+    PL.invoices=l;PL.setColl('invoices',l.map(PL.invoiceToDemo));PL.derive();return l};
   return PL.get('/api/invoices').then(function(j){var l=j.invoices||j.items||(Array.isArray(j)?j:[]);if(PL.store)PL.store.set(k,l).catch(function(){});return use(l)},
     function(e){if(!e.offline||!PL.store)throw e;return PL.store.get(k).then(function(l){if(!Array.isArray(l))throw e;return use(l)})})};
 var IST={draft:['Brouillon',''],issued:['Émise','acc'],sent:['Envoyée','acc'],partially_paid:['Partiellement payée','warn'],paid:['Payée','ok'],overdue:['En retard','bad'],cancelled:['Annulée','']};
@@ -263,7 +274,14 @@ PL.invoiceForm=function(done){var lines=[{label:'',qty:1,price:'',cat:'lesson'}]
     btnBusy(btn,true);PL.post('/api/invoices',p).then(function(r){var inv=r.invoice||r;return issue?PL.post('/api/invoices/'+inv.id+'/issue',{send:true}).then(function(x){return x.invoice||x}):inv}).then(function(inv){sh.close();P.toast(issue?'Facture '+(inv.number||'')+' émise et envoyée':'Brouillon enregistré');(done||P.rerender)()},function(e){btnBusy(btn,false);sh.querySelector('.lv-fmsg').innerHTML='<div class="lv-msg">'+ICON('alert','sm')+'<span>'+esc(e.unavailable?'La facturation arrive très bientôt sur votre espace.':PL.msg(e))+'</span></div>'})}
   sh.querySelector('[data-dr]').onclick=function(){go(false,this)};sh.querySelector('[data-is]').onclick=function(){go(true,this)}};
 var METH=[['transfer','Virement'],['check','Chèque'],['cash','Espèces'],['card','Carte sur place'],['ancv','Chèques-vacances ANCV'],['pass_sport','Pass’Sport'],['sepa','Prélèvement'],['other','Autre']];
-PL.invoiceSheet=function(x,done){var manager=PL.isManager();var sh=P.sheet({title:esc(x.number||'Brouillon'),icon:'invoice',body:function(b){
+PL.importedInvoiceSheet=function(x){var r=x.rec||{},lines=Array.isArray(r.lines)&&r.lines.length?r.lines:[{libelle:r.label||'Prestation',quantite:1,total_ttc:+r.amount||0}];
+  var pays=Array.isArray(r.payments)?r.payments:[];
+  var sh=P.sheet({title:esc(x.number),icon:'invoice',body:'<div class="lv-msg info">'+ICON('info','sm')+'<span>Facture reprise de votre ancien logiciel : elle garde son numéro d’origine et ne se modifie pas.</span></div>'+
+    '<div class="card flat" style="padding:4px 14px;margin-top:12px">'+[['Client',esc(who(x))],['Date',x.issue_date?F.date(x.issue_date):'–'],['Échéance',x.due_date?F.date(x.due_date):'–'],['Montant TTC',eur(x.total_ttc)],['Réglé',eur(x.paid_amount)],['Reste dû',eur(x.amount_due)]].map(function(k){return '<div class="hrow sp" style="padding:9px 0;border-bottom:1px solid var(--line)"><span class="mut">'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('')+'</div>'+
+    '<div class="eyebrow" style="margin-top:14px">Lignes</div>'+lines.map(function(l){return '<div class="hrow sp" style="padding:6px 0"><span>'+esc(l.libelle||l.label||'Prestation')+'</span><span class="num">'+F.eur(+l.total_ttc||0,true)+'</span></div>'}).join('')+
+    (pays.length?'<div class="eyebrow" style="margin-top:14px">Règlements</div>'+pays.map(function(p){return '<div class="hrow sp" style="padding:6px 0"><span>'+(p.date?F.date(p.date):'')+(p.method?' · '+esc(p.method):'')+(p.ref?' · '+esc(p.ref):'')+'</span><span class="num">'+F.eur(+p.amount||0,true)+'</span></div>'}).join(''):''),
+    foot:'<button class="btn pri" data-ok>Fermer</button>'});sh.querySelector('[data-ok]').onclick=function(){sh.close()}};
+PL.invoiceSheet=function(x,done){if(x&&x.imported)return PL.importedInvoiceSheet(x);var manager=PL.isManager();var sh=P.sheet({title:esc(x.number||'Brouillon'),icon:'invoice',body:function(b){
     b.innerHTML='<div class="stack" style="--g:16px"><div class="hrow sp"><div><div class="big num">'+eur(x.total_ttc)+'</div><div class="mut">'+esc(who(x))+' · '+esc(x.label||'')+'</div></div>'+invChip(x)+'</div>'+
       '<dl class="lv-kv"><dt>Date</dt><dd>'+(x.issue_date?F.dateY(x.issue_date):'Non émise')+'</dd><dt>Échéance</dt><dd>'+(x.due_date?F.dateY(x.due_date):'–')+'</dd><dt>Reste dû</dt><dd>'+eur(x.amount_due)+'</dd>'+(x.einvoice&&x.einvoice.channel&&x.einvoice.channel!=='none'?'<dt>Facture électronique</dt><dd>'+esc(x.einvoice.channel==='b2b'?'Transmise par la plateforme agréée':'E-reporting')+(x.einvoice.status?' · '+esc(x.einvoice.status):'')+'</dd>':'')+'</dl>'+
       '<div class="lv-inv-act">'+(x.has_pdf?'<button class="btn" data-pdf data-needs-net>'+ICON('download','sm')+'PDF Factur-X</button>':'')+
