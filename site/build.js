@@ -30,6 +30,8 @@ if (!/viewBox/.test(lockup)) throw new Error('Logo officiel illisible');
 const NOMS = { '{E}': C.FORMULES[0].n, '{C}': C.FORMULES[1].n, '{D}': C.FORMULES[2].n };
 const F = s => String(s).replace(/\{[ECD]\}/g, m => NOMS[m]);
 const demo = r => 'href="' + DEMO + '#' + r + '" target="_blank" rel="noopener"';
+/* démo d’un type de club : simple, poney, pension, domaine */
+const democlub = c => 'href="' + (PAGES ? DEMO + '?club=' + c + '#cockpit' : DEMO + '#club=' + c) + '" target="_blank" rel="noopener"';
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const txt = s => String(s).replace(/<[^>]+>/g, '');
 
@@ -41,7 +43,7 @@ const barre = () => `<div class="nf-bar"><i></i><i></i><i></i><span>${I('lock')}
 const fen = (n, alt, vite, dx = 0, dw = 1440, dh = 900) => `<figure class="nav-frame">${barre()}<div class="crop" style="--dx:${dx};--dy:0;--dw:${dw};--dh:${dh}"><img src="${SH}${n}.webp" width="2160" height="1350" alt="${esc(alt)}"${vite ? ' fetchpriority="high"' : ' loading="lazy"'}></div></figure>`;
 const tab = (n, alt) => `<figure class="tab"><div class="tab-c"><div class="crop" style="--dx:0;--dy:0;--dw:1180;--dh:820"><img src="${SH}${n}.webp" width="1770" height="1230" loading="lazy" alt="${esc(alt)}" style="--iw:1180"></div></div></figure>`;
 
-const G = require('./gabarits')({ I, r: R, demo, app: APP_URL, pass: PASS, marque: lockup, F });
+const G = require('./gabarits')({ I, r: R, demo, democlub, app: APP_URL, pass: PASS, marque: lockup, F });
 
 /* espaces insécables dans le texte (hors style et script) */
 const nb = html => html.replace(/(<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<pre[\s\S]*?<\/pre>)|>([^<]+)</g, (m, blk, t) => blk ? blk : '>' + t.replace(/(\d) (\d{3})(?!\d)/g, '$1 $2').replace(/ ([:;?!%€»])/g, ' $1').replace(/« /g, '« ') + '<');
@@ -153,7 +155,7 @@ page({ path: '/tarifs/', cur: 'tarifs', title: 'Tarifs du logiciel de centre éq
 const SOURCES = [['Kavalog', 'cavaliers, forfaits, chevaux, factures'], ['Equimondo', 'adhérents, planning, chevaux'], ['Excel ou Google Sheets', 'tous vos tableaux'], ['Logiciel de comptabilité', 'clients, factures, règlements'], ['Export CSV', 'de n’importe quel logiciel'], ['Autre logiciel', 'le robot s’adapte à l’écran']];
 detail({ d: 'cr', ic: 'robot', nom: 'Changer de logiciel', title: 'Changer de logiciel de centre équestre sans rien ressaisir',
   desc: 'Quittez Kavalog, Equimondo ou Excel pour Stabl en une après-midi : le robot de la passerelle reprend cavaliers, familles, chevaux, forfaits, factures et planning, en lecture seule. Reprise offerte.',
-  h1: 'Changez de logiciel en 1 clic, sans rien ressaisir.', chapo: 'Choisissez votre ancien outil et connectez-vous comme d’habitude : notre robot copie tout, en lecture seule. Vous comparez les totaux, puis vous importez. Et si vous préférez, nous le faisons avec vous, gratuitement.',
+  h1: 'Changez de logiciel sans rien ressaisir.', chapo: 'Choisissez votre ancien outil et connectez-vous comme d’habitude : notre robot copie tout, en lecture seule. Vous comparez les totaux, puis vous importez. Et si vous préférez, nous le faisons avec vous, gratuitement.',
   demo: 'import', v: 'g-import', formule: 'Reprise offerte, faite avec vous à partir de {C}',
   cles: [['eye', 'En lecture seule', 'Le robot ne modifie rien dans votre ancien logiciel.'], ['checkc', 'Des totaux vérifiés', 'Rien n’est importé avant que vous ayez comparé.'], ['refresh', 'Annulable', 'L’import se défait en un geste si besoin.']],
   points: [['Choisissez votre ancien logiciel', 'Kavalog, Equimondo, un tableur, votre logiciel de compta, ou n’importe quel autre.'], ['Connectez-vous comme d’habitude', 'Vos identifiants servent une seule fois, le temps de la copie ; ils ne sont pas conservés.'], ['Le robot récupère tout', 'Cavaliers, familles, chevaux, forfaits, factures, planning et soins. Il reconnaît les colonnes et fusionne les doublons.'], ['Vérifiez les totaux', 'Nombre de cavaliers, de chevaux, montants facturés : comparez avec l’ancien logiciel.'], ['Validez l’import', 'Tout arrive dans Stabl, relié : la famille, le cavalier, son forfait, son cheval, ses factures.'], ['Invitez votre équipe et vos cavaliers', 'Un e-mail d’invitation, et chacun retrouve son espace.']],
@@ -182,7 +184,7 @@ let html = rd(path.join(S, 'landing.html'));
 const parts = { '/*__CSS__*/': CSS, '/*__ICONS__*/': rd(path.join(CORE, 'brand.js')) + '\n;\n' + rd(path.join(CORE, 'icons.js')), '/*__JS__*/': rd(path.join(S, 'landing.js')) + '\n;\n' + JSC };
 html = html.replace('{{>entete}}', () => G.entete('accueil')).replace('{{>contact}}', () => G.contact).replace('{{>pied}}', () => G.pied)
   .replace('{{>tarifs}}', () => G.tarifs('h2')).replace('{{>faq}}', () => G.faqL(C.FAQ));
-html = html.replace(/\{\{demo:([a-z0-9-]+)\}\}/g, (m, r) => demo(r));
+html = html.replace(/\{\{demo:([a-z0-9-]+)\}\}/g, (m, r) => demo(r)).replace(/\{\{democlub:([a-z]+)\}\}/g, (m, c) => democlub(c));
 html = html.replace(/\{\{app\}\}/g, APP_URL).replace(/\{\{demobase\}\}/g, DEMO).replace(/\{\{passerelle\}\}/g, PASS).replace(/\{\{r\}\}/g, R).replace(/\{\{description\}\}/g, DESC);
 html = html.replace(/\{\{marque\}\}/g, () => lockup);
 html = html.replace(/\{\{i:([a-z_]+)\}\}/g, (m, n) => I(n));
@@ -207,11 +209,11 @@ pages.unshift({ path: '/', html: index, prio: 1, freq: 'weekly' });
 const W = path.join(D, 'www'); fs.rmSync(W, { recursive: true, force: true });
 for (const p of pages) { const f = p.path.endsWith('.html') ? path.join(W, p.path) : path.join(W, p.path, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, p.html); }
 /* liens internes : chaque page citée doit exister (hors démo, passerelle, textes légaux, ancres) */
-if (PAGES) { const ok = new Set(pages.map(p => p.path)), ext = /^\/(demo|passerelle|cgu|cgv|confidentialite|sous-traitance|mentions-legales|icons|shots|onboarding)\//;
+if (PAGES) { const ok = new Set(pages.map(p => p.path)), ext = /^\/(demo|passerelle|cgu|cgv|confidentialite|sous-traitance|essai|mentions-legales|icons|shots|onboarding)\//;
   for (const p of pages) for (const h of p.html.replace(/<script[\s\S]*?<\/script>/g, "").matchAll(/href="(\/[^"#?]*)/g)) { const u = h[1]; if (!ok.has(u) && !ext.test(u) && u !== '/manifest.webmanifest') throw new Error('Lien cassé ' + u + ' dans ' + p.path); } }
 /* toute capture citée doit exister */
 for (const p of pages) (p.html.match(/shots\/[a-z0-9-]+\.(webp|png|jpg)/g) || []).forEach(f => { if (!fs.existsSync(path.join(__dirname, f))) throw new Error('Capture absente : ' + f + ' (' + p.path + ')'); });
-const LEGAL = ['cgu', 'cgv', 'confidentialite', 'sous-traitance', 'mentions-legales'];
+const LEGAL = ['cgu', 'cgv', 'confidentialite', 'sous-traitance', 'essai', 'mentions-legales'];
 const urls = pages.filter(p => !p.noindex).map(p => [p.path, p.prio, p.freq]).concat([['/demo/', 0.7, 'weekly'], ['/passerelle/', 0.6, 'monthly']], LEGAL.map(k => ['/' + k + '/', 0.2, 'yearly']));
 const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map(u => `<url><loc>${SITE}${u[0].replace(/^\//, '')}</loc><lastmod>${TODAY}</lastmod><changefreq>${u[2]}</changefreq><priority>${u[1].toFixed(1)}</priority></url>`).join('\n') + '\n</urlset>\n';
 const robots = 'User-agent: *\nAllow: /\nDisallow: /onboarding/\n\nSitemap: ' + SITE + 'sitemap.xml\n';

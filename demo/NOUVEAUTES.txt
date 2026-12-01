@@ -1,3 +1,4 @@
+Nouveau : la démo s’adapte à votre type de club (poney-club, écurie de propriétaires…), « Comment c’est calculé » sur chaque conseil, et ce qui arrive bientôt est indiqué clairement.
 Un vrai club ne voit plus aucun chiffre de démonstration : rapports calculés sur ses données, envois groupés et relances qui partent vraiment par e-mail.
 Nouveau : les factures du véto et du maréchal partent toutes seules, au propriétaire ou au club, et le club les reçoit dans ses achats.
 Nouveau : espace véto et maréchal, certificat d’engagement à la vente, météo avec suggestions à confirmer.

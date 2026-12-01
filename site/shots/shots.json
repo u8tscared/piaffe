@@ -69,7 +69,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 112
+  "kb": 113
  },
  "g-cameras": {
   "route": "cameras",
@@ -125,7 +125,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 152
+  "kb": 153
  },
  "g-contrats": {
   "route": "contrats",
