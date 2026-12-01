@@ -3,3 +3,4 @@ demo/shots/
 demo/dist/preview*.html
 _pages/
 site/shots/_png/
+site/dist/www/

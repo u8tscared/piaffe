@@ -17,6 +17,7 @@ export function construirePaquet(tables, options = {}) {
     const r = analyserTable(t);
     if (!r) { P.avertir('info', 'table_vide', `« ${nomTable(t)} » ne contient pas de tableau exploitable.`, t.fichier); continue; }
     P.sources.push(r.source);
+    if (r.source.statistiques) { P.avertir('info', 'statistiques', `« ${nomTable(t)} » est un tableau de statistiques : gardé pour comparaison, rien n’est importé.`, t.fichier); continue; }
     if (r.source.type === null) { P.avertir('attention', 'type_inconnu', `Je n’ai pas reconnu le contenu de « ${nomTable(t)} ». Choisissez son type à la main.`, t.fichier); continue; }
     lues.push(r);
   }
@@ -39,6 +40,10 @@ export function analyserTable(t) {
   const entetes = lignes[h].map(v => String(v ?? '').trim());
   const candidats = devinerType(entetes, (t.fichier || '') + ' ' + (t.feuille || ''));
   let type = t.type || null, colonnes = t.colonnes || null;
+  // Un tableau de statistiques (« Mois | Nb factures | Montant TTC ») n'est pas une liste : une période puis que des nombres.
+  const periode = /^(mois|annee|semaine|periode|trimestre|exercice|jour|date|saison)$/.test(cle(entetes[0] || ''));
+  const chiffres = periode && lignes.slice(h + 1, h + 30).every(l => l.slice(1).every(v => vide(v) || /^-?[\d\s  .,]+\s*(€|%)?$/.test(String(v).trim())));
+  if (!type && chiffres && !t.type) return { source: { fichier: t.fichier, feuille: t.feuille || null, logiciel: t.logiciel || null, type: null, statistiques: true, lignes: lignes.length - h - 1, ligne_entete: h + 1, colonnes: {}, ignorees: entetes, candidats: [] }, entetes, colonnes: {}, corps: [], fichier: t.fichier };
   if (!type) {
     const [a, b] = candidats;
     if (a.score >= 3 && Object.keys(a.colonnes).length >= 2) type = a.type;
@@ -73,6 +78,8 @@ class Paquet {
     this.factures = []; this.reglements = []; this.reprises = []; this.equipe = []; this.soins = [];
     this.stocks = []; this.fournisseurs = []; this.comptabilite = null;
     this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map() };
+    // Une même facture, un même créneau, vus sur deux écrans ou deux fichiers (« Factures » puis « Impayés ») : une seule fois.
+    this.facturesParNumero = new Map(); this.reprisesParCle = new Map();
     this.fusions = 0;
   }
   avertir(niveau, code, message, fichier = null, ligne = null) { this.avertissements.push({ niveau, code, message, fichier, ligne }); }
@@ -128,6 +135,11 @@ class Paquet {
 
   ajouter_adherents(r) {
     const annee = +this.aujourdhui.slice(0, 4);
+    // Liste des comptes clients (payeurs) : aucune colonne propre au cavalier (naissance, galop, licence, certificat) et
+    // un compte ou un payeur nommé. Un parent qui paie n'est pas un cavalier : rôle « client ».
+    const champs = new Set(Object.values(r.colonnes));
+    const payeurs = !['naissance', 'galop', 'licence', 'certificat', 'licence_annee'].some(c => champs.has(c))
+      && (/client|payeur|compte|titulaire|tiers/.test(cle((r.fichier || '') + ' ' + (r.source?.feuille || ''))) || r.entetes.some(e => /^(code |numero |n )?(client|compte|payeur)s?$|^titulaire$/.test(cle(e))));
     for (const { l, n } of r.corps) {
       const e = enregistrement(r, l);
       let nom = V.texte(e.nom), prenom = V.texte(e.prenom);
@@ -149,7 +161,7 @@ class Paquet {
         licence: V.licence(e.licence) ? { numero: V.licence(e.licence), annee: licAnnee, type: V.texte(e.licence_type) } : null,
         galop: V.galop(e.galop), certificat_medical: V.date(e.certificat) || (V.ouiNon(e.certificat) ? 'fourni' : null),
         droit_image: V.ouiNon(e.droit_image), inscription: V.date(e.inscription), solde: V.montant(e.solde),
-        famille: V.texte(e.famille), notes: V.texte(e.notes), roles: ['cavalier'],
+        famille: payeurs ? null : V.texte(e.famille), notes: V.texte(e.notes), roles: [payeurs ? 'client' : 'cavalier'],
       };
       if (e.licence && !c.licence) this.avertir('info', 'licence_illisible', `${c.prenom} ${c.nom} : numéro de licence « ${e.licence} » au format inattendu, gardé en note.`, r.fichier, n);
       if (e.licence && !c.licence) c.notes = [c.notes, 'Licence : ' + e.licence].filter(Boolean).join(' · ');
@@ -263,11 +275,17 @@ class Paquet {
       const e = enregistrement(r, l);
       const numero = V.texte(e.numero) || `sans-numero-${n}`;
       let f = parNumero.get(numero);
+      const deja = !f && V.texte(e.numero) ? this.facturesParNumero.get(numero) : null;
+      if (deja) {   // déjà lue ailleurs : on complète seulement ce qui manquait
+        if (!deja.client) { const p = this.client(e, r.fichier, n); if (p) deja.client = p.ref; }
+        if (deja.reste === null && e.reste !== undefined) deja.reste = V.montant(e.reste);
+        deja.origine.push({ fichier: r.fichier, ligne: n }); continue;
+      }
       if (!f) {
         const p = this.client(e, r.fichier, n);
         f = { ref: 'fa' + String(this.factures.length + 1).padStart(5, '0'), numero, date: V.date(e.date), echeance: V.date(e.echeance), client: p?.ref || null,
           client_nom: V.texte(e.client_nom), lignes: [], total_ttc: 0, paye: null, reste: null, statut: null, moyen: V.moyen(e.moyen), origine: [] };
-        parNumero.set(numero, f); this.factures.push(f);
+        parNumero.set(numero, f); this.factures.push(f); if (V.texte(e.numero)) this.facturesParNumero.set(numero, f);
         if (!p) this.avertir('attention', 'facture_sans_client', `Facture ${numero} : client introuvable.`, r.fichier, n);
       }
       const q = V.montant(e.quantite) ?? 1, pu = V.montant(e.prix_unitaire), ttc = V.montant(e.total_ttc) ?? (pu !== null ? Math.round(pu * q * 100) / 100 : null);
@@ -299,7 +317,7 @@ class Paquet {
 
   // ---------- Planning ----------
   ajouter_reprises(r) {
-    const groupes = new Map();
+    const groupes = this.reprisesParCle;
     for (const { l, n } of r.corps) {
       const e = enregistrement(r, l);
       const date = V.date(e.date);

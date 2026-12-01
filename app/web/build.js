@@ -197,7 +197,9 @@ const CSP_LINE = "  Content-Security-Policy: " + CSP_COMMON + "; script-src 'sel
 if (CSP_LINE.length > 2000) throw new Error('CSP de ' + CSP_LINE.length + ' caractères : Cloudflare l’ignorerait (2 000 au plus)');
 fs.writeFileSync(path.join(DIST, '_headers'), [
   '/*', ...SEC, CSP_LINE,
-  '/migration/*', '  ! Content-Security-Policy', "  Content-Security-Policy: " + CSP_COMMON + "; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
+  // La passerelle s'ouvre dans une iframe de l'appli (55-migration.js) : même origine autorisée, pas les autres sites.
+  '/migration/*', '  ! Content-Security-Policy', '  ! X-Frame-Options', '  X-Frame-Options: SAMEORIGIN',
+  "  Content-Security-Policy: " + CSP_COMMON.replace("frame-ancestors 'none'", "frame-ancestors 'self'") + "; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
   '/sw.js', '  Cache-Control: no-cache',
   '/index.html', '  Cache-Control: no-cache',
   '/', '  Cache-Control: no-cache',

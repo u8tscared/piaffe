@@ -99,22 +99,23 @@ describe("mise en page des e-mails", () => {
     expect(bare.html).not.toContain("&#8220;"); // pas de citation vide
   });
 
-  it("DA Nuit au box : en-tête marine à filigrane, logo Stabl pour la plateforme, pastille du club sinon ; signature Stabl en pied", () => {
+  it("DA Saphir : en-tête saphir à silhouette, logo Stabl pour la plateforme, pastille du club sinon ; signature Stabl en pied", () => {
     const base: Frame = { subject: "Test", preheader: "Pré", headerName: "Stabl", footer: [], blocks: [{ t: "h", text: "Titre promu" }, { t: "p", text: "Corps" }] };
     const p = renderHtml({ ...base, logoUrl: BRAND.logoUrl });
     expect(p).toContain(BRAND.img.logoWhite);
     expect(p).toContain('class="hero-title"');
     expect(p).toContain("Titre promu");
-    expect(p).toContain(BRAND.img.watermark);
+    expect(p).toContain(BRAND.img.silhouetteHero);
     expect(p).toContain(BRAND.legal);
     const c = renderHtml({ ...base, headerName: "Écurie du Moulin", isClub: true, footer: ["Écurie du Moulin", "Lozanne"] });
-    expect(c).toContain("via Stabl");
+    expect(c).toContain("Envoyé avec");
+    expect(c).not.toContain(BRAND.legal);
     expect(c).toMatch(/>M<\/td>/);
-    expect(c).not.toContain('alt="Stabl" style="display:block;width:52px');
+    expect(c).not.toContain(BRAND.img.logoWhite);
     const t = renderText({ ...base, footer: ["Écurie du Moulin"] });
     expect(t.startsWith("Titre promu\n")).toBe(true);
-    expect(t).toContain("Envoyé avec Stabl");
     expect(t).toContain(BRAND.legal);
+    expect(renderText({ ...base, isClub: true, footer: ["Écurie du Moulin"] })).toContain("Envoyé avec Stabl");
   });
 
   it("nouveaux blocs : étapes, carte, coches, pastille, citation (HTML et texte)", () => {
@@ -128,7 +129,7 @@ describe("mise en page des e-mails", () => {
       { t: "button", label: "Secondaire", url: "javascript:alert(1)", variant: "secondary" },
     ] };
     const h = renderHtml(f);
-    expect(h).toContain("icone-calendar@2x.png");
+    expect(h).toContain("Héros");
     expect(h).toContain("Étiquette");
     expect(h).toContain(">25<");
     expect(h).toContain("Confirmé");

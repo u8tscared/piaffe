@@ -24,7 +24,7 @@ t('moyens', () => { assert.equal(V.moyen('Prélèvement'), 'prelevement'); asser
 
 // De bout en bout
 const tables = [];
-for (const f of fs.readdirSync(path.join(ici, '../fixtures'))) tables.push(...await lireFichier(f, fs.readFileSync(path.join(ici, '../fixtures', f)), { inflate }));
+for (const f of fs.readdirSync(path.join(ici, '../fixtures')).filter(n => fs.statSync(path.join(ici, '../fixtures', n)).isFile())) tables.push(...await lireFichier(f, fs.readFileSync(path.join(ici, '../fixtures', f)), { inflate }));
 const p = construirePaquet(tables, { aujourdhui: '2026-11-24' });
 t('types reconnus', () => { for (const s of p.sources) assert.ok(s.type, s.fichier + ' non reconnu'); });
 t('accents Windows-1252', () => assert.ok(p.personnes.some(x => x.prenom === 'Chloé')));
@@ -133,4 +133,103 @@ console.log(`${n} contrôles réussis.`);
   });
   t('robot de la page : autonome et injectable', () => { const s = scriptRobot({ historiqueJours: 99999 }); assert.ok(s.includes('__stablMxHist=3650')); assert.ok(s.includes('var __name')); new Function(s); });
   console.log(`${n} contrôles réussis (avec FEC, HelloAsso et robot sans recette).`);
+}
+
+// Et vos adhérents ? (core/selection.mjs) et renvoi vers Kavalog (core/retour.mjs)
+{
+  const S = await import('../core/selection.mjs');
+  const R = await import('../core/retour.mjs');
+  const { idPersonne } = await import('../core/vers-api.mjs');
+  const J = '2026-11-24';
+  const ref = (prenom, nom) => p.personnes.find(x => x.prenom === prenom && x.nom === nom);
+  const hugo = ref('Hugo', 'Martin'), sophie = ref('Sophie', 'Martin'), emma = ref('Emma', 'Laurent'), chloe = ref('Chloé', 'Rousseau');
+  t('sélection : liste des adhérents sans l’équipe seule', () => {
+    const l = S.adherentsSelectionnables(p, J); assert.equal(l.length, 11); assert.ok(!l.some(a => a.prenom === 'Jade'));
+    assert.equal(l.filter(S.FILTRES.familles.test).length, 5); assert.ok(l.find(a => a.ref === hugo.ref).mineur); assert.ok(l.find(a => a.prenom === 'Jules').sans_email);
+    assert.equal(S.saison(J).licence, 2027); assert.equal(S.saison('2027-03-01').debut, '2026-09-01');
+  });
+  t('sélection : un enfant emmène son responsable, factures et reprises suivent', () => {
+    const q = S.filtrerPaquet(p, [idPersonne(hugo), idPersonne(emma)], J);
+    const refs = new Set(q.personnes.map(x => x.ref));
+    assert.ok(refs.has(sophie.ref) && refs.has(hugo.ref) && refs.has(emma.ref) && !refs.has(ref('Léa', 'Martin').ref));
+    assert.deepEqual(q.factures.map(f => f.numero).sort(), ['AV2026-0007', 'FA2026-0412', 'FA2026-0413']);
+    assert.ok(q.reprises.every(r => r.inscrits.every(i => refs.has(i.personne)))); assert.equal(q.reprises.length, p.reprises.length);
+    assert.equal(q.chevaux.length, p.chevaux.length); assert.equal(q.prestations.length, p.prestations.length); assert.equal(q.soins.length, p.soins.length);
+    const ulysse = q.chevaux.find(c => c.nom === 'Ulysse de la Roche'); assert.equal(ulysse.proprietaire, null); assert.match(ulysse.notes, /Chloé Rousseau/);
+    assert.equal(q.controle.impayes_factures_ttc, 195); assert.equal(q.controle.cavaliers, 2);
+    assert.ok(q.abonnements.every(a => refs.has(a.personne)));
+    // L'équipe reste, sans fiche d'adhérent ; les références vers l'API restent toutes résolues.
+    const lots = versLots(q, J); assert.equal(lots.find(l => l.coll === 'staff').items.length, 3); assert.equal(lots.find(l => l.coll === 'members').items.length, 3);
+    const connus = new Set(lots.flatMap(x => x.items.map(i => i.external_id)));
+    for (const r of JSON.stringify(lots).match(/"ext:[^"]+"/g).map(s => s.slice(5, -1))) assert.ok(connus.has(r), 'référence orpheline ' + r);
+  });
+  t('sélection : refs ou external_id acceptés, rien de coché = équipe seule', () => {
+    assert.equal(S.filtrerPaquet(p, [hugo.ref], J).personnes.length, S.filtrerPaquet(p, [idPersonne(hugo)], J).personnes.length);
+    const vide = S.filtrerPaquet(p, [], J); assert.equal(vide.factures.length, 0); assert.ok(vide.personnes.every(x => x.roles.join() === 'equipe'));
+  });
+  t('sélection : résumé et campagne', () => {
+    const r = S.resumeSelection(p, 'choix', [idPersonne(hugo)], J);
+    assert.equal(r.adherents, 2); assert.deepEqual(r.ajoutes_famille.map(a => a.prenom), ['Sophie']); assert.deepEqual(r.prevenus.map(a => a.prenom), ['Hugo']); assert.equal(r.sans_email, 1);
+    assert.equal(S.resumeSelection(p, 'essai', [], J).prevenus.length, 0); assert.equal(S.resumeSelection(p, 'tout', [], J).adherents, 11);
+    assert.equal(S.corpsCampagne({ mode: 'essai', ids: { members: { a: 'm1' } } }), null);
+    assert.deepEqual(S.corpsCampagne({ mode: 'choix', ids: { members: { 'lic:1': 'mem_1', 'np:x': 'mem_2' } }, date_envoi: '2026-12-02', logiciel_precedent: 'kavalog' }), { cibles: ['mem_1', 'mem_2'], date_envoi: '2026-12-02', logiciel_precedent: 'kavalog' });
+    assert.equal(S.corpsCampagne({ mode: 'choix', ids: {} }), null); assert.equal(S.corpsCampagne({ mode: 'tout', ids: {} }).cibles, 'tous');
+    assert.equal(S.paquetPourMode(p, 'tout', [], J).personnes.length, p.personnes.length);
+  });
+  t('retour : CSV Kavalog en Windows-1252', () => {
+    const f = R.retour(p); assert.deepEqual(f.map(x => x.nom), ['cavaliers.csv', 'chevaux.csv', 'factures.csv', 'reglements.csv']);
+    const c = f[0]; assert.ok(c.texte.startsWith(R.ENTETES_KAVALOG.cavaliers.join(';') + '\r\n'));
+    assert.ok(c.octets.includes(0xe9) && !new TextDecoder().decode(c.octets).includes('é'));   // « é » sur un octet
+    assert.match(c.texte, /\nC0001;MARTIN;Léa;14\/03\/2012;/); assert.match(c.texte, /;-195,00\r\n/);
+    assert.match(f[2].texte, /FA2026-0413;01\/09\/2026;C0001;MARTIN Sophie;Forfait annuel 1 h \/ semaine;1;780,00;5,5%;780,00;585,00;Chèque/);
+    assert.equal(R.encoderWindows1252('€’œ')[0], 0x80);
+    // Les intitulés du retour sont tous reconnus et correspondent à ceux des fixtures Kavalog.
+    const fx = fs.readFileSync(path.join(ici, '../fixtures/kavalog-cavaliers.csv'), 'latin1').split(/\r?\n/)[2];
+    assert.equal(fx, R.ENTETES_KAVALOG.cavaliers.join(';'));
+  });
+  const relu = async fichiers => { const tb = []; for (const x of fichiers) tb.push(...await lireFichier(x.nom, x.octets, { inflate })); return construirePaquet(tb, { aujourdhui: J }); };
+  const signature = q => ({
+    cavaliers: q.personnes.filter(x => x.roles.includes('cavalier')).map(x => [x.prenom, x.nom, x.naissance, x.licence?.numero || null, x.email, x.galop]).sort((a, b) => (a[1] + a[0]).localeCompare(b[1] + b[0])),
+    chevaux: q.chevaux.map(c => [c.nom, c.sire, c.naissance, c.sexe, c.type, c.taille_cm, q.personnes.find(x => x.ref === c.proprietaire)?.prenom || null]).sort(),
+    factures: q.factures.map(f => [f.numero, f.total_ttc, f.reste, f.lignes.length, q.personnes.find(x => x.ref === f.client)?.prenom]).sort(),
+    totaux: [q.controle.chiffre_factures_ttc, q.controle.impayes_factures_ttc, q.controle.soldes_negatifs_fiches, q.controle.foyers],
+  });
+  const q2 = await relu(R.retour(p));
+  t('retour : aller-retour Kavalog -> Stabl -> Kavalog sans perte', () => {
+    assert.ok(q2.sources.filter(s => s.lignes).every(s => s.type && !s.ignorees.length), JSON.stringify(q2.sources));
+    assert.deepEqual(signature(q2), signature(p));
+  });
+  const reg = { ...p, reglements: [{ ref: 'rg1', date: '2026-10-05', client: sophie.ref, montant: 585, moyen: 'cheque', facture: 'FA2026-0413', reference: '1234567', remise: 'R12' }] };
+  const q3 = await relu(R.retour(reg));
+  t('retour : règlements relus', () => {
+    assert.equal(q3.reglements.length, 1); const r = q3.reglements[0];
+    assert.deepEqual([r.date, r.montant, r.moyen, r.facture, r.reference, q3.personnes.find(x => x.ref === r.client)?.prenom], ['2026-10-05', 585, 'cheque', 'FA2026-0413', '1234567', 'Sophie']);
+  });
+  // Fin d'essai : records Stabl (forme de vers-api) -> paquet -> fichiers Kavalog.
+  const lots = versLots(p, J);
+  let n_ = 0; const idDe = new Map(); for (const l of lots) for (const i of l.items) idDe.set(i.external_id, 'rec_' + (++n_));
+  const enRecords = coll => (lots.find(l => l.coll === coll)?.items || []).map(i => ({ id: idDe.get(i.external_id), data: JSON.parse(JSON.stringify(i.data).replace(/"ext:([^"]+)"/g, (_, e) => JSON.stringify(idDe.get(e) || e))) }));
+  const pr = R.depuisRecords({ members: enRecords('members'), horses: enRecords('horses'), invoices: enRecords('invoices'), forfaits: enRecords('forfaits') });
+  t('retour : depuis les records Stabl', () => {
+    assert.equal(pr.personnes.length, 11); assert.equal(pr.chevaux.length, 5); assert.equal(pr.factures.length, 5);
+    assert.equal(pr.controle.chiffre_factures_ttc, p.controle.chiffre_factures_ttc); assert.equal(pr.controle.impayes_factures_ttc, p.controle.impayes_factures_ttc);
+    assert.equal(pr.chevaux.find(c => c.nom === 'Ulysse de la Roche').proprietaire, pr.personnes.find(x => x.prenom === 'Chloé').ref);
+    assert.deepEqual(pr.personnes.find(x => x.prenom === 'Hugo').responsables, [pr.personnes.find(x => x.prenom === 'Sophie').ref]);
+    assert.equal(pr.abonnements.find(a => a.personne === pr.personnes.find(x => x.prenom === 'Léa').ref).libelle, 'Forfait annuel 1 h / semaine');
+  });
+  const q4 = await relu(R.retour(pr));
+  t('retour : records Stabl -> Kavalog -> relu identique', () => {
+    const a = signature(q4), b = signature(p);
+    assert.deepEqual(a.cavaliers, b.cavaliers); assert.deepEqual(a.chevaux, b.chevaux); assert.deepEqual(a.factures, b.factures); assert.deepEqual(a.totaux, b.totaux);
+  });
+  t('retour : archive zip lisible', () => {
+    const z = R.zip(R.retour(p), new Date(2026, 10, 24, 10, 30));
+    assert.equal(z.readUInt32LE?.(0) ?? new DataView(z.buffer).getUint32(0, true), 0x04034b50);
+    const dv = new DataView(z.buffer, z.byteOffset), fin = z.length - 22;
+    assert.equal(dv.getUint32(fin, true), 0x06054b50); assert.equal(dv.getUint16(fin + 10, true), 4);
+    // Le premier fichier se relit tel quel (stockage sans compression).
+    const nl = dv.getUint16(26, true), taille = dv.getUint32(18, true);
+    assert.equal(new TextDecoder('windows-1252').decode(z.subarray(30 + nl, 30 + nl + taille)), R.retour(p)[0].texte);
+  });
+  console.log(`${n} contrôles réussis (avec sélection des adhérents et retour vers Kavalog).`);
 }

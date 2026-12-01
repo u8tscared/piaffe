@@ -10,20 +10,7 @@
 
 <div class="pg" id="top" data-demo="{{demobase}}" data-app="{{app}}">
 
-<a class="annonce" href="#tarifs"><span class="an-tag">Fondateurs</span><span class="an-t">99 € HT par mois, à vie, pour les 30 premiers clubs</span>{{i:arrow}}</a>
-
-<header class="nav" id="nav">
-  <div class="w nav-in">
-    <a class="marque" href="#top" aria-label="Stabl, retour en haut">{{marque}}</a>
-    <nav class="nav-l" id="navL" aria-label="Sections">
-      <a href="#fonctions">Fonctionnalités</a><a href="#votreclub">Votre club</a><a href="#espaces">Espaces</a><a href="#changer">Changer de logiciel</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a>
-    </nav>
-    <button class="ibtn" id="theme" type="button" aria-label="Passer en thème sombre">{{i:moon}}{{i:sun}}</button>
-    <a class="btn sec sm nav-demo" {{demo:cockpit}}>Essayer la démo</a>
-    <a class="btn pri sm nav-cta" href="{{app}}">Créer un compte{{i:arrow}}</a>
-    <button class="ibtn nav-b" id="burger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navL">{{i:menu}}{{i:x}}</button>
-  </div>
-</header>
+{{>entete}}
 
 <main>
 
@@ -32,9 +19,9 @@
   <div class="hero-fond" aria-hidden="true"></div>
   <div class="w hero-g">
     <div class="hero-t">
-      <p class="sur">Pour les centres équestres, poney-clubs et écuries</p>
-      <h1 id="h-hero">Tout votre centre équestre dans une seule app.</h1>
-      <p class="chapo">Planning, chevaux, adhérents, facturation et équipe : Stabl réunit tout, pour le gérant, les salariés, les cavaliers et les coachs. Vous gardez seulement ce qui sert à votre club.</p>
+      <p class="sur"><span class="sur-dot"></span>Pour les centres équestres, poney-clubs et écuries</p>
+      <h1 id="h-hero">Tout votre centre équestre <span class="hl">au même endroit.</span></h1>
+      <p class="chapo">Planning, chevaux, adhérents, facturation et équipe : Stabl réunit tout, pour le gérant, les salariés, les cavaliers et les coachs.</p>
       <div class="prix-l">
         <p><b>Dès 59 € HT</b> par mois</p>
         <p class="pl-s">{{i:check}}30 jours d’essai gratuit, sans carte bancaire, sans engagement</p>
@@ -56,7 +43,7 @@
       </figure>
       <div data-ip="p-adh-accueil" data-duo="1" data-vite="1" data-k="sc-ip"></div>
       <div class="vif v1 d-mo"><span class="vf-i">{{i:send}}</span><div><b><span data-c="7">7</span> relances prêtes</b><small><span data-c="2073" data-u=" €">2 073 €</span> à encaisser</small></div></div>
-      <div class="vif v2 d-cr"><span class="vf-i pouls">{{i:paddock}}</span><div><b>Rentrer Caramel au box</b><small>16 h 30, dans la journée d’Antoine</small></div></div>
+      <div class="vif v2 d-cr"><span class="vf-i pouls">{{i:drop}}</span><div><b>Xanthos, box B23</b><small>Boit 40 % de moins depuis hier</small></div></div>
     </div>
   </div>
 </section>
@@ -65,10 +52,10 @@
 <section class="gains" aria-label="Ce que vous gagnez">
   <div class="w">
     <ul class="gn" id="gains">
-      <li data-r style="--i:0"><b>1 geste</b><span>pour préparer les 69 factures du mois, pensions et forfaits compris</span></li>
-      <li data-r style="--i:1"><b>1 clic</b><span>pour envoyer 7 relances, avec le lien de paiement dans le message</span></li>
-      <li data-r style="--i:2"><b>1 après‑midi</b><span>pour reprendre vos cavaliers, vos chevaux et vos factures</span></li>
-      <li data-r style="--i:3"><b>0 €</b><span>de frais d’entrée, de reprise ou de résiliation</span></li>
+      <li data-r style="--i:0"><span class="gn-i">{{i:invoice}}</span><b>1 geste</b><span>pour préparer les 69 factures du mois, pensions et forfaits compris</span></li>
+      <li data-r style="--i:1"><span class="gn-i">{{i:send}}</span><b>1 clic</b><span>pour envoyer 7 relances, avec le lien de paiement dans le message</span></li>
+      <li data-r style="--i:2"><span class="gn-i">{{i:robot}}</span><b>1 après‑midi</b><span>pour reprendre vos cavaliers, vos chevaux et vos factures</span></li>
+      <li data-r style="--i:3"><span class="gn-i">{{i:gift}}</span><b>0 €</b><span>de frais d’entrée, de reprise ou de résiliation</span></li>
     </ul>
     <p class="gn-note">Exemples tirés de l’Écurie des Tilleuls, l’écurie de la démo : 44 chevaux, 148 adhérents.</p>
   </div>
@@ -89,43 +76,13 @@
   </div>
 </section>
 
-
-<!-- ================= VOTRE CLUB : une démo par type de club, tout se règle ================= -->
-<section class="sec sec-alt" id="votreclub" aria-labelledby="h-club">
-  <div class="w">
-    <div class="tete" data-r>
-      <p class="sur2">À la mesure de votre club</p>
-      <h2 id="h-club">Un poney-club n’est pas une écurie de propriétaires. <span class="hl">Stabl le sait.</span></h2>
-      <p>À l’inscription, vous dites ce que vous faites et ce que vous avez. Stabl n’affiche que ce qui vous sert : le reste ne prend pas de place, et revient d’un geste si vous en avez besoin plus tard.</p>
-    </div>
-    <div class="vc-g">
-      <a class="vc" data-r style="--i:0" {{democlub:simple}}><span class="vc-i">{{i:stable}}</span><b>Petit centre équestre</b><small>Reprises, quelques pensions, l’essentiel sans le superflu.</small><span class="vc-l">Voir cette démo{{i:arrow}}</span></a>
-      <a class="vc" data-r style="--i:1" {{democlub:poney}}><span class="vc-i">{{i:helmet}}</span><b>Poney-club</b><small>Enfants et parents, poneys de club, stages pendant les vacances.</small><span class="vc-l">Voir cette démo{{i:arrow}}</span></a>
-      <a class="vc" data-r style="--i:2" {{democlub:pension}}><span class="vc-i">{{i:owner}}</span><b>Écurie de propriétaires</b><small>Pensions, soins, sorties au pré et factures aux propriétaires.</small><span class="vc-l">Voir cette démo{{i:arrow}}</span></a>
-      <a class="vc" data-r style="--i:3" {{democlub:domaine}}><span class="vc-i">{{i:layers}}</span><b>Grand centre</b><small>Plusieurs activités, une grande équipe, des concours et de l’élevage.</small><span class="vc-l">Voir cette démo{{i:arrow}}</span></a>
-    </div>
-    <div class="vc-r" data-r>
-      <div class="vc-rt">
-        <h3>Tout se règle.</h3>
-        <p>Chaque fonction s’active ou se coupe. Chaque calcul montre sa formule et ses sources, et vous changez les valeurs.</p>
-      </div>
-      <ul class="vc-l2">
-        <li>{{i:sliders}}<span><b>Vos fonctions</b>reprises, pensions, poneys, concours, élevage : vous gardez ce que vous faites.</span></li>
-        <li>{{i:paddock}}<span><b>Vos prés</b>charge en UGB poney ou cheval, hauteur d’herbe, type de sol : les repères de l’IFCE, à vos réglages.</span></li>
-        <li>{{i:bell}}<span><b>Vos rappels</b>chacun choisit ce qu’il reçoit, par e-mail ou en notification sur son téléphone.</span></li>
-        <li>{{i:doc}}<span><b>Vos documents</b>tarifs, contrats, règlement intérieur et mentions à votre nom.</span></li>
-      </ul>
-    </div>
-  </div>
-</section>
-
 <!-- ================= UN ESPACE PAR RÔLE ================= -->
 <section class="sec sec-alt" id="espaces" aria-labelledby="h-esp">
   <div class="w">
     <div class="tete" data-r>
       <p class="sur2">Un espace pour chacun</p>
       <h2 id="h-esp">Cinq espaces, <span class="hl">les mêmes données.</span></h2>
-      <p>Gérant, salariés, cavaliers, coachs, vétérinaire et maréchal : chacun ouvre Stabl sur son ordinateur ou son téléphone, et n’y voit que ce qui le concerne. Ce que l’un saisit, l’autre le voit aussitôt.</p>
+      <p>Gérant, salariés, cavaliers, coachs, vétérinaire et maréchal : chacun ouvre Stabl sur son ordinateur, sa tablette ou son téléphone, et n’y voit que ce qui le concerne. Ce que l’un saisit, l’autre le voit aussitôt.</p>
     </div>
     <div class="esp2" id="esp" data-r></div>
   </div>
@@ -161,8 +118,9 @@
     <div class="mig">
       <div class="mig-t" data-r>
         <p class="sur2">{{i:robot}}Changer de logiciel</p>
-        <h2 id="h-mig">Changez de logiciel <span class="hl">sans rien ressaisir.</span></h2>
+        <h2 id="h-mig">Changez de logiciel <span class="hl">en 1 clic.</span></h2>
         <p>Choisissez votre ancien outil, connectez-vous comme d’habitude : notre robot copie tout, en lecture seule. Cavaliers, familles, chevaux, forfaits, factures, planning et soins.</p>
+        <p class="mig-chip">{{i:checkc}}<span><b>En lecture seule</b> : rien ne change dans votre ancien logiciel, et l’import s’annule en un geste.</span></p>
         <ol class="mig-e">
           <li><span>1</span><div><b>Choisissez votre ancien logiciel</b><small>Kavalog, Equimondo, un tableur Excel, votre logiciel de compta, ou n’importe quel autre.</small></div></li>
           <li><span>2</span><div><b>Le robot récupère tout</b><small>Il reconnaît les colonnes, fusionne les doublons et relie chevaux, cavaliers et factures.</small></div></li>
@@ -170,12 +128,13 @@
         </ol>
         <div class="mig-b">
           <a class="btn pri" href="{{passerelle}}">Essayer la passerelle{{i:arrow}}</a>
+          <a class="btn sec" href="{{r}}changer-de-logiciel/">Comment ça marche{{i:arrow}}</a>
           <span class="mig-n">{{i:gift}}Reprise offerte, faite avec vous si vous préférez.</span>
         </div>
       </div>
       <div class="flux" id="flux" data-r aria-hidden="true">
         <div class="fx-src">
-          <span class="fx-s on">Kavalog</span><span class="fx-s">Equimondo</span><span class="fx-s">Excel</span><span class="fx-s">Logiciel de compta</span><span class="fx-s">Export FFE (CSV)</span><span class="fx-s">Autre logiciel</span>
+          <span class="fx-s on">Kavalog</span><span class="fx-s">Equimondo</span><span class="fx-s">Excel</span><span class="fx-s">Logiciel de compta</span><span class="fx-s">FFE Club SIF</span><span class="fx-s">Autre logiciel</span>
         </div>
         <div class="fx-tube"><i></i><i></i><i></i><b>{{i:robot}}</b></div>
         <div class="fx-dst">
@@ -196,26 +155,7 @@
 <!-- ================= TARIFS ================= -->
 <section class="sec" id="tarifs" aria-labelledby="h-tarifs">
   <div class="w">
-    <div class="tete" data-r>
-      <p class="sur2">Tarifs</p>
-      <h2 id="h-tarifs">Trois formules. <span class="hl">Choisissez selon votre écurie.</span></h2>
-      <p>Prix hors taxes, sans frais d’entrée ni engagement. 30 jours d’essai gratuit avec toutes les fonctions de la formule Club.</p>
-      <div class="bascule" id="bascule" role="group" aria-label="Rythme de facturation">
-        <span class="bs-g"></span>
-        <button type="button" data-p="m" aria-pressed="true">Mensuel</button>
-        <button type="button" data-p="a" aria-pressed="false">Annuel<em>2 mois offerts</em></button>
-      </div>
-    </div>
-    <div class="offres" id="offres"></div>
-    <div class="cmp" id="cmp" data-r>
-      <div class="cmp-h"><h3>Tout ce qui est inclus</h3><p>Le détail, bloc par bloc.</p></div>
-      <div class="cmp-t" id="cmpT"></div>
-    </div>
-    <div class="fond-o" data-r>
-      <span class="fo-i">{{i:star}}</span>
-      <div><b>Offre fondateurs : la formule Club à 99 € HT par mois, à vie.</b><small>Réservée aux 30 premiers clubs. Le prix ne bougera jamais tant que vous restez abonné.</small></div>
-      <a class="btn blanc sm" href="#contact">Réserver ma place{{i:arrow}}</a>
-    </div>
+    {{>tarifs}}
   </div>
 </section>
 
@@ -228,110 +168,16 @@
       <p>Une autre question ? Écrivez-nous ou demandez à être rappelé.</p>
       <a class="btn sec" href="#contact">Nous contacter{{i:arrow}}</a>
     </div>
-    <div class="faq-l" id="faqL"></div>
+    <div class="faq-l" id="faqL">{{>faq}}</div>
   </div>
 </section>
 
 <!-- ================= CONTACT ================= -->
-<section class="sec" id="contact" aria-labelledby="h-contact">
-  <div class="w">
-    <div class="ct" data-r>
-      <div class="ct-t">
-        <h2 id="h-contact">Parlons de votre écurie.</h2>
-        <p>Laissez votre numéro : nous vous rappelons pour répondre à vos questions, vous montrer Stabl et préparer la reprise de vos données.</p>
-        <ul class="ct-l">
-          <li>{{i:mail}}<a href="mailto:contact@stablapp.fr">contact@stablapp.fr</a></li>
-          <li>{{i:play}}<a {{demo:cockpit}}>Essayer la démo tout de suite</a></li>
-        </ul>
-        <ul class="ct-g">
-          <li>{{i:check}}Sans engagement, résiliable en un clic</li>
-          <li>{{i:check}}Reprise de vos données offerte</li>
-          <li>{{i:check}}Offre fondateurs : 99 € HT par mois, à vie</li>
-        </ul>
-      </div>
-      <form class="ct-f" id="ctF" novalidate>
-        <div class="ch2">
-          <label>Votre nom<input name="nom" autocomplete="name" required></label>
-          <label>Votre établissement<input name="club" autocomplete="organization"></label>
-        </div>
-        <div class="ch2">
-          <label>Téléphone<input name="tel" type="tel" autocomplete="tel" inputmode="tel" required></label>
-          <label>E-mail<input name="mail" type="email" autocomplete="email"></label>
-        </div>
-        <label>Quand vous rappeler ?<select name="quand"><option>Le matin</option><option>En début d’après-midi</option><option>En fin de journée</option><option>Peu importe</option></select></label>
-        <label><span>Votre message <em>(facultatif)</em></span><textarea name="msg" rows="3" placeholder="Nombre de chevaux, logiciel actuel, questions…"></textarea></label>
-        <button class="btn pri lg" type="submit">Demander à être rappelé{{i:arrow}}</button>
-        <p class="ct-n" id="ctN" role="status">Votre demande nous arrive directement. Nous vous rappelons au moment choisi.</p>
-      </form>
-    </div>
-  </div>
-</section>
+{{>contact}}
 
 </main>
 
-<footer class="pied" id="pied">
-  <div class="pd-fond" aria-hidden="true"><i class="pd-halo"></i><i class="pd-grille"></i></div>
-  <div class="w pd-haut">
-    <div class="pd-acc" data-r>
-      <h2 class="pd-titre">Toute l’écurie,<br><span>dans une seule app.</span></h2>
-    </div>
-    <div class="pd-act" data-r style="--i:1">
-      <a class="btn blanc lg" {{demo:cockpit}}>Essayer la démo{{i:arrow}}</a>
-      <a class="btn pd-ghost lg" href="#contact">Être rappelé</a>
-    </div>
-  </div>
-
-  <div class="w pied-in">
-    <div class="pd-m" data-r>
-      <a class="marque" href="#top" aria-label="Stabl, retour en haut">{{marque}}</a>
-      <p>Le logiciel de gestion des centres équestres, poney-clubs et écuries. Planning, chevaux, adhérents, finances et équipe, au même endroit, réglé selon votre club.</p>
-      <a class="pd-mail" href="mailto:contact@stablapp.fr">{{i:mail}}<span>contact@stablapp.fr</span></a>
-      <span class="pd-lieu">{{i:pin}}Conçu et développé à Lyon</span>
-    </div>
-    <nav aria-label="Fonctions" data-r style="--i:1"><b>Fonctions</b><a {{demo:planning}}>Planning et reprises</a><a {{demo:chevaux}}>Chevaux et soins</a><a {{demo:pres}}>Prés et paddocks</a><a {{demo:adherents}}>Adhérents et familles</a><a {{demo:pensions}}>Pensions</a><a {{demo:facturation}}>Facturation</a><a {{demo:equipe}}>Équipe et pointage</a><a {{demo:competitions}}>Concours</a></nav>
-    <nav aria-label="Pour qui" data-r style="--i:2"><b>Pour qui</b><a {{democlub:simple}}>Centres équestres</a><a {{democlub:poney}}>Poney-clubs</a><a {{democlub:pension}}>Écuries de propriétaires</a><a {{democlub:domaine}}>Grands centres</a><a {{demo:coach-agenda}}>Coachs indépendants</a><a {{demo:pro-jour}}>Vétérinaires et maréchaux</a></nav>
-    <nav aria-label="Ressources" data-r style="--i:3"><b>Ressources</b><a {{demo:cockpit}}>La démo</a><a href="{{passerelle}}">Changer de logiciel</a><a href="#tarifs">Tarifs et formules</a><a href="#faq">Questions fréquentes</a><a href="#contact">Être rappelé</a><a href="mailto:contact@stablapp.fr">Nous écrire</a></nav>
-    <nav aria-label="Informations légales" data-r style="--i:4"><b>Légal</b><a href="/mentions-legales/">Mentions légales</a><a href="/cgu/">Conditions d’utilisation</a><a href="/cgv/">Conditions de vente</a><a href="/confidentialite/">Confidentialité</a><a href="/sous-traitance/">Accord de sous-traitance RGPD</a></nav>
-  </div>
-
-  <div class="w pd-faits" data-r>
-    <span>{{i:invoice}}Factures électroniques au format Factur-X</span>
-    <span>{{i:shield}}Données stockées dans l’Union européenne</span>
-    <span>{{i:download}}Export complet de vos données à tout moment</span>
-    <span>{{i:check}}Sans engagement, résiliable en un clic</span>
-    <span>{{i:lock}}Paiements en ligne par Stripe</span>
-  </div>
-
-  <div class="w">
-    <details class="ml" id="mentions">
-      <summary>Mentions légales</summary>
-      <div class="ml-g">
-        <p><b>Éditeur</b>Marceau Ruis, entrepreneur individuel (EI), nom commercial RUIS GLOBAL<br>SIRET 934 733 122 00014<br>36 rue Jacques-Louis Hénon, 69004 Lyon<br>contact@stablapp.fr</p>
-        <p><b>Publication</b>Directeur de la publication : Marceau Ruis<br>TVA non applicable, article 293 B du CGI</p>
-        <p><b>Hébergement</b>Site : GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis<br>Application : Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis (données stockées dans l’Union européenne)</p>
-        <p><b>Données personnelles</b>Ce site ne dépose aucun cookie et ne mesure pas l’audience. Le formulaire de rappel envoie votre demande à Stabl, qui ne s’en sert que pour vous rappeler. Les polices sont chargées depuis Google Fonts. Détails dans la <a href="/confidentialite/">politique de confidentialité</a>.</p>
-        <p><b>Documents</b><a href="/cgu/">Conditions d’utilisation</a><br><a href="/cgv/">Conditions de vente (clubs)</a><br><a href="/sous-traitance/">Accord de sous-traitance RGPD</a><br><a href="/mentions-legales/">Mentions légales complètes</a></p>
-      </div>
-    </details>
-  </div>
-
-  <div class="w pied-b">
-    <span>© 2026 Stabl · Marceau Ruis EI</span>
-    <a href="#mentions" id="mlLien">Mentions légales</a>
-    <a href="/cgu/">CGU</a>
-    <a href="/cgv/">CGV</a>
-    <a href="/confidentialite/">Confidentialité</a>
-    <a href="/sous-traitance/">Contrat RGPD</a>
-    <a class="pd-haut-l" href="#top">Revenir en haut<span aria-hidden="true">{{i:up}}</span></a>
-  </div>
-
-  <div class="pd-geant" id="pdGeant" aria-hidden="true">
-    <div class="pd-g-in">
-      <div class="pd-g-base">{{marque}}</div>
-      <div class="pd-g-lum">{{marque}}</div>
-    </div>
-  </div>
-</footer>
+{{>pied}}
 
 </div>
 

@@ -53,6 +53,7 @@ select{font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:
 details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:10px 0 4px;font-size:14px}
 .fichier table{width:100%;border-collapse:collapse;font-size:14px}.fichier td{padding:6px 0;border-bottom:1px solid var(--line)}.fichier td small{display:block;color:var(--mut)}
 .fichier tr.nonpris b{color:var(--mut);font-weight:500}
+.fichier .ia{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e8ecff;color:#2a3aa8;font:700 11px/1.5 Inter,system-ui,sans-serif;vertical-align:1px}
 #tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 18px}
 .t{border-radius:20px;padding:16px;animation:mont .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}.t .big{font-size:32px;line-height:1.1;margin:4px 0 2px}.t small{opacity:.85;font-size:13px}
 .rd{background:var(--rd-bg);color:var(--rd-ink)}.hz{background:var(--hz-bg);color:var(--hz-ink)}.mo{background:var(--mo-bg);color:var(--mo-ink)}.tm{background:var(--tm-bg);color:var(--tm-ink)}.cr{background:var(--cr-bg);color:var(--cr-ink)}
@@ -167,6 +168,36 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:12px;line-heigh
 #robot-distant:empty{display:none}#robot-distant{margin:10px 0}
 @media (max-width:760px){.plan{grid-template-columns:1fr}.options{grid-template-columns:1fr}.progres .etapes{display:none}.progres .ou{display:block}}
 @media (max-width:640px){.grille{grid-template-columns:repeat(2,minmax(0,1fr))}.decision{grid-template-columns:auto 1fr}.decision .seg,.decision .fixe{grid-column:1/-1;justify-self:start}.decision .logo{grid-row:auto}.decision .effet{grid-column:1/-1}}
+
+/* Et vos adhérents ? */
+.options.trois .option{position:relative}.option .oi.hz{background:var(--hz-bg);color:var(--hz-ink)}.option .oi.tm{background:var(--tm-bg);color:var(--tm-ink)}.option .oi.mo{background:var(--mo-bg);color:var(--mo-ink)}.option .oi.rd{background:var(--rd-bg);color:var(--rd-ink)}
+.option small{font-size:14px;line-height:1.45}
+.detail-mode{margin-top:14px;border-radius:18px;background:var(--bg);padding:16px;animation:mont .4s var(--ease) both}
+.detail-mode h4{margin:0 0 6px;font-size:16px}.detail-mode p{margin:0 0 10px}
+.rassure{background:var(--hz-bg);color:var(--hz-ink);border-radius:14px;padding:12px 16px;font-weight:600}
+.quand{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.quand input[type=date]{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);color:var(--ink);color-scheme:light dark}
+.quand input[type=date]:disabled{opacity:.5}.quand-date{display:inline-flex;gap:8px;align-items:center}
+.sel-outils{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+.sel-outils input[type=search]{font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);color:var(--ink);width:100%}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);color:var(--mut);cursor:pointer}
+.puce.on{border-color:var(--acc);background:var(--acc-pale);color:var(--acc)}
+.sel-barre{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);margin:4px 0 8px}
+.sel-barre .lien{font-size:14px;padding:0}
+.liste-adh{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);max-height:420px;overflow:auto}
+.liste-adh li{border-bottom:1px solid var(--line)}.liste-adh li:last-child{border-bottom:0}
+.liste-adh label{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:start;padding:10px 14px;cursor:pointer}
+.liste-adh input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--acc);grid-row:span 2}
+.liste-adh .qui{font-weight:600;min-width:0;overflow-wrap:anywhere}.liste-adh .quoi{color:var(--mut);font-size:13px;min-width:0;overflow-wrap:anywhere}
+.etq{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.etq.mo{background:var(--mo-bg);color:var(--mo-ink)}.etq.tm{background:var(--tm-bg);color:var(--tm-ink)}.etq.cr{background:var(--cr-bg);color:var(--cr-ink)}
+.resume-sel{margin:12px 0 0;font-size:15px}.resume-sel b{color:var(--ink)}
+.apercu{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.apercu ul{margin:6px 0 0;padding-left:18px;max-height:180px;overflow:auto;font-size:14px;color:var(--mut)}
+.apercu li{overflow-wrap:anywhere}
+.retour-bloc{border-top:1px solid var(--line);padding-top:18px}
+#campagne-sortie:empty,#apercu-envoi:empty{display:none}
 </style></head><body><main>
 <div class="hero">
   <div class="marque"><i></i> Stabl</div>
@@ -209,11 +240,20 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:12px;line-heigh
   <div class="bloc" id="etape-resultat" hidden><h3>Prêt pour Stabl</h3><p class="sous">Comparez ces chiffres avec votre ancien logiciel avant d’importer.</p>
   <div id="tuiles"></div><div id="avert"></div>
   <div class="actions"><button class="bouton" id="dl-rapport" type="button">Télécharger le rapport</button><button class="bouton second" id="dl-paquet" type="button">Télécharger le paquet Stabl</button></div>
-  <div class="importer" id="importer-zone" hidden><h3>Importer dans Stabl</h3><p class="fine">On fait d’abord un essai : rien n’est enregistré tant que vous ne confirmez pas.</p>
-    <div class="actions"><button class="bouton" id="importer" type="button">Importer dans Stabl</button><button class="bouton" id="confirmer" type="button" hidden>Confirmer l’import</button></div><pre id="importer-sortie"></pre></div>
+</div>
+  <div class="bloc" id="etape-adherents" hidden><h3>Et vos adhérents ?</h3><p class="sous">Choisissez qui passe dans Stabl et qui reçoit l’e-mail d’accueil. Vous pourrez changer d’avis plus tard.</p>
+  <div class="options trois" id="modes-adherents" role="radiogroup" aria-label="Que faire de vos adhérents ?"></div>
+  <div id="mode-detail"></div></div>
+  <div class="bloc" id="etape-import" hidden>
+  <div class="importer" id="importer-zone" hidden><h3>Importer dans Stabl</h3><p class="fine" id="importer-quoi">On fait d’abord un essai : rien n’est enregistré tant que vous ne confirmez pas.</p>
+    <div class="actions"><button class="bouton" id="importer" type="button">Importer dans Stabl</button><button class="bouton" id="confirmer" type="button" hidden>Confirmer l’import</button></div><pre id="importer-sortie"></pre><div id="campagne-sortie"></div></div>
   <details id="envoi-details"><summary>Envoyer directement à mon compte Stabl</summary>
   <form id="envoi"><input type="url" name="url" placeholder="Adresse de Stabl (https://…)" required><input type="password" name="cle" placeholder="Clé d’API « import » (Réglages)" required>
-  <div class="ligne"><label><input type="checkbox" name="reel"> Enregistrer pour de vrai (sinon c’est un essai)</label><button class="bouton">Envoyer</button></div><pre id="envoi-sortie"></pre></form></details></div>
+  <div class="ligne"><label><input type="checkbox" name="reel"> Enregistrer pour de vrai (sinon c’est un essai)</label><button class="bouton">Envoyer</button></div><pre id="envoi-sortie"></pre></form></details>
+  <div id="apercu-envoi"></div></div>
+  <div class="bloc retour-bloc" id="etape-retour" hidden><h3>Et si vous arrêtez ?</h3><p class="sous" id="retour-sous">Vos données restent à vous. Si l’essai ne vous convient pas, Stabl vous rend vos fiches dans des fichiers prêts à réimporter dans votre ancien logiciel.</p>
+  <div class="actions"><button class="bouton second" id="dl-retour" type="button">Renvoyer vers Kavalog</button></div>
+  <p class="fine" id="retour-info">Une archive .zip avec quatre fichiers : cavaliers, chevaux, factures et règlements (CSV au format des exports Kavalog, lisibles aussi dans Excel).</p></div>
 </section>
 
 <div class="nav" id="nav"><button class="bouton second retour" id="retour" type="button">Retour</button><a class="lien passer" id="passer" href="#">Passer cette étape</a><button class="bouton" id="continuer" type="button">Continuer</button></div>
