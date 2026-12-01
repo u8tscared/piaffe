@@ -11,6 +11,9 @@ import { lettreResiliation } from '../core/resiliation.mjs';
 import { QUESTIONS, FAMILLES_OUTILS, questionsActives, decisionsPossibles, decision, planDeBascule, reponsesDepuisLien } from '../core/parcours.mjs';
 import { rapportHTML } from '../core/rapport.mjs';
 import { envoyer } from '../core/vers-api.mjs';
+import { adherentsSelectionnables, FILTRES, fermerFamilles, resumeSelection, paquetPourMode, corpsCampagne } from '../core/selection.mjs';
+import { retour, zip } from '../core/retour.mjs';
+import { rangerAvecIA, aDemander, demanderParServeur, demanderParSample } from '../core/champs-ia.mjs';
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -19,7 +22,7 @@ const inflate = async b => new Uint8Array(await new Response(new Blob([b]).strea
 const cleRecherche = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const etat = { tables: [], paquet: null };
+const etat = { tables: [], paquet: null, mode: null, choisis: new Set(), filtres: new Set(), cherche: '', quand: 'date', dateEnvoi: null, termine: false };
 const rep = { depart: null, principal: null, adresse: null, outils: [], choix: {} };
 const SERVEUR_MIGRATION = globalThis.PIAFFE_SERVEUR || '';   // ancien envoi chiffré (core/acces.mjs), si le robot en ligne n'est pas là
 const robotEnLigne = () => !!globalThis.PiaffeRobot?.disponible?.();
@@ -257,6 +260,7 @@ window.addEventListener('piaffe:capture', async e => {
   // Job déjà ouvert en simulation par le robot : réutilisable tant qu'aucun autre fichier n'a été ajouté.
   etat.jobRobot = e.detail.job?.job_id && e.detail.job.confirmer ? { ...e.detail.job, tables: etat.tables.length, seul: avant === 0 } : null;
 });
+const robotReutilisable = () => etat.mode !== 'choix' && jobRobotUtilisable();
 const jobRobotUtilisable = () => etat.jobRobot?.seul && etat.jobRobot.tables === etat.tables.length;
 async function confirmerJobRobot() {
   const { chemin, corps } = etat.jobRobot.confirmer;
@@ -301,9 +305,9 @@ $('#copier-lettre').addEventListener('click', async () => {
 $('#dl-lettre').addEventListener('click', () => telecharger('lettre-resiliation-' + cleRecherche($('#r-logiciel').value || 'logiciel').replace(/[^a-z0-9]+/g, '-') + '.txt', $('#lettre').value, 'text/plain'));
 
 // Fin du parcours intégré : on prévient l'appli (iframe) ou on y retourne.
-function signaler(etatFin, job_id = null, controle = null) {
+function signaler(etatFin, job_id = null, controle = null, extra = {}) {
   if (window.parent !== window) {
-    try { window.parent.postMessage({ type: 'piaffe-migration', etat: etatFin, job_id, controle }, location.origin); } catch {}
+    try { window.parent.postMessage({ type: 'piaffe-migration', etat: etatFin, job_id, controle, mode: extra.mode || null, campagne_id: extra.campagne_id || null }, location.origin); } catch {}
     return;
   }
   const retour = params.get('retour'); if (!retour) return;
@@ -311,14 +315,16 @@ function signaler(etatFin, job_id = null, controle = null) {
     const u = new URL(retour, location.href);
     if (u.origin !== location.origin) return;           // pas de redirection vers un autre site
     u.searchParams.set('migration', etatFin); if (job_id) u.searchParams.set('job', job_id);
+    if (extra.mode) u.searchParams.set('mode', extra.mode); if (extra.campagne_id) u.searchParams.set('campagne', extra.campagne_id);
     location.href = u.href;
   } catch {}
 }
 $('#importer').addEventListener('click', async () => {
   const s = $('#importer-sortie'), b = $('#importer'); b.disabled = true; s.textContent = 'Essai en cours…';
   try {
-    const r = jobRobotUtilisable() ? (s.textContent += '\nLe robot a déjà fait l’essai (' + etat.jobRobot.job_id + ').', etat.jobRobot)
-      : await envoyer(etat.paquet, { essai: true, journal: m => { s.textContent += '\n' + m; } });
+    if (!pretAImporter()) throw new Error('Cochez au moins un adhérent, ou choisissez une autre option.');
+    const r = robotReutilisable() ? (s.textContent += '\nLe robot a déjà fait l’essai (' + etat.jobRobot.job_id + ').', etat.jobRobot)
+      : await envoyer(paquetEnvoye(), { essai: true, journal: m => { s.textContent += '\n' + m; } });
     s.textContent += '\nEssai réussi : rien n’a encore été enregistré. Vérifiez les chiffres, puis confirmez.';
     $('#confirmer').hidden = false; b.hidden = true; etat.essai = r;
   } catch (err) { s.textContent += '\nÉchec : ' + err.message; b.disabled = false; }
@@ -326,10 +332,14 @@ $('#importer').addEventListener('click', async () => {
 $('#confirmer').addEventListener('click', async () => {
   const s = $('#importer-sortie'), b = $('#confirmer'); b.disabled = true; s.textContent = 'Import en cours…';
   try {
-    const r = jobRobotUtilisable() ? await confirmerJobRobot()
-      : await envoyer(etat.paquet, { essai: false, journal: m => { s.textContent += '\n' + m; } });
+    const q = paquetEnvoye();
+    const r = robotReutilisable() ? await confirmerJobRobot()
+      : await envoyer(q, { essai: false, journal: m => { s.textContent += '\n' + m; } });
     s.textContent += '\nC’est fait : vos données sont dans Stabl.';
-    signaler('termine', r.job_id, etat.paquet.controle);
+    etat.termine = true; b.hidden = true; dessinerModes();
+    $('#importer-quoi').textContent = 'Import terminé : vos données sont dans Stabl.';
+    const campagne_id = await lancerCampagne(r);
+    signaler('termine', r.job_id, q.controle, { mode: etat.mode, campagne_id });
   } catch (err) { s.textContent += '\nÉchec : ' + err.message; b.disabled = false; }
 });
 
@@ -360,12 +370,35 @@ async function ajouter(fichiers) {
     } catch (err) { toast(`${f.name} : fichier illisible (${err.message}).`); }
   }
   recalculer();
+  await rangerParIA();
+}
+
+// Colonnes inconnues : l'IA propose, le code vérifie (core/champs-ia.mjs). Dans l'appli, par le serveur Stabl ;
+// dans la page publiée, par claude.use('sample'). Sans IA disponible, le dictionnaire suffit et rien ne change.
+async function hoteIA() {
+  if (integre && /^https?:$/.test(location.protocol)) return demanderParServeur(location.origin);
+  try { const s = await Promise.race([globalThis.claude?.use?.('sample'), new Promise(r => setTimeout(() => r(null), 4000))]); return s ? demanderParSample(s) : null; } catch { return null; }
+}
+async function rangerParIA() {
+  const aVoir = etat.tables.filter(t => !t.ignorer && !t.erreur && !t.iaFaite && aDemander(t));
+  if (!aVoir.length) return;
+  const demander = await hoteIA();
+  if (!demander) return;
+  aVoir.forEach(t => { t.iaFaite = true; });
+  toast('L’IA range les colonnes qu’on ne connaît pas…');
+  const n = await rangerAvecIA(aVoir, demander).catch(() => 0);
+  if (n) { recalculer(); toast(`L’IA a rangé ${n} colonne${n > 1 ? 's' : ''} : vérifiez-les, elles sont marquées « IA ».`); }
 }
 
 function recalculer() {
   etat.paquet = construirePaquet(etat.tables.filter(t => !t.ignorer));
   dessinerFichiers(); dessinerResultat();
   $('#etape-fichiers').hidden = !etat.tables.length; $('#etape-resultat').hidden = !etat.tables.length;
+  // Les fiches ont pu changer : on oublie les coches qui ne correspondent plus à personne.
+  const refs = new Set(etat.paquet.personnes.map(p => p.ref));
+  etat.choisis = new Set([...etat.choisis].filter(r => refs.has(r)));
+  $('#etape-adherents').hidden = !etat.tables.length; $('#etape-retour').hidden = !etat.tables.length;
+  dessinerModes(); dessinerRetour();
 }
 
 function dessinerFichiers() {
@@ -378,7 +411,8 @@ function dessinerFichiers() {
       if (!h) return '';
       const c = a.colonnes[j] || '';
       const ex = a.corps.slice(0, 2).map(r => r.l[j]).filter(Boolean).join(' · ');
-      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b><small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option ${ch === c ? 'selected' : ''}>${ch}</option>`).join('')}</select>` : ''}</td></tr>`;
+      const parIA = t.ia && t.ia[h] && t.ia[h] === c;
+      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b>${parIA ? ' <span class="ia" title="Rangée par l’IA, à vérifier">IA</span>' : ''}<small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option ${ch === c ? 'selected' : ''}>${ch}</option>`).join('')}</select>` : ''}</td></tr>`;
     }).join('');
     const ok = a.source.type ? Object.keys(a.colonnes).length : 0;
     return `<article class="fichier ${a.source.type ? 'ok' : 'ko'}" style="--i:${i}">
@@ -428,15 +462,17 @@ async function telecharger(nom, contenu, type) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-$('#dl-paquet').addEventListener('click', () => telecharger('paquet-piaffe.json', JSON.stringify(etat.paquet, null, 2), 'application/json'));
+$('#dl-paquet').addEventListener('click', () => telecharger('paquet-piaffe.json', JSON.stringify(etat.mode ? paquetEnvoye() : etat.paquet, null, 2), 'application/json'));
 $('#dl-rapport').addEventListener('click', () => telecharger('rapport-migration.html', rapportHTML(etat.paquet), 'text/html'));
 $('#envoi').addEventListener('submit', async e => {
   e.preventDefault();
   const f = new FormData(e.target), sortie = $('#envoi-sortie');
   sortie.textContent = 'Envoi…';
   try {
-    const r = await envoyer(etat.paquet, { url: f.get('url'), cle: f.get('cle'), essai: !f.get('reel'), journal: m => { sortie.textContent += '\n' + m; } });
+    if (!pretAImporter()) throw new Error('Cochez au moins un adhérent, ou choisissez une autre option.');
+    const r = await envoyer(paquetEnvoye(), { url: f.get('url'), cle: f.get('cle'), essai: !f.get('reel'), journal: m => { sortie.textContent += '\n' + m; } });
     sortie.textContent += '\n' + JSON.stringify(r, null, 2);
+    $('#apercu-envoi').innerHTML = apercuCampagne(true);
   } catch (err) { sortie.textContent += '\nÉchec : ' + err.message; }
 });
 
@@ -444,3 +480,185 @@ function toast(m) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t);
   setTimeout(() => t.classList.add('part'), 4200); setTimeout(() => t.remove(), 4700);
 }
+
+// ---------- Et vos adhérents ? (tout transférer, choisir, ou juste récupérer) ----------
+const surServeur = () => integre && /^https?:$/.test(location.protocol);   // hors serveur (fichier, page publiée) : on montre, on n'appelle pas
+const nomAncien = () => (rep.principal && LOGICIELS[rep.principal]?.nom) || 'votre ancien logiciel';
+const jour = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
+const isoJour = (decalage = 0) => { const d = new Date(Date.now() + decalage * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const pluriel = (n, un, plusieurs = un + 's') => `${n} ${n > 1 ? plusieurs : un}`;
+const ICONES_MODES = {
+  tout: ['hz', '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'],
+  choix: ['tm', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>'],
+  essai: ['mo', '<path d="M12 4v10m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/>'],
+};
+function textesModes() {
+  return {
+    tout: ['Tout transférer', 'Tous vos adhérents passent dans Stabl et reçoivent l’e-mail d’accueil pour activer leur espace.'],
+    choix: ['Choisir les adhérents', 'Vous cochez qui passe. Seuls eux sont importés et prévenus ; chevaux, tarifs et planning passent quand même.'],
+    essai: ['Juste récupérer, sans rien transférer', `Tout arrive dans Stabl pour que vous testiez. Personne n’est prévenu, ${nomAncien()} continue de tourner.`],
+  };
+}
+function paquetEnvoye() { return paquetPourMode(etat.paquet, etat.mode || 'essai', [...etat.choisis]); }
+function pretAImporter() { return !!etat.mode && (etat.mode !== 'choix' || etat.choisis.size > 0); }
+function dateEnvoi() { return etat.quand === 'date' ? (etat.dateEnvoi || isoJour(1)) : null; }
+
+function dessinerModes() {
+  if (!etat.paquet) return;
+  const t = textesModes();
+  $('#modes-adherents').innerHTML = Object.entries(t).map(([m, [titre, sous]], i) => { const [c, svg] = ICONES_MODES[m];
+    return `<button class="option ${etat.mode === m ? 'on' : ''}" type="button" role="radio" aria-checked="${etat.mode === m}" data-mode="${m}" style="--i:${i}" ${etat.termine ? 'disabled' : ''}><span class="oi ${c}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></span><b>${esc(titre)}</b><small>${esc(sous)}</small></button>`; }).join('');
+  dessinerDetailMode();
+  $('#etape-import').hidden = !etat.mode;
+  majImport();
+}
+$('#modes-adherents').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b || etat.termine) return;
+  etat.mode = b.dataset.mode;
+  // Un essai fait avec un autre choix ne vaut plus : on repart de l'essai.
+  $('#confirmer').hidden = true; $('#importer').hidden = false; $('#importer').disabled = false; $('#importer-sortie').textContent = ''; etat.essai = null;
+  $('#envoi-sortie').textContent = ''; $('#apercu-envoi').innerHTML = '';
+  dessinerModes();
+  if (!calme()) $('#mode-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+function blocQuand() {
+  const d = etat.dateEnvoi || isoJour(1);
+  return `<div class="quand" role="radiogroup" aria-label="Quand envoyer l’e-mail d’accueil"><span>E-mail d’accueil :</span>
+    <label><input type="radio" name="quand" value="maintenant" ${etat.quand === 'maintenant' ? 'checked' : ''}> dès l’import</label>
+    <span class="quand-date"><label><input type="radio" name="quand" value="date" ${etat.quand === 'date' ? 'checked' : ''}> le</label>
+    <input type="date" id="date-envoi" value="${d}" min="${isoJour(0)}" aria-label="Date d’envoi" ${etat.quand === 'date' ? '' : 'disabled'}></span></div>`;
+}
+function phraseEnvoi(r) {
+  if (!r.prevenus.length) return 'Aucun de ces adhérents n’a d’adresse e-mail : personne ne sera prévenu.';
+  const quand = etat.quand === 'date' ? `le ${jour(dateEnvoi())}` : 'dès l’import';
+  return `${pluriel(r.prevenus.length, 'adhérent recevra', 'adhérents recevront')} l’e-mail d’accueil ${quand}` + (r.sans_email ? ` ; ${pluriel(r.sans_email, 'fiche', 'fiches')} sans adresse e-mail ne ${r.sans_email > 1 ? 'recevront' : 'recevra'} rien (vous pourrez les inviter à la main).` : '.');
+}
+function listePrevenus(r) {
+  if (!r.prevenus.length) return '';
+  return `<details><summary>Voir qui recevra l’e-mail (${r.prevenus.length})</summary><ul>${r.prevenus.map(a => `<li>${esc(a.prenom)} ${esc(a.nom)} · ${esc(a.email)}</li>`).join('')}</ul></details>`;
+}
+function dessinerDetailMode() {
+  const z = $('#mode-detail');
+  if (!etat.mode) { z.innerHTML = ''; return; }
+  if (etat.mode === 'essai') {
+    const r = resumeSelection(etat.paquet, 'essai');
+    z.innerHTML = `<div class="detail-mode"><p class="rassure">Vos adhérents ne voient rien : aucun e-mail ne part, et ${esc(nomAncien())} continue de tourner comme avant.</p>
+      <p style="margin-top:10px">Tout est importé dans Stabl : ${pluriel(r.adherents, 'fiche')}, ${pluriel(r.chevaux, 'cheval', 'chevaux')}, ${pluriel(r.factures, 'facture')} et le planning. Testez une semaine avec vos vraies données ; quand vous êtes prêt, vous prévenez vos adhérents depuis Stabl, en un clic.</p></div>`;
+    return;
+  }
+  if (etat.mode === 'tout') {
+    const r = resumeSelection(etat.paquet, 'tout');
+    z.innerHTML = `<div class="detail-mode"><h4>${pluriel(r.adherents, 'fiche passe', 'fiches passent')} dans Stabl.</h4>${blocQuand()}<p class="resume-sel">${esc(phraseEnvoi(r))}</p>${apercuCampagne(false, r)}</div>`;
+    return;
+  }
+  z.innerHTML = `<div class="detail-mode"><div class="sel-outils"><input type="search" id="cherche-adh" placeholder="Rechercher un adhérent" aria-label="Rechercher un adhérent" value="${esc(etat.cherche)}">
+    <div class="puces" role="group" aria-label="Filtres">${Object.entries(FILTRES).map(([k, f]) => `<button type="button" class="puce ${etat.filtres.has(k) ? 'on' : ''}" data-filtre="${k}" aria-pressed="${etat.filtres.has(k)}">${esc(f.libelle)}</button>`).join('')}</div></div>
+    <div class="sel-barre"><span id="compte-adh"></span><span><button type="button" class="lien" id="tout-cocher">Tout cocher</button> · <button type="button" class="lien" id="tout-decocher">Tout décocher</button></span></div>
+    <ul class="liste-adh" id="liste-adh"></ul><p class="fine">Cocher un enfant coche aussi son responsable : les familles restent ensemble.</p>
+    ${blocQuand()}<div id="resume-choix"></div></div>`;
+  dessinerListe();
+}
+function adherentsVisibles() {
+  const q = cleRecherche(etat.cherche);
+  return adherentsSelectionnables(etat.paquet).filter(a => [...etat.filtres].every(k => FILTRES[k].test(a)) && (!q || cleRecherche(a.prenom + ' ' + a.nom + ' ' + (a.email || '')).includes(q)));
+}
+function dessinerListe() {
+  const tous = adherentsSelectionnables(etat.paquet), vis = adherentsVisibles();
+  const nom = new Map(tous.map(a => [a.ref, a.prenom + ' ' + a.nom]));
+  $('#liste-adh').innerHTML = vis.map(a => {
+    const det = [a.galop !== null ? 'Galop ' + a.galop : null, a.forfait, a.responsable_seul && a.enfants.length ? 'Responsable de ' + a.enfants.map(r => nom.get(r)).filter(Boolean).join(', ') : null,
+      a.responsables.length ? 'Responsable : ' + a.responsables.map(r => nom.get(r)).filter(Boolean).join(', ') : null].filter(Boolean).join(' · ');
+    const etq = (a.mineur ? '<span class="etq tm">mineur</span>' : '') + (a.foyer ? '<span class="etq mo">famille</span>' : '') + (a.sans_email ? '<span class="etq cr">sans e-mail</span>' : '');
+    return `<li><label><input type="checkbox" data-ref="${esc(a.ref)}" ${etat.choisis.has(a.ref) ? 'checked' : ''}><span class="qui">${esc(a.prenom)} ${esc(a.nom)}${etq}</span><span class="quoi">${esc(det || a.email || 'Fiche sans détail')}</span></label></li>`;
+  }).join('') || '<li><p class="vide">Aucun adhérent ne correspond à ces filtres.</p></li>';
+  $('#compte-adh').textContent = `${etat.choisis.size} coché${etat.choisis.size > 1 ? 's' : ''} sur ${tous.length}` + (vis.length < tous.length ? ` · ${vis.length} affiché${vis.length > 1 ? 's' : ''}` : '');
+  dessinerResumeChoix();
+}
+function dessinerResumeChoix() {
+  const z = $('#resume-choix'); if (!z) return;
+  if (!etat.choisis.size) { z.innerHTML = '<p class="resume-sel">Cochez les adhérents à transférer. Chevaux, tarifs et planning passent dans tous les cas.</p>'; majImport(); return; }
+  const r = resumeSelection(etat.paquet, 'choix', [...etat.choisis]);
+  z.innerHTML = `<p class="resume-sel"><b>${pluriel(r.adherents, 'fiche passe', 'fiches passent')}</b> dans Stabl, avec ${pluriel(r.chevaux, 'cheval', 'chevaux')}, ${pluriel(r.prestations, 'tarif')} et ${pluriel(r.reprises, 'reprise')}.`
+    + (r.factures_ecartees ? ` ${pluriel(r.factures_ecartees, 'facture reste', 'factures restent')} dans ${esc(nomAncien())} (clients non cochés).` : '')
+    + (r.inscrits_ecartes ? ` Les reprises ne gardent que les cavaliers cochés.` : '') + `</p><p class="resume-sel">${esc(phraseEnvoi(r))}</p>${apercuCampagne(false, r)}`;
+  majImport();
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'cherche-adh') { etat.cherche = e.target.value; dessinerListe(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('#liste-adh input[data-ref]')) {
+    const ref = t.dataset.ref, p = etat.paquet.personnes;
+    if (t.checked) for (const r of fermerFamilles(etat.paquet, [ref])) etat.choisis.add(r);
+    else {
+      // Décocher un responsable décoche aussi ses enfants : un enfant ne part pas sans lui.
+      const aRetirer = new Set([ref]); let encore = true;
+      while (encore) { encore = false; for (const x of p) if (!aRetirer.has(x.ref) && etat.choisis.has(x.ref) && (x.responsables || []).some(r => aRetirer.has(r))) { aRetirer.add(x.ref); encore = true; } }
+      for (const r of aRetirer) etat.choisis.delete(r);
+    }
+    dessinerListe();
+  }
+  if (t.name === 'quand') { etat.quand = t.value; $('#date-envoi').disabled = t.value !== 'date'; rafraichirEnvoi(); }
+  if (t.id === 'date-envoi') { etat.dateEnvoi = t.value || null; rafraichirEnvoi(); }
+});
+function rafraichirEnvoi() { if (etat.mode === 'choix') dessinerResumeChoix(); else if (etat.mode === 'tout') { const d = $('#mode-detail .resume-sel'); const r = resumeSelection(etat.paquet, 'tout'); d.textContent = phraseEnvoi(r); } majImport(); }
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-filtre]');
+  if (f) { const k = f.dataset.filtre; etat.filtres.has(k) ? etat.filtres.delete(k) : etat.filtres.add(k); f.classList.toggle('on'); f.setAttribute('aria-pressed', etat.filtres.has(k)); dessinerListe(); return; }
+  if (e.target.id === 'tout-cocher') { for (const r of fermerFamilles(etat.paquet, adherentsVisibles().map(a => a.ref))) etat.choisis.add(r); dessinerListe(); }
+  if (e.target.id === 'tout-decocher') { const vis = new Set(adherentsVisibles().map(a => a.ref)); for (const r of [...etat.choisis]) if (vis.has(r)) etat.choisis.delete(r); dessinerListe(); }
+});
+
+// Ce qui partirait (hors de l'appli, on montre sans rien envoyer).
+function apercuCampagne(apresEnvoi, r = etat.mode ? resumeSelection(etat.paquet, etat.mode, [...etat.choisis]) : null) {
+  if (!r || etat.mode === 'essai') return apresEnvoi && etat.mode === 'essai' ? '<p class="apercu">Aucun adhérent n’est prévenu.</p>' : '';
+  if (!apresEnvoi) return `<div class="apercu">${surServeur() ? 'Les e-mails partiront de votre espace Stabl après l’import.' : '<b>Aperçu :</b> rien n’est envoyé depuis cette page.'}${listePrevenus(r)}</div>`;
+  const intro = apresEnvoi ? 'Depuis cette page, aucun e-mail ne part vers vos adhérents.' : 'Aperçu : rien n’est envoyé depuis cette page.';
+  return `<div class="apercu"><b>${intro}</b> Dans votre espace Stabl, ${esc(phraseEnvoi(r).replace(/^./, c => c.toLowerCase()))}${listePrevenus(r)}</div>`;
+}
+function majImport() {
+  if (!etat.mode || etat.termine) return;
+  const r = resumeSelection(etat.paquet, etat.mode, [...etat.choisis]);
+  $('#importer-quoi').textContent = (etat.mode === 'essai' ? 'Tout est importé, personne n’est prévenu. '
+    : (etat.mode === 'choix' ? (etat.choisis.size ? pluriel(r.adherents, 'fiche choisie', 'fiches choisies') : 'Aucune fiche cochée pour l’instant') : 'Toutes vos fiches')
+      + (!etat.choisis.size && etat.mode === 'choix' ? '. ' : r.prevenus.length ? `, ${pluriel(r.prevenus.length, 'adhérent prévenu', 'adhérents prévenus')} ${etat.quand === 'date' ? 'le ' + jour(dateEnvoi()) : 'dès l’import'}. ` : ', personne n’est prévenu (aucune adresse e-mail). '))
+    + 'On fait d’abord un essai : rien n’est enregistré tant que vous ne confirmez pas.';
+  const ok = pretAImporter();
+  if (!etat.termine) { $('#importer').disabled = !ok; }
+}
+
+// Après l'import réel : la campagne d'accueil, avec les ids Stabl renvoyés par le serveur.
+async function lancerCampagne(r) {
+  const z = $('#campagne-sortie');
+  const corps = corpsCampagne({ mode: etat.mode, ids: r.ids || r.report?.ids, date_envoi: dateEnvoi(), logiciel_precedent: rep.principal || null });
+  if (etat.mode === 'essai') { z.innerHTML = `<p class="rassure">Aucun adhérent n’a été prévenu. ${esc(nomAncien())} continue de tourner : testez tranquillement.</p>`; return null; }
+  if (!corps) { z.innerHTML = '<p class="apercu">Le serveur n’a pas renvoyé la liste des fiches créées : prévenez vos adhérents depuis Stabl, écran « Prévenir mes adhérents ».</p>'; return null; }
+  if (!surServeur()) { z.innerHTML = apercuCampagne(true); return null; }
+  try {
+    const rep2 = await fetch(location.origin + '/api/migration/campagne', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-requested-with': 'piaffe' }, body: JSON.stringify(corps) });
+    const j = await rep2.json().catch(() => ({}));
+    if (!rep2.ok) throw new Error(j.error?.code === 'no_targets' ? 'aucun des adhérents transférés n’a d’adresse e-mail' : (j.error?.message || `le serveur a répondu ${rep2.status}`));
+    const c = j.campagne || {};
+    const quand = corps.date_envoi ? 'le ' + jour(corps.date_envoi) : 'dans quelques minutes';
+    z.innerHTML = `<p class="rassure">${pluriel(c.cibles || 0, 'adhérent recevra', 'adhérents recevront')} l’e-mail d’accueil ${quand}.${c.sans_email ? ` ${pluriel(c.sans_email, 'fiche', 'fiches')} sans adresse e-mail.` : ''}</p>`;
+    return c.id || null;
+  } catch (err) {
+    z.innerHTML = `<p class="apercu">Vos données sont bien dans Stabl, mais l’e-mail d’accueil n’a pas pu être programmé : ${esc(err.message)}. Vous pourrez prévenir vos adhérents depuis Stabl.</p>`;
+    return null;
+  }
+}
+
+// ---------- Renvoyer vers Kavalog ----------
+function dessinerRetour() {
+  const l = rep.principal && LOGICIELS[rep.principal];
+  const kavalog = !l || l.id === 'kavalog', equestre = !l || l.famille === 'equestre';
+  $('#dl-retour').textContent = kavalog ? 'Renvoyer vers Kavalog' : equestre ? `Renvoyer vers ${l.nom}` : 'Récupérer mes données en CSV';
+  $('#retour-info').textContent = 'Une archive .zip avec quatre fichiers : cavaliers, chevaux, factures et règlements. CSV au format des exports Kavalog'
+    + (kavalog ? '' : equestre ? `, que ${l.nom} ou un tableur sait relire` : '') + ' ; ils s’ouvrent aussi dans Excel.';
+}
+$('#dl-retour').addEventListener('click', () => {
+  const fichiers = retour(etat.mode ? paquetEnvoye() : etat.paquet);
+  telecharger('retour-' + cleRecherche(nomAncien()).replace(/[^a-z0-9]+/g, '-') + '.zip', zip(fichiers), 'application/zip');
+});

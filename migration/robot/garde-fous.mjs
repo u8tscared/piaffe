@@ -2,9 +2,9 @@
 // Le robot ne fait que lire : rien qui efface, paie, envoie, crée, modifie ou déconnecte.
 
 // INTERDIT où que ce soit (texte, infobulle, adresse, code du clic, action du formulaire).
-export const INTERDIT = /supprim|delete|effac|remov|d[ée]conn|logout|log.?out|sign.?out|\bquitter|payer|paiement en ligne|pay now|achet|upgrade|souscri|subscription|rembours|refund|archiver|d[ée]sactiv|cl[oô]tur|\bvider|purg|elimin|annuler|\bcancel|refus|imprim|\bprint|envoy|\bsend|relanc|destroy|r[ée]initialis|\breset|valider la facture|[ée]mettre|encaisser|action=(del|rem|upd|edit|save)/i;
+export const INTERDIT = /supprim|delete|effac|remov|d[ée]conn|logout|log.?out|sign.?out|\bquitter|payer|paiement en ligne|pay now|achet|upgrade|souscri|subscription|rembours|refund|archiver|d[ée]sactiv|cl[oô]tur|\bvider|purg|elimin|annuler|\bcancel|refus|imprim|\bprint|envoy|\bsend|relanc|destroy|r[ée]initialis|\breset|valider la facture|[ée]mettre|encaisser|action=(del|rem|upd|edit|save)|d[ée]sinscri|mot de passe oubli|oubli[ée]? ?(du|de|votre)? ?mot|g[ée]n[ée]rer|facturer\b|\blancer|synchronis|transf[ée]rer|pr[ée]lever|t[ée]l[ée]transm|recalcul|panier|je pa[iy]e|serveur s[ée]curis|utiliser (mon|le|un) bon|signaler/i;
 // INTERDIT quand le libellé commence par là (un bouton « Ajouter un cavalier », « Modifier »…).
-export const DOUTEUX = /^\s*(tout\s+)?(confirmer|valider|enregistrer|sauvegarder|save|publier|nouveau|nouvelle|ajouter|cr[ée]er|new|add|create|modifier|edit|marquer|mark|dupliquer|importer|inscrire|affecter|d[ée]placer|×|x|✕|🗑)\s*(\b|$)/i;
+export const DOUTEUX = /^\s*(tout\s+)?(m'|me |s'|se |je )?(confirmer|valider|enregistrer|sauvegarder|save|publier|nouveau|nouvelle|ajouter|cr[ée]er|new|add|create|modifier|edit|marquer|mark|dupliquer|importer|inscrire|affecter|d[ée]placer|×|x|✕|🗑)\s*(\b|$)/i;
 // Un bouton qui envoie un formulaire n'est permis que s'il cherche, filtre ou affiche.
 export const LECTURE = /recherch|chercher|filtr|affich|voir|appliqu|actualis|rafra|search|filter|apply|show|refresh|\bok\b|tous|toutes|suivant|next|liste|list|p[ée]riode|exporter la liste/i;
 

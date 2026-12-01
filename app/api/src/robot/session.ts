@@ -23,7 +23,7 @@ import type { Env } from "../env";
 import { CONTROLES_AVANT_COPIE, HAUTEUR, HISTORIQUE_JOURS, LARGEUR, QUALITE_JPEG, T, TEXTE_MAX, TOUCHES } from "./reglages";
 import { estConnecte, familleDe, migrerDepuisPage, POURQUOI, scriptRobot, seConnecter, versLots, type PageRobot } from "./migration";
 import { ouvrirScelle, type EnvRobot } from "./coffre";
-import { creerPilote } from "./ia";
+import { creerPilote, creerColonnesIA } from "./ia";
 import { one, run } from "../lib/db";
 import { newId } from "../lib/ids";
 import { navigateur, NavigateurIndisponible, type NavigateurOuvert } from "./navigateur";
@@ -250,7 +250,7 @@ export class RobotSession extends DurableObject<Env> {
       const recette = await this.recette(s);
       const r = await migrerDepuisPage(s.nav.page, {
         logiciel: s.logiciel, famille: familleDe(s.logiciel), recette, signal: s.signal, hotes: s.hotes,
-        ia: creerPilote(this.env as EnvRobot), historiqueJours: HISTORIQUE_JOURS, limiteMs: T.copie,
+        ia: creerPilote(this.env as EnvRobot), colonnesIA: creerColonnesIA(this.env as EnvRobot), historiqueJours: HISTORIQUE_JOURS, limiteMs: T.copie,
         surEtat: (e) => { s.vu = Date.now(); s.progression = e; this.diffuser(s, "etat", { phase: "copie", ...e }); },
       });
       if (!s.ouverte) return;

@@ -24,12 +24,32 @@ export function extrairePage() {
   const out = { url: location.href, titre: document.title, tables: [], fiches: [], suivant: null, liens: [], connexion: false };
 
   // 1. Tableaux HTML
-  for (const t of document.querySelectorAll('table')) {
+  const toutes = [...document.querySelectorAll('table')];
+  // En-tête figé (WebDev, WinDev, vieux ASP) : les titres de colonnes sont dans une petite table à part, juste au-dessus.
+  const enteteAPart = (t, larg) => {
+    const i = toutes.indexOf(t);
+    for (let k = i - 1; k >= Math.max(0, i - 2); k--) {
+      const x = toutes[k]; if (x.contains(t) || x.querySelector('table') || !visible(x)) continue;
+      if (x.rows.length !== 1 || ![...x.rows[0].cells].every(c => c.tagName === 'TH' || /\bth|entete|header|titre/i.test(c.className + ' ' + x.className))) return null;
+      const n = x.rows[0].cells.length; if (Math.abs(n - larg) > 1) return null;
+      let a = t.parentElement; for (let d = 0; a && d < 4 && !a.contains(x); d++) a = a.parentElement;
+      return a && a.contains(x) ? [...x.rows[0].cells].map(c => txt(c)) : null;
+    }
+    return null;
+  };
+  for (const t of toutes) {
     if (!visible(t) || t.querySelector('table')) continue;
     const lignes = [...t.rows].map(r => [...r.cells].map(c => txt(c)));
-    if (lignes.length < 2) continue;
-    const larg = Math.max(...lignes.map(l => l.length));
+    const larg = Math.max(0, ...lignes.map(l => l.length));
     if (larg < 2) continue;
+    const apart = !t.tHead && !(t.rows[0] && [...t.rows[0].cells].every(c => c.tagName === 'TH')) ? enteteAPart(t, larg) : null;
+    if (apart) {
+      const details = [...t.rows].map(r => r.querySelector('a[href]')).filter(Boolean).map(a => a.href).filter(h => h.startsWith(location.origin) && !DANGER.test(h));
+      const corps = lignes.filter(l => l.some(Boolean));
+      if (corps.length) out.tables.push({ titre: titreProche(t), selecteur: chemin(t), entetes: apart, lignes: corps, details: [...new Set(details)].slice(0, 500) });
+      continue;
+    }
+    if (lignes.length < 2) continue;
     // Tableau « libellé : valeur » sans en-tête = fiche
     const enteteTh = t.tHead ? [...t.tHead.rows].pop() : (t.rows[0] && [...t.rows[0].cells].every(c => c.tagName === 'TH') ? t.rows[0] : null);
     if (!enteteTh && larg === 2 && [...t.rows].every(r => r.cells[0]?.tagName === 'TH' || /:\s*$/.test(txt(r.cells[0])))) {
@@ -68,10 +88,11 @@ export function extrairePage() {
     if (f.querySelector('input[type=password]')) out.connexion = true;
     else if (Object.keys(champs).length >= 3) out.fiches.push({ titre: titreProche(f), selecteur: chemin(f), champs });
   }
-  // 4. Bouton « page suivante »
-  const SUIV = /^(suivant[e]?|suiv\.?|page suivante|next|›|»|>|→)$/i;
-  const cands = [...document.querySelectorAll('a,button,[role=button],[role=link]')].filter(e => visible(e) && !e.disabled && e.getAttribute('aria-disabled') !== 'true' && !/disabled/.test(e.className) &&
-    (SUIV.test(txt(e)) || /suivant|next/i.test((e.getAttribute('aria-label') || '') + ' ' + (e.title || '') + ' ' + (e.getAttribute('rel') || ''))));
+  // 4. Bouton « page suivante » : lien, bouton, <input type="button" value="Suivant"> (WebDev), image « Page suivante »
+  const SUIV = /^(suivant[e]?|suiv\.?|page suivante|next|next page|›|»|>|→|▶|►)$/i;
+  const libSuiv = e => { const t = (txt(e) || e.value || '').replace(/^[\s<‹«]+|[\s>›»→▶►]+$/g, '').trim() || (txt(e) || e.value || '').trim(); const im = e.querySelector && e.querySelector('img[alt],img[title]'); return [t, e.tagName === 'INPUT' && e.type === 'image' ? (e.alt || '') + ' ' + (e.title || '') : '', im && !txt(e) ? (im.alt || im.title || '') : ''].filter(Boolean); };
+  const cands = [...document.querySelectorAll('a,button,input[type=button],input[type=submit],input[type=image],[role=button],[role=link]')].filter(e => visible(e) && !e.disabled && e.getAttribute('aria-disabled') !== 'true' && !/disabled/.test(e.className) && !e.closest('form [type=password]') &&
+    (libSuiv(e).some(l => SUIV.test(l.trim()) || /^page suivante$/i.test(l.trim())) || /suivant|next/i.test((e.getAttribute('aria-label') || '') + ' ' + (e.title || '') + ' ' + (e.getAttribute('rel') || ''))));
   if (cands.length) out.suivant = chemin(cands[0]);
   // 5. Liens du menu (même site, sans action dangereuse)
   const zones = document.querySelectorAll('nav,[role=navigation],aside,header,[class*=menu],[class*=sidebar],[class*=nav]');
@@ -92,7 +113,9 @@ export function cliquer(selecteur) {
   e.click();
   return true;
 }
+// Empreinte de l'écran : l'adresse et la première ligne de chaque tableau (une page tournée en AJAX ne change que son tbody).
 export function empreinte() {
-  const t = document.querySelector('table tbody tr, [role=row]:nth-of-type(2)');
-  return location.href + '|' + (t ? t.textContent.slice(0, 200) : document.body.textContent.length);
+  const b = [...document.querySelectorAll('table tbody')].map(x => (x.rows[0] ? x.rows[0].textContent : '').slice(0, 80)).join('|');
+  const t = document.querySelector('[role=row]:nth-of-type(2)');
+  return location.href + '|' + (b || (t ? t.textContent.slice(0, 200) : document.body.textContent.length)).slice(0, 1200);
 }

@@ -23,6 +23,12 @@ import { ApiError, bad, body, forbidden } from "../lib/http";
 import { adresseAutorisee } from "./migration";
 import { accesValide, sceller, type EnvRobot } from "./coffre";
 import { SESSIONS_PAR_HEURE } from "./reglages";
+import { creerColonnesIA } from "./ia";
+// @ts-ignore : module JavaScript sans déclaration de types
+import { CONSIGNE_COLONNES, schemaReponse } from "../../../../migration/core/champs-ia.mjs";
+// @ts-ignore : module JavaScript sans déclaration de types
+import { depuisRecords, retour, zip } from "../../../../migration/core/retour.mjs";
+import { all as tout } from "../lib/db";
 
 export { setBrowserFactory } from "./navigateur";
 export { setRobotTiming } from "./reglages";
@@ -104,6 +110,39 @@ app.post(BASE + "/:id/code", async (c) => {
 });
 app.get(BASE + "/:id/capture", (c) => relayer(c, "capture", "GET", c.req.param("id")));
 app.delete(BASE + "/:id", (c) => relayer(c, "fermer", "DELETE", c.req.param("id")));
+
+/* Colonnes inconnues d'un fichier ou d'une liste : question préparée par la passerelle (champs-ia.mjs, intitulés et
+   au plus 5 exemples par colonne), réponse revérifiée par la passerelle avant d'être appliquée. Sans clé : 503. */
+const COLONNES_IA = "/api/v1/migration/colonnes-ia";
+app.use(COLONNES_IA, csrf, requireRole("owner", "manager"));
+app.post(COLONNES_IA, async (c) => {
+  const b = await body<{ question?: unknown }>(c);
+  if (typeof b.question !== "string" || !b.question || b.question.length > 40000) throw bad("question", "Question absente ou trop longue.", { field: "question" });
+  const demander = creerColonnesIA(c.env as unknown as EnvRobot);
+  if (!demander) throw new ApiError(503, "ia_indisponible", "Le rangement par l'IA n'est pas activé : rangez les colonnes à la main.");
+  if (!(await rateLimit(c.env.DB, "colonnes-ia:" + c.get("club")!.id, 120, 3600))) throw new ApiError(429, "trop_de_demandes", "Trop de demandes, réessayez dans une heure.");
+  try { return c.json({ reponse: await demander(b.question, schemaReponse(), CONSIGNE_COLONNES) }); }
+  catch { throw new ApiError(502, "ia_injoignable", "L'IA ne répond pas pour l'instant : rangez les colonnes à la main."); }
+});
+
+/* Fin d'essai : les données actuelles du club, au format des exports Kavalog (CSV Windows-1252 dans un zip),
+   pour les rendre à l'ancien logiciel. En-têtes à confirmer avec un vrai export (migration/core/retour.mjs). */
+const RETOUR = "/api/v1/migration/retour-kavalog";
+app.use(RETOUR, requireRole("owner", "manager"));
+app.get(RETOUR, async (c) => {
+  const club = c.get("club")!.id;
+  const rows = await tout<{ coll: string; id: string; data: string }>(c.env.DB,
+    "SELECT coll, id, data FROM records WHERE club_id = ? AND coll IN ('members','horses','invoices','forfaits') AND deleted = 0", club);
+  const par: Record<string, { id: string; data: any }[]> = { members: [], horses: [], invoices: [], forfaits: [] };
+  for (const r of rows) { let d: any = {}; try { d = JSON.parse(r.data); } catch { /* fiche illisible */ } par[r.coll]?.push({ id: r.id, data: d }); }
+  // Les règlements sont rangés dans la facture qu'ils soldent, ou sur la fiche de l'adhérent.
+  const payments: { id: string; data: any }[] = [];
+  for (const f of par.invoices) for (const p of f.data.payments || []) payments.push({ id: p.id, data: { ...p, member: p.member || f.data.member, invoice: f.data.id || f.id } });
+  for (const m of par.members) for (const p of m.data.payments || []) payments.push({ id: p.id, data: { ...p, member: p.member || m.id } });
+  const fichiers = retour(depuisRecords({ ...par, payments }));
+  await audit(c.env.DB, { club_id: club, user_id: c.get("user")?.id ?? null, action: "migration.retour_kavalog", target: club, data: { fichiers: fichiers.map((f: any) => [f.nom, f.lignes]) } });
+  return new Response(zip(fichiers), { headers: { "content-type": "application/zip", "content-disposition": 'attachment; filename="stabl-vers-kavalog.zip"', "cache-control": "no-store" } });
+});
 
 export default app;
 

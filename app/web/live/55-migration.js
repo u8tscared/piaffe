@@ -81,12 +81,12 @@ function open(o){o=o||{};return available().then(function(ok){
     var done=false;function end(v){if(done)return;done=true;window.removeEventListener('message',onMsg);document.removeEventListener('keydown',onKey);w.classList.add('out');setTimeout(function(){w.remove();document.documentElement.classList.remove('lv-noscroll')},260);res(v)}
     function onMsg(ev){if(ev.origin!==location.origin)return;var d=ev.data;if(!d||d.type!=='piaffe-migration')return;
       /* contrat : etat « fini » (valeur actuelle) ou « termine » (première version), ou « abandon » */
-      if(d.etat==='fini'||d.etat==='termine')end({etat:'termine',job_id:d.job_id||null,controle:d.controle||null});else if(d.etat==='abandon')end({etat:'abandon',job_id:d.job_id||null})}
+      if(d.etat==='fini'||d.etat==='termine')end({etat:'termine',job_id:d.job_id||null,controle:d.controle||null,mode:d.mode||null,campagne_id:d.campagne_id||null});else if(d.etat==='abandon')end({etat:'abandon',job_id:d.job_id||null})}
     function onKey(ev){if(ev.key==='Escape')end({etat:'abandon'})}
     window.addEventListener('message',onMsg);document.addEventListener('keydown',onKey);
     w.querySelector('[data-close]').onclick=function(){end({etat:'abandon'})};
     /* la passerelle peut aussi revenir par redirection dans l'iframe : on la repère */
-    var f=w.querySelector('iframe');f.addEventListener('load',function(){try{var l=f.contentWindow.location;if(l.origin===location.origin&&/[?&]migration=/.test(l.search)){var p=new URLSearchParams(l.search);end({etat:/^(termine|fini)$/.test(p.get('migration'))?'termine':'abandon',job_id:p.get('job')})}}catch(x){}});
+    var f=w.querySelector('iframe');f.addEventListener('load',function(){try{var l=f.contentWindow.location;if(l.origin===location.origin&&/[?&]migration=/.test(l.search)){var p=new URLSearchParams(l.search);end({etat:/^(termine|fini)$/.test(p.get('migration'))?'termine':'abandon',job_id:p.get('job'),mode:p.get('mode'),campagne_id:p.get('campagne')})}}catch(x){}});
   })})}
 
 function job(id){return PL.get('/api/v1/import/jobs/'+encodeURIComponent(id))}
@@ -103,10 +103,14 @@ function bilanHTML(j){var r=j&&(j.report||j)||{},c=r.counts||{},t=r.totals||{};
 function launch(o){o=o||{};var M=(PL.onbData&&PL.onbData.answers&&PL.onbData.answers.migration)||{};
   var rec=(M.tools||[]).filter(function(t){return t.action==='replace'});var src=o.source||(rec[0]&&rec[0].id)||'autre';
   return open({source:src,adresse:o.adresse||M.adresse,outils:o.outils||rec.map(function(t){return t.id}),retour:location.origin+'/donnees-reprises',title:'Depuis '+nameOf(src,'votre ancien logiciel')}).then(function(v){
-    if(v.etat==='termine'){if(PL.doneTask)try{PL.doneTask('migration')}catch(e){}return showBilan(v.job_id)}},
+    if(v.etat==='termine'){if(PL.doneTask)try{PL.doneTask('migration')}catch(e){}return showBilan(v.job_id,v)}},
     function(e){if(e&&e.unavailable){try{P.toast('La récupération guidée arrive très bientôt : en attendant, déposez votre fichier d’export.',{icon:'info',ms:5200})}catch(x){}P.go('import');return}PL.fail(e,'Migration')})}
-function showBilan(id){if(!id){if(PL.reloadData)PL.reloadData();return}
-  return job(id).then(function(j){var sh=P.sheet({title:'Bilan de la récupération',icon:'import',body:bilanHTML(j),foot:(j&&j.status==='committed'&&PL.campaignSheet?'<button class="btn ghost" data-cp>Prévenir mes adhérents</button>':'')+'<button class="btn pri" data-ok>Voir mes données</button>'});var b=sh.querySelector('[data-ok]');if(b)b.onclick=function(){sh.close()};var cp=sh.querySelector('[data-cp]');if(cp)cp.onclick=function(){PL.campaignSheet({source:j.source})};if(PL.reloadData)PL.reloadData()},function(){if(PL.reloadData)PL.reloadData()})}
+/* mode choisi dans la passerelle : 'tout' (adhérents prévenus), 'choix' (adhérents cochés prévenus), 'essai' (juste récupérer, personne n'est prévenu) */
+var MODE_TXT={tout:'Vos adhérents recevront l’e-mail d’accueil à la date choisie.',choix:'Les adhérents choisis recevront l’e-mail d’accueil à la date choisie.',
+  essai:'Personne n’a été prévenu : vos adhérents ne voient rien et votre ancien logiciel continue de tourner. Testez tranquillement ; vous pourrez prévenir vos adhérents plus tard, ou récupérer vos données au format Kavalog dans Réglages.'};
+function showBilan(id,v){v=v||{};if(!id){if(PL.reloadData)PL.reloadData();return}
+  var note=MODE_TXT[v.mode]?'<p class="mut" style="margin-top:8px">'+esc(MODE_TXT[v.mode])+'</p>':'';
+  return job(id).then(function(j){var sh=P.sheet({title:'Bilan de la récupération',icon:'import',body:bilanHTML(j)+note,foot:(j&&j.status==='committed'&&!v.campagne_id&&PL.campaignSheet?'<button class="btn ghost" data-cp>Prévenir mes adhérents</button>':'')+'<button class="btn pri" data-ok>Voir mes données</button>'});var b=sh.querySelector('[data-ok]');if(b)b.onclick=function(){sh.close()};var cp=sh.querySelector('[data-cp]');if(cp)cp.onclick=function(){PL.campaignSheet({source:j.source})};if(PL.reloadData)PL.reloadData()},function(){if(PL.reloadData)PL.reloadData()})}
 
 PL.mig={PICK:PICK,fam:fam,nameOf:nameOf,recommend:recommend,possible:possible,effect:effect,reponses:reponses,icon:icon,search:search,plan:plan,available:available,url:url,open:open,job:job,bilanHTML:bilanHTML,launch:launch,showBilan:showBilan,
   hasCatalogue:function(){return !!MIG().LOGICIELS}};

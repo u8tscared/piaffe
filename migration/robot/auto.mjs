@@ -15,7 +15,9 @@ import { Sites, adressePermise, cheminSur } from './garde-fous.mjs';
 import { sur, aller, appuyer, apresClic, ajouterJeux, piloter, rejouerScript } from './pilote.mjs';
 import { nettoyerRecette, valeursDuClub } from './recettes.mjs';
 import { tablesDeCapture } from '../core/capture.mjs';
+import { empreinte } from '../extension/extraire.js';
 import { construirePaquet } from '../core/paquet.mjs';
+import { rangerAvecIA, aDemander } from '../core/champs-ia.mjs';
 
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 
@@ -112,7 +114,19 @@ export async function copier(page, o = {}) {
     }
     return ici;
   }
+  // Filtres qui ne montrent qu'une partie (saison en cours, actifs) : élargis à « Toutes » avant de lire (3 fois au plus).
+  async function elargir() {
+    for (let k = 0; k < 3 && !ctx.tropTard(30e3); k++) {
+      const v = await sur(page, D.filtreAElargir); if (!v) return;
+      const avant = await sur(page, empreinte), u0 = page.url();
+      if (!(await sur(page, D.reglerChamp, { i: 'F', valeur: v }))) return;
+      trace.push(`filtre élargi : « ${String(v).slice(0, 40)} »`);
+      const t = Date.now(); while (Date.now() - t < 8000) { await dormir(300); if (page.url() !== u0 || (await sur(page, empreinte)) !== avant) break; }
+      await dormir(ctx.pause);
+    }
+  }
   async function lireIci() {
+    await elargir();
     const ici = await lireMx();
     const r = await ex.copierListe(cheminSur(page.url()) + ' · ').catch(() => null);
     const parts = ici.map(x => (classerJeu(x).genre || 'liste') + ' ' + x.n);
@@ -155,6 +169,11 @@ export async function copier(page, o = {}) {
   // La capture porte aussi les listes lues en JSON (déjà rangées par type) : la passerelle les relit telles quelles.
   if (lu.tables.length) capture.listes = lu.tables;
   const tables = tablesDeCapture(capture);
+  // Colonnes ou listes que le dictionnaire ne connaît pas : l'IA (facultative) propose, le code vérifie (core/champs-ia.mjs).
+  if (o.colonnesIA && tables.some(t => aDemander(t))) {
+    surEtat({ progression: 'L’IA range les colonnes qu’on ne connaît pas…', jeux: lignesJeux() });
+    await rangerAvecIA(tables, o.colonnesIA).catch(() => 0);
+  }
   const paquet = construirePaquet(tables);
   const recette = nettoyerRecette({ origine: accueil, script, etapes: capture.recette?.etapes || [], lectures: jeux.map(adresseDeJeu).filter(Boolean), genres: attendus.filter(g => present(g) || vides.has(g)) }, { valeursClub: valeursDuClub(jeux, tables) });
   capture.recette = recette;
@@ -166,26 +185,42 @@ export async function copier(page, o = {}) {
   };
 }
 
-// Menus que l'explorateur ne suit pas : entrées « # » qui naviguent au clic (JSF / PrimeFaces), listes voisines /x/list.xhtml.
+// Menus que l'explorateur ne suit pas : entrées « # » ou « javascript: » qui naviguent au clic (JSF / PrimeFaces, WebDev,
+// ASP.NET), listes voisines /x/list.xhtml. Sur un site à postback, une entrée trouvée après un clic (sous-menu, onglet) ne
+// se rouvre pas par son adresse : on refait le chemin de clics depuis l'accueil (3 clics au plus).
 async function tourDuMenu(ctx, lireIci, clics, manque) {
   if (ctx.page.url() !== ctx.accueil) await aller(ctx, ctx.accueil);
+  const connus = new Set(clics.map(c => c.lab.toLowerCase()));
+  const file = clics.map(c => ({ ...c, chemin: [c.clic], prio: c.prio || 1 }));
+  const ajouter = (x, url, avant = []) => {
+    const k = x.lab.toLowerCase(); if (connus.has(k)) return; connus.add(k);
+    file.push(x.href ? { href: x.href, lab: x.lab, prio: x.prio || 1 } : { url, clic: x.clic, lab: x.lab, chemin: [...avant, x.clic], prio: x.prio || 1 });
+  };
   const ici = (await sur(ctx.page, D.liensUtiles)) || [];
-  for (const x of Array.isArray(ici) ? ici : []) if (x.clic && !clics.some(c => c.clic === x.clic)) clics.push({ url: ctx.accueil, clic: x.clic, lab: x.lab });
-  let voisines = [];
-  if (manque) { const v = await sur(ctx.page, D.listesVoisines, []); voisines = Array.isArray(v) ? v : []; }
-  const tous = [...clics, ...voisines];
-  if (tous.length) ctx.trace.push('tour du menu : ' + tous.map(l => l.lab).join(', ').slice(0, 300));
-  for (const l of tous) {
+  for (const x of Array.isArray(ici) ? ici : []) if (x.clic) ajouter(x, ctx.accueil);
+  if (manque) { const v = await sur(ctx.page, D.listesVoisines, []); for (const x of Array.isArray(v) ? v : []) file.push(x); }
+  file.sort((a, b) => (a.prio || 1) - (b.prio || 1));
+  if (file.length) ctx.trace.push('tour du menu : ' + file.map(l => l.lab).join(', ').slice(0, 300));
+  let n = 0;
+  while (file.length && n++ < 60) {
     if (ctx.tropTard(25e3)) break;
+    const l = file.shift();
     try {
       if (l.href) { if (!adressePermise(l.href, ctx.sites)) continue; await aller(ctx, l.href); if (l.devine && !ctx.page.url().includes('/' + l.lab + '/')) continue; }
       else {
-        await aller(ctx, l.url || ctx.accueil); const u0 = ctx.page.url();
-        if (!(await sur(ctx.page, D.marquerLibelle, l.clic))) { ctx.trace.push(l.lab + ' : introuvable'); continue; }
-        if (!(await appuyer(ctx, 'L'))) { ctx.trace.push(l.lab + ' : refusé par les garde-fous'); continue; }
-        await apresClic(ctx, u0);
+        await aller(ctx, l.url || ctx.accueil);
+        let rate = '';
+        for (const lab of l.chemin || [l.clic]) {
+          const u0 = ctx.page.url();
+          if (!(await sur(ctx.page, D.marquerLibelle, lab))) { rate = 'introuvable'; break; }
+          if (!(await appuyer(ctx, 'L'))) { rate = 'refusé par les garde-fous'; break; }
+          await apresClic(ctx, u0);
+        }
+        if (rate) { ctx.trace.push(l.lab + ' : ' + rate); continue; }
       }
-      const m = await lireIci(); ctx.trace.push(`${l.lab} → ${cheminSur(ctx.page.url())} : ${m || 'rien'}`);
+      const m = await lireIci(); ctx.trace.push(`${(l.chemin || [l.lab]).join(' › ')} → ${cheminSur(ctx.page.url())} : ${m || 'rien'}`);
+      // sous-menus et onglets apparus sur cet écran
+      if (!l.href && (l.chemin || []).length < 3) { const nv = (await sur(ctx.page, D.liensUtiles)) || []; for (const x of Array.isArray(nv) ? nv : []) if (x.clic) ajouter(x, l.url || ctx.accueil, l.chemin); file.sort((a, b) => (a.prio || 1) - (b.prio || 1)); }
     } catch { /* entrée suivante */ }
   }
 }

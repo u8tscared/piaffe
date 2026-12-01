@@ -6,7 +6,13 @@ import { extrairePage, cliquer, empreinte } from '../extension/extraire.js';
 
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 const sig = t => t.entetes.map(h => String(h).toLowerCase().trim()).join('|');
-const cheminDe = url => { const u = new URL(url); for (const k of [...u.searchParams.keys()]) if (/^(page|p|offset|start|debut)$/i.test(k)) u.searchParams.delete(k); return u.pathname + (u.search || ''); };
+// Jetons de session dans l'adresse (WebDev : /CTX_1234-5-abc/PAGE_X/SYNC_12, AWPID=, jsessionid) : retirés, ils changent à chaque page.
+const SESSION = /^(CTX_.+|SYNC_\d+|AWP_?CSESSION.*|[\w-]*;jsessionid=.*)$/i;
+export const sansSession = url => { const u = new URL(url); for (const k of [...u.searchParams.keys()]) if (/^(awpid|ctx|sync|jsessionid|sid|phpsessid)$/i.test(k)) u.searchParams.delete(k); u.pathname = u.pathname.split('/').filter(x => !SESSION.test(x)).join('/'); return u.href; };
+const cheminDe = url => { const u = new URL(sansSession(url)); for (const k of [...u.searchParams.keys()]) if (/^(page|p|offset|start|debut)$/i.test(k)) u.searchParams.delete(k); return u.pathname + (u.search || ''); };
+// Site à « postback » (WebDev, ASP.NET WebForms, JSF) : la page affichée ne correspond pas à l'adresse (le formulaire
+// renvoie la page suivante à l'adresse de la précédente). Une liste se reconnaît alors à son titre et à ses colonnes.
+const postback = url => /\/CTX_[^/]+\/|\/SYNC_\d+|WD\d+AWP|\.aspx(\?|$)|\.xhtml(\?|$)|\.jsf(\?|$)/i.test(url);
 
 export class Explorateur {
   constructor(page, { pause = 700, maxPages = 150, maxFiches = 3000, fiches = true, signal = { arret: false }, surEtat = () => {}, surPage = null, permis = null } = {}) {
@@ -29,14 +35,15 @@ export class Explorateur {
   async aller(url) { await this.page.goto(url, { waitUntil: 'load', timeout: 30000 }).catch(() => {}); await dormir(this.pause); }
 
   ranger(p, t) {
-    const cle = cheminDe(p.url) + '#' + sig(t);
+    const cle = (postback(p.url) ? 'titre:' + (t.titre || '') : cheminDe(p.url)) + '#' + sig(t);
     let x = this.tables.find(y => y.cle === cle);
     if (!x) { x = { cle, titre: t.titre, url: p.url, entetes: t.entetes, lignes: [], pages: 0 }; this.tables.push(x); }
     const vues = new Set(x.lignes.map(l => l.join('\u0001')));
     for (const l of t.lignes) { const k = l.join('\u0001'); if (!vues.has(k)) { vues.add(k); x.lignes.push(l); } }
     x.pages++;
     const chemin = cheminDe(p.url);
-    if (!this.etapes.some(s => s.chemin === chemin && s.signature === sig(t))) this.etapes.push({ chemin, titre: t.titre, selecteur: t.selecteur, signature: sig(t) });
+    // une adresse de postback ne se rouvre pas telle quelle : pas d'étape de recette (le tour du menu la retrouve)
+    if (!postback(p.url) && !this.etapes.some(s => s.chemin === chemin && s.signature === sig(t))) this.etapes.push({ chemin, titre: t.titre, selecteur: t.selecteur, signature: sig(t) });
   }
   rangerFiches(p) { for (const f of p.fiches) { const k = p.url + '#' + f.selecteur; if (!this.fiches_.some(x => x.cle === k)) this.fiches_.push({ cle: k, url: p.url, titre: f.titre, champs: f.champs }); } }
 
