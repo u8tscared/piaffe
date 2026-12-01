@@ -177,7 +177,7 @@ console.log(`${n} contrôles réussis.`);
     assert.equal(S.paquetPourMode(p, 'tout', [], J).personnes.length, p.personnes.length);
   });
   t('retour : CSV Kavalog en Windows-1252', () => {
-    const f = R.retour(p); assert.deepEqual(f.map(x => x.nom), ['cavaliers.csv', 'chevaux.csv', 'factures.csv', 'reglements.csv']);
+    const f = R.retour(p); assert.deepEqual(f.map(x => x.nom), ['cavaliers.csv', 'chevaux.csv', 'factures.csv', 'reglements.csv', 'clients.csv']);
     const c = f[0]; assert.ok(c.texte.startsWith(R.ENTETES_KAVALOG.cavaliers.join(';') + '\r\n'));
     assert.ok(c.octets.includes(0xe9) && !new TextDecoder().decode(c.octets).includes('é'));   // « é » sur un octet
     assert.match(c.texte, /\nC0001;MARTIN;Léa;14\/03\/2012;/); assert.match(c.texte, /;-195,00\r\n/);
@@ -226,7 +226,7 @@ console.log(`${n} contrôles réussis.`);
     const z = R.zip(R.retour(p), new Date(2026, 10, 24, 10, 30));
     assert.equal(z.readUInt32LE?.(0) ?? new DataView(z.buffer).getUint32(0, true), 0x04034b50);
     const dv = new DataView(z.buffer, z.byteOffset), fin = z.length - 22;
-    assert.equal(dv.getUint32(fin, true), 0x06054b50); assert.equal(dv.getUint16(fin + 10, true), 4);
+    assert.equal(dv.getUint32(fin, true), 0x06054b50); assert.equal(dv.getUint16(fin + 10, true), R.retour(p).length);
     // Le premier fichier se relit tel quel (stockage sans compression).
     const nl = dv.getUint16(26, true), taille = dv.getUint32(18, true);
     assert.equal(new TextDecoder('windows-1252').decode(z.subarray(30 + nl, 30 + nl + taille)), R.retour(p)[0].texte);

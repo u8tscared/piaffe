@@ -109,7 +109,7 @@ export function recompterControle(p) {
     responsables: personnes.filter(x => x.roles.includes('responsable')).length,
     foyers: new Set(personnes.map(x => x.foyer).filter(Boolean)).size,
     fiches_fusionnees: p.controle?.fiches_fusionnees ?? 0,
-    chevaux: chevaux.length, chevaux_proprietaires: chevaux.filter(c => c.type !== 'club').length,
+    chevaux: chevaux.length, chevaux_proprietaires: chevaux.filter(c => c.type === 'proprietaire' || (c.type === 'demi_pension' && c.proprietaire)).length,
     prestations: (p.prestations || []).length, factures: factures.length,
     chiffre_factures_ttc: r2(factures.reduce((a, f) => a + (f.total_ttc || 0), 0)),
     impayes_factures_ttc: r2(factures.filter(f => f.reste > 0).reduce((a, f) => a + f.reste, 0)),

@@ -543,8 +543,8 @@ function horseCard(h){var nd=nextDue(h),R=RULES[nd.k],p=loadP(h),over=p>100,nt=n
   return '<div class="card hx-c st-'+h.status+'" data-go="cheval" data-id="'+h.id+'" role="link" tabindex="0" aria-label="'+E(h.name)+', box '+h.box+'">'+
    '<div class="hx-top">'+portrait(h)+'<button class="hx-cam" data-phcap="'+h.id+'" title="Prendre '+E(h.name.split(' ')[0])+' en photo">'+ICON('photo','sm')+'</button><div class="hx-bx"><span class="num">'+h.box+'</span><small>'+(h.visitor?'De passage':h.deal?(h.deal==='pair'?'Mise au pair':'Commodat'):KL[h.kind])+'</small></div>'+pinBtn(h)+
     '<div class="hx-stt">'+stChip(h)+(isRest(h)&&h.status!=='bad'?U.chip('Au repos','line'):'')+(over?U.chip('Surcharge','bad'):'')+'</div></div>'+
-   '<div class="hx-bd"><div><h3 class="ellip">'+E(h.name)+'</h3><div class="hx-sub ellip">'+h.breed+' · '+h.coat.toLowerCase()+' · '+h.age+' ans</div></div>'+
-   (h.alerts.length?'<div class="hx-al '+(h.status==='bad'?'bad':'')+'">'+ICON('alert','sm')+'<span>'+E(h.alerts[0])+'</span></div>':'<div class="hx-al ok">'+ICON('checkc','sm')+'<span>'+E(h.mood)+', '+h.level.toLowerCase()+'</span></div>')+
+   '<div class="hx-bd"><div><h3 class="ellip">'+E(h.name)+'</h3><div class="hx-sub ellip">'+E([h.breed,(h.coat||'').toLowerCase(),h.age!=null&&!isNaN(h.age)?h.age+' ans':''].filter(Boolean).join(' · '))+'</div></div>'+
+   (h.alerts.length?'<div class="hx-al '+(h.status==='bad'?'bad':'')+'">'+ICON('alert','sm')+'<span>'+E(h.alerts[0])+'</span></div>':'<div class="hx-al ok">'+ICON('checkc','sm')+'<span>'+E([h.mood,(h.level||'').toLowerCase()].filter(Boolean).join(', ')||'Rien à signaler')+'</span></div>')+
    '<div class="hx-load"><div class="hrow"><span>Charge de la semaine</span><span><b>'+h.work+' h</b> sur '+h.workMax+' h</span></div>'+U.bar(Math.min(100,p),loadC(h))+'</div></div>'+
    '<div class="hx-foot"><span class="'+(nt?nt+'c':'')+'">'+ICON(R.icon,'sm')+'<span class="ellip">'+R.l+' '+dueTxt(nd.n)+'</span></span><span class="hx-cost" title="Coût de revient mensuel"><b>'+F.eur(h.costMonth)+'</b>/mois</span></div></div>'}
 

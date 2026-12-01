@@ -81,9 +81,12 @@ export function vuePilote() {
     marquer(lien || e, h ? { t, h } : { t });
   }
   const libelle = e => { let l = ''; try { if (e.id) { const lb = document.querySelector('label[for="' + CSS.escape(e.id) + '"]'); if (lb) l = T(lb); } } catch (er) { /* rien */ } if (!l) { const p = e.closest('label'); if (p) l = T(p); } if (!l) { const pv = e.previousElementSibling || (e.parentElement && e.parentElement.previousElementSibling); const tx = pv ? T(pv) : ''; if (tx && tx.length < 40) l = tx; } return (l || e.getAttribute('aria-label') || e.placeholder || e.title || e.name || '').slice(0, 40); };
+  // Vieux logiciels : toute la page est mise en page dans des tableaux. Une « ligne de données » est une ligne d'un tableau
+  // feuille (sans tableau dedans) d'au moins 4 lignes et 3 colonnes ; un filtre posé dans un tableau de mise en page reste utilisable.
+  const ligneDeDonnees = x => { if (x.closest('[role=row], [contenteditable]')) return true; const tr = x.closest('tbody tr'); if (!tr) return false; const tb = tr.closest('table'); return !tb.querySelector('table') && tb.rows.length > 3 && tr.cells.length >= 3; };
   for (const e of document.querySelectorAll('input, select, textarea')) {
     if (els.length >= 150) break; if (!vis(e)) continue; const ty = (e.type || '').toLowerCase(); if (['hidden', 'password', 'file', 'submit', 'button', 'image', 'reset'].includes(ty)) continue;
-    if (e.closest('tbody tr, [role=row], [contenteditable]')) continue; // un champ dans une ligne de données modifie la donnée : jamais montré
+    if (ligneDeDonnees(e)) continue; // un champ dans une ligne de données modifie la donnée : jamais montré
     const o = { t: libelle(e), f: e.tagName === 'SELECT' ? 'select' : ty === 'checkbox' || ty === 'radio' ? 'case' : ty || 'text', v: ty === 'checkbox' || ty === 'radio' ? (e.checked ? 'oui' : 'non') : String(e.value || '').slice(0, 30) };
     if (e.tagName === 'SELECT') { o.v = T(e.options[e.selectedIndex] || e).slice(0, 30); o.o = [...e.options].slice(0, 14).map(x => T(x).slice(0, 24)); }
     marquer(e, o);
@@ -153,7 +156,8 @@ export function marquerSuivant() {
 /* régler un champ de filtre (date, recherche, liste déroulante, case d'affichage) */
 export function reglerChamp({ i, valeur }) {
   const e = document.querySelector('[data-sti="' + i + '"]'); if (!e) return false; valeur = String(valeur == null ? '' : valeur);
-  if (e.closest('tbody tr, [role=row], [contenteditable]')) return false;
+  const ligneDeDonnees = x => { if (x.closest('[role=row], [contenteditable]')) return true; const tr = x.closest('tbody tr'); if (!tr) return false; const tb = tr.closest('table'); return !tb.querySelector('table') && tb.rows.length > 3 && tr.cells.length >= 3; };
+  if (ligneDeDonnees(e)) return false;
   const lab0 = (((e.closest('label') || {}).innerText) || '') + ' ' + (e.getAttribute('aria-label') || '') + ' ' + (e.placeholder || '') + ' ' + (e.name || '') + ' ' + (e.id || '');
   const T = x => (x.innerText || x.textContent || '').trim().replace(/\s+/g, ' ').toLowerCase();
   if (e.tagName === 'SELECT') { const o = [...e.options].find(x => T(x) === valeur.toLowerCase() || x.value === valeur) || [...e.options].find(x => T(x).includes(valeur.toLowerCase())); if (!o) return false; e.value = o.value; e.dispatchEvent(new Event('input', { bubbles: true })); e.dispatchEvent(new Event('change', { bubbles: true })); return true; }
@@ -175,7 +179,8 @@ export function marquerChamp(lab) {
   const T = e => (e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ');
   const libelle = e => { let l = ''; try { if (e.id) { const lb = document.querySelector('label[for="' + CSS.escape(e.id) + '"]'); if (lb) l = T(lb); } } catch (er) { /* rien */ } if (!l) { const p = e.closest('label'); if (p) l = T(p); } if (!l) { const pv = e.previousElementSibling || (e.parentElement && e.parentElement.previousElementSibling); const tx = pv ? T(pv) : ''; if (tx && tx.length < 40) l = tx; } return (l || e.getAttribute('aria-label') || e.placeholder || e.title || e.name || '').slice(0, 40); };
   document.querySelectorAll('[data-sti="L"]').forEach(e => e.removeAttribute('data-sti'));
-  const el = [...document.querySelectorAll('input, select, textarea')].find(e => e.offsetWidth && !e.closest('tbody tr, [role=row], [contenteditable]') && libelle(e) === lab); if (!el) return false; el.setAttribute('data-sti', 'L'); return true;
+  const ligneDeDonnees = x => { if (x.closest('[role=row], [contenteditable]')) return true; const tr = x.closest('tbody tr'); if (!tr) return false; const tb = tr.closest('table'); return !tb.querySelector('table') && tb.rows.length > 3 && tr.cells.length >= 3; };
+  const el = [...document.querySelectorAll('input, select, textarea')].find(e => e.offsetWidth && !ligneDeDonnees(e) && libelle(e) === lab); if (!el) return false; el.setAttribute('data-sti', 'L'); return true;
 }
 
 /* tout ce qui dit ce que fait l'élément numéroté (texte, infobulle, adresse, code du clic) et où il est */
@@ -220,9 +225,10 @@ export function liensUtiles() {
   const ZONE = 'nav, [role=navigation], [role=menu], [role=menubar], [role=tablist], header, aside, [class*=menu], [id*=menu], [id*=MENU], [class*=nav], [class*=onglet], [class*=tabs], [class*=tabbar], [class*=sidebar]';
   const out = []; const vus = new Set(); const labs = new Set();
   const T = e => (e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ');
+  const ligneDeDonnees = x => { if (x.closest('[role=row], [contenteditable]')) return true; const tr = x.closest('tbody tr'); if (!tr) return false; const tb = tr.closest('table'); return !tb.querySelector('table') && tb.rows.length > 3 && tr.cells.length >= 3; };
   for (const a of document.querySelectorAll('a[href], [role=menuitem], [role=tab], [onclick]')) {
     const t = T(a); if (!t || t.length > 60) continue;
-    if (a.closest('.pagination, [class*=pager], [class*=paginat]') || (a.closest('tbody tr, [role=row]') && !a.closest(ZONE))) continue;
+    if (a.closest('.pagination, [class*=pager], [class*=paginat]') || (ligneDeDonnees(a) && !a.closest(ZONE))) continue;
     const lien = a.matches('a[href]') ? a : a.querySelector('a[href]');
     const h = (lien || a).getAttribute('href') || ''; let u = null; try { if (h && !/^(#|javascript:)/i.test(h)) u = new URL(h, location.href); } catch (e) { /* rien */ }
     if (u && (u.origin !== location.origin || !/^https?:$/.test(u.protocol))) continue;
@@ -243,8 +249,9 @@ export function filtreAElargir() {
   const T = e => (e.innerText || e.textContent || '').trim().replace(/\s+/g, ' ');
   const TOUT = /^(\(?\s*tou(te)?s\s*\)?|tout|\*|toutes les .{1,30}|tous les .{1,30}|all|toutes? p[ée]riodes?|sans filtre)$/i;
   document.querySelectorAll('[data-sti="F"]').forEach(e => e.removeAttribute('data-sti'));
+  const ligneDeDonnees = x => { if (x.closest('[role=row], [contenteditable]')) return true; const tr = x.closest('tbody tr'); if (!tr) return false; const tb = tr.closest('table'); return !tb.querySelector('table') && tb.rows.length > 3 && tr.cells.length >= 3; };
   for (const e of document.querySelectorAll('select')) {
-    if (!vis(e) || e.disabled || e.multiple || e.closest('tbody tr, [role=row], nav, [class*=menu]')) continue;
+    if (!vis(e) || e.disabled || e.multiple || ligneDeDonnees(e) || e.closest('nav, [class*=menu]')) continue;
     const o = [...e.options].find(x => TOUT.test(T(x))); if (!o || e.selectedIndex < 0 || e.options[e.selectedIndex] === o || TOUT.test(T(e.options[e.selectedIndex]))) continue;
     e.setAttribute('data-sti', 'F'); return T(o);
   }

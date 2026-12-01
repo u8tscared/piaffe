@@ -166,6 +166,16 @@ describe("API d'import : jobs", () => {
     expect(await count(o.clubId, "members")).toBe(2);
     expect(report.ids.members.A2).toBe("m002");
   });
+  it("frères et sœurs avec l'e-mail de la famille : deux fiches, pas de fusion", async () => {
+    const o = await seed("owner");
+    const key = await apiKey(o.clubId);
+    const { report } = await runJob(key, { lots: [{ coll: "members", items: [
+      { external_id: "C0001", data: { first: "Léa", last: "Martin", email: "famille.martin@exemple.fr" } },
+      { external_id: "C0002", data: { first: "Hugo", last: "Martin", email: "famille.martin@exemple.fr" } },
+    ] }] });
+    expect(report.ids.members.C0001).not.toBe(report.ids.members.C0002);
+    expect(await count(o.clubId, "members")).toBe(2);
+  });
   it("erreurs claires : objet invalide, référence obligatoire introuvable, appels mal formés", async () => {
     const o = await seed("owner");
     const key = await apiKey(o.clubId);

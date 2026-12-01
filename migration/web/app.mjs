@@ -376,7 +376,11 @@ async function ajouter(fichiers) {
 // Colonnes inconnues : l'IA propose, le code vérifie (core/champs-ia.mjs). Dans l'appli, par le serveur Stabl ;
 // dans la page publiée, par claude.use('sample'). Sans IA disponible, le dictionnaire suffit et rien ne change.
 async function hoteIA() {
-  if (integre && /^https?:$/.test(location.protocol)) return demanderParServeur(location.origin);
+  if (integre && /^https?:$/.test(location.protocol)) {
+    // Sans clé IA sur le serveur, on ne l'appelle pas : la correction à la main suffit, sans message ni erreur.
+    try { const r = await fetch(location.origin + '/api/v1/migration/colonnes-ia', { credentials: 'include', headers: { 'x-requested-with': 'piaffe' } }); if (!r.ok || !(await r.json()).disponible) return null; } catch { return null; }
+    return demanderParServeur(location.origin);
+  }
   try { const s = await Promise.race([globalThis.claude?.use?.('sample'), new Promise(r => setTimeout(() => r(null), 4000))]); return s ? demanderParSample(s) : null; } catch { return null; }
 }
 async function rangerParIA() {
@@ -401,6 +405,20 @@ function recalculer() {
   dessinerModes(); dessinerRetour();
 }
 
+// Noms des champs en français pour le gérant (la valeur envoyée reste la clé technique).
+const NOMS_CHAMPS = { id_source: 'Code ou n° de fiche', nom_complet: 'Nom et prénom', nom: 'Nom', prenom: 'Prénom', naissance: 'Date de naissance', sexe: 'Sexe ou civilité',
+  email: 'E-mail', telephone: 'Téléphone (portable)', telephone2: 'Autre téléphone', adresse: 'Adresse', adresse2: 'Complément d’adresse', code_postal: 'Code postal', ville: 'Ville',
+  licence: 'N° de licence FFE', licence_annee: 'Année de licence', licence_type: 'Type de licence', galop: 'Galop', certificat: 'Certificat médical', droit_image: 'Droit à l’image',
+  responsable_nom: 'Responsable ou payeur', responsable_email: 'E-mail du responsable', responsable_telephone: 'Téléphone du responsable', famille: 'Famille ou compte client',
+  forfait: 'Forfait', solde: 'Solde (négatif = doit)', inscription: 'Date d’inscription', notes: 'Notes', sire: 'N° SIRE', ueln: 'UELN', puce: 'N° de puce (transpondeur)', race: 'Race',
+  robe: 'Robe', taille: 'Taille', type: 'Type', proprietaire: 'Propriétaire', box: 'Box ou pré', arrivee: 'Date d’arrivée', pension: 'Pension', libelle: 'Libellé', categorie: 'Catégorie',
+  prix_ttc: 'Prix TTC', prix_ht: 'Prix HT', tva: 'TVA', seances: 'Nombre de séances', duree_validite: 'Durée de validité', compte: 'Compte comptable', numero: 'Numéro', date: 'Date',
+  echeance: 'Échéance', client_id: 'Code client', client_nom: 'Client', quantite: 'Quantité', prix_unitaire: 'Prix unitaire', total_ht: 'Total HT', total_ttc: 'Total TTC', paye: 'Réglé',
+  reste: 'Reste dû', statut: 'État', moyen: 'Mode de règlement', montant: 'Montant', facture: 'N° de facture', reference: 'Référence ou n° de chèque', remise: 'Remise en banque',
+  jour: 'Jour', debut: 'Début', fin: 'Fin', duree: 'Durée', moniteur: 'Moniteur', niveau: 'Niveau', lieu: 'Lieu ou carrière', places: 'Places', inscrits: 'Inscrits', cavalier: 'Cavalier',
+  cheval: 'Cheval', poste: 'Poste', contrat: 'Contrat', heures: 'Heures par semaine', diplome: 'Diplômes', entree: 'Date d’entrée', detail: 'Détail', intervenant: 'Intervenant',
+  prochain: 'Prochain rendez-vous', cout: 'Coût', unite: 'Unité', seuil: 'Seuil d’alerte', conso: 'Consommation', prix: 'Prix', fournisseur: 'Fournisseur', contact: 'Contact', siret: 'SIRET' };
+const nomChamp = k => NOMS_CHAMPS[k] || (k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, ' '));
 function dessinerFichiers() {
   $('#fichiers').innerHTML = etat.tables.map((t, i) => {
     const a = analyserTable(t);
@@ -412,7 +430,7 @@ function dessinerFichiers() {
       const c = a.colonnes[j] || '';
       const ex = a.corps.slice(0, 2).map(r => r.l[j]).filter(Boolean).join(' · ');
       const parIA = t.ia && t.ia[h] && t.ia[h] === c;
-      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b>${parIA ? ' <span class="ia" title="Rangée par l’IA, à vérifier">IA</span>' : ''}<small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option ${ch === c ? 'selected' : ''}>${ch}</option>`).join('')}</select>` : ''}</td></tr>`;
+      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b>${parIA ? ' <span class="ia" title="Rangée par l’IA, à vérifier">IA</span>' : ''}<small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option value="${ch}" ${ch === c ? 'selected' : ''}>${esc(nomChamp(ch))}</option>`).join('')}</select>` : ''}</td></tr>`;
     }).join('');
     const ok = a.source.type ? Object.keys(a.colonnes).length : 0;
     return `<article class="fichier ${a.source.type ? 'ok' : 'ko'}" style="--i:${i}">
@@ -438,7 +456,7 @@ function dessinerResultat() {
   const p = etat.paquet, c = p.controle;
   const tuiles = [['Cavaliers', c.cavaliers, `${c.foyers} familles`, 'rd'], ['Chevaux', c.chevaux, `${c.chevaux_proprietaires} de propriétaires`, 'hz'],
     ['Factures', c.factures, eur(c.chiffre_factures_ttc), 'mo'], ['Reste dû', eur(c.impayes_factures_ttc), 'à comparer', 'cr'], ['Planning', c.reprises, 'reprises', 'tm']];
-  $('#tuiles').innerHTML = tuiles.map(([t, v, s, k], i) => `<div class="t ${k}" style="--i:${i}"><div>${t}</div><div class="big" data-n="${typeof v === 'number' ? v : ''}">${v}</div><small>${s}</small></div>`).join('');
+  $('#tuiles').innerHTML = tuiles.map(([t, v, s, k], i) => `<div class="t ${k}" style="--i:${i}"><div>${t}</div><div class="big${String(v).length > 7 ? ' long' : ''}" data-n="${typeof v === 'number' ? v : ''}">${typeof v === 'number' ? v.toLocaleString('fr-FR') : v}</div><small>${s}</small></div>`).join('');
   document.querySelectorAll('.big[data-n]').forEach(compter);
   const att = p.avertissements.filter(a => a.niveau === 'attention'), inf = p.avertissements.filter(a => a.niveau !== 'attention');
   $('#avert').innerHTML = (att.length ? `<h3>À vérifier (${att.length})</h3><ul>${att.map(a => `<li>${esc(a.message)}</li>`).join('')}</ul>` : '<p class="bravo">Rien de bloquant : vous pouvez importer.</p>') +
@@ -447,7 +465,7 @@ function dessinerResultat() {
 function compter(el) {
   const n = +el.dataset.n; if (!n || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const t0 = performance.now();
-  const pas = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(pas); };
+  const pas = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString('fr-FR'); if (k < 1) requestAnimationFrame(pas); };
   requestAnimationFrame(pas);
 }
 
@@ -655,7 +673,7 @@ function dessinerRetour() {
   const l = rep.principal && LOGICIELS[rep.principal];
   const kavalog = !l || l.id === 'kavalog', equestre = !l || l.famille === 'equestre';
   $('#dl-retour').textContent = kavalog ? 'Renvoyer vers Kavalog' : equestre ? `Renvoyer vers ${l.nom}` : 'Récupérer mes données en CSV';
-  $('#retour-info').textContent = 'Une archive .zip avec quatre fichiers : cavaliers, chevaux, factures et règlements. CSV au format des exports Kavalog'
+  $('#retour-info').textContent = 'Une archive .zip : cavaliers, clients (payeurs), chevaux, factures et règlements. CSV au format des exports Kavalog'
     + (kavalog ? '' : equestre ? `, que ${l.nom} ou un tableur sait relire` : '') + ' ; ils s’ouvrent aussi dans Excel.';
 }
 $('#dl-retour').addEventListener('click', () => {

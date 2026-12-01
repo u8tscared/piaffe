@@ -55,7 +55,7 @@ details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:10px 0 4p
 .fichier tr.nonpris b{color:var(--mut);font-weight:500}
 .fichier .ia{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e8ecff;color:#2a3aa8;font:700 11px/1.5 Inter,system-ui,sans-serif;vertical-align:1px}
 #tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 18px}
-.t{border-radius:20px;padding:16px;animation:mont .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}.t .big{font-size:32px;line-height:1.1;margin:4px 0 2px}.t small{opacity:.85;font-size:13px}
+.t{border-radius:20px;padding:16px;animation:mont .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}.t .big{font-size:32px;line-height:1.1;margin:4px 0 2px;white-space:nowrap}.t .big.long{font-size:clamp(20px,2.2vw,26px);line-height:1.45}.t{min-width:0;overflow:hidden}.t small{opacity:.85;font-size:13px}
 .rd{background:var(--rd-bg);color:var(--rd-ink)}.hz{background:var(--hz-bg);color:var(--hz-ink)}.mo{background:var(--mo-bg);color:var(--mo-ink)}.tm{background:var(--tm-bg);color:var(--tm-ink)}.cr{background:var(--cr-bg);color:var(--cr-ink)}
 #avert h3{margin:0 0 8px;font-size:17px}#avert ul{margin:0;padding:0;list-style:none}#avert li{border-left:3px solid var(--warn);background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:15px}
 #avert ul.discret li{border-color:var(--line)}.bravo{background:var(--hz-bg);color:var(--hz-ink);border-radius:14px;padding:12px 16px}
@@ -257,7 +257,7 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:12px;line-heigh
 </section>
 
 <div class="nav" id="nav"><button class="bouton second retour" id="retour" type="button">Retour</button><a class="lien passer" id="passer" href="#">Passer cette étape</a><button class="bouton" id="continuer" type="button">Continuer</button></div>
-<footer>Les marques et logos cités appartiennent à leurs propriétaires ; Stabl n’est pas affilié à ces éditeurs.<br>Passerelle Stabl · prototype. Les fichiers déposés sont lus dans ce navigateur et ne sont envoyés nulle part tant que vous n’importez pas.</footer>
+<footer>Les marques et logos cités appartiennent à leurs propriétaires ; Stabl n’est pas affilié à ces éditeurs.<br>Passerelle Stabl. Les fichiers déposés sont lus dans ce navigateur et ne sont envoyés nulle part tant que vous n’importez pas.</footer>
 </main>
 <script>globalThis.EXEMPLES={"cavalerie.xlsx":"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","equipe-salaries.xls":"PGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0idXRmLTgiPjwvaGVhZD48Ym9keT48dGFibGU+Cjx0cj48dGg+Tm9tPC90aD48dGg+UHLDqW5vbTwvdGg+PHRoPlBvc3RlPC90aD48dGg+Q29udHJhdDwvdGg+PHRoPkhldXJlcyBoZWJkbzwvdGg+PHRoPlTDqWzDqXBob25lPC90aD48L3RyPgo8dHI+PHRkPkJMQU5DPC90ZD48dGQ+SHVnbzwvdGQ+PHRkPk1vbml0ZXVyPC90ZD48dGQ+Q0RJPC90ZD48dGQ+MzU8L3RkPjx0ZD4wNiAwMSAwMiAwMyAwNDwvdGQ+PC90cj4KPHRyPjx0ZD5OSUNPTEFTPC90ZD48dGQ+SmFkZTwvdGQ+PHRkPkFwcHJlbnRpZSBCUEpFUFM8L3RkPjx0ZD5BcHByZW50aXNzYWdlPC90ZD48dGQ+MzU8L3RkPjx0ZD4wNiAwNSAwNiAwNyAwODwvdGQ+PC90cj4KPHRyPjx0ZD5HVcOJUklOPC90ZD48dGQ+VGhvbWFzPC90ZD48dGQ+TW9uaXRldXIgREVKRVBTPC90ZD48dGQ+Q0RJPC90ZD48dGQ+MzA8L3RkPjx0ZD48L3RkPjwvdHI+CjwvdGFibGU+PC9ib2R5PjwvaHRtbD4=","ffe-licencies-2027.xlsx":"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","kavalog-cavaliers.csv":"TGlzdGUgZGVzIGNhdmFsaWVycyAtIEVjdXJpZSBkZSBkZW1vbnN0cmF0aW9uIC0gZWRpdGUgbGUgMjQvMTEvMjAyNg0KDQpDb2RlIGNhdmFsaWVyO05PTTtQculub207TukoZSkgbGU7QWRyZXNzZTtDUDtWaWxsZTtU6WwgcG9ydGFibGU7RS1tYWlsO06wIGxpY2VuY2U7R2Fsb3A7UmVzcG9uc2FibGUgbOlnYWw7VOlsIHJlc3BvbnNhYmxlO0ZvcmZhaXQ7U29sZGUNCkMwMDAxO01BUlRJTjtM6WE7MTQvMDMvMjAxMjszIHJ1ZSBkZXMgTGlsYXM7Nzg3MzA7U2FpbnQtQXJub3VsdC1lbi1ZdmVsaW5lczs2IDEyIDM0IDU2IDc4O2ZhbWlsbGUubWFydGluQGV4ZW1wbGUuZnI7MTIzNDU2N0E7NDtNQVJUSU4gU29waGllOzA2IDExIDIyIDMzIDQ0O0ZvcmZhaXQgYW5udWVsIDEgaCAvIHNlbWFpbmU7MCwwMA0KQzAwMDI7TUFSVElOO0h1Z287MDIvMDkvMjAxNTszIHJ1ZSBkZXMgTGlsYXM7Nzg3MzA7U2FpbnQtQXJub3VsdC1lbi1ZdmVsaW5lczs7ZmFtaWxsZS5tYXJ0aW5AZXhlbXBsZS5mcjsxMjM0NTY4QjsyO01BUlRJTiBTb3BoaWU7MDYgMTEgMjIgMzMgNDQ7Rm9yZmFpdCBhbm51ZWwgMSBoIC8gc2VtYWluZTstMTk1LDAwDQpDMDAwMztMQVVSRU5UO0VtbWE7MjEvMDYvMjAwOTsxMiBhdmVudWUgZHUgUGFyYzs3ODEyMDtSYW1ib3VpbGxldDswNyA0NSA2NyA4OSAwMTtlbW1hLmxhdXJlbnRAZXhlbXBsZS5mcjsyMzQ1Njc4Qzs2Ozs7Rm9yZmFpdCBhbm51ZWwgMiBoIC8gc2VtYWluZTswLDAwDQpDMDAwNDtST1VTU0VBVTtDaGxv6TswNS8wMS8xOTg4OzggY2hlbWluIGRlcyBQculzOzc4NzMwO1JvY2hlZm9ydC1lbi1ZdmVsaW5lczswNi45OC43Ni41NC4zMjtjaGxvZS5yb3Vzc2VhdUBleGVtcGxlOzM0NTY3ODlEOzc7OztQcm9wcmnpdGFpcmUsIGFjY+hzIGluc3RhbGxhdGlvbnM7LTQyMCwwMA0KQzAwMDU7RkFVUkU7SnVsZXM7MzAvMTEvMjAxNzs7Nzg3MzA7U2FpbnQtQXJub3VsdC1lbi1ZdmVsaW5lczs7OzsxOzs7QmFieSBwb25leSAodHJpbWVzdHJlKTswLDAwDQpDMDAwNjtHSVJBUkQ7TWFub247MTcvMDcvMjAwMTs0IHBsYWNlIGRlIGwnyWdsaXNlOzkxNDEwO0RvdXJkYW47MDYzNDU2Nzg5MDttYW5vbi5naXJhcmRAZXhlbXBsZS5mcjs0NTY3ODkwRTs1Ozs7Q2FydGUgMTAgc+lhbmNlczstNTgsMDANCkMwMDA3O0xBTUJFUlQ7SW7oczswOS8wMi8yMDEzOzE5IHJ1ZSBQYXN0ZXVyOzc4MTIwO1JhbWJvdWlsbGV0Ozs7NTY3ODkwMUY7MztMQU1CRVJUIEp1bGllbjswNiAyMiAzMyA0NCA1NTtGb3JmYWl0IGFubnVlbCAxIGggLyBzZW1haW5lOzAsMDANCkMwMDA4O0ZPTlRBSU5FO0NhbWlsbGU7MjMvMDQvMTk5NTsyIGFsbOllIGRlcyBDaOpuZXM7Nzg3MzA7U2FpbnQtQXJub3VsdC1lbi1ZdmVsaW5lczswNiA1NSA0NCAzMyAyMjtjYW1pbGxlLmZvbnRhaW5lQGV4ZW1wbGUuZnI7Njc4OTAxMkc7Nzs7O0RlbWktcGVuc2lvbiAyIGpvdXJzOzAsMDANCg==","kavalog-factures.csv":"TrAgZmFjdHVyZTtEYXRlO0NvZGUgY2xpZW50O0NsaWVudDtE6XNpZ25hdGlvbjtRdOk7UFUgVFRDO1RhdXggVFZBO1RvdGFsIFRUQztS6Wds6TtNb2RlIGRlIHLoZ2xlbWVudA0KRkEyMDI2LTA0MTI7MDEvMDkvMjAyNjtDMDAwMTtNQVJUSU4gU29waGllO0ZvcmZhaXQgYW5udWVsIDEgaCAvIHNlbWFpbmU7MTs3ODAsMDA7NSw1JTs3ODAsMDA7NzgwLDAwO1By6WzodmVtZW50DQpGQTIwMjYtMDQxMjswMS8wOS8yMDI2O0MwMDAxO01BUlRJTiBTb3BoaWU7TGljZW5jZSBGRkUgMjAyNyBtb2lucyBkZSAxOCBhbnM7MTsyNSwwMDswJTsyNSwwMDsyNSwwMDtQculs6HZlbWVudA0KRkEyMDI2LTA0MTM7MDEvMDkvMjAyNjtDMDAwMjtNQVJUSU4gU29waGllO0ZvcmZhaXQgYW5udWVsIDEgaCAvIHNlbWFpbmU7MTs3ODAsMDA7NSw1JTs3ODAsMDA7NTg1LDAwO0No6HF1ZQ0KRkEyMDI2LTA0MjA7MDEvMTEvMjAyNjtDMDAwNDtST1VTU0VBVSBDaGxv6TtQZW5zaW9uIGJveCBwYWRkb2NrIG5vdmVtYnJlOzE7NDIwLDAwOzIwJTs0MjAsMDA7MCwwMDtWaXJlbWVudA0KRkEyMDI2LTA0MjE7MDUvMTEvMjAyNjtDMDAwNjtHSVJBUkQgTWFub247Q2FydGUgMTAgc+lhbmNlczsxOzI5MCwwMDs1LDUlOzI5MCwwMDsyMzIsMDA7Q2FydGUgYmFuY2FpcmUNCkFWMjAyNi0wMDA3OzEwLzExLzIwMjY7QzAwMDM7TEFVUkVOVCBFbW1hO0F2b2lyIGNvdXJzIGFubnVs6TsxOy0zOCwwMDs1LDUlOy0zOCwwMDswLDAwOw0K","planning-reprises.csv":"Sm91cjtIZXVyZSBkw6lidXQ7SGV1cmUgZmluO1JlcHJpc2U7TW9uaXRldXI7Tml2ZWF1O0xpZXU7Q2F2YWxpZXI7Q2hldmFsCk1lcmNyZWRpOzE0aDAwOzE1aDAwO0dhbG9wIDMtNDtIdWdvO0dhbG9wIDMtNDtHcmFuZCBtYW7DqGdlO01BUlRJTiBMw6lhO1ZhbmlsbGUKTWVyY3JlZGk7MTRoMDA7MTVoMDA7R2Fsb3AgMy00O0h1Z287R2Fsb3AgMy00O0dyYW5kIG1hbsOoZ2U7TEFNQkVSVCBJbsOocztPcGFsZQpNZXJjcmVkaTsxNGgwMDsxNWgwMDtHYWxvcCAzLTQ7SHVnbztHYWxvcCAzLTQ7R3JhbmQgbWFuw6hnZTtDSEVWQUxJRVIgTmF0aGFuO1Rvcm5hZG8KU2FtZWRpOzEwOjAwOzEwOjQ1O0JhYnkgcG9uZXk7SmFkZTtEw6lidXRhbnQ7UGV0aXRlIGNhcnJpw6hyZTtGQVVSRSBKdWxlcztWYW5pbGxlClNhbWVkaTsxMDowMDsxMDo0NTtCYWJ5IHBvbmV5O0phZGU7RMOpYnV0YW50O1BldGl0ZSBjYXJyacOocmU7RFVQT05UIFJvc2U7Ck1hcmRpOzE4OjAwOzE5OjAwO0dhbG9wIDYtNyBDU087VGhvbWFzO0dhbG9wIDYtNztDYXJyacOocmUgZCdob25uZXVyO0xBVVJFTlQgRW1tYTtUb3JuYWRvCg==","tarifs.csv":"77u/RMOpc2lnbmF0aW9uLENhdMOpZ29yaWUsUHJpeCBUVEMsVFZBLE5iIHPDqWFuY2VzCiJGb3JmYWl0IGFubnVlbCAxIGggLyBzZW1haW5lIixFbnNlaWduZW1lbnQsIjc4MCwwMCIsNS41LDMzCiJGb3JmYWl0IGFubnVlbCAyIGggLyBzZW1haW5lIixFbnNlaWduZW1lbnQsIjEgMzkwLDAwIiw1LjUsNjYKQ2FydGUgMTAgc8OpYW5jZXMsRW5zZWlnbmVtZW50LCIyOTAsMDAiLDUuNSwxMAoiQmFieSBwb25leSAodHJpbWVzdHJlKSIsRW5zZWlnbmVtZW50LCIxOTUsMDAiLDUuNSwxMQpQZW5zaW9uIGJveCBwYWRkb2NrLFBlbnNpb24sIjQyMCwwMCIsMjAsCg=="}</script>
 <script type="module">
@@ -476,8 +476,16 @@ function date(v) {
   }
   if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return iso(+m[1], +m[2], +m[3]);
   if (/^\d{5}(\.\d+)?$/.test(s) && +s > 10000 && +s < 80000) return dateExcel(+s);
+  // Date en lettres des vieux logiciels : « 3 mars 2012 », « lundi 1er avril 2024 », « 12-sept.-2008 », « 3 March 2012 »
+  if ((m = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/^(?:[a-z]+\.?,?\s+)?(\d{1,2})(?:er)?[\s\-.]+([a-z]{3,9})\.?[\s\-.]+(\d{2,4})\b/))) {
+    const mo = MOIS_LETTRES.findIndex(x => x.some(p => m[2].startsWith(p))) + 1;
+    let a = +m[3]; if (a < 100) a += a > 40 ? 1900 : 2000;
+    if (mo) return iso(a, mo, +m[1]);
+  }
   return null;
 }
+// débuts de noms de mois (français sans accents, anglais) ; « mars » avant « mai » ne pose pas de souci : préfixes de 3 lettres
+const MOIS_LETTRES = [['jan'], ['fev', 'feb'], ['mar'], ['avr', 'apr'], ['mai', 'may'], ['juin', 'jun'], ['juil', 'jul'], ['aou', 'aug'], ['sep'], ['oct'], ['nov'], ['dec']];
 function iso(a, mo, j) {
   if (mo < 1 || mo > 12 || j < 1 || j > 31 || a < 1900 || a > 2100) return null;
   return `${a}-${String(mo).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
@@ -667,7 +675,7 @@ const TYPES = {
       sexe: ['sexe', 'civilite', 'genre'],
       email: ['email', 'e mail', 'mail', 'courriel', 'adresse mail', 'adresse email', 'email cavalier', 'email address', 'adresse e mail'],
       telephone: ['telephone', 'tel', 'portable', 'mobile', 'tel portable', 'gsm', 'tel mobile', 'telephone portable', 'telephone 1', 'phone', 'phone number', 'mobile phone', 'cell phone', 'numero de telephone'],
-      telephone2: ['telephone 2', 'tel fixe', 'fixe', 'tel domicile', 'telephone fixe', 'autre telephone', 'tel'],
+      telephone2: ['telephone 2', 'tel fixe', 'fixe', 'tel domicile', 'telephone fixe', 'autre telephone', 'tel', 'portable', 'mobile', 'tel portable'],
       adresse: ['adresse', 'adresse 1', 'rue', 'adresse postale', 'voie'],
       adresse2: ['adresse 2', 'complement adresse', 'complement'],
       code_postal: ['code postal', 'cp', 'cp ville', 'zip', 'zip code', 'postal code', 'postcode', 'code postal ville'],
@@ -697,7 +705,7 @@ const TYPES = {
       sire: ['sire', 'numero sire', 'n sire', 'numero sire ifce', 'immatriculation', 'sire number', 'sire id', 'num sire', 'identifiant sire'],
       ueln: ['ueln', 'numero ueln', 'ueln number', 'code ueln'],
       puce: ['puce', 'transpondeur', 'numero transpondeur', 'puce electronique', 'microchip', 'chip', 'chip number', 'microchip number', 'transponder', 'numero de puce'],
-      naissance: ['date de naissance', 'naissance', 'annee', 'annee de naissance', 'ne en', 'age'],
+      naissance: ['date de naissance', 'naissance', 'annee', 'annee de naissance', 'ne en', 'age', 'ne le', 'nee le', 'ne e le', 'date naissance', 'birth date', 'year of birth', 'foaled'],
       sexe: ['sexe'],
       race: ['race', 'stud book', 'studbook', 'origine', 'breed'],
       robe: ['robe', 'couleur', 'coat', 'color', 'colour', 'coat color'],
@@ -1440,7 +1448,9 @@ function construirePaquet(tables, options = {}) {
   }
   // Ordre utile : les personnes d'abord, puis ce qui s'y rattache.
   const ordre = ['adherents', 'equipe', 'prestations', 'chevaux', 'factures', 'reglements', 'reprises', 'soins', 'fournisseurs', 'stocks'];
-  lues.sort((a, b) => ordre.indexOf(a.source.type) - ordre.indexOf(b.source.type));
+  // À type égal, le tableau le plus détaillé d'abord (ex. factures Excel avant l'export comptable, dont les libellés sont génériques).
+  const detail = r => Object.keys(r.colonnes || {}).length;
+  lues.sort((a, b) => ordre.indexOf(a.source.type) - ordre.indexOf(b.source.type) || detail(b) - detail(a));
   for (const r of lues) P['ajouter_' + r.source.type](r);
   // Comptabilité (FEC) : le résumé est joint ; les clients et les factures arrivent par les tables ci-dessus.
   for (const t of tables) if (t.comptabilite) P.comptabilite = t.comptabilite;
@@ -1494,7 +1504,7 @@ class Paquet {
     this.personnes = []; this.chevaux = []; this.prestations = []; this.abonnements = [];
     this.factures = []; this.reglements = []; this.reprises = []; this.equipe = []; this.soins = [];
     this.stocks = []; this.fournisseurs = []; this.comptabilite = null;
-    this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map() };
+    this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map(), tel: new Map(), homonymes: new Map() };
     // Une même facture, un même créneau, vus sur deux écrans ou deux fichiers (« Factures » puis « Impayés ») : une seule fois.
     this.facturesParNumero = new Map(); this.reprisesParCle = new Map();
     this.fusions = 0;
@@ -1508,23 +1518,32 @@ class Paquet {
     if (c._idSource) k.push(this.idx.idSource.get(c._idSource));
     if (c.nom && c.prenom && c.naissance) k.push(this.idx.nomNaiss.get(cle(c.nom + ' ' + c.prenom + ' ' + c.naissance)));
     if (c.email && c.prenom) k.push(this.idx.email.get(c.email + '|' + cle(c.prenom)));
+    if (c.telephone && c.prenom) k.push(this.idx.tel.get(c.telephone + '|' + cle(c.prenom)));
     if (c.nom && c.prenom) {
+      // Plusieurs homonymes déjà connus : le nom seul ne dit pas lequel (une fiche sans date rattachée au mauvais
+      // « GARCIA Théo », puis la fiche du bon devenait un doublon). Pour une fiche de cavalier, il faut alors la date,
+      // l'e-mail, le téléphone ou un numéro ; un simple nom de client sur une facture garde l'ancien rattachement (averti).
       const p = this.idx.nom.get(cle(c.nom + ' ' + c.prenom));
-      if (p && (!p.naissance || !c.naissance || p.naissance === c.naissance)) k.push(p);
+      if (p && (!p.naissance || !c.naissance || p.naissance === c.naissance) && (!c._origine || (this.idx.homonymes.get(cle(c.nom + ' ' + c.prenom)) || 0) <= 1)) k.push(p);
     }
     // Deux homonymes ne sont pas la même personne si un identifiant les distingue.
     return k.filter(Boolean).find(p => !(
       (p.licence?.numero && c.licence?.numero && p.licence.numero !== c.licence.numero) ||
       (p.naissance && c.naissance && p.naissance !== c.naissance) ||
       (p.email && c.email && p.email !== c.email && !(c.licence?.numero && p.licence?.numero === c.licence.numero)) ||
-      (c._origine && !c.licence?.numero && p.origine.some(o => o.fichier === c._origine.fichier && o.ligne !== c._origine.ligne) && !(c._idSource && p._idSources?.includes(c._idSource)))
+      // même liste, autre ligne : deux personnes, sauf même licence (avant : la seule présence d'une licence sur la 2e
+      // ligne suffisait à fusionner deux homonymes dont le 1er n'avait ni licence, ni date, ni e-mail)
+      (c._origine && !(c.licence?.numero && p.licence?.numero === c.licence.numero) && p.origine.some(o => o.fichier === c._origine.fichier && o.ligne !== c._origine.ligne) && !(c._idSource && p._idSources?.includes(c._idSource)))
     )) || null;
   }
   indexer(p) {
     if (p.licence?.numero) this.idx.licence.set(p.licence.numero, p);
     for (const s of p._idSources || []) this.idx.idSource.set(s, p);
+    if (p.telephone && p.prenom) this.idx.tel.set(p.telephone + '|' + cle(p.prenom), p);
     if (p.nom && p.prenom) {
-      this.idx.nom.set(cle(p.nom + ' ' + p.prenom), p);
+      const kn = cle(p.nom + ' ' + p.prenom);
+      if (!p._homonymeCompte) { p._homonymeCompte = kn; this.idx.homonymes.set(kn, (this.idx.homonymes.get(kn) || 0) + 1); }
+      this.idx.nom.set(kn, p);
       if (p.naissance) this.idx.nomNaiss.set(cle(p.nom + ' ' + p.prenom + ' ' + p.naissance), p);
     }
     if (p.email && p.prenom) this.idx.email.set(p.email + '|' + cle(p.prenom), p);
@@ -1573,7 +1592,9 @@ class Paquet {
       const c = {
         _idSource: e.id_source ? r.fichier + '#' + e.id_source : null,
         nom: V.joliNom(nom), prenom: V.joliNom(prenom), naissance, sexe: V.sexePersonne(e.sexe),
-        email: mail, telephone: telBrut || tel2, telephone2: telBrut ? tel2 : null,
+        // Le portable d'abord (SMS, accès sur téléphone), le fixe en second.
+        ...(() => { const fixe = t => /^\+33[1-59]/.test(t || ''); const [a, b] = telBrut && tel2 && fixe(telBrut) && !fixe(tel2) ? [tel2, telBrut] : [telBrut || tel2, telBrut ? tel2 : null]; return { telephone: a, telephone2: b }; })(),
+        email: mail,
         adresse: (e.adresse || cp || ville) ? { ligne1: V.texte(e.adresse), ligne2: V.texte(e.adresse2), code_postal: cp, ville: ville ? V.joliNom(ville) : null } : null,
         licence: V.licence(e.licence) ? { numero: V.licence(e.licence), annee: licAnnee, type: V.texte(e.licence_type) } : null,
         galop: V.galop(e.galop), certificat_medical: V.date(e.certificat) || (V.ouiNon(e.certificat) ? 'fourni' : null),
@@ -1727,8 +1748,17 @@ class Paquet {
       const e = enregistrement(r, l);
       const montant = V.montant(e.montant); if (montant === null) continue;
       const p = this.client(e, r.fichier, n);
-      this.reglements.push({ ref: 'rg' + String(this.reglements.length + 1).padStart(5, '0'), date: V.date(e.date), client: p?.ref || null, montant, moyen: V.moyen(e.moyen),
-        facture: V.texte(e.facture), reference: V.texte(e.reference), remise: V.texte(e.remise), origine: [{ fichier: r.fichier, ligne: n }] });
+      const date = V.date(e.date), reference = V.texte(e.reference), facture = V.texte(e.facture);
+      // Le même règlement lu dans deux exports (liste des règlements et export comptable) ne compte qu'une fois :
+      // même référence et même montant, ou même jour, même montant et même client quand une référence manque.
+      const double = this.reglements.find(x => x.montant === montant && !x.origine.some(o => o.fichier === r.fichier) &&
+        ((reference && x.reference) ? x.reference === reference : (x.date === date && x.client && x.client === (p?.ref || null))));
+      if (double) {
+        for (const [k, v] of Object.entries({ date, client: p?.ref || null, moyen: V.moyen(e.moyen), facture, reference, remise: V.texte(e.remise) })) if (v && !double[k]) double[k] = v;
+        double.origine.push({ fichier: r.fichier, ligne: n }); continue;
+      }
+      this.reglements.push({ ref: 'rg' + String(this.reglements.length + 1).padStart(5, '0'), date, client: p?.ref || null, montant, moyen: V.moyen(e.moyen),
+        facture, reference, remise: V.texte(e.remise), origine: [{ fichier: r.fichier, ligne: n }] });
     }
   }
 
@@ -1817,7 +1847,7 @@ class Paquet {
         else if (!p.email && !p.telephone && !p.responsables.length) this.avertir('attention', 'sans_contact', `${p.prenom} ${p.nom} n’a ni e-mail ni téléphone.`, p.origine[0]?.fichier, p.origine[0]?.ligne);
         if (p.licence?.annee && p.licence.annee < +this.aujourdhui.slice(0, 4) + (this.aujourdhui.slice(5) >= '09' ? 1 : 0)) this.avertir('info', 'licence_ancienne', `${p.prenom} ${p.nom} : licence ${p.licence.annee}, à renouveler.`, p.origine[0]?.fichier, p.origine[0]?.ligne);
       }
-      p.ids_source = p._idSources; delete p._idSources;
+      p.ids_source = p._idSources; delete p._idSources; delete p._homonymeCompte;
     }
     for (const c of this.chevaux) if (!c.sire && !c.ueln) this.avertir('info', 'cheval_sans_sire', `${c.nom} n’a pas de numéro SIRE : Stabl ne pourra pas pré-remplir sa fiche IFCE.`, c.origine[0]?.fichier, c.origine[0]?.ligne);
     for (const f of this.prestations) if (f.deduite) this.avertir('info', 'tarif_manquant', `Forfait « ${f.libelle} » trouvé sur des fiches mais sans tarif : à compléter.`);
@@ -1837,7 +1867,7 @@ class Paquet {
         responsables: this.personnes.filter(p => p.roles.includes('responsable')).length,
         foyers: new Set(this.personnes.map(p => p.foyer).filter(Boolean)).size,
         fiches_fusionnees: this.fusions,
-        chevaux: this.chevaux.length, chevaux_proprietaires: this.chevaux.filter(c => c.type !== 'club').length,
+        chevaux: this.chevaux.length, chevaux_proprietaires: this.chevaux.filter(c => c.type === 'proprietaire' || (c.type === 'demi_pension' && c.proprietaire)).length,
         prestations: this.prestations.length, factures: this.factures.length,
         chiffre_factures_ttc: Math.round(this.factures.reduce((a, f) => a + f.total_ttc, 0) * 100) / 100,
         impayes_factures_ttc: Math.round(impayes * 100) / 100, soldes_negatifs_fiches: Math.round(soldes * 100) / 100,
@@ -2094,6 +2124,8 @@ function idPersonne(p) {
   if (p.ids_source?.length) return 'src:' + cle(p.ids_source[0]).replace(/ /g, '-');
   return 'np:' + cle([p.nom, p.prenom, p.naissance].filter(Boolean).join(' ')).replace(/ /g, '-');
 }
+// Code de la fiche dans l'ancien logiciel (« kavalog-clients.xlsx#C0001 » -> « C0001 ») : gardé pour lui rendre ses données.
+const codeSource = p => String((p.ids_source || [])[0] || '').split('#').pop() || null;
 function idCheval(c) { return c.sire ? 'sire:' + c.sire : c.ueln ? 'ueln:' + c.ueln : 'nom:' + cle(c.nom).replace(/ /g, '-'); }
 
 function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 10)) {
@@ -2112,7 +2144,7 @@ function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 10)) {
       email: p.email, phone: p.telephone, phone2: p.telephone2, address: p.adresse,
       galop: typeof p.galop === 'number' ? p.galop : null, lic: p.licence?.numero, licence: p.licence?.annee ? String(p.licence.annee) : (p.licence ? 'À renouveler' : null),
       licenceType: p.licence?.type, cert: p.certificat_medical ? true : null, certDate: /^\d{4}/.test(p.certificat_medical || '') ? p.certificat_medical : null,
-      photo: p.droit_image, fam: p.foyer, guardians: p.responsables.map(r => ext(P, r)).filter(Boolean),
+      sourceCode: codeSource(p), photo: p.droit_image, fam: p.foyer, guardians: p.responsables.map(r => ext(P, r)).filter(Boolean),
       roles: p.roles, forfait: ab ? ext(F, ab.prestation) : null, balance: p.solde ?? 0,
       since: p.inscription ? +p.inscription.slice(0, 4) : null, notes: p.notes,
     }) };
@@ -2124,6 +2156,19 @@ function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 10)) {
   }) }));
   const staff = paquet.equipe.map(e => { const p = paquet.personnes.find(x => x.ref === e.personne); return { external_id: P.get(e.personne), data: clean({
     first: p.prenom, last: p.nom, role: e.poste, contract: e.contrat, hours: e.heures_semaine, dip: e.diplomes, email: p.email, phone: p.telephone, since: e.entree }) }; });
+  // Moniteurs cités par le planning mais absents de l'équipe exportée : une fiche équipe chacun, pour que les
+  // reprises gardent leur moniteur (sinon : une alerte « moniteur introuvable » par reprise).
+  const nomEquipe = new Set(paquet.equipe.flatMap(e => { const p = paquet.personnes.find(x => x.ref === e.personne); return p ? [cle(p.prenom + ' ' + p.nom), cle(p.nom + ' ' + p.prenom), cle(p.prenom || '')] : []; }));
+  const joli = m => m.charAt(0) + m.slice(1).toLowerCase();
+  const moniteurs = new Map();
+  for (const r of paquet.reprises) {
+    const n = String(r.moniteur || '').trim(); if (!n || nomEquipe.has(cle(n)) || moniteurs.has(cle(n))) continue;
+    const mots = n.split(/\s+/), maj = mots.filter(m => m.length > 1 && m === m.toUpperCase() && /\p{L}/u.test(m));
+    const last = maj.length && maj.length < mots.length ? maj.join(' ') : mots.length > 1 ? mots[mots.length - 1] : n;
+    const first = mots.filter(m => !last.split(' ').includes(m)).join(' ');
+    moniteurs.set(cle(n), { external_id: 'moniteur:' + cle(n).replace(/ /g, '-'), data: clean({ first: first || null, last: last.split(/(\s|-)/).map(x => x === x.toUpperCase() && x.length > 1 ? joli(x) : x).join(''), role: 'Moniteur', fromPlanning: true }) });
+  }
+  staff.push(...moniteurs.values());
   const forfaits = paquet.prestations.map(f => ({ external_id: F.get(f.ref), data: clean({
     name: f.libelle, price: f.prix_ttc, vat: f.tva, kind: f.type === 'forfait' ? 'annuel' : f.type, sessions: f.seances, category: f.categorie, account: f.compte_comptable, toComplete: f.prix_ttc === null }) }));
   const lessons = paquet.reprises.filter(r => r.jour).map(r => ({ external_id: 'reprise:' + cle([r.libelle, r.jour, r.debut].join(' ')).replace(/ /g, '-'), data: clean({
@@ -2141,15 +2186,18 @@ function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 10)) {
     date: r.date, member: ext(P, r.client), amount: r.montant, method: MOYEN[r.moyen] || null, invoice: r.facture ? 'ext:facture:' + r.facture : null, ref: r.reference, deposit: r.remise }) }));
   const stock = (paquet.stocks || []).map(s => ({ external_id: 'stock:' + cle(s.libelle).replace(/ /g, '-'), data: clean({
     name: s.libelle, unit: s.unite, qty: s.quantite, min: s.seuil, daily: s.conso_jour, price: s.prix, supplier: s.fournisseur, category: s.categorie }) }));
-  // Ordre d'envoi : ce qui est référencé avant ce qui référence.
+  // Ordre d'envoi : ce qui est référencé avant ce qui référence. Un même external_id n'est envoyé qu'une fois
+  // (le serveur refuse un lot qui en contient deux : 422).
+  const unique = items => { const vus = new Set(); return items.filter(i => !vus.has(i.external_id) && vus.add(i.external_id)); };
   return [['staff', staff], ['forfaits', forfaits], ['members', members], ['horses', horses], ['lessons', lessons], ['care', care], ['invoices', invoices], ['payments', payments], ['stock', stock]]
-    .filter(([, items]) => items.length).map(([coll, items]) => ({ coll, items }));
+    .filter(([, items]) => items.length).map(([coll, items]) => ({ coll, items: unique(items) }));
 }
 
 function clean(o) {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)));
 }
 
+const NOMS_LOTS = { staff: 'Équipe', forfaits: 'Tarifs et forfaits', members: 'Adhérents', horses: 'Chevaux', lessons: 'Reprises', care: 'Soins', invoices: 'Factures', payments: 'Règlements', stock: 'Stocks' };
 // Envoi vers le serveur : crée le job, pousse par paquets de 500, valide. `fetch` est celui de l'hôte.
 async function envoyer(paquet, { url = null, cle: cleApi = null, essai = true, source = 'passerelle', journal = () => {} }) {
   // Sans clé (page ouverte depuis l'appli, même origine) : la session du gérant sert d'authentification.
@@ -2164,11 +2212,11 @@ async function envoyer(paquet, { url = null, cle: cleApi = null, essai = true, s
   };
   const logiciel = paquet.sources.find(s => s.logiciel)?.logiciel || 'csv';
   const { job_id } = await appel('/api/v1/import/jobs', { source: source === 'passerelle' ? logiciel : source, dry_run: essai });
-  journal(`Import ${job_id} ouvert (${essai ? 'essai, rien ne sera enregistré' : 'réel'}).`);
+  journal(essai ? 'Essai à blanc : rien ne sera enregistré.' : 'Enregistrement dans Stabl :');
   for (const { coll, items } of versLots(paquet)) {
     for (let i = 0; i < items.length; i += 500) {
       await appel(`/api/v1/import/jobs/${job_id}/items`, { coll, items: items.slice(i, i + 500) });
-      journal(`  ${coll} : ${Math.min(i + 500, items.length)}/${items.length}`);
+      journal(`  ${NOMS_LOTS[coll] || coll} : ${Math.min(i + 500, items.length)} sur ${items.length}`);
     }
   }
   const res = await appel(`/api/v1/import/jobs/${job_id}/commit`);
@@ -2516,7 +2564,7 @@ function recompterControle(p) {
     responsables: personnes.filter(x => x.roles.includes('responsable')).length,
     foyers: new Set(personnes.map(x => x.foyer).filter(Boolean)).size,
     fiches_fusionnees: p.controle?.fiches_fusionnees ?? 0,
-    chevaux: chevaux.length, chevaux_proprietaires: chevaux.filter(c => c.type !== 'club').length,
+    chevaux: chevaux.length, chevaux_proprietaires: chevaux.filter(c => c.type === 'proprietaire' || (c.type === 'demi_pension' && c.proprietaire)).length,
     prestations: (p.prestations || []).length, factures: factures.length,
     chiffre_factures_ttc: r2(factures.reduce((a, f) => a + (f.total_ttc || 0), 0)),
     impayes_factures_ttc: r2(factures.filter(f => f.reste > 0).reduce((a, f) => a + f.reste, 0)),
@@ -2581,6 +2629,9 @@ const ENTETES_KAVALOG = {
   chevaux: ['Nom du cheval', 'N° SIRE', 'UELN', 'N° transpondeur', 'Année de naissance', 'Sexe', 'Race', 'Robe', 'Taille', 'Type', 'Propriétaire', 'Box', 'Date entrée', 'Pension', 'Observations'],
   factures: ['N° facture', 'Date', 'Code client', 'Client', 'Désignation', 'Qté', 'PU TTC', 'Taux TVA', 'Total TTC', 'Réglé', 'Mode de règlement'],
   reglements: ['Date règlement', 'Code client', 'Client', 'Montant', 'Mode de règlement', 'N° facture', 'N° chèque', 'Bordereau'],
+  // Payeurs et responsables qui ne montent pas (comme l'export « Clients » de Kavalog) : sans ce fichier, leurs
+  // coordonnées (adresse, e-mail, téléphone) et leur solde seraient perdus au retour.
+  clients: ['Code client', 'Civilité', 'Nom', 'Prénom', 'Adresse', 'CP', 'Ville', 'Téléphone', 'Portable', 'E-mail', 'Solde'],
 };
 
 const MOYEN = { carte: 'Carte bancaire', prelevement: 'Prélèvement', virement: 'Virement', cheque: 'Chèque', especes: 'Espèces', cheque_vacances: 'Chèques vacances', coupon_sport: 'Coupon sport', pass_sport: "Pass'Sport", en_ligne: 'Paiement en ligne', autre: 'Autre' };
@@ -2642,7 +2693,16 @@ function tablesRetour(paquet) {
     TYPE[c.type] || '', nomClient(parRef.get(c.proprietaire)), c.box || '', dateFr(c.arrivee), c.pension || '', c.notes || '']);
   // Code client : celui du client, ou pour un parent celui de son premier enfant (c'est ainsi que Kavalog relie le payeur).
   const enfantDe = new Map(); for (const p of paquet.personnes) for (const r of p.responsables || []) if (!enfantDe.has(r)) enfantDe.set(r, p.ref);
-  const codeClient = ref => { if (!ref) return ''; const p = parRef.get(ref); if (lignesPersonnes.includes(p)) return code.get(ref); return enfantDe.has(ref) ? code.get(enfantDe.get(ref)) : ''; };
+  // Un payeur qui avait son propre code dans l'ancien logiciel (« C0001 ») le retrouve.
+  const codePropre = p => !!(p && (p.ids_source || []).length);
+  const codeClient = ref => { if (!ref) return ''; const p = parRef.get(ref); if (lignesPersonnes.includes(p) || codePropre(p)) return code.get(ref); return enfantDe.has(ref) ? code.get(enfantDe.get(ref)) : ''; };
+  const dansCavaliers = new Set(lignesPersonnes.map(p => p.ref));
+  const payeurs = new Set([...estResponsable, ...paquet.factures.map(f => f.client), ...(paquet.reglements || []).map(r => r.client)].filter(Boolean));
+  const fixe = t => /^(\+33|0)[1-59]/.test(String(t || '').replace(/[\s.]/g, ''));   // « +33478… » (passerelle) ou « 04 78 … » (Stabl)
+  const civilite = p => p.sexe === 'F' ? 'Mme' : p.sexe === 'M' ? 'M.' : '';
+  const clients = paquet.personnes.filter(p => !dansCavaliers.has(p.ref) && payeurs.has(p.ref)).map(p => [codeClient(p.ref), civilite(p), String(p.nom || '').toUpperCase(), p.prenom || '',
+    p.adresse?.ligne1 || '', p.adresse?.code_postal || '', p.adresse?.ville || '', telFr(fixe(p.telephone) ? p.telephone : fixe(p.telephone2) ? p.telephone2 : ''),
+    telFr(!fixe(p.telephone) ? p.telephone : !fixe(p.telephone2) ? p.telephone2 : ''), p.email || '', typeof p.solde === 'number' ? montantFr(p.solde) : '']);
   const factures = [];
   for (const f of paquet.factures) {
     const lignes = f.lignes.length ? f.lignes : [{ libelle: 'Prestation', quantite: 1, prix_unitaire_ttc: f.total_ttc, tva: null, total_ttc: f.total_ttc }];
@@ -2656,13 +2716,13 @@ function tablesRetour(paquet) {
     });
   }
   const reglements = (paquet.reglements || []).map(r => [dateFr(r.date), codeClient(r.client), nomClient(parRef.get(r.client)), montantFr(r.montant), MOYEN[r.moyen] || '', r.facture || '', r.reference || '', r.remise || '']);
-  return { cavaliers, chevaux, factures, reglements };
+  return { cavaliers, chevaux, factures, reglements, clients };
 }
 
-// Les quatre fichiers, prêts à télécharger : [{ nom, texte, octets }].
+// Les fichiers, prêts à télécharger : [{ nom, texte, octets }] (clients.csv seulement s'il y a des payeurs à part).
 function retour(paquet) {
   const t = tablesRetour(paquet);
-  return ['cavaliers', 'chevaux', 'factures', 'reglements'].map(k => {
+  return ['cavaliers', 'chevaux', 'factures', 'reglements', 'clients'].filter(k => k !== 'clients' || t.clients.length).map(k => {
     const texte = versCSV(ENTETES_KAVALOG[k], t[k]);
     return { nom: k + '.csv', texte, octets: encoderWindows1252(texte), lignes: t[k].length };
   });
@@ -2722,7 +2782,7 @@ function depuisRecords({ members = [], horses = [], invoices = [], payments = []
     galop: typeof d.galop === 'number' ? d.galop : null, certificat_medical: d.certDate || (d.cert ? 'fourni' : null), droit_image: d.photo ?? null,
     responsables: (d.guardians || []).map(g => refDe.get(String(sansExt(g)))).filter(Boolean), foyer: d.fam || null, mineur: d.minor ?? null,
     solde: typeof d.balance === 'number' ? d.balance : null, inscription: d.since ? d.since + '-09-01' : null, notes: d.notes || null,
-    ids_source: d.code ? ['stabl#' + d.code] : [], origine: [], _forfait: d.forfait ? (forfaitNom.get(String(sansExt(d.forfait))) || null) : null,
+    ids_source: (d.sourceCode || d.code) ? ['stabl#' + (d.sourceCode || d.code)] : [], origine: [], _forfait: d.forfait ? (forfaitNom.get(String(sansExt(d.forfait))) || null) : null,
   }));
   const abonnements = personnes.filter(p => p._forfait).map(p => ({ personne: p.ref, libelle: p._forfait, prestation: null }));
   for (const p of personnes) delete p._forfait;
@@ -2737,7 +2797,8 @@ function depuisRecords({ members = [], horses = [], invoices = [], payments = []
     const avoir = d.status === 'avoir' || total < 0;
     const reste = avoir ? 0 : (typeof d.rest === 'number' ? d.rest : d.status === 'payée' ? 0 : null);
     const paye = typeof d.paid === 'number' ? d.paid : reste !== null ? Math.round((total - reste) * 100) / 100 : null;
-    return { ref: 'fa' + String(i + 1).padStart(5, '0'), numero: String(d.id || id || 'F' + (i + 1)), date: d.date || null, echeance: d.due || null,
+    // Le numéro d'origine (« FA2026-00121 ») plutôt que l'identifiant interne de Stabl (« F-IMP-0001 »).
+    return { ref: 'fa' + String(i + 1).padStart(5, '0'), numero: String(d.number || d.id || id || 'F' + (i + 1)), date: d.date || null, echeance: d.due || null,
       client: refDe.get(String(sansExt(d.member))) || null, client_nom: null,
       lignes: d.lines?.length ? d.lines : [{ libelle: d.label || 'Prestation', quantite: 1, prix_unitaire_ttc: total, tva: d.vat ?? null, total_ttc: total }],
       total_ttc: total, paye, reste, statut: avoir ? 'avoir' : STATUT[d.status] || 'inconnu', moyen: INV_MOYEN[d.method] || null, avoir, origine: [] };
@@ -3303,7 +3364,11 @@ async function ajouter(fichiers) {
 // Colonnes inconnues : l'IA propose, le code vérifie (core/champs-ia.mjs). Dans l'appli, par le serveur Stabl ;
 // dans la page publiée, par claude.use('sample'). Sans IA disponible, le dictionnaire suffit et rien ne change.
 async function hoteIA() {
-  if (integre && /^https?:$/.test(location.protocol)) return demanderParServeur(location.origin);
+  if (integre && /^https?:$/.test(location.protocol)) {
+    // Sans clé IA sur le serveur, on ne l'appelle pas : la correction à la main suffit, sans message ni erreur.
+    try { const r = await fetch(location.origin + '/api/v1/migration/colonnes-ia', { credentials: 'include', headers: { 'x-requested-with': 'piaffe' } }); if (!r.ok || !(await r.json()).disponible) return null; } catch { return null; }
+    return demanderParServeur(location.origin);
+  }
   try { const s = await Promise.race([globalThis.claude?.use?.('sample'), new Promise(r => setTimeout(() => r(null), 4000))]); return s ? demanderParSample(s) : null; } catch { return null; }
 }
 async function rangerParIA() {
@@ -3328,6 +3393,20 @@ function recalculer() {
   dessinerModes(); dessinerRetour();
 }
 
+// Noms des champs en français pour le gérant (la valeur envoyée reste la clé technique).
+const NOMS_CHAMPS = { id_source: 'Code ou n° de fiche', nom_complet: 'Nom et prénom', nom: 'Nom', prenom: 'Prénom', naissance: 'Date de naissance', sexe: 'Sexe ou civilité',
+  email: 'E-mail', telephone: 'Téléphone (portable)', telephone2: 'Autre téléphone', adresse: 'Adresse', adresse2: 'Complément d’adresse', code_postal: 'Code postal', ville: 'Ville',
+  licence: 'N° de licence FFE', licence_annee: 'Année de licence', licence_type: 'Type de licence', galop: 'Galop', certificat: 'Certificat médical', droit_image: 'Droit à l’image',
+  responsable_nom: 'Responsable ou payeur', responsable_email: 'E-mail du responsable', responsable_telephone: 'Téléphone du responsable', famille: 'Famille ou compte client',
+  forfait: 'Forfait', solde: 'Solde (négatif = doit)', inscription: 'Date d’inscription', notes: 'Notes', sire: 'N° SIRE', ueln: 'UELN', puce: 'N° de puce (transpondeur)', race: 'Race',
+  robe: 'Robe', taille: 'Taille', type: 'Type', proprietaire: 'Propriétaire', box: 'Box ou pré', arrivee: 'Date d’arrivée', pension: 'Pension', libelle: 'Libellé', categorie: 'Catégorie',
+  prix_ttc: 'Prix TTC', prix_ht: 'Prix HT', tva: 'TVA', seances: 'Nombre de séances', duree_validite: 'Durée de validité', compte: 'Compte comptable', numero: 'Numéro', date: 'Date',
+  echeance: 'Échéance', client_id: 'Code client', client_nom: 'Client', quantite: 'Quantité', prix_unitaire: 'Prix unitaire', total_ht: 'Total HT', total_ttc: 'Total TTC', paye: 'Réglé',
+  reste: 'Reste dû', statut: 'État', moyen: 'Mode de règlement', montant: 'Montant', facture: 'N° de facture', reference: 'Référence ou n° de chèque', remise: 'Remise en banque',
+  jour: 'Jour', debut: 'Début', fin: 'Fin', duree: 'Durée', moniteur: 'Moniteur', niveau: 'Niveau', lieu: 'Lieu ou carrière', places: 'Places', inscrits: 'Inscrits', cavalier: 'Cavalier',
+  cheval: 'Cheval', poste: 'Poste', contrat: 'Contrat', heures: 'Heures par semaine', diplome: 'Diplômes', entree: 'Date d’entrée', detail: 'Détail', intervenant: 'Intervenant',
+  prochain: 'Prochain rendez-vous', cout: 'Coût', unite: 'Unité', seuil: 'Seuil d’alerte', conso: 'Consommation', prix: 'Prix', fournisseur: 'Fournisseur', contact: 'Contact', siret: 'SIRET' };
+const nomChamp = k => NOMS_CHAMPS[k] || (k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, ' '));
 function dessinerFichiers() {
   $('#fichiers').innerHTML = etat.tables.map((t, i) => {
     const a = analyserTable(t);
@@ -3339,7 +3418,7 @@ function dessinerFichiers() {
       const c = a.colonnes[j] || '';
       const ex = a.corps.slice(0, 2).map(r => r.l[j]).filter(Boolean).join(' · ');
       const parIA = t.ia && t.ia[h] && t.ia[h] === c;
-      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b>${parIA ? ' <span class="ia" title="Rangée par l’IA, à vérifier">IA</span>' : ''}<small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option ${ch === c ? 'selected' : ''}>${ch}</option>`).join('')}</select>` : ''}</td></tr>`;
+      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b>${parIA ? ' <span class="ia" title="Rangée par l’IA, à vérifier">IA</span>' : ''}<small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option value="${ch}" ${ch === c ? 'selected' : ''}>${esc(nomChamp(ch))}</option>`).join('')}</select>` : ''}</td></tr>`;
     }).join('');
     const ok = a.source.type ? Object.keys(a.colonnes).length : 0;
     return `<article class="fichier ${a.source.type ? 'ok' : 'ko'}" style="--i:${i}">
@@ -3365,7 +3444,7 @@ function dessinerResultat() {
   const p = etat.paquet, c = p.controle;
   const tuiles = [['Cavaliers', c.cavaliers, `${c.foyers} familles`, 'rd'], ['Chevaux', c.chevaux, `${c.chevaux_proprietaires} de propriétaires`, 'hz'],
     ['Factures', c.factures, eur(c.chiffre_factures_ttc), 'mo'], ['Reste dû', eur(c.impayes_factures_ttc), 'à comparer', 'cr'], ['Planning', c.reprises, 'reprises', 'tm']];
-  $('#tuiles').innerHTML = tuiles.map(([t, v, s, k], i) => `<div class="t ${k}" style="--i:${i}"><div>${t}</div><div class="big" data-n="${typeof v === 'number' ? v : ''}">${v}</div><small>${s}</small></div>`).join('');
+  $('#tuiles').innerHTML = tuiles.map(([t, v, s, k], i) => `<div class="t ${k}" style="--i:${i}"><div>${t}</div><div class="big${String(v).length > 7 ? ' long' : ''}" data-n="${typeof v === 'number' ? v : ''}">${typeof v === 'number' ? v.toLocaleString('fr-FR') : v}</div><small>${s}</small></div>`).join('');
   document.querySelectorAll('.big[data-n]').forEach(compter);
   const att = p.avertissements.filter(a => a.niveau === 'attention'), inf = p.avertissements.filter(a => a.niveau !== 'attention');
   $('#avert').innerHTML = (att.length ? `<h3>À vérifier (${att.length})</h3><ul>${att.map(a => `<li>${esc(a.message)}</li>`).join('')}</ul>` : '<p class="bravo">Rien de bloquant : vous pouvez importer.</p>') +
@@ -3374,7 +3453,7 @@ function dessinerResultat() {
 function compter(el) {
   const n = +el.dataset.n; if (!n || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const t0 = performance.now();
-  const pas = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(pas); };
+  const pas = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString('fr-FR'); if (k < 1) requestAnimationFrame(pas); };
   requestAnimationFrame(pas);
 }
 
@@ -3582,7 +3661,7 @@ function dessinerRetour() {
   const l = rep.principal && LOGICIELS[rep.principal];
   const kavalog = !l || l.id === 'kavalog', equestre = !l || l.famille === 'equestre';
   $('#dl-retour').textContent = kavalog ? 'Renvoyer vers Kavalog' : equestre ? `Renvoyer vers ${l.nom}` : 'Récupérer mes données en CSV';
-  $('#retour-info').textContent = 'Une archive .zip avec quatre fichiers : cavaliers, chevaux, factures et règlements. CSV au format des exports Kavalog'
+  $('#retour-info').textContent = 'Une archive .zip : cavaliers, clients (payeurs), chevaux, factures et règlements. CSV au format des exports Kavalog'
     + (kavalog ? '' : equestre ? `, que ${l.nom} ou un tableur sait relire` : '') + ' ; ils s’ouvrent aussi dans Excel.';
 }
 $('#dl-retour').addEventListener('click', () => {

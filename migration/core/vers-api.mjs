@@ -16,6 +16,8 @@ export function idPersonne(p) {
   if (p.ids_source?.length) return 'src:' + cle(p.ids_source[0]).replace(/ /g, '-');
   return 'np:' + cle([p.nom, p.prenom, p.naissance].filter(Boolean).join(' ')).replace(/ /g, '-');
 }
+// Code de la fiche dans l'ancien logiciel (« kavalog-clients.xlsx#C0001 » -> « C0001 ») : gardé pour lui rendre ses données.
+const codeSource = p => String((p.ids_source || [])[0] || '').split('#').pop() || null;
 export function idCheval(c) { return c.sire ? 'sire:' + c.sire : c.ueln ? 'ueln:' + c.ueln : 'nom:' + cle(c.nom).replace(/ /g, '-'); }
 
 export function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 10)) {
@@ -34,7 +36,7 @@ export function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 
       email: p.email, phone: p.telephone, phone2: p.telephone2, address: p.adresse,
       galop: typeof p.galop === 'number' ? p.galop : null, lic: p.licence?.numero, licence: p.licence?.annee ? String(p.licence.annee) : (p.licence ? 'À renouveler' : null),
       licenceType: p.licence?.type, cert: p.certificat_medical ? true : null, certDate: /^\d{4}/.test(p.certificat_medical || '') ? p.certificat_medical : null,
-      photo: p.droit_image, fam: p.foyer, guardians: p.responsables.map(r => ext(P, r)).filter(Boolean),
+      sourceCode: codeSource(p), photo: p.droit_image, fam: p.foyer, guardians: p.responsables.map(r => ext(P, r)).filter(Boolean),
       roles: p.roles, forfait: ab ? ext(F, ab.prestation) : null, balance: p.solde ?? 0,
       since: p.inscription ? +p.inscription.slice(0, 4) : null, notes: p.notes,
     }) };
@@ -46,6 +48,19 @@ export function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 
   }) }));
   const staff = paquet.equipe.map(e => { const p = paquet.personnes.find(x => x.ref === e.personne); return { external_id: P.get(e.personne), data: clean({
     first: p.prenom, last: p.nom, role: e.poste, contract: e.contrat, hours: e.heures_semaine, dip: e.diplomes, email: p.email, phone: p.telephone, since: e.entree }) }; });
+  // Moniteurs cités par le planning mais absents de l'équipe exportée : une fiche équipe chacun, pour que les
+  // reprises gardent leur moniteur (sinon : une alerte « moniteur introuvable » par reprise).
+  const nomEquipe = new Set(paquet.equipe.flatMap(e => { const p = paquet.personnes.find(x => x.ref === e.personne); return p ? [cle(p.prenom + ' ' + p.nom), cle(p.nom + ' ' + p.prenom), cle(p.prenom || '')] : []; }));
+  const joli = m => m.charAt(0) + m.slice(1).toLowerCase();
+  const moniteurs = new Map();
+  for (const r of paquet.reprises) {
+    const n = String(r.moniteur || '').trim(); if (!n || nomEquipe.has(cle(n)) || moniteurs.has(cle(n))) continue;
+    const mots = n.split(/\s+/), maj = mots.filter(m => m.length > 1 && m === m.toUpperCase() && /\p{L}/u.test(m));
+    const last = maj.length && maj.length < mots.length ? maj.join(' ') : mots.length > 1 ? mots[mots.length - 1] : n;
+    const first = mots.filter(m => !last.split(' ').includes(m)).join(' ');
+    moniteurs.set(cle(n), { external_id: 'moniteur:' + cle(n).replace(/ /g, '-'), data: clean({ first: first || null, last: last.split(/(\s|-)/).map(x => x === x.toUpperCase() && x.length > 1 ? joli(x) : x).join(''), role: 'Moniteur', fromPlanning: true }) });
+  }
+  staff.push(...moniteurs.values());
   const forfaits = paquet.prestations.map(f => ({ external_id: F.get(f.ref), data: clean({
     name: f.libelle, price: f.prix_ttc, vat: f.tva, kind: f.type === 'forfait' ? 'annuel' : f.type, sessions: f.seances, category: f.categorie, account: f.compte_comptable, toComplete: f.prix_ttc === null }) }));
   const lessons = paquet.reprises.filter(r => r.jour).map(r => ({ external_id: 'reprise:' + cle([r.libelle, r.jour, r.debut].join(' ')).replace(/ /g, '-'), data: clean({
@@ -63,15 +78,18 @@ export function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 
     date: r.date, member: ext(P, r.client), amount: r.montant, method: MOYEN[r.moyen] || null, invoice: r.facture ? 'ext:facture:' + r.facture : null, ref: r.reference, deposit: r.remise }) }));
   const stock = (paquet.stocks || []).map(s => ({ external_id: 'stock:' + cle(s.libelle).replace(/ /g, '-'), data: clean({
     name: s.libelle, unit: s.unite, qty: s.quantite, min: s.seuil, daily: s.conso_jour, price: s.prix, supplier: s.fournisseur, category: s.categorie }) }));
-  // Ordre d'envoi : ce qui est référencé avant ce qui référence.
+  // Ordre d'envoi : ce qui est référencé avant ce qui référence. Un même external_id n'est envoyé qu'une fois
+  // (le serveur refuse un lot qui en contient deux : 422).
+  const unique = items => { const vus = new Set(); return items.filter(i => !vus.has(i.external_id) && vus.add(i.external_id)); };
   return [['staff', staff], ['forfaits', forfaits], ['members', members], ['horses', horses], ['lessons', lessons], ['care', care], ['invoices', invoices], ['payments', payments], ['stock', stock]]
-    .filter(([, items]) => items.length).map(([coll, items]) => ({ coll, items }));
+    .filter(([, items]) => items.length).map(([coll, items]) => ({ coll, items: unique(items) }));
 }
 
 function clean(o) {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)));
 }
 
+const NOMS_LOTS = { staff: 'Équipe', forfaits: 'Tarifs et forfaits', members: 'Adhérents', horses: 'Chevaux', lessons: 'Reprises', care: 'Soins', invoices: 'Factures', payments: 'Règlements', stock: 'Stocks' };
 // Envoi vers le serveur : crée le job, pousse par paquets de 500, valide. `fetch` est celui de l'hôte.
 export async function envoyer(paquet, { url = null, cle: cleApi = null, essai = true, source = 'passerelle', journal = () => {} }) {
   // Sans clé (page ouverte depuis l'appli, même origine) : la session du gérant sert d'authentification.
@@ -86,11 +104,11 @@ export async function envoyer(paquet, { url = null, cle: cleApi = null, essai = 
   };
   const logiciel = paquet.sources.find(s => s.logiciel)?.logiciel || 'csv';
   const { job_id } = await appel('/api/v1/import/jobs', { source: source === 'passerelle' ? logiciel : source, dry_run: essai });
-  journal(`Import ${job_id} ouvert (${essai ? 'essai, rien ne sera enregistré' : 'réel'}).`);
+  journal(essai ? 'Essai à blanc : rien ne sera enregistré.' : 'Enregistrement dans Stabl :');
   for (const { coll, items } of versLots(paquet)) {
     for (let i = 0; i < items.length; i += 500) {
       await appel(`/api/v1/import/jobs/${job_id}/items`, { coll, items: items.slice(i, i + 500) });
-      journal(`  ${coll} : ${Math.min(i + 500, items.length)}/${items.length}`);
+      journal(`  ${NOMS_LOTS[coll] || coll} : ${Math.min(i + 500, items.length)} sur ${items.length}`);
     }
   }
   const res = await appel(`/api/v1/import/jobs/${job_id}/commit`);
