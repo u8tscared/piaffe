@@ -40,6 +40,8 @@ export interface EtatSession {
   fin: Record<string, unknown> | null;
   /** Identifiants scellés (connexion automatique), effacés dès la tentative de connexion faite. */
   scelle: string | null; adresse: string; hotes: string[];
+  /** Identifiants toujours scellés (AES-GCM), gardés en mémoire pendant la copie seulement, pour se reconnecter si l'ancien logiciel coupe la session ; effacés à la fin. */
+  scelleCopie?: string | null;
   /** Code de vérification attendu du gérant. */
   attenteCode: ((code: string) => void) | null;
 }
@@ -211,7 +213,7 @@ export class RobotSession extends DurableObject<Env> {
   }
   /** Connexion avec les identifiants confiés ; en cas d'échec, le gérant prend la main dans l'écran. */
   private async connexionAuto(s: EtatSession) {
-    const scelle = s.scelle; s.scelle = null;
+    const scelle = s.scelle; s.scelle = null; s.scelleCopie = scelle;
     this.etatConnexion(s, { auto: true, progression: "Connexion à votre ancien logiciel…" });
     let r: { ok: boolean; pourquoi?: string; hotes?: string[] } = { ok: false, pourquoi: "connexion" };
     const acces = scelle ? await ouvrirScelle(this.env as EnvRobot, scelle, s.id) : null;
@@ -241,6 +243,16 @@ export class RobotSession extends DurableObject<Env> {
     }
   }
 
+  /** Session coupée par l'ancien logiciel au milieu de la copie : le robot se reconnecte avec les codes scellés. */
+  private async reconnecter(s: EtatSession): Promise<boolean> {
+    if (!s.scelleCopie || !s.nav) return false;
+    const acces = await ouvrirScelle(this.env as EnvRobot, s.scelleCopie, s.id);
+    if (!acces) return false;
+    try { return !!(await seConnecter(s.nav.page, { adresse: s.adresse, identifiant: acces.identifiant, motDePasse: acces.mot_de_passe, demanderCode: async () => "" })).ok; }
+    catch { return false; }
+    finally { acces.identifiant = ""; acces.mot_de_passe = ""; }
+  }
+
   /* ---------- copie puis envoi vers l'API d'import ---------- */
   private async demarrer(s: EtatSession) {
     if (s.phase !== "connexion" || !s.nav) return;
@@ -250,6 +262,7 @@ export class RobotSession extends DurableObject<Env> {
       const recette = await this.recette(s);
       const r = await migrerDepuisPage(s.nav.page, {
         logiciel: s.logiciel, famille: familleDe(s.logiciel), recette, signal: s.signal, hotes: s.hotes,
+        reconnecter: s.scelleCopie ? () => this.reconnecter(s) : null,
         ia: creerPilote(this.env as EnvRobot), colonnesIA: creerColonnesIA(this.env as EnvRobot), historiqueJours: HISTORIQUE_JOURS, limiteMs: T.copie,
         surEtat: (e) => { s.vu = Date.now(); s.progression = e; this.diffuser(s, "etat", { phase: "copie", ...e }); },
       });
@@ -267,6 +280,7 @@ export class RobotSession extends DurableObject<Env> {
       s.fin = { message: MSG.copie };
       this.diffuser(s, "etat", { phase: "erreur", ...s.fin });
     }
+    s.scelleCopie = null; // plus besoin de se reconnecter
     // Les cookies de l'ancien logiciel ne servent plus : on ferme le navigateur tout de suite.
     const nav = s.nav; s.nav = null;
     await nav?.fermer().catch(() => {});
@@ -354,7 +368,7 @@ export class RobotSession extends DurableObject<Env> {
     const s = this.etat;
     this.etat = null;
     if (s) {
-      s.ouverte = false; s.signal.arret = true; s.jeton = ""; s.capture = null; s.scelle = null;
+      s.ouverte = false; s.signal.arret = true; s.jeton = ""; s.capture = null; s.scelle = null; s.scelleCopie = null;
       if (s.attenteCode) { const r = s.attenteCode; s.attenteCode = null; r(""); }
       const nav = s.nav; s.nav = null;
       await nav?.fermer().catch(() => {});

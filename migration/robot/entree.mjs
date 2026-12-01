@@ -27,7 +27,8 @@ export async function migrerDepuisPage(page, { envoyer = null, ...o } = {}) {
 export async function estConnecte(page) {
   const { extrairePage } = await import('../extension/extraire.js');
   const p = await page.evaluate(extrairePage);
-  return !p.connexion && (p.liens.length > 0 || p.tables.length > 0);
+  // un vieux logiciel en <frameset> n'a ni lien ni tableau dans la page du dessus : ses cadres comptent
+  return !p.connexion && (p.liens.length > 0 || p.tables.length > 0 || (p.cadres || []).length > 0);
 }
 
 // Refuse les adresses internes (protection du serveur), sauf en essai local explicite.

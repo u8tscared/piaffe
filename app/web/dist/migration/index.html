@@ -476,8 +476,16 @@ function date(v) {
   }
   if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return iso(+m[1], +m[2], +m[3]);
   if (/^\d{5}(\.\d+)?$/.test(s) && +s > 10000 && +s < 80000) return dateExcel(+s);
+  // Date en lettres des vieux logiciels : « 3 mars 2012 », « lundi 1er avril 2024 », « 12-sept.-2008 », « 3 March 2012 »
+  if ((m = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/^(?:[a-z]+\.?,?\s+)?(\d{1,2})(?:er)?[\s\-.]+([a-z]{3,9})\.?[\s\-.]+(\d{2,4})\b/))) {
+    const mo = MOIS_LETTRES.findIndex(x => x.some(p => m[2].startsWith(p))) + 1;
+    let a = +m[3]; if (a < 100) a += a > 40 ? 1900 : 2000;
+    if (mo) return iso(a, mo, +m[1]);
+  }
   return null;
 }
+// débuts de noms de mois (français sans accents, anglais) ; « mars » avant « mai » ne pose pas de souci : préfixes de 3 lettres
+const MOIS_LETTRES = [['jan'], ['fev', 'feb'], ['mar'], ['avr', 'apr'], ['mai', 'may'], ['juin', 'jun'], ['juil', 'jul'], ['aou', 'aug'], ['sep'], ['oct'], ['nov'], ['dec']];
 function iso(a, mo, j) {
   if (mo < 1 || mo > 12 || j < 1 || j > 31 || a < 1900 || a > 2100) return null;
   return `${a}-${String(mo).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
@@ -1496,7 +1504,7 @@ class Paquet {
     this.personnes = []; this.chevaux = []; this.prestations = []; this.abonnements = [];
     this.factures = []; this.reglements = []; this.reprises = []; this.equipe = []; this.soins = [];
     this.stocks = []; this.fournisseurs = []; this.comptabilite = null;
-    this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map() };
+    this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map(), tel: new Map(), homonymes: new Map() };
     // Une même facture, un même créneau, vus sur deux écrans ou deux fichiers (« Factures » puis « Impayés ») : une seule fois.
     this.facturesParNumero = new Map(); this.reprisesParCle = new Map();
     this.fusions = 0;
@@ -1510,23 +1518,32 @@ class Paquet {
     if (c._idSource) k.push(this.idx.idSource.get(c._idSource));
     if (c.nom && c.prenom && c.naissance) k.push(this.idx.nomNaiss.get(cle(c.nom + ' ' + c.prenom + ' ' + c.naissance)));
     if (c.email && c.prenom) k.push(this.idx.email.get(c.email + '|' + cle(c.prenom)));
+    if (c.telephone && c.prenom) k.push(this.idx.tel.get(c.telephone + '|' + cle(c.prenom)));
     if (c.nom && c.prenom) {
+      // Plusieurs homonymes déjà connus : le nom seul ne dit pas lequel (une fiche sans date rattachée au mauvais
+      // « GARCIA Théo », puis la fiche du bon devenait un doublon). Pour une fiche de cavalier, il faut alors la date,
+      // l'e-mail, le téléphone ou un numéro ; un simple nom de client sur une facture garde l'ancien rattachement (averti).
       const p = this.idx.nom.get(cle(c.nom + ' ' + c.prenom));
-      if (p && (!p.naissance || !c.naissance || p.naissance === c.naissance)) k.push(p);
+      if (p && (!p.naissance || !c.naissance || p.naissance === c.naissance) && (!c._origine || (this.idx.homonymes.get(cle(c.nom + ' ' + c.prenom)) || 0) <= 1)) k.push(p);
     }
     // Deux homonymes ne sont pas la même personne si un identifiant les distingue.
     return k.filter(Boolean).find(p => !(
       (p.licence?.numero && c.licence?.numero && p.licence.numero !== c.licence.numero) ||
       (p.naissance && c.naissance && p.naissance !== c.naissance) ||
       (p.email && c.email && p.email !== c.email && !(c.licence?.numero && p.licence?.numero === c.licence.numero)) ||
-      (c._origine && !c.licence?.numero && p.origine.some(o => o.fichier === c._origine.fichier && o.ligne !== c._origine.ligne) && !(c._idSource && p._idSources?.includes(c._idSource)))
+      // même liste, autre ligne : deux personnes, sauf même licence (avant : la seule présence d'une licence sur la 2e
+      // ligne suffisait à fusionner deux homonymes dont le 1er n'avait ni licence, ni date, ni e-mail)
+      (c._origine && !(c.licence?.numero && p.licence?.numero === c.licence.numero) && p.origine.some(o => o.fichier === c._origine.fichier && o.ligne !== c._origine.ligne) && !(c._idSource && p._idSources?.includes(c._idSource)))
     )) || null;
   }
   indexer(p) {
     if (p.licence?.numero) this.idx.licence.set(p.licence.numero, p);
     for (const s of p._idSources || []) this.idx.idSource.set(s, p);
+    if (p.telephone && p.prenom) this.idx.tel.set(p.telephone + '|' + cle(p.prenom), p);
     if (p.nom && p.prenom) {
-      this.idx.nom.set(cle(p.nom + ' ' + p.prenom), p);
+      const kn = cle(p.nom + ' ' + p.prenom);
+      if (!p._homonymeCompte) { p._homonymeCompte = kn; this.idx.homonymes.set(kn, (this.idx.homonymes.get(kn) || 0) + 1); }
+      this.idx.nom.set(kn, p);
       if (p.naissance) this.idx.nomNaiss.set(cle(p.nom + ' ' + p.prenom + ' ' + p.naissance), p);
     }
     if (p.email && p.prenom) this.idx.email.set(p.email + '|' + cle(p.prenom), p);
@@ -1830,7 +1847,7 @@ class Paquet {
         else if (!p.email && !p.telephone && !p.responsables.length) this.avertir('attention', 'sans_contact', `${p.prenom} ${p.nom} n’a ni e-mail ni téléphone.`, p.origine[0]?.fichier, p.origine[0]?.ligne);
         if (p.licence?.annee && p.licence.annee < +this.aujourdhui.slice(0, 4) + (this.aujourdhui.slice(5) >= '09' ? 1 : 0)) this.avertir('info', 'licence_ancienne', `${p.prenom} ${p.nom} : licence ${p.licence.annee}, à renouveler.`, p.origine[0]?.fichier, p.origine[0]?.ligne);
       }
-      p.ids_source = p._idSources; delete p._idSources;
+      p.ids_source = p._idSources; delete p._idSources; delete p._homonymeCompte;
     }
     for (const c of this.chevaux) if (!c.sire && !c.ueln) this.avertir('info', 'cheval_sans_sire', `${c.nom} n’a pas de numéro SIRE : Stabl ne pourra pas pré-remplir sa fiche IFCE.`, c.origine[0]?.fichier, c.origine[0]?.ligne);
     for (const f of this.prestations) if (f.deduite) this.avertir('info', 'tarif_manquant', `Forfait « ${f.libelle} » trouvé sur des fiches mais sans tarif : à compléter.`);

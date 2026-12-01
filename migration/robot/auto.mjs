@@ -90,6 +90,8 @@ export async function copier(page, o = {}) {
   const ex = new Explorateur(page, {
     surEtat: e => surEtat({ ...e, jeux: lignesJeux() }), signal: o.signal, fiches: o.fiches ?? true, maxPages: o.maxPages ?? 150, pause: o.pause ?? 700,
     permis: u => adressePermise(u, sites), surPage: async url => { if (mx) await lireMx(); await noterClics(url); },
+    // session expirée au milieu : reconnexion par le robot s'il a les codes (o.reconnecter), sinon la copie s'arrête là
+    reconnecter: o.reconnecter || null, tropTard: () => ctx.tropTard(60e3), avantLecture: () => elargir(),
   });
   // Entrées de menu qui naviguent au clic (lien « # », JSF) : notées page par page, visitées au tour du menu.
   const clics = [];
@@ -230,5 +232,8 @@ export async function migrerAvecAcces(page, { adresse, identifiant, motDePasse, 
   if (ajouterScript) await ajouterScript(scriptRobot({ historiqueJours }));
   const c = await seConnecter(page, { adresse, identifiant, motDePasse, demanderCode, journal: m => o.surEtat?.({ progression: m }) });
   if (!c.ok) return { ok: false, pourquoi: c.pourquoi, message: POURQUOI[c.pourquoi] + (c.msg ? ' (' + c.msg + ')' : '') };
-  return copier(page, { ...o, historiqueJours, hotes: c.hotes });
+  // Les vieux logiciels coupent la session au bout de 10 à 30 min, même quand on s'en sert : le robot se reconnecte
+  // avec les mêmes codes (gardés en mémoire le temps de la copie seulement, jamais journalisés ni renvoyés).
+  const reconnecter = async () => (await seConnecter(page, { adresse, identifiant, motDePasse, demanderCode })).ok;
+  return copier(page, { ...o, historiqueJours, hotes: c.hotes, reconnecter });
 }

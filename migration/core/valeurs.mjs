@@ -15,8 +15,16 @@ export function date(v) {
   }
   if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return iso(+m[1], +m[2], +m[3]);
   if (/^\d{5}(\.\d+)?$/.test(s) && +s > 10000 && +s < 80000) return dateExcel(+s);
+  // Date en lettres des vieux logiciels : « 3 mars 2012 », « lundi 1er avril 2024 », « 12-sept.-2008 », « 3 March 2012 »
+  if ((m = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/^(?:[a-z]+\.?,?\s+)?(\d{1,2})(?:er)?[\s\-.]+([a-z]{3,9})\.?[\s\-.]+(\d{2,4})\b/))) {
+    const mo = MOIS_LETTRES.findIndex(x => x.some(p => m[2].startsWith(p))) + 1;
+    let a = +m[3]; if (a < 100) a += a > 40 ? 1900 : 2000;
+    if (mo) return iso(a, mo, +m[1]);
+  }
   return null;
 }
+// débuts de noms de mois (français sans accents, anglais) ; « mars » avant « mai » ne pose pas de souci : préfixes de 3 lettres
+const MOIS_LETTRES = [['jan'], ['fev', 'feb'], ['mar'], ['avr', 'apr'], ['mai', 'may'], ['juin', 'jun'], ['juil', 'jul'], ['aou', 'aug'], ['sep'], ['oct'], ['nov'], ['dec']];
 function iso(a, mo, j) {
   if (mo < 1 || mo > 12 || j < 1 || j > 31 || a < 1900 || a > 2100) return null;
   return `${a}-${String(mo).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
