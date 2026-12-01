@@ -9,7 +9,7 @@ var BASE=$('.pg').getAttribute('data-demo'),APP=$('.pg').getAttribute('data-app'
 var MAIL='contact@stablapp.fr';
 function demo(r){return 'href="'+BASE+'#'+r+'" target="_blank" rel="noopener"'}
 /* espaces insécables, comme le build */
-function nb(h){return ('>'+h+'<').replace(/>([^<]+)</g,function(m,t){return '>'+t.replace(/(\d) (\d{3})(?!\d)/g,'$1\u202f$2').replace(/ ([:;?!%€»])/g,' $1').replace(/« /g,'« ')+'<'}).slice(1,-1)}
+function nb(h){return ('>'+h+'<').replace(/>([^<]+)</g,function(m,t){return '>'+t.replace(/(\d) (\d{3})(?!\d)/g,'$1\u202f$2').replace(/ ([:;?!%€»])/g,' $1').replace(/« /g,'« ').replace(/\b(e|demi|sous|poney|Factur)-(mail|pension|traitance|club|X)/g,'$1\u2011$2').replace(/(\d) (h|j|min|ans)(?![\wÀ-ÿ])/g,'$1\u00a0$2')+'<'}).slice(1,-1)}
 function put(el,h){el.innerHTML=nb(h)}
 function fr(n){return n.toLocaleString('fr-FR')}
 R.classList.add('js');
@@ -23,10 +23,11 @@ R.classList.add('js');
 
 /* ---------- Menu ---------- */
 (function(){var n=$('#nav'),b=$('#burger');
-  function ferme(){n.classList.remove('ouvert');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Ouvrir le menu')}
-  b.addEventListener('click',function(){var o=n.classList.toggle('ouvert');b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu')});
+  function ferme(){n.classList.remove('ouvert');R.classList.remove('menu-ouvert');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Ouvrir le menu')}
+  b.addEventListener('click',function(){var o=n.classList.toggle('ouvert');R.classList.toggle('menu-ouvert',o);b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'Fermer le menu':'Ouvrir le menu')});
   $$('#navL a').forEach(function(a){a.addEventListener('click',ferme)});
   D.addEventListener('keydown',function(e){if(e.key==='Escape')ferme()});
+  D.addEventListener('click',function(e){if(n.classList.contains('ouvert')&&!n.contains(e.target))ferme()});
   addEventListener('scroll',function(){n.classList.toggle('sc',scrollY>20)},{passive:true})})();
 
 /* ---------- iPhone ---------- */
@@ -185,7 +186,7 @@ var DETAIL=[
  ['Équipe','team',[['Appli équipe : tournée, soins, consignes',0,1,1],['Pointage, plannings et congés',0,1,1],['Échéances des diplômes et export des heures',0,1,1],['Rôles et droits sur mesure',0,0,1]]],
  ['Outils et accompagnement','plug',[['Import de vos fichiers Excel ou CSV',1,1,1],['Reprise de l’ancien logiciel, faite avec vous',0,1,1],['Stabl AI, l’assistant de l’écurie',0,1,1],['Accès de votre comptable et export FEC',0,1,1],['API, Claude et ChatGPT',0,0,1],['Aide','Par e-mail','Par téléphone','Interlocuteur dédié'],['Formation de l’équipe sur place',0,0,1]]]];
 function virg(n){return n.toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})}
-function offres(an){put($('#offres'),OFFRES.map(function(o,i){return '<article class="of'+(o.v?' vedette':'')+'" data-r style="--i:'+i+'">'+(o.v?'<span class="of-tag">La plus choisie</span>':'')+
+function offres(an){put($('#offres'),OFFRES.map(function(o,i){return '<article class="of'+(o.v?' vedette':'')+'" data-r style="--i:'+i+'">'+(o.v?'<span class="of-tag">Recommandée</span>':'')+
     '<p class="of-pour">'+o.pour+'</p><h3>'+o.n+'</h3><p class="of-p">'+o.qui+'</p><div class="of-prix"><b>'+fr(an?o.p*10:o.p)+'</b><span class="of-u">€ HT<br>'+(an?'par an':'par mois')+'</span></div><p class="of-an">'+(an?'Soit '+virg(o.p*10/12)+' € HT par mois, 2 mois offerts':'Sans engagement, résiliable en un clic')+'</p>'+
     '<a class="btn '+(o.v?'blanc':'sec')+'" href="'+APP+'?formule='+o.n.toLowerCase()+'">Essayer 30 jours gratuits'+I('arrow')+'</a><ul><li class="t">'+o.base+'</li>'+o.l.map(function(l){return '<li>'+I('check')+'<span>'+l+'</span></li>'}).join('')+'</ul><a class="of-det" href="#cmp">Voir tout le détail'+I('down')+'</a></article>'}).join(''));
   $$('#offres [data-r]').forEach(function(e){e.classList.add('in')})}
@@ -193,13 +194,13 @@ offres(false);
 (function(){var b=$('#bascule');$$('button',b).forEach(function(x){x.addEventListener('click',function(){var an=x.dataset.p==='a';b.classList.toggle('annuel',an);$$('button',b).forEach(function(y){y.setAttribute('aria-pressed',y===x)});offres(an)})})})();
 (function(){var el=$('#cmpT');if(!el)return;
   function cell(v){if(v===1)return '<td class="oui">'+I('check')+'<span class="sr">Inclus</span></td>';if(v===0)return '<td class="non"><span aria-hidden="true">–</span><span class="sr">Non inclus</span></td>';return '<td class="val">'+v+'</td>'}
-  put(el,'<table><caption class="sr">Détail des formules Essentiel, Club et Domaine</caption><thead><tr><th scope="col"><span class="sr">Fonction</span></th>'+OFFRES.map(function(o){return '<th scope="col"'+(o.v?' class="v"':'')+'><b>'+o.n+'</b><small>'+o.p+' € HT/mois</small></th>'}).join('')+'</tr></thead>'+
+  put(el,'<table><caption class="sr">Détail des formules Essentiel, Club et Domaine</caption><thead><tr><th scope="col"><span class="sr">Fonction</span></th>'+OFFRES.map(function(o){return '<th scope="col"'+(o.v?' class="v"':'')+'><b>'+o.n+'</b><small><span>'+o.p+' €</span> <span>HT/mois</span></small></th>'}).join('')+'</tr></thead>'+
     DETAIL.map(function(g){return '<tbody><tr class="g"><th colspan="4" scope="colgroup"><span>'+(g[1]?I(g[1]):'')+g[0]+'</span></th></tr>'+g[2].map(function(r){return '<tr><th scope="row">'+r[0]+'</th>'+cell(r[1])+cell(r[2])+cell(r[3])+'</tr>'}).join('')+'</tbody>'}).join('')+'</table>')})();
 
 /* ---------- FAQ ---------- */
 var FAQ=[['Combien de temps faut-il pour démarrer ?','Une après‑midi. La création de l’écurie prend une dizaine de minutes, puis la passerelle reprend vos données. Nous pouvons le faire avec vous, gratuitement.'],
  ['Comment reprendre les données de mon ancien logiciel ?','Avec la passerelle : choisissez Kavalog, Equimondo, votre tableur Excel ou votre logiciel de compta, connectez-vous comme d’habitude, et le robot copie tout en lecture seule. Un simple export CSV ou Excel fonctionne aussi. Rien n’est importé avant que vous ayez vérifié les totaux.'],
- ['Quelle formule choisir ?','Essentiel pour une petite écurie gérée à deux, jusqu’à 25 chevaux. Club dès que vous avez des pensions, une équipe ou plus de 25 chevaux : c’est la formule de la plupart des centres. Domaine au-delà de 60 chevaux, avec plusieurs activités (club, pension, élevage, commerce) ou une annexe. Vous changez de formule quand vous voulez.'],
+ ['Quelle formule choisir ?','Essentiel pour une petite écurie gérée à deux, jusqu’à 25 chevaux. Club dès que vous avez des pensions, une équipe ou plus de 25 chevaux : c’est celle qui convient à la plupart des centres. Domaine au-delà de 60 chevaux, avec plusieurs activités (club, pension, élevage, commerce) ou une annexe. Vous changez de formule quand vous voulez.'],
  ['Suis-je engagé ?','Non. L’abonnement mensuel se résilie en un clic. Vos données vous appartiennent : l’export complet est disponible à tout moment.'],
  ['Que se passe-t-il après les 30 jours d’essai ?','Pendant l’essai, vous avez tout Club. Ensuite, vous choisissez une formule. Sinon, rien n’est perdu : vos données restent consultables et exportables.'],
  ['Les cavaliers doivent-ils installer une application ?','Non, un lien suffit. Ils peuvent aussi ajouter Stabl à l’écran d’accueil de leur téléphone en un geste. Un parent paie pour toute la famille.'],

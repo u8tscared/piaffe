@@ -188,7 +188,8 @@ function who(id,sub){var p=D.person(id);return '<span class="who">'+U.av(id,'sm'
 function hwho(h,sub){return '<span class="who">'+U.hav(h,'sm')+'<span>'+h.name+(sub?'<small>'+sub+'</small>':'')+'</span></span>'}
 function stat(items){return '<div class="pfa-stat">'+items.map(function(x){return '<div><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div>'}
 function late(){return D.invoices.filter(function(i){return i.status==='en retard'})}
-function lateBy(){var m={};late().forEach(function(i){var o=m[i.member]=m[i.member]||{id:i.member,amt:0,n:0,old:0};o.amt+=i.amount;o.n++;o.old=Math.max(o.old,-F.days(i.due))});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.amt-a.amt})}
+function dueLeft(i){var L=D.facts&&D.facts.leaInvoice;return L&&i.id===L.id?L.left:i.amount}
+function lateBy(){var m={};late().forEach(function(i){var o=m[i.member]=m[i.member]||{id:i.member,amt:0,n:0,old:0};o.amt+=dueLeft(i);o.n++;o.old=Math.max(o.old,-F.days(i.due))});return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.amt-a.amt})}
 function healthDue(days){var o=[];D.horses.forEach(function(h){[['Vermifuge',h.worm,120],['Maréchal',h.farrier,49],['Vaccin',h.vacc,365]].forEach(function(k){var n=F.days(k[1])+k[2];if(n<=days)o.push({h:h,kind:k[0],n:n})})});
   D.care.forEach(function(c){var n=F.days(c.date);if(c.kind==='Vaccin'&&n>=0&&n<=days)o.push({h:D.horse(c.horse),kind:'Vaccin',n:n,note:c.note})});return o.sort(function(a,b){return a.n-b.n})}
 function inDays(n){return n<0?'<span class="badc b">en retard de '+(-n)+' j</span>':n===0?'<span class="warnc b">aujourd’hui</span>':'dans '+n+' j'}
@@ -208,7 +209,7 @@ I('auto','Plateforme','repeat',/chaque (lundi|mardi|mercredi|jeudi|vendredi|same
 I('matin','Écurie','today',/point du matin|r[ée]sum[ée]|quoi de neuf|aujourd.hui|ma journ[ée]e/i,'Fais-moi le point du matin',function(){
   var td=D.lessons.filter(function(l){return l.dow===2}),al=D.horses.filter(function(h){return h.status!=='ok'}),l=late();
   return {text:'Voici ce qui demande votre attention ce mardi. <b>'+al.filter(function(h){return h.status==='bad'}).length+' chevaux sont à surveiller de près</b>, le reste de la journée est sous contrôle.',src:['Chevaux','Planning','Facturation','Stocks'],tool:'ecurie_tableau_de_bord',
-   card:stat([[td.length,'reprises aujourd’hui'],[sum(td,function(x){return x.riders.length}),'cavaliers attendus'],[al.length,'chevaux avec une alerte'],[F.eur(sum(l,function(i){return i.amount})),'d’impayés']])+
+   card:stat([[td.length,'reprises aujourd’hui'],[sum(td,function(x){return x.riders.length}),'cavaliers attendus'],[al.length,'chevaux avec une alerte'],[F.eur(sum(l,function(i){return dueLeft(i)})),'d’impayés']])+
      tb([['Cheval'],['Alerte']],al.slice(0,5).map(function(h){return [hwho(h,h.box),'<span class="'+(h.status==='bad'?'badc b':'')+'">'+h.alerts[0]+'</span>']})),
    actions:[{label:'Ouvrir les chevaux à surveiller',icon:'horse',run:function(){go('chevaux',{},'Chevaux');return 'Ouvert'}},{label:'Recevoir ce point chaque matin',icon:'repeat',run:function(){AS.tab='auto';P.go('assistant');return 'Ouvert'}}]}});
 
@@ -225,7 +226,7 @@ I('cheval','Écurie','horse',/./,null,function(t){var h=findHorse(t);if(!h)retur
    actions:[{label:'Ouvrir la fiche',icon:'horse',run:function(){go('cheval',{id:h.id},'Fiche cheval');return 'Ouvert'}},{label:'Planifier un jour de repos',icon:'calendar_add',undo:true,preview:{title:'Repos de '+h.name+' demain mercredi',rows:[['Cheval',h.name+' ('+h.box+')'],['Planning','Retiré des reprises de mercredi, remplaçant proposé par le montoir'],['Prévenus','Les moniteurs du jour']]},run:function(){logAI('A planifié un jour de repos pour '+h.name,'cours_annuler_ou_reporter','E','ok',true);P.toast(h.name+' est au repos demain');return 'Repos planifié'}}]}});
 
 I('impayes','Finances','invoice',/pay|impay|relan|retard de paiement|doit de l.argent|dette/i,'Qui n’a pas payé ce mois-ci, et depuis quand ?',function(){
-  var by=lateBy(),tot=sum(by,function(x){return x.amt}),n=late().length,b=[0,0,0,0];late().forEach(function(i){var d=-F.days(i.due);b[d<=30?0:d<=45?1:d<=60?2:3]+=i.amount});
+  var by=lateBy(),tot=sum(by,function(x){return x.amt}),n=late().length,b=[0,0,0,0];late().forEach(function(i){var d=-F.days(i.due);b[d<=30?0:d<=45?1:d<=60?2:3]+=dueLeft(i)});
   return {text:'<b>'+by.length+' familles vous doivent '+F.eur(tot)+'</b>, sur '+n+' factures en retard. La plus ancienne a '+Math.max.apply(null,by.map(function(x){return x.old}))+' jours. Voici le détail, du plus gros montant au plus petit.',src:['Facturation','Adhérents'],tool:'impayes_lister',
    card:tb([['Payeur'],['Factures',1],['Retard',1],['Dû',1]],by.slice(0,6).map(function(x){return [who(x.id),x.n,x.old+' j','<b>'+F.eur(x.amt)+'</b>']}))+(by.length>6?'<div class="xs mut">et '+(by.length-6)+(by.length-6>1?' autres familles':' autre famille')+' pour '+F.eur(sum(by.slice(6),function(x){return x.amt}))+'</div>':'')+
      '<div><div class="xs mut" style="margin-bottom:4px">Montant dû selon l’ancienneté du retard</div>'+C.bars(b,['Moins de 30 j','31 à 45 j','46 à 60 j','Plus de 60 j'],{h:130,fmt:function(v){return Math.round(v)+' €'}})+'</div>',
@@ -647,7 +648,7 @@ D.mcpClients=[
  {id:'mc1',n:'Claude',l:'Cl',c:'var(--c4)',user:'s01',sc:[0,1],last:'il y a 4 min',calls:214,since:'2 octobre'},
  {id:'mc2',n:'ChatGPT',l:'GP',c:'var(--c7)',user:'s09',sc:[0],last:'hier à 16 h 20',calls:61,since:'21 octobre'}];
 D.mcpCalls=[
- {t:'9 h 37',cl:'Claude',who:'s01',tool:'facturation_impayes',args:'{}',res:'9 factures, 2 073 €',ms:212,st:'ok'},
+ {t:'9 h 37',cl:'Claude',who:'s01',tool:'facturation_impayes',args:'{}',res:'7 factures, 1 963 €',ms:212,st:'ok'},
  {t:'9 h 37',cl:'Claude',who:'s01',tool:'club',args:'{}',res:'Écurie des Tilleuls, 44 boxes sur 46',ms:88,st:'ok'},
  {t:'9 h 14',cl:'Claude',who:'s01',tool:'ajouter_soin',args:'{"cheval":"Tornado","type":"Vermifuge","confirme":true}',res:'Soin ajouté au registre',ms:240,st:'conf'},
  {t:'9 h 13',cl:'Claude',who:'s01',tool:'soins_a_venir',args:'{"jours":7}',res:'12 soins, 2 en retard',ms:131,st:'ok'},
@@ -789,8 +790,9 @@ var CX={open:{'Le club':1,'Ajouts':1},tab:'mcp',cat:'Tous',st:'all',q:'',tf:'all
 var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
 function gFirstC(){var id=D.me&&D.me.gerant,p=id&&(D.staffer(id)||D.person(id));return (p&&p.first)||(window.PL&&PL.user&&PL.user.first)||''}
 function plL(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
-function scenariosL(){var club=D.club.name||'votre club',late=D.invoices.filter(function(i){return i.status==='en retard'}),by={};late.forEach(function(i){by[i.member]=(by[i.member]||0)+(+i.left||+i.amount||0)});
-  var top=Object.keys(by).sort(function(a,b){return by[b]-by[a]}).slice(0,3),tot=sum(late,function(i){return +i.left||+i.amount||0}),RK=[['vacc','Vaccin',365],['farrier','Maréchal',49],['worm','Vermifuge',120]],due=[];
+function dueLeft(i){var L=D.facts&&D.facts.leaInvoice;return L&&i.id===L.id?L.left:+i.amount||0}
+function scenariosL(){var club=D.club.name||'votre club',late=D.invoices.filter(function(i){return i.status==='en retard'}),by={};late.forEach(function(i){by[i.member]=(by[i.member]||0)+dueLeft(i)});
+  var top=Object.keys(by).sort(function(a,b){return by[b]-by[a]}).slice(0,3),tot=sum(late,function(i){return dueLeft(i)}),RK=[['vacc','Vaccin',365],['farrier','Maréchal',49],['worm','Vermifuge',120]],due=[];
   D.horses.forEach(function(h){RK.forEach(function(k){if(!h[k[0]])return;var d=new Date(h[k[0]]+'T12:00:00');d.setDate(d.getDate()+k[2]);var n=F.days(D.iso(d));if(n<=21)due.push([h,k[1],n])})});due.sort(function(a,b){return a[2]-b[2]});
   var l5=D.lessons[0],nf=l5?(l5.riders||[]).length:0;
   return [
@@ -800,8 +802,8 @@ function scenariosL(){var club=D.club.name||'votre club',late=D.invoices.filter(
      {a:due.length?'<b>'+plL(due.length,'échéance')+'</b> dans les trois semaines :':'<b>Aucune échéance</b> de vaccin, de vermifuge ou de maréchal dans les trois semaines, d’après les dates saisies.'}].concat(due.length?[{card:due.slice(0,4).map(function(x){return '<div class="r"><span>'+esc(x[0].name)+(x[0].box?' ('+esc(x[0].box)+')':'')+'</span><span class="mut">'+x[1]+', '+(x[2]<0?(-x[2])+' j de retard':x[2]===0?'aujourd’hui':'dans '+x[2]+' j')+'</span></div>'}).join('')}]:[])},
    {t:'Ajouter',steps:[{u:'Note le vermifuge de '+(D.horses[0]?esc(D.horses[0].name):'mon cheval')+', fait ce matin.'},{tool:'chevaux',args:'{}',ms:97},{a:'J’ajoute au registre : vermifuge, fait aujourd’hui. Je confirme ?'},{u:'Oui'},{tool:'ajouter_soin',args:'{"type":"Vermifuge","confirme":true}',ms:240},{a:'C’est noté. L’assistant demande toujours votre accord avant un ajout, et rien n’est supprimé. Rien n’est modifié dans cette démonstration.'}]}]}
 function scenarios(){if(!DEMO)return scenariosL();
-  var by={},late=D.invoices.filter(function(i){return i.status==='en retard'});late.forEach(function(i){by[i.member]=(by[i.member]||0)+i.amount});
-  var top=Object.keys(by).sort(function(a,b){return by[b]-by[a]}).slice(0,3),tot=sum(late,function(i){return i.amount});
+  var by={},late=D.invoices.filter(function(i){return i.status==='en retard'});late.forEach(function(i){by[i.member]=(by[i.member]||0)+dueLeft(i)});
+  var top=Object.keys(by).sort(function(a,b){return by[b]-by[a]}).slice(0,3),tot=sum(late,function(i){return dueLeft(i)});
   var l5=D.lessons.filter(function(x){return x.dow===2})[1],vac=D.care.filter(function(c){return c.kind==='Vaccin'&&F.days(c.date)>=0})[0]||{horse:''};
   return [
    {t:'Lire',steps:[{u:'Qui n’a pas payé sa pension ou son forfait de novembre ?'},{tool:'club',args:'{}',ms:88},{tool:'facturation_impayes',args:'{}',ms:212},
@@ -970,7 +972,7 @@ function tabMCP(ctx){
   /* qui peut relier un assistant */
   h+='<div class="g3"><div class="card span2"><div class="ch" style="padding-bottom:10px"><div><h3>Qui peut relier un assistant</h3><div class="xs mut" style="margin-top:2px">Les droits suivent le rôle de la personne dans Stabl</div></div></div><div class="list">'+
    MROLES.map(function(r){return '<div class="li">'+(r[1]?'<span class="av sq sm" style="--c:var(--ok-pale);color:var(--ok)">'+ICON('check','sm')+'</span>':'<span class="av sq sm" style="--c:var(--surface-2);color:var(--mut)">'+ICON('x','sm')+'</span>')+'<div class="grow"><div class="t">'+r[0]+'</div><div class="s">'+r[2]+(r[1]?' · ajouts : '+r[3].toLowerCase():'')+'</div></div></div>'}).join('')+'</div></div>';
-  h+='<div class="card"><div class="ch"><h3>Bon à savoir</h3></div><div class="cb stack" style="--g:10px"><div class="s" style="line-height:1.5">Chaque réponse porte <span class="pf-mono">donnees_du</span> : l’assistant sait de quand datent les données.</div><div class="s" style="line-height:1.5">Sans OAuth, une clé d’API du club (<span class="pf-mono">pk_live_…</span>) suffit : droit lecture, et écriture pour les ajouts.</div><div class="hr"></div><div><div class="xs mut" style="margin-bottom:6px">Questions à essayer</div><div class="hrow wrap" style="--g:6px">'+['Fais le point du jour','Quels soins cette semaine ?','Qui n’a pas payé ?','Où reste-t-il de la place mercredi ?'].map(function(p){return '<button class="tag" data-prompt="'+esc(p)+'">'+p+'</button>'}).join('')+'</div></div></div></div></div>';
+  h+='<div class="card"><div class="ch"><h3>Bon à savoir</h3></div><div class="cb stack" style="--g:10px"><div class="s" style="line-height:1.5">Chaque réponse porte <span class="pf-mono">donnees_du</span> : l’assistant sait de quand datent les données.</div><div class="s" style="line-height:1.5">Sans OAuth, une clé d’API du club (<span class="pf-mono">pk_live_…</span>) suffit : droit lecture, et écriture pour les ajouts.</div><div class="hr"></div><div><div class="xs mut" style="margin-bottom:6px">Questions à essayer</div><div class="hrow wrap" style="--g:6px">'+['Fais le point du jour','Quels soins cette semaine ?','Qui n’a pas payé ?',(P.feat&&!P.feat('reprises'))?'Quels boxes sont libres ?':'Où reste-t-il de la place mercredi ?'].map(function(p){return '<button class="tag" style="white-space:normal;text-align:left;line-height:1.3;padding:8px 14px;max-width:100%" data-prompt="'+esc(p)+'">'+p+'</button>'}).join('')+'</div></div></div></div></div>';
 
   /* journal des appels */
   var ST={ok:['Lecture',''],conf:['Ajouté','ok'],no:['Refusé','bad']};
@@ -1279,6 +1281,9 @@ button[aria-pressed="true"] .pfn-ck{stroke-dashoffset:0}
 .pfn-sc small{font-size:13px;color:var(--mut)}.pfn-sc b{font-size:15px}
 .pfn-li{animation:pksIn .45s var(--e-out) both;animation-delay:calc(var(--i)*50ms + .2s)}
 @media (prefers-reduced-motion:reduce){.pfn-sw,.pfn-blk,.pfn-ty button,.pfn-li,.pfn-hwn{animation:none!important}.pfn-done .pfn-ck{animation:none;stroke-dashoffset:0}}
+.pfn-sf .btn,.app.mobile .sheet .sf.pfn-sf .btn,.app.mobile .sheet .sf.pfn-sf .btn.pri{flex:0 0 auto;white-space:nowrap}
+.sheet.bottom.wide.pfn-sh{width:auto}
+@media (max-width:560px){.pfn-sf [data-ncc]{display:none}}
 .pfn-banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r-md);background:var(--acc-pale);box-shadow:inset 0 0 0 1px var(--acc-line);font-size:13px}
 
 `);
@@ -1576,7 +1581,7 @@ function newClubSheet(st){NC.step=st||0;NC.dir='fwd';
    return h+'</div>'}
   function foot(){return NC.step===0?'<button class="btn" data-c>Annuler</button><span class="grow"></span><button class="btn pri" data-n>Choisir mes écrans'+ICON('arrow','sm')+'</button>':NC.step===1?'<button class="btn" data-b>Retour</button><span class="grow"></span><span class="s mut hide-s" style="align-self:center" data-ncc>'+P.setup.count(NC.st)+' écrans</span><button class="btn pri" data-ap>'+ICON('check','sm')+'Appliquer</button>':'<button class="btn" data-c>Plus tard</button><span class="grow"></span><button class="btn pri" data-go1>Lancer les 8 étapes'+ICON('arrow','sm')+'</button>'}
   var sh=P.sheet({title:'Arrivée d’un nouveau club',icon:'onboarding',wide:true,body:function(b){b.innerHTML=body()},foot:foot()});
-  var bd=sh.querySelector('.sb'),ft=sh.querySelector('.sf');
+  var bd=sh.querySelector('.sb'),ft=sh.querySelector('.sf');if(ft)ft.classList.add('pfn-sf');sh.classList.add('pfn-sh');
   function mount(){var box=bd.querySelector('[data-pks]');if(box)pk=P.setup.picker(box,NC.st,{onChange:function(s){var c=ft.querySelector('[data-ncc]');if(c)c.textContent=P.setup.count(s)+' écrans'}});
     var qb=bd.querySelector('[data-pq]');if(qb)P.setup.questions(qb,NC.st)}
   function re(){bd.innerHTML=body();ft.innerHTML=foot();bd.scrollTop=0;mount()}
@@ -1777,7 +1782,13 @@ var CAT={gerant:[['cockpit','Aujourd’hui','today','Pilotage','Le résumé du m
  adherent:[['adh-accueil','Accueil','today','Moi','Mes prochaines reprises',1],['adh-reserver','Réserver','planning','Équitation','Reprises, stages, rattrapages'],['adh-coachs','Coachs','coach','Équitation','Réserver un coach'],['adh-concours','Concours','compet','Équitation','Engagements et covoiturage'],['adh-progression','Progression','trend','Équitation','Galops et objectifs'],['adh-cheval','Mon cheval','horse','Cheval','Soins et journal'],['adh-demipension','Demi-pension','owner','Cheval','Offres et planning partagé'],['adh-paiements','Paiements','card','Compte','Factures et moyens de paiement'],['adh-contrats','Contrats','contract','Compte','Documents à signer'],['adh-messages','Messages','chat','Compte','Le club et mon moniteur'],['adh-profil','Profil','user','Compte','Mes informations']],
  coach:[['coach-agenda','Agenda','planning','Coaching','Mes cours et réservations',1],['coach-eleves','Élèves','members','Coaching','Suivi et notes de séance'],['coach-dispo','Disponibilités','clock','Coaching','Mes créneaux réservables'],['coach-concours','Concours','compet','Coaching','Mes élèves engagés'],['coach-revenus','Revenus','euro','Compte','Encaissements et factures'],['coach-profil','Profil','user','Compte','Ma page publique']]};
 var RL={gerant:'Gérant',employe:'Employé',adherent:'Adhérent',coach:'Coach'};
-function cat(role){return CAT[role].map(function(c){var m=c[6]?null:P.mods[c[0]];return {id:c[0],title:m?m.title:c[1],icon:m?m.icon:c[2],group:c[3],d:c[4],lock:!!c[5],sub:!!c[6]}})}
+/* Tous les écrans réels de la vue, dans l’ordre du menu (P.modsFor), décrits par CAT ou le catalogue d’arrivée (P.setup.screens) :
+   aucun écran du menu ne manque ici, et le compte affiché est celui du menu. */
+function cat(role){var C=CAT[role]||[],SC=(P.setup&&P.setup.screens)||[],out=[];
+  function info(id){return C.filter(function(c){return c[0]===id})[0]||SC.filter(function(c){return c[0]===id})[0]||null}
+  P.modsFor(role,true).forEach(function(m){var c=info(m.id);out.push({id:m.id,title:m.title,icon:m.icon,group:m.group||(c&&c[3])||'',d:(c&&c[4])||m.sub||'',lock:!!(c&&c[5]),sub:false});
+    C.forEach(function(x,i){if(x[6]&&C[i-1]&&C[i-1][0]===m.id)out.push({id:x[0],title:x[1],icon:x[2],group:m.group||x[3],d:x[4],lock:!!x[5],sub:true})})});
+  return out}
 function isOn(m,off){return off.indexOf(m.id)<0&&(m.id!=='elevage'||P.prefs.get('elevage',true)!==false)}
 var PRESETS=[['Centre équestre complet',[]],['Écurie de propriétaires',['planning','coachs','competitions','boutique','adherents']],['Poney-club',['pensions','ecurie3d','coachs','compta']]];
 
@@ -1828,7 +1839,7 @@ function secModules(){
     h+='<div class="pfr-r" style="min-height:56px"><span class="av sq" style="--c:'+(o?'var(--acc-pale)':'var(--bg-2)')+';color:var(--'+(o?'acc':'mut-2')+')">'+ICON(m.icon)+'</span><div class="grow"'+(o?'':' style="opacity:.6"')+'><div class="t">'+m.title+'</div><div class="d">'+m.d+'</div></div><div class="ctl">'+(m.lock?'<span class="chip">'+ICON('lock','sm')+'Toujours actif</span>':'<button class="tog" role="switch" aria-checked="'+o+'" data-manual data-mod="'+m.id+'" title="Activer ou masquer '+m.title+'"></button>')+'</div></div>'});
   act.forEach(function(m,i){if(m.group!==pg){pg=m.group;pv+='<div class="pfr-mg">'+pg+'</div>'}pv+='<div class="pfr-mn'+(i===0?' on':'')+'">'+ICON(m.icon)+m.title+'</div>'});
   return head('Fonctions et modules','Choisissez ce que votre club utilise, puis ce que chacun voit. Un module masqué disparaît du menu, de la recherche et de l’application : aucune entrée grisée.','<button class="btn sm" data-reset>'+ICON('refresh','sm')+'Rétablir les modules par défaut</button>')+featCard()+'<div class="pfr-gh2"><h3>Écrans par vue</h3><span class="xs mut">Affinez écran par écran, pour chaque vue.</span></div>'+
-   '<div class="hrow sp wrap">'+U.seg(Object.keys(RL).map(function(r){var n=CAT[r].filter(function(c){return !c[6]}).length-P.prefs.off(r).filter(function(i){return CAT[r].some(function(c){return c[0]===i&&!c[6]})}).length;return [r,RL[r]+' <span class="mut" style="font-weight:500">'+n+'</span>']}),role,'data-vr')+(role==='gerant'?'<div class="hrow wrap" style="--g:6px"><span class="xs mut">Partir d’un modèle</span>'+PRESETS.map(function(p,i){return '<button class="tag" data-manual data-preset="'+i+'">'+p[0]+'</button>'}).join('')+'</div>':'')+'</div>'+
+   '<div class="hrow sp wrap">'+U.seg(Object.keys(RL).map(function(r){var n=P.modsFor(r).length;return [r,RL[r]+' <span class="mut" style="font-weight:500">'+n+'</span>']}),role,'data-vr')+(role==='gerant'?'<div class="hrow wrap" style="--g:6px"><span class="xs mut">Partir d’un modèle</span>'+PRESETS.map(function(p,i){return '<button class="tag" data-manual data-preset="'+i+'">'+p[0]+'</button>'}).join('')+'</div>':'')+'</div>'+
    '<div class="pfr-2"><div class="card" style="overflow:hidden">'+h+'</div><div class="card pfr-prev"><div class="eyebrow" style="margin-bottom:4px">Menu de la vue '+RL[role].toLowerCase()+'</div><div class="xs mut" style="margin-bottom:6px">'+act.length+' écrans actifs sur '+L.filter(function(m){return !m.sub}).length+'</div>'+pv+'</div></div>'}
 
 function secRoles(ctx){

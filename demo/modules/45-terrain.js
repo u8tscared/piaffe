@@ -74,7 +74,7 @@ if(DEMO&&!D.pastures.length){
   D.pastureRules.push(
    {id:'ru1',a:'h02',b:'h05',k:'apart',why:'Se battent à l’abreuvoir'},
    {id:'ru2',a:'h01',b:'h19',k:'friends',why:'Ulysse se calme avec Saphir'},
-   {id:'ru3',a:'h26',b:'h34',k:'friends',why:'Toujours ensemble depuis le poulinage'},
+   {id:'ru3',a:'h26',b:'h34',k:'friends',why:'Toujours ensemble depuis leur arrivée'},
    {id:'ru4',a:'h21',b:'h44',k:'apart',why:'Uranus mord Talisman'});
   /* cohérence : les autres écrans lisent h.paddock (pré habituel) */
   D.pastureMoves.forEach(function(m){if(m.date!==T)return;var h=D.horse(m.horse),pr=D.pastures.find(function(p){return p.id===m.pasture});if(h&&pr)h.paddock=pr.name});
@@ -143,8 +143,8 @@ function resting(p){return p.grass==='repos'||!!(p.rest&&p.rest>today())}
 function rule(a,b){return D.pastureRules.find(function(r){return (r.a===a&&r.b===b)||(r.a===b&&r.b===a)})}
 function friendsOf(hid){return D.pastureRules.filter(function(r){return r.k==='friends'&&(r.a===hid||r.b===hid)}).map(function(r){return r.a===hid?r.b:r.a})}
 /* reprises du jour où travaille le cheval */
-function works(hid){return (D.lessons||[]).filter(function(l){return l.dow===dowToday()&&l.horses&&Object.keys(l.horses).some(function(r){return l.horses[r]===hid})}).map(function(l){return {at:l.start,title:l.title}}).sort(function(a,b){return mm(a.at)-mm(b.at)})}
-function clash(m){if(!m)return null;var s=SLOTS[m.slot],end=mm(m.back||m.plan||s.to),st=mm(m.out||s.from);
+function works(hid){if(P.feat&&!P.feat('reprises'))return [];return (D.lessons||[]).filter(function(l){return l.dow===dowToday()&&l.horses&&Object.keys(l.horses).some(function(r){return l.horses[r]===hid})}).map(function(l){return {at:l.start,title:l.title}}).sort(function(a,b){return mm(a.at)-mm(b.at)})}
+function clash(m){if(!m||(P.feat&&!P.feat("reprises")))return null;var s=SLOTS[m.slot],end=mm(m.back||m.plan||s.to),st=mm(m.out||s.from);
   return works(m.horse).filter(function(w){var t=mm(w.at);return t>=st&&t<end+15})[0]||null}
 function fits(h,p){var g=p.group;if(g==='Juments')return h.sex==='Jument';if(g==='Hongres')return h.sex==='Hongre';if(g==='Poneys')return !!h.pony;return true}
 /* tous les points à régler pour un créneau */
@@ -188,7 +188,7 @@ function prRender(el,ctx){ensure();if(!PR.slot)PR.slot=curSlot();
     el.innerHTML=U.ph('Prés et paddocks',cap1(dehors(out))+' en ce moment · '+pl(open,'pré ouvert','prés ouverts')+(rest?' · '+rest+' au repos':''),
       U.seg([['am','Matin'],['pm','Après-midi']],slot,'data-slot')+'<button class="btn" data-addp>'+ICON('plus','sm')+'Ajouter un pré</button><button class="btn pri" data-gen>'+ICON('spark','sm')+'Proposer un plan</button>')+
      (cs.length?'<div class="tr-alerts rise">'+cs.slice(0,4).map(function(c,i){return '<div class="note '+(c.k==='bad'?'bad':'warn')+'">'+ICON('alert','sm')+'<span class="grow">'+E(c.t)+'</span>'+(c.fix?'<button class="btn sm" data-fix="'+i+'">Prévoir la rentrée à '+hm(c.fix.plan)+'</button>':'')+'</div>'}).join('')+(cs.length>4?'<div class="xs mut">Et '+pl(cs.length-4,'autre point')+' à régler, signalés sur les prés.</div>':'')+'</div>':
-       '<div class="note ok tr-allok">'+ICON('checkc','sm')+'<span>'+SLOTS[slot].l+' : aucun conflit. Places, compatibilités et reprises du jour sont respectées.</span></div>')+
+       '<div class="note ok tr-allok">'+ICON('checkc','sm')+'<span>'+SLOTS[slot].l+' : aucun conflit. Places, compatibilités'+(P.feat&&!P.feat('reprises')?'':' et reprises du jour')+' sont respectées.</span></div>')+
      '<div class="tr-top"><div class="card tr-mapc"><div class="ch"><h3>Plan</h3><span class="xs mut">'+SLOTS[slot].l+' · '+hm(SLOTS[slot].from)+' à '+hm(SLOTS[slot].to)+'</span></div><div class="cb">'+mapHtml(slot)+'<div class="tr-leg">'+['bonne','moyenne','rase','repos','paddock'].map(function(g){return '<span><i class="g-'+g+'"></i>'+GRASS[g][0]+'</span>'}).join('')+'</div></div></div>'+
       '<div class="card tr-rot"><div class="ch"><h3>Rotation et herbe</h3>'+P.how.btn('rotation-pres')+'</div><div class="cb">'+rotHtml()+'</div></div></div>'+
      '<div class="tr-sech"><h2>Qui sort où</h2><span class="s mut">'+(ctx.mobile?'Touchez un cheval pour choisir son pré.':'Glissez un cheval d’un pré à l’autre, ou touchez-le pour choisir.')+'</span></div>'+
@@ -201,7 +201,7 @@ function prRender(el,ctx){ensure();if(!PR.slot)PR.slot=curSlot();
      '<div class="tr-sech"><h2>Qui s’entend avec qui</h2><button class="btn sm" data-addr>'+ICON('plus','sm')+'Ajouter une règle</button></div>'+
      '<div class="card list tr-rules">'+(D.pastureRules.length?D.pastureRules.map(function(r){var a=D.horse(r.a),b=D.horse(r.b);if(!a||!b)return '';
         return '<div class="li"><span class="ico sm '+(r.k==='apart'?'d-cr':'d-hz')+'">'+ICON(r.k==='apart'?'xc':'heart','sm')+'</span><div class="grow"><div class="t"><b>'+E(fn(a))+'</b> et <b>'+E(fn(b))+'</b> '+(r.k==='apart'?'à séparer':'s’entendent bien')+'</div><div class="s mut">'+E(r.why||'')+'</div></div><button class="btn ghost icon sm" data-delr="'+r.id+'" title="Supprimer la règle">'+ICON('trash','sm')+'</button></div>'}).join(''):U.empty('heart','Aucune règle','Notez les chevaux à séparer et ceux qui se calment ensemble.'))+
-      '<div class="li tr-auto"><span class="ico sm d-acc">'+ICON('shield','sm')+'</span><div class="grow"><div class="t">Règles appliquées d’office</div><div class="s mut">Jamais d’étalon avec une jument, un cheval en alerte reste au box, un pré au repos reste fermé, chaque cheval rentre 15 minutes avant sa reprise.</div></div></div></div>';
+      '<div class="li tr-auto"><span class="ico sm d-acc">'+ICON('shield','sm')+'</span><div class="grow"><div class="t">Règles appliquées d’office</div><div class="s mut">Jamais d’étalon avec une jument, un cheval en alerte reste au box, un pré au repos reste fermé, '+(P.feat&&!P.feat('reprises')?'chaque cheval rentre 15 minutes avant son travail.':'chaque cheval rentre 15 minutes avant sa reprise.')+'</div></div></div></div>';
     P.animate(el);if(before)flipFrom(before)}
   function rects(){var m={};$$('[data-hz]',el).forEach(function(b){m[b.getAttribute('data-hz')]=b.getBoundingClientRect()});return m}
   function flipFrom(b){if(P.RM)return;$$('[data-hz]',el).forEach(function(n){var r0=b[n.getAttribute('data-hz')];if(!r0)return;var r1=n.getBoundingClientRect(),dx=r0.left-r1.left,dy=r0.top-r1.top;if(!dx&&!dy)return;
@@ -743,6 +743,7 @@ P.css(`
 
 /* gérant : plan, tableau des prés */
 .tr-alerts{display:grid;gap:8px;margin-bottom:16px}.tr-alerts .note{align-items:center}.tr-alerts .note .btn{flex:none}
+@container main (max-width:560px){.tr-alerts .note{flex-wrap:wrap}.tr-alerts .note .grow{flex:1 1 calc(100% - 40px)}.tr-alerts .note .btn{margin-left:28px}}
 .tr-allok{margin-bottom:16px}
 .tr-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-bottom:8px;align-items:start}
 @container main (max-width:1000px){.tr-top{grid-template-columns:minmax(0,1fr)}}

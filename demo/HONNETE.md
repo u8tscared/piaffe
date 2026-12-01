@@ -38,7 +38,8 @@ Règle : **la démo ne montre comme disponible que ce qui marche vraiment ou mar
 
 - Aucune liaison IFCE / SIRE : on ne « vérifie » ni ne « remplit » une fiche depuis l'IFCE. Ce qu'on peut dire honnêtement : saisie du n° SIRE et du n° de puce, lien vers la fiche publique du cheval sur infochevaux.ifce.fr pour la consulter soi-même. Retirer « Stabl interroge l'IFCE », « vérifiée à l'instant », « complétées par l'IFCE ».
 - Aucune liaison FFE : pas d'envoi de licences, d'engagements ni de galops à la FFE. Stabl prépare la liste, le club la saisit sur FFE Club SIF / FFE Compet. Une demande d'agrément « solution technique » est en cours (dire « en cours de demande », jamais « agréé »).
-- Pas de SMS, pas de notification push sur le téléphone (les e-mails marchent). Le pense-bête d'un employé (« rentrer Caramel au box à 16 h 30 ») : la tâche existe dans sa journée ; l'alerte sur le téléphone est « Bientôt » ; le rappel par e-mail peut être montré comme réglage.
+- Pas de SMS (« Bientôt »). Les e-mails marchent. Depuis le 1/12/2026, les notifications sur le téléphone EXISTENT pour les rappels (Web Push, appli installée sur l'écran d'accueil, iOS 16.4+ ou Android) : `PL.push` dans app/web/live/18-push.js. Elles marchent une fois l'API déployée avec ses clés VAPID.
+- Règle du 1/12 : ce qui n'existe pas encore reste visible avec « Bientôt », jamais retiré ; on garde la partie utile (ex. n° de puce saisi, vérification IFCE « Bientôt »).
 - Pas de caméras, pas de capteurs, pas de ceinture cardio, pas de banque reliée, pas de paie.
 - Stabl AI : en démo, réponses préparées. Ne pas prétendre plus.
 

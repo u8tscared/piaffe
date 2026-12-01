@@ -27,7 +27,7 @@ const only=process.argv.slice(2);
  for(const [name,route,dev,dark,js] of L){if(only.length&&!only.includes(name))continue;
   const vp=dev==='phone'?{width:393,height:852}:dev==='tablet'?{width:1180,height:820}:{width:1440,height:900};
   const p=await b.newPage({viewport:vp,deviceScaleFactor:dev==='phone'?3:2,colorScheme:dark?'dark':'light'});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.addInitScript(([d,dk])=>{try{localStorage.setItem('piaffe:dev',JSON.stringify(d==='tablet'?'desktop':d));localStorage.setItem('piaffe:theme',JSON.stringify(dk?'dark':'light'))}catch(e){}},[dev,dark]);
+  await p.addInitScript(()=>{window.PIAFFE_ROBOT=1});await p.addInitScript(([d,dk])=>{try{localStorage.setItem('piaffe:dev',JSON.stringify(d==='tablet'?'desktop':d));localStorage.setItem('piaffe:theme',JSON.stringify(dk?'dark':'light'))}catch(e){}},[dev,dark]);
   await p.goto(PREV+'#'+route);await p.waitForTimeout(900);
   await p.addStyleTag({content:'.dbar{display:none!important}#demo{grid-template-rows:minmax(0,1fr)!important}.toasts{display:none!important}'+(dev==='phone'?'.stage.full .app.mobile .top{padding-top:62px!important}.app.mobile .tabbar{bottom:28px!important}.app.mobile .main{padding-bottom:110px!important}':'')});
   await p.evaluate(()=>window.dispatchEvent(new Event('resize')));

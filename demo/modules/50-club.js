@@ -744,16 +744,17 @@ function adhHero(M,nFam,pend,nLic,mob){
   var sig=t('cavaliers','onboarding','Inscriptions en ligne','<span data-count="'+pend.length+'">'+pend.length+'</span>',pend.length?'à valider':'tout est traité','signups');
   var lic=t('cavaliers','shield','Licences FFE 2027','<span data-count="'+(M.length-nLic)+'">'+(M.length-nLic)+'</span><small>/'+M.length+'</small>',nLic?nLic+' à renouveler':'toutes à jour','lic');
   var ass=t('cavaliers','pulse','Assiduité moyenne','<span data-count="'+rate+'">'+rate+'</span><small>%</small>','sur les 12 dernières semaines','assid','<span class="cla-hk-bar">'+U.bar(rate,'var(--d)')+'</span>');
+  var rep=!P.feat||P.feat('reprises');
   var due=t('argent','euro','Impayés',F.eur(lateSum(lt)),lt.length?pl(lt.length,'facture')+' · '+pl(Object.keys(lf).length,'famille'):'aucun retard','due');
-  return '<div class="cla-hks'+(mob?' mob':'')+'">'+hero+(mob?sig+lic+due:ass+due)+'</div>'}
+  return '<div class="cla-hks'+(mob?' mob':'')+'">'+hero+(mob?(rep?sig:'')+lic+due:(rep?ass:lic)+due)+'</div>'}
 function lateSum(l){return sum(l,function(i){return i.id===LI.id?LI.left:i.amount})}
 
 P.mod({id:'adherents',role:'gerant',group:'Club',title:'Adhérents',icon:'members',n:20,short:'Adhérents',
- badge:function(){var n=pending().length;return n?{v:n}:null},
+ badge:function(){if(P.feat&&!P.feat('reprises'))return null;var n=pending().length;return n?{v:n}:null},
  render:function(el,ctx){
   var M=D.members,nLic=M.filter(function(m){return !licOK(m)}).length,nH=M.filter(function(m){return !m.cert}).length,mins=M.filter(function(m){return m.minor}),nPar=mins.filter(function(m){return X(m).parental}).length,nImg=M.filter(function(m){return m.photo}).length;
   var fams={};M.forEach(function(m){fams[m.fam]=1});var pend=pending();
-  var h=U.ph('Adhérents',M.length+' adhérents dans '+Object.keys(fams).length+' familles · '+(pend.length?pl(pend.length,'inscription en ligne','inscriptions en ligne')+' à valider':'aucune inscription en attente'),
+  var h=U.ph('Adhérents',M.length+' adhérents dans '+Object.keys(fams).length+' familles'+(P.feat&&!P.feat('reprises')?'':' · '+(pend.length?pl(pend.length,'inscription en ligne','inscriptions en ligne')+' à valider':'aucune inscription en attente')),
    '<button class="btn hide-s" data-a="export">'+ICON('download','sm')+'Exporter</button><button class="btn" data-a="lic">'+ICON('shield','sm')+'Licences FFE</button><button class="btn pri" data-a="new">'+ICON('plus','sm')+'<span class="cla-lg">Ajouter un adhérent</span><span class="cla-sm">Ajouter</span></button>');
   h+='<div class="stack rise" style="--g:14px">';
   h+=adhHero(M,Object.keys(fams).length,pend,nLic,ctx.mobile);
@@ -767,6 +768,9 @@ P.mod({id:'adherents',role:'gerant',group:'Club',title:'Adhérents',icon:'member
      '<button class="btn only-s" data-a="bulkall" style="height:44px">'+ICON('bolt','sm')+'Agir</button></div>'+
     '<div class="cla-segs scroll-x" id="cla-segs"></div><div id="cla-pins"></div><div id="cla-list"></div><div class="cf" id="cla-foot"></div></div><div id="cla-bulk" class="cl-bulkw"></div></div>';
   el.innerHTML=h;el.classList.add('cl-pg');
+  /* Écurie sans reprises : pas d’inscriptions aux reprises, de réinscriptions à forfait ni de cavaliers de passage */
+  if(P.feat&&!P.feat('reprises')){Array.prototype.forEach.call(el.querySelectorAll('.cl-top .card'),function(c){var h3=c.querySelector('.ch h3');if(h3&&/Inscriptions en ligne/.test(h3.textContent)){var top=c.parentNode;top.removeChild(c);top.style.gridTemplateColumns='minmax(0,1fr)'}});
+    var cx=el.querySelector('.cla-x');if(cx)cx.parentNode.removeChild(cx)}
   var view=function(){return ctx.mobile?(AS.view==='fam'?'fam':'cards'):AS.view};
   function drawSegs(){var saved=P.prefs.get('club:segs',[]),vw=views();
     $('#cla-segs',el).innerHTML=SEGS.filter(function(s){return s[0]!=='own'||P.feat('pensions')}).map(function(s){return '<button class="tag" data-manual data-sg="'+s[0]+'" aria-pressed="'+(AS.seg===s[0]&&!AS.vw)+'">'+s[1]+' <b>'+(s[0]==='due'?sum(M,function(m){return lateInv(m).length}):M.filter(s[2]).length)+'</b></button>'}).join('')+

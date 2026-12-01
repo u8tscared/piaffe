@@ -32,7 +32,7 @@ var GRIP='<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle class="f
 var ME=D.member('m001'),UL=D.horse('h01'),DP=D.halfboard.find(function(x){return x.id==='dp1'})||{},DPR=D.member(DP.rider);
 var PONY=D.horse('h08');
 /* Faits de référence partagés (core/data.js) : un seul chiffre partout */
-var FX=D.facts||{},RB=FX.leaRambouillet||{passage:'11:42',order:'14e sur 32',bib:214,recon:'11:10',warmup:'11:20',paddock:'B',classe:'Club Élite · 115 cm'};
+var FX=D.facts||{},RB=FX.leaRambouillet||{passage:'11:42',order:'14e sur 32',bib:214,recon:'11:10',warmup:'11:20',paddock:'B',classe:'Club Élite · 105 cm'};
 function hm(t){return t.replace(/^0/,'').replace(':00',' h').replace(':',' h ')}
 /* ---------- Démo honnête et adaptée au club (core/honnete.js, demo/HONNETE.md) ---------- */
 function ft(k){try{return !P.feat||!!P.feat(k)}catch(e){return true}}
@@ -419,7 +419,7 @@ P.mod({id:'adh-accueil',role:'adherent',group:'Moi',title:'Accueil',icon:'today'
   else if(l){var w=D.weather[Math.min(6,r.off)],hrs=Math.round(r.off*24+(+l.start.slice(0,2))+(+l.start.slice(3,5))/60-9.68);
    B.next='<div class="card navy ad-next w2" data-b="next"><div class="glow"></div><div class="hrow sp" style="position:relative"><span class="eyebrow">Prochaine reprise'+(kid?' de '+p.first:'')+'</span><span class="ad-cd">'+ICON('clock','sm')+(r.off===0?'Dans '+hrs+' h':r.off===1?'Demain, dans '+hrs+' h':'Dans '+r.off+' jours')+'</span></div>'+
     '<div style="position:relative"><h2>'+l.title+'</h2><div class="wh">'+cap(F.dateL(D.day(r.off)))+' · '+hm(l.start)+' à '+hm(endT(l))+' · '+arena(l)+'</div></div>'+
-    '<div class="ad-ng"><div>'+(h?U.hav(h):'<span class="wi">'+ICON('horse')+'</span>')+'<div class="grow" style="min-width:0"><div class="k">'+(kid?'Poney attribué':'Cheval')+'</div><div class="v ellip">'+(h?h.name:'Attribué la veille')+'</div></div>'+(kid&&h?'<span class="chip acc">Nouveau</span>':'')+'</div>'+
+    '<div class="ad-ng"><div>'+(h?U.hav(h):'<span class="wi">'+ICON('horse')+'</span>')+'<div class="grow" style="min-width:0"><div class="k">'+(kid?'Poney attribué':'Cheval')+'</div><div class="v ellip">'+(h?h.name:'Attribué la veille')+'</div>'+(kid&&h?'<span class="chip acc" style="margin-top:5px">Nouveau</span>':'')+'</div></div>'+
     '<div>'+U.av(l.coach)+'<div class="grow" style="min-width:0"><div class="k">'+(D.staffer(l.coach).role)+'</div><div class="v ellip">'+D.name(l.coach)+'</div></div></div>'+
     '<div><span class="wi">'+ICON(w.i)+'</span><div class="grow" style="min-width:0"><div class="k">Météo</div><div class="v">'+w.t+' °C, '+(w.r>50?'pluie':w.r>15?'nuageux':'temps sec')+'</div></div></div></div>'+
     '<div class="ad-th"><span class="k">Thème de la séance</span><span>'+(kid?'Trot enlevé sur le bon diagonal et premiers départs au galop sur le cercle.':'Enchaînement de huit obstacles à 1,05 m et contrat de foulées'+(ft('compet')&&owner()?', en vue de Rambouillet dimanche.':'.'))+'</span><span class="hrow" style="--g:8px;margin-top:8px">'+U.avs(l.riders,5)+'<span class="s" style="opacity:.8">'+count(l)+' cavaliers sur '+l.cap+'</span></span></div>'+
@@ -459,6 +459,7 @@ P.mod({id:'adh-accueil',role:'adherent',group:'Moi',title:'Accueil',icon:'today'
   el.innerHTML='<div class="ad-ph">'+U.ph('Bonjour Léa',kid?'Vous suivez '+p.first+', 9 ans, Galop 2.'+(l?' Sa prochaine reprise est '+dayL(r.off).toLowerCase()+' à '+hm(l.start)+'.':''):'Mardi 17 novembre · '+(owner()?'Ulysse va bien'+(cToday?', votre cours avec Pauline est aujourd’hui à '+hm(COURS.start)+'.':'.'):l?'Votre prochaine reprise : '+dayL(r.off).toLowerCase()+' à '+hm(l.start)+'.':'Bienvenue dans votre espace.'),profPill()+'<button class="btn" data-edit>'+ICON('sliders','sm')+'Personnaliser</button>')+'</div>'+orgBanner()+
    '<div class="ad-home rise">'+list.map(function(s){return B[s.id]}).join('')+'</div>'+(ctx.mobile&&!kid&&cToday&&ft('capteurs')?'<div style="margin-top:16px">'+lockHTML()+'</div>':'')+
    (list.length<avail?'<div class="hrow" style="justify-content:center;margin-top:18px"><button class="btn ghost sm" data-edit>'+ICON('plus','sm')+'Ajouter des blocs à mon accueil</button></div>':'');
+  fillHome($('.ad-home',el));
   bindProf(el);bindOrg(el);$$('[data-edit]',el).forEach(function(b){b.onclick=editHome});
   var lv=$('#ad-live',el);if(lv)lv.addEventListener('click',function(){setTimeout(function(){var on=lv.getAttribute('aria-checked')==='true';P.prefs.set('adh:live',on);P.toast(on?'Activité en direct activée : le compte à rebours s’affichera sur votre écran verrouillé':'Activité en direct désactivée',{icon:'phone'})},0)});
   var cm=$('[data-cam]',el);if(cm)boxCam(cm);
@@ -467,6 +468,14 @@ P.mod({id:'adh-accueil',role:'adherent',group:'Moi',title:'Accueil',icon:'today'
     var sh=P.sheet({title:x.tag,icon:x.icon,body:'<h3 style="font-size:20px;line-height:1.2;margin-bottom:8px">'+x.title+'</h3><div class="xs mut" style="margin-bottom:14px">Publié par Claire Dumont · '+x.when+'</div><p style="color:var(--ink-2);line-height:1.6">'+x.text+'</p>',foot:'<button class="btn pri ad-full" data-cta>'+x.cta+'</button>'});
     $('[data-cta]',sh).onclick=function(){sh.close();if(x.go)P.go(x.go);else P.toast(x.toast)}}});
  }});
+
+/* Accueil : la dernière tuile d'une rangée incomplète s'élargit, pour ne jamais laisser un trou (ex. pas de tuile Progression sans reprises) */
+function fillHome(g){if(!g)return;function run(){if(!g.isConnected)return;var ks=[].slice.call(g.children);ks.forEach(function(k){k.style.gridColumn=''});
+  var cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length;if(cols<2)return;var gap=parseFloat(getComputedStyle(g).columnGap)||0,cw=(g.clientWidth-gap*(cols-1))/cols,rows={};
+  ks.forEach(function(k){var t=k.offsetTop;(rows[t]=rows[t]||[]).push(k)});
+  Object.keys(rows).forEach(function(t){var r=rows[t],sum=0,last=null;r.forEach(function(k){var sp=Math.max(1,Math.round((k.offsetWidth+gap)/(cw+gap)));sum+=sp;if(!last||k.offsetLeft>last.k.offsetLeft)last={k:k,sp:sp}});
+   if(sum<cols&&last)last.k.style.gridColumn='span '+(last.sp+cols-sum)})}
+ run();if(window.ResizeObserver){var w=g.clientWidth,ro=new ResizeObserver(function(){if(!g.isConnected){ro.disconnect();return}if(Math.abs(g.clientWidth-w)>2){w=g.clientWidth;run()}});ro.observe(g)}}
 
 /* =====================================================================
    2. RÉSERVER : reprises, rattrapages, stages, cours particuliers
@@ -1108,7 +1117,7 @@ function engageSheet(k,after){var cls=k.disc==='Dressage'?[['a','Amateur 3 Prél
 P.mod({id:'adh-concours',role:'adherent',group:'Équitation',title:'Concours',icon:'trophy',n:30,
  badge:function(){return owner()&&ft('compet')?{v:'J-5'}:null},
  render:function(el){var k1=D.competitions[0];
-  el.innerHTML=U.ph('Concours','Vos engagements, votre place dans le camion et votre horaire de passage, au même endroit.','')+U.seg(owner()?[['mine','Dimanche à Rambouillet'],['cal','Calendrier'],['res','Résultats']]:[['cal','Calendrier']],owner()?KS.tab:(KS.tab='cal'),'data-kt')+'<div data-body style="margin-top:16px"></div>';
+  el.innerHTML=U.ph('Concours','Vos engagements, votre place dans le camion et votre horaire de passage, au même endroit.','')+(owner()?U.seg([['mine','Dimanche à Rambouillet'],['cal','Calendrier'],['res','Résultats']],KS.tab,'data-kt'):(KS.tab='cal',''))+'<div data-body style="margin-top:'+(owner()?16:4)+'px"></div>';
   $$('[data-kt]',el).forEach(function(b){b.addEventListener('click',function(){KS.tab=b.getAttribute('data-kt');body()})});
   function body(){var b=$('[data-body]',el),h='';
    if(KS.tab==='mine'){if(!A.engaged.k1){h='<div class="card">'+U.empty('trophy','Vous n’êtes plus engagée à Rambouillet','Votre place dans le van a été libérée et l’engagement remboursé.','<button class="btn pri" data-re>Me réengager</button>')+'</div>'}else{
@@ -1420,9 +1429,12 @@ function CONTRACTS(){var kid=isKid(),s=function(id,list){return list.concat(A.si
     arts:[['Transport','J’autorise le transport d’Ulysse de la Roche dans le van du club immatriculé FN-208-LB, que je conduis, entre l’Écurie des Tilleuls et la Bergerie nationale.'],['Responsabilité','Je certifie que les vaccins d’Ulysse sont à jour et que son livret l’accompagne. Le club n’est pas responsable des blessures survenues pendant le transport, hors faute de sa part.'],['Passagers','Je transporte deux cavaliers mineurs avec l’accord écrit de leurs parents, joint à ce document.']]}];
   if(kid)L.unshift({id:'ct10',title:'Autorisation parentale et droit à l’image',sub:'Jules Martin · stage de Noël et saison 2026-2027',icon:'child',status:'à signer',signers:['s01','m001'],signed:s('ct10',['s01']),date:D.iso(D.day(0)),
     arts:[['Autorisation','J’autorise mon fils Jules Martin, né en 2017, à participer aux activités du club, y compris les sorties en extérieur encadrées.'],['Soins','En cas d’urgence, j’autorise l’équipe à faire pratiquer les soins nécessaires et à me prévenir au '+ME.phone+'.'],['Droit à l’image','J’autorise le club à publier des photos de Jules sur son site et dans l’application, sans mention de son nom de famille.']]});
+  /* pas de cheval en pension (poney-club, petit centre sans propriétaire) : ni avenant de demi-pension, ni transport d'Ulysse */
+  L=L.filter(function(c){return (c.id!=='ct2'||(owner()&&modOn('adh-demipension')))&&(c.id!=='ct9'||(owner()&&ft('compet')))});
   L.forEach(function(c){if(A.signed[c.id]&&c.signed.length===c.signers.length)c.status='signé';else if(A.signed[c.id])c.status='à signer'});
   return L}
 var SIGNED=[['ct1','Contrat de pension complète','Ulysse de la Roche · 520 € par mois','2024-09-01','stable'],['dp0','Contrat de demi-pension initial','Ulysse de la Roche · '+DPR.first+' '+DPR.last+' · 180 € par mois','2026-09-01','swap'],['ri','Règlement intérieur 2026-2027','Lu et accepté pour Léa et Jules','2026-09-02','doc'],['sepa','Mandat de prélèvement SEPA','Compte FR76 •••• 1234','2024-09-01','bank'],['img','Droit à l’image','Léa Martin, saison 2026-2027','2026-09-02','image']];
+function signedL(){return SIGNED.filter(function(d){return owner()||(d[0]!=='ct1'&&d[0]!=='dp0')})}
 function signPad(box,onInk){var cv=$('canvas',box),g=cv.getContext('2d'),dpr=Math.min(devicePixelRatio||1,2),ink=false,last=null,lw=2.4,col=getComputedStyle(document.documentElement).getPropertyValue('--ink').trim()||getComputedStyle(document.body).color;
   function size(){var r=box.getBoundingClientRect();cv.width=r.width*dpr;cv.height=r.height*dpr;g.setTransform(dpr,0,0,dpr,0,0);g.lineCap=g.lineJoin='round';g.strokeStyle=col}
   size();
@@ -1467,7 +1479,7 @@ P.mod({id:'adh-contrats',role:'adherent',group:'Compte',title:'Contrats',icon:'c
   function body(){var L=CONTRACTS(),todo=L.filter(function(c){return !A.signed[c.id]}),mine=L.filter(function(c){return A.signed[c.id]});
    function paper(ic,ok){return '<span class="ad-pth'+(ok?' ok':'')+'"><i></i><i></i><i></i><i class="h"></i><i></i><i class="h"></i><span class="pi">'+ICON(ic)+'</span>'+(ok?'<span class="seal">'+ICON('check')+'</span>':'<span class="sg">'+ICON('sign')+'</span>')+'</span>'}
    function track(c){return '<div class="ad-trk2">'+c.signers.map(function(sg,i){var y=c.signed.indexOf(sg)>=0;return (i?'<span class="ln'+(y?' on':'')+'"></span>':'')+'<span class="sg'+(y?' on':'')+'">'+U.av(sg,'sm')+'<em>'+ICON(y?'check':'clock')+'</em><span>'+(sg==='m001'?'Vous':D.person(sg).first)+'</span></span>'}).join('')+'</div>'}
-   var all=mine.length+SIGNED.length;
+   var all=mine.length+signedL().length;
    $('[data-body]',el).innerHTML='<div class="card tint d-plateforme ad-cth">'+ILLU.contrat({size:null,cls:'corner'})+'<span class="eyebrow" style="color:inherit;opacity:.8">Vos documents</span><div class="hrow wrap ad-cthn" style="--g:28px;align-items:flex-end">'+
      '<div><div class="big num" data-count="'+todo.length+'">'+todo.length+'</div><div class="sub">'+(todo.length?'document'+(todo.length>1?'s':'')+' à signer':'rien à signer, tout est à jour')+'</div></div><div><div class="big num" style="opacity:.55" data-count="'+all+'">'+all+'</div><div class="sub">documents signés et archivés</div></div></div></div>'+
     '<div class="g3" style="--g:16px"><div class="span2 stack" style="--g:16px">'+
@@ -1477,7 +1489,7 @@ P.mod({id:'adh-contrats',role:'adherent',group:'Compte',title:'Contrats',icon:'c
       '<div class="card">'+U.empty('checkc','Vous êtes à jour','Tous vos documents sont signés et rangés ci-dessous.')+'</div>')+
     '<div><div class="hrow sp" style="margin:6px 0 12px"><h3 style="font-size:19px">Documents signés</h3><span class="s mut">'+all+' documents</span></div><div class="ad-dts">'+
      mine.map(function(c){var pend=c.signed.length<c.signers.length;return '<button class="card ad-dt" data-sign="'+c.id+'">'+paper(c.icon,!pend)+'<span class="t3">'+c.title+'</span><span class="s mut">Signé aujourd’hui à 9 h 41</span>'+U.chip(pend?'En attente de '+(c.signers.length-c.signed.length):'Signé par tous',pend?'warn':'ok',true)+'</button>'}).join('')+
-     SIGNED.map(function(d){return '<button class="card ad-dt" data-doc="'+d[1]+'">'+paper(d[4],true)+'<span class="t3">'+d[1]+'</span><span class="s mut">'+d[2]+'</span><span class="hrow s" style="--g:6px;color:var(--ok);font-weight:600">'+ICON('download','sm')+'Signé le '+F.dateY(d[3])+'</span></button>'}).join('')+'</div></div></div>'+
+     signedL().map(function(d){return '<button class="card ad-dt" data-doc="'+d[1]+'">'+paper(d[4],true)+'<span class="t3">'+d[1]+'</span><span class="s mut">'+d[2]+'</span><span class="hrow s" style="--g:6px;color:var(--ok);font-weight:600">'+ICON('download','sm')+'Signé le '+F.dateY(d[3])+'</span></button>'}).join('')+'</div></div></div>'+
     '<div class="stack" style="--g:14px"><div class="card ad-b"><div class="ch"><h3>Comment ça marche</h3></div><div class="cb">'+[['eye','Lisez','Le document s’ouvre en entier, article par article.','acc'],['sign','Signez au doigt','Sur votre téléphone, ou à la souris sur ordinateur.','plateforme'],['lock','C’est archivé','Chaque partie reçoit sa copie, horodatée et infalsifiable.','chevaux']].map(function(x,i){return '<div class="ad-row" style="align-items:flex-start"><span class="ico d-'+x[3]+'">'+ICON(x[0])+'</span><div class="grow"><div class="t" style="font-size:15px">'+(i+1)+'. '+x[1]+'</div><div class="s mut">'+x[2]+'</div></div></div>'}).join('')+'</div></div>'+
      '<div class="card ad-b"><div class="ch"><h3>Mes pièces</h3></div><div class="list" style="padding:6px 0"><div class="li">'+sq('checkc','ok')+'<div class="grow"><div class="t">Certificat médical</div><div class="s">Valable jusqu’en septembre 2027</div></div></div><div class="li">'+sq('checkc','ok')+'<div class="grow"><div class="t">Assurance d’Ulysse</div><div class="s">Responsabilité civile, échéance en mars</div></div></div></div><div class="cf"><button class="btn grow" data-up>'+ICON('upload','sm')+'Déposer un document</button></div></div></div></div>';
    $$('[data-sign]',el).forEach(function(x){x.onclick=function(){signSheet(CONTRACTS().find(function(c){return c.id===x.getAttribute('data-sign')}),body)}});
@@ -1509,8 +1521,9 @@ P.css(`
 .ad-cvb .dv{align-self:center;font-size:13px;color:var(--mut);font-weight:600;padding:2px 10px;border-radius:99px;background:var(--bg-2)}
 .ad-cvf{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
 .ad-comp{display:flex;gap:6px;align-items:center;padding:4px 4px 4px 6px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line-2);background:var(--surface)}
-.ad-comp input{flex:1;border:0;outline:0;background:none;min-width:0;height:38px}
-.ad-qr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.ad-comp input{flex:1 1 0;width:0;border:0;outline:0;background:none;min-width:0!important;height:38px}
+.ad-comp{min-width:0;max-width:100%;box-sizing:border-box}
+.ad-qr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;min-width:0;max-width:100%}
 .ad-qr button{flex:none;font-size:13px;padding:6px 10px;border-radius:99px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
 @container main (max-width:760px){.ad-msg{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.ad-msg .ad-cv{display:none}.ad-tl{border-right:0}.ad-th2[aria-current="true"]{background:none}}
 .sheet .ad-cvb{margin:-18px;padding:16px;min-height:100%;background:var(--surface-2)}

@@ -157,6 +157,8 @@ body.lv-booting #demo{display:none}
   .lv-opts.two .lv-opt,.lv-opts.one .lv-opt{grid-column:span 2}
   .lv-ob-foot{padding-left:16px;padding-right:16px}
   .lv-ob-foot .btn.pri{min-width:0;flex:1}
+  .lv-ob-foot .grow{display:none}
+  .lv-ob-foot .btn.pri .lv-bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lv-kbd{display:none}
 }
 

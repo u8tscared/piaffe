@@ -30,7 +30,7 @@ const vm=require('vm');const ctx={window:{}};vm.runInNewContext(rd(path.join(COR
 html=html.replace(/\{\{i:([a-z_]+)\}\}/g,(m,n)=>{if(!ctx.window.ICONS[n])throw new Error('Icône inconnue : '+n);return ctx.window.ICON(n)});
 html=html.replace(/\{\{logo:(\d+)\}\}/g,(m,n)=>ctx.window.LOGO(+n,'currentColor','currentColor'));
 /* espaces insécables dans le texte HTML (hors style et script) */
-html=html.replace(/(<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<pre[\s\S]*?<\/pre>)|>([^<]+)</g,(m,blk,txt)=>blk?blk:'>'+txt.replace(/(\d) (\d{3})(?!\d)/g,'$1\u202f$2').replace(/ ([:;?!%€»])/g,'\u00a0$1').replace(/« /g,'«\u00a0')+'<');
+html=html.replace(/(<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<pre[\s\S]*?<\/pre>)|>([^<]+)</g,(m,blk,txt)=>blk?blk:'>'+txt.replace(/(\d) (\d{3})(?!\d)/g,'$1\u202f$2').replace(/ ([:;?!%€»])/g,'\u00a0$1').replace(/« /g,'«\u00a0').replace(/\b(e|demi|sous|poney|Factur)-(mail|pension|traitance|club|X)/g,'$1\u2011$2').replace(/(\d) (h|j|min|ans)(?![\wÀ-ÿ])/g,'$1\u00a0$2')+'<');
 for(const k in parts){if(!html.includes(k))throw new Error('Marqueur absent : '+k);html=html.replace(k,()=>parts[k])}
 if(/<\/script>/i.test(parts['/*__JS__*/']))throw new Error('landing.js ne doit pas contenir de balise de fermeture de script');
 if(/\{\{[a-z]/.test(html))throw new Error('Jeton non remplacé : '+html.match(/\{\{[^}]*\}\}/)[0]);

@@ -43,6 +43,8 @@ function orderSheet(s,done){var sup=s.supplier||'votre fournisseur',txt='Bonjour
 function nowMin(){return D.today.getHours()*60+D.today.getMinutes()}
 function todayIso(){return D.iso(D.today)}
 function where(h){return typeof D.horseWhere==='function'?D.horseWhere(h.id):'box'}
+/* reste dû : la facture de Léa a reçu un acompte (D.facts.leaInvoice), comme dans Facturation et Adhérents */
+function dueLeft(i){var L=D.facts&&D.facts.leaInvoice;return L&&i.id===L.id?L.left:i.amount}
 function lateInv(){return D.invoices.filter(function(i){return i.status==='en retard'})}
 /* discipline d'une reprise : même règle que le planning */
 function disc(t){if(/Baby|Poney/i.test(t))return 'po';if(/CSO|concours|Équipe/i.test(t))return 'mo';if(/Dressage|plat/i.test(t))return 'rd';if(/cross|Balade/i.test(t))return 'ex';if(/Horse-ball/i.test(t))return 'hb';
@@ -337,7 +339,7 @@ var S={focus:'all',hero:{},seen:false,fin:12};
 
 /* ---------- Événements de la journée sur les pistes ---------- */
 function dayEvents(){var ev=[],t=todayIso(),dow=D.today.getDay();
-  D.lessons.filter(function(l){return l.dow===dow}).forEach(function(l){var s=mins(l.start);ev.push({k:'les',a:l.arena,s:s,e:s+l.dur,t:l.title,at:l.start})});
+  if(ft('reprises'))D.lessons.filter(function(l){return l.dow===dow}).forEach(function(l){var s=mins(l.start);ev.push({k:'les',a:l.arena,s:s,e:s+l.dur,t:l.title,at:l.start})});
   var pc=D.coaches.find(function(c){return c.id==='c01'});
   ((D.facts&&D.facts.paulineToday)||[]).forEach(function(x){if(!x.arena)return;var s=mins(x.at);ev.push({k:'coach',a:x.arena,s:s,e:s+60,t:x.what+(pc?' ('+pc.first+' '+pc.last+')':''),at:x.at})});
   (D.trackBookings||[]).filter(function(b){return b.date===t}).forEach(function(b){var h=D.horse(b.horse);ev.push({k:'own',a:b.arena,s:mins(b.from),e:mins(b.to),t:'Piste réservée par '+D.name(b.who)+(h?' pour '+h.name:''),at:b.from,b:b})});
@@ -373,10 +375,11 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
  render:function(el,ctx){
   var on=P.prefs.get('cockpit:tiles',TK);on=on.filter(function(k){return TK.indexOf(k)>=0});
   var mob=ctx.mobile,dow=D.today.getDay(),tIso=todayIso(),nm=nowMin();
-  var today=D.lessons.filter(function(l){return l.dow===dow}).sort(function(a,b){return mins(a.start)-mins(b.start)}),late=lateInv(),lateSum=late.reduce(function(a,i){return a+i.amount},0);
+  var today=D.lessons.filter(function(l){return l.dow===dow}).sort(function(a,b){return mins(a.start)-mins(b.start)}),late=lateInv(),lateSum=late.reduce(function(a,i){return a+dueLeft(i)},0);
   var capW=D.lessons.reduce(function(a,l){return a+l.cap},0),ridW=D.lessons.reduce(function(a,l){return a+l.riders.length},0),waitW=D.lessons.reduce(function(a,l){return a+(l.wait||0)},0),fill=Math.round(ridW/capW*100);
   var riders=today.reduce(function(a,l){return a+l.riders.length},0),alerts=D.horses.filter(function(h){return h.status!=='ok'}),bad=D.horses.filter(function(h){return h.status==='bad'});
   var paul=((D.facts&&D.facts.paulineToday)||[]).filter(function(x){return x.arena});
+  riders+=paul.reduce(function(a,x){return a+(/particulier/i.test(x.what)?1:4)},0); /* même compte que la liste « Reprises du jour » */
   var careToday=D.care.filter(function(c){return c.date===tIso&&c.status!=='en cours'&&c.status!=='fait'});
   var decl=ft('pensions')?pending():[],toSign=D.contracts.filter(function(c){return c.status==='à signer'});
   /* écurie */
@@ -397,6 +400,13 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
   var moved=ft('reprises')?D.lessons.filter(function(l){return rainDow.indexOf(l.dow)>=0&&outdoor.indexOf(l.arena)>=0}):[];
   var indoor=D.club.arenas.find(function(a){return /Couvert/.test(a.kind)})||{name:'manège'};
   var rd=rainy.map(function(w){return DAYN[w.d][0]}),rdTxt=rd.length>1?rd.slice(0,-1).join(', ')+' et '+rd[rd.length-1]:rd[0]||'';
+  var wxHead=cap(rdTxt)+', pluie.',WK=D.weather,wxNow=D.weather[0];
+  /* Même source que l’écran Météo quand il est là : mêmes reprises à déplacer (D.weather est recopié par l’écran Météo) */
+  if(P.wxSuggestions&&P.wx&&P.wx.data&&P.mods.meteo){var t0=D.iso(D.today);
+      var sgm=ft('reprises')?P.wxSuggestions().filter(function(s){return s.kind==='move'&&s.to}):[];
+      moved=sgm.map(function(s){return D.lessons.find(function(l){return l.id===s.lesson})}).filter(Boolean);
+      var why=[];sgm.forEach(function(s){var w=(/pluie/.test(s.text)?'pluie':/rafales/.test(s.text)?'vent':/orage/.test(s.text)?'orage':'sol gelé')+' '+(s.day===t0?'aujourd’hui':'demain');if(why.indexOf(w)<0)why.push(w)});
+      rdTxt=why.length>1?why.slice(0,-1).join(', ')+' et '+why[why.length-1]:why[0]||'';wxHead=cap(rdTxt)+'.'}
   /* club : chevaux disponibles */
   var clubH=D.horses.filter(function(h){return h.kind==='club'}),offH=clubH.filter(function(h){return h.status==='bad'||(h.alerts||[]).some(function(a){return /repos/i.test(a)})});
   /* tâches à cocher : soins et entretien du jour encore ouverts */
@@ -410,7 +420,7 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
       pts.push(['cr','care','<b>'+E(vh.name)+'</b> '+(/Boiterie/i.test(vet.note)?'boite. ':'')+'Le '+E(vet.who)+' passe à '+hm(vet.time)+(prep?', '+E(D.staffer(prep.who).first)+' le prépare à '+hm(prep.time):'')+'.',null,'cheval',vh.id])}
     D.care.filter(function(c){return c.kind==='Surveillance'&&c.date===tIso}).forEach(function(c){var hx=D.horse(c.horse);if(!hx)return;
       pts.push(['cr','alert','<b>'+E(hx.name)+'</b> : '+E(low((c.note||'surveillance').split(',')[0]))+'. '+(c.who?E(c.who)+' le surveille ':'Surveillance ')+(/2 h/.test(c.time||'')?'toutes les deux heures':E((c.time||'').toLowerCase()))+'.',null,'cheval',hx.id])});
-    if(moved.length)pts.push(['tm','rain','<b>'+cap(rdTxt)+', pluie.</b> '+(moved.length>1?moved.length+' reprises en carrière peuvent':'Une reprise en carrière peut')+' passer au '+low(indoor.name)+'.','wx']);
+    if(moved.length)pts.push(['tm','rain','<b>'+wxHead+'</b> '+(moved.length>1?moved.length+' reprises en carrière peuvent':'Une reprise en carrière peut')+' passer au '+low(indoor.name)+'.','wx']);
     if(late.length)pts.push(['mo','invoice','<b>'+pl(late.length,'facture')+' en retard</b> pour '+F.eur(lateSum)+'. Les relances sont prêtes.','rel']);
     if(shav)pts.push(['hz','stock','<b>'+E(shav.name.split(' ')[0])+'</b> : '+Math.floor(shav.qty/shav.daily)+' jours de stock. La commande de '+shav.min+' '+E(shav.unit)+' est prête.','cmd']);
     var DONE={wx:(moved.length>1?'<b>'+moved.length+' reprises basculées</b>':'<b>Reprise basculée</b>')+' au '+low(indoor.name)+'. Cavaliers prévenus.',rel:'<b>'+pl(late.length,'relance')+' envoyée'+(late.length>1?'s':'')+'</b> par e-mail, pour '+F.eur(lateSum)+'.',cmd:shav?'<b>E-mail de commande envoyé</b> à '+E(shav.supplier||'votre fournisseur')+' pour '+shav.min+' '+E(shav.unit)+'.':''};
@@ -431,9 +441,9 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
   T.kMoney=function(){return ILLU.pieces({size:null})+'<div class="ck-lbl">À encaisser</div><div class="ck-big"><span data-count="'+lateSum+'" data-fmt="eur">'+F.eur(lateSum)+'</span></div><div class="ck-sub">'+pl(late.length,'facture')+' en retard'+(oldest>0?', la plus ancienne de '+oldest+' jours':'')+'</div>'};
   T.hay=function(){if(!hay)return ILLU.foin({size:null})+'<div class="ck-lbl">Foin</div><div class="ck-sub">Ajoutez votre stock de foin pour suivre ses jours d’autonomie.</div>';var d=Math.floor(hay.qty/hay.daily),sd=shav?Math.floor(shav.qty/shav.daily):0,al=P.how.v('stock-jours','alerte');return ILLU.foin({size:null})+'<div class="ck-lbl">'+E(hay.name)+'</div><div class="ck-big"><span data-count="'+d+'">'+d+'</span><small>jours</small></div><div class="ck-sub">'+num(hay.qty)+' '+E(hay.unit)+', '+num(hay.daily)+' par jour'+(d<al?', sous votre seuil de '+al+' jours':'')+'</div><div class="ck-hw">'+P.how.btn('stock-jours','Calcul')+
     (shav?(S.hero.cmd?'<span class="ck-done">'+ICON('check','sm')+'Commande envoyée par e-mail</span>':'<button class="btn sm tint" data-hero="cmd" title="'+E(shav.name)+' : '+sd+' jours de stock, commande de '+shav.min+' '+E(shav.unit)+'">'+ICON('bag','sm')+E(shav.name.split(' ')[0])+' : '+sd+NB+'j, commander</button>'):'')+'</div>'};
-  T.wx=function(){var w0=D.weather[0];return '<div class="ck-wxh">'+ICON(w0.i)+'<div class="ck-big"><span data-count="'+w0.t+'">'+w0.t+'</span><small>°C</small></div><div class="ck-sub" style="margin:0;line-height:1.3">'+(w0.i==='sun'?'Ensoleillé':w0.i==='rain'?'Pluie':'Nuageux')+'<br>Pluie '+w0.r+NB+'%</div></div>'+
+  T.wx=function(){var w0=wxNow;return '<div class="ck-wxh">'+ICON(w0.i)+'<div class="ck-big"><span data-count="'+w0.t+'">'+w0.t+'</span><small>°C</small></div><div class="ck-sub" style="margin:0;line-height:1.3">'+(w0.txt||(w0.i==='sun'?'Ensoleillé':w0.i==='rain'?'Pluie':'Nuageux'))+'<br>Pluie '+w0.r+NB+'%</div></div>'+
     '<div class="ck-wxn">'+(moved.length&&S.hero.wx?ICON('checkc','sm')+'<span><b>'+cap(rdTxt)+'</b> : reprises au '+low(indoor.name)+'</span>':moved.length?ICON('rain','sm')+'<span><b>'+cap(rdTxt)+'</b> : '+pl(moved.length,'reprise')+' en carrière</span>':ICON('checkc','sm')+'<span>Carrières praticables toute la semaine</span>')+'</div>'+
-    '<div class="ck-wx">'+D.weather.slice(1,7).map(function(w){var hl=w.r>=60;return '<div class="'+(hl?'hl':'')+'" title="'+(DAYN[w.d]?cap(DAYN[w.d][0]):w.d)+' : '+w.t+'°, pluie '+w.r+NB+'%"><span>'+w.d+'</span>'+ICON(w.i)+'<b>'+w.t+'°</b>'+'</div>'}).join('')+'</div>'};
+    '<div class="ck-wx">'+WK.slice(1,7).map(function(w){var hl=w.r>=60;return '<div class="'+(hl?'hl':'')+'" title="'+(DAYN[w.d]?cap(DAYN[w.d][0]):w.d)+' : '+w.t+'°, '+(w.mm!=null?String(w.mm).replace('.',',')+NB+'mm de pluie':'pluie '+w.r+NB+'%')+'"><span>'+w.d+'</span>'+ICON(w.i)+'<b>'+w.t+'°</b>'+'</div>'}).join('')+'</div>'};
   T.today=function(){if(!rep){var ev=dayEvents().filter(function(e){return e.k!=='les'});
       return '<div class="ck-th"><h3>Pistes du jour</h3></div><div class="ck-tl">'+(ev.length?ev.map(function(e){return '<div class="ck-tr d-'+(e.k==='own'?'hb':e.k==='coach'?'acc':'wk')+(e.e<=nm?' past':'')+'"><span class="tm">'+hmm(e.s)+'<small>'+(e.e-e.s)+' min</small></span><span class="bar"></span><span style="min-width:0"><span class="tt">'+E(e.t)+'</span><span class="tm2">'+E(arena(e.a).name)+'</span></span><span></span></div>'}).join(''):'<p class="s mut" style="padding:8px 12px">Aucune piste réservée aujourd’hui.</p>')+'</div><div class="ck-occ"><h4><span>Occupation des pistes</span></h4>'+dayStrip(mob)+'</div>'}
     var also=alsoTxt(),nowDone=false,next=null;
@@ -545,6 +555,6 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
  }});
 
 P.actions.push({role:'gerant',label:'Envoyer les relances d’impayés',icon:'send',run:function(){var n=lateInv().length;if(P.real()){P.relancer(lateInv()).then(function(r){if(r.sent)S.hero.rel=1;P.toast(P.relancerMsg(r),{icon:'send'});if(P.state&&P.state.route==='cockpit')P.rerender()});return}S.hero.rel=1;P.toast(n+' relances envoyées par e-mail');if(P.state&&P.state.route==='cockpit')P.rerender()}},{role:'gerant',label:'Personnaliser mon accueil',icon:'sliders',run:function(){P.go('cockpit');setTimeout(function(){var b=P.$('[data-edit]',P.app());if(b)b.click()},380)}});
-P.brain.push({role:'gerant',re:/pay|impay|relan|retard/i,reply:function(){var l=lateInv();return {text:l.length+' factures sont en retard pour '+F.eur(l.reduce(function(a,i){return a+i.amount},0))+'. Les trois plus anciennes :',card:l.slice().sort(function(a,b){return a.due<b.due?-1:1}).slice(0,3).map(function(i){return '<div class="hrow sp"><span class="s">'+D.name(i.member)+'</span><b class="s num">'+F.eur(i.amount)+'</b></div>'}).join(''),actions:[{label:'Relancer les '+l.length,run:function(){S.hero.rel=1;P.toast(l.length+' relances envoyées');return l.length+' relances envoyées'}},{label:'Voir les factures',run:function(){P.go('facturation');return 'Ouvert'}}]}}});
+P.brain.push({role:'gerant',re:/pay|impay|relan|retard/i,reply:function(){var l=lateInv();return {text:l.length+' factures sont en retard pour '+F.eur(l.reduce(function(a,i){return a+dueLeft(i)},0))+'. Les trois plus anciennes :',card:l.slice().sort(function(a,b){return a.due<b.due?-1:1}).slice(0,3).map(function(i){return '<div class="hrow sp"><span class="s">'+D.name(i.member)+'</span><b class="s num">'+F.eur(i.amount)+'</b></div>'}).join(''),actions:[{label:'Relancer les '+l.length,run:function(){S.hero.rel=1;P.toast(l.length+' relances envoyées');return l.length+' relances envoyées'}},{label:'Voir les factures',run:function(){P.go('facturation');return 'Ouvert'}}]}}});
 P.tourSteps.push({route:'cockpit',title:'Le matin, tout tient sur un écran',text:'Le gérant ouvre Stabl et voit ce qui compte : chevaux à surveiller, chevaux déclarés à valider, reprises et pistes de la journée, argent à encaisser. Les puces de domaine remontent les tuiles utiles, et les actions les plus probables sont déjà prêtes : il suffit de valider.'});
 })();

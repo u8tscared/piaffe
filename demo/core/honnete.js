@@ -41,7 +41,7 @@ P.profiles=[
        employe:[],adherent:['adh-cheval','adh-pre','adh-demipension','adh-coachs'],coach:[]}},
  {id:'pension',label:'Écurie de propriétaires',sub:'Pensions, soins et installations. Pas de reprises.',icon:'owner',
   feats:{reprises:0,pensions:1,poneys:0,compet:1,elevage:0,cameras:0,capteurs:0},
-  off:{gerant:['planning','cours','boutique','aides','cadeaux','ecurie3d','cameras','rapporte','assistant','tva','site'],
+  off:{gerant:['planning','cours','boutique','aides','cadeaux','ecurie3d','cameras','rapporte','assistant','tva','site','sondages','rapports'],
        employe:['emp-cours','emp-planning'],adherent:['adh-reserver','adh-progression','adh-boutique','adh-avantages'],coach:[]}},
  {id:'domaine',label:'Grand centre équipé',sub:'Plusieurs activités, une grande équipe, caméras et capteurs.',icon:'layers',
   feats:{reprises:1,pensions:1,poneys:1,compet:1,elevage:1,cameras:1,capteurs:1},off:ALL_OFF},
@@ -68,6 +68,14 @@ html{overflow:hidden;-webkit-text-size-adjust:100%}
 body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .view,.sheet .sb,.aip .aib{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .view{overflow-x:hidden;min-width:0}
+/* feuilles sur téléphone : boutons du bas jamais coupés ni superposés, feuille large en pleine largeur */
+.app.mobile .sheet .sf .btn{min-width:auto;max-width:100%}
+.app.mobile .sheet .sf .btn.pri{flex:1 1 auto}
+.sheet.bottom.wide{width:auto}
+/* fil d'Ariane : l'accent du É n'est plus coupé */
+.top .crumb{line-height:1.3}
+/* en-tête de page : le texte garde sa place, les boutons passent dessous s'il en manque */
+.app:not(.mobile) .ph>:first-child{flex:1 1 340px;min-width:min(340px,100%)}
 /* iPhone zoome tout seul sur un champ de moins de 16 px, et la page reste décalée : on l'évite */
 @media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}}
 

@@ -215,6 +215,7 @@ P.css(`
  .fx-st .fx-il{width:64px;height:64px}
  .fx-st.has-il .fx-sl{padding-right:44px}
 }
+.fx-ph>.grow{min-width:min(340px,100%)}
 @container main (max-width:620px){.fx-ph>.grow{flex-basis:100%}.fx-ph .acts{width:100%;flex-wrap:nowrap}.fx-ph .acts .btn{flex:1;height:42px;padding:0 8px;font-size:13px;min-width:0}.fx-ph .acts:has(.chip.soon){flex-wrap:wrap}.fx-ph .acts .btn:has(.chip.soon){flex:1 1 100%}}
 `);
 
@@ -1072,15 +1073,18 @@ var CA_Q=[
  ['sync','refresh','Synchroniser',function(){return 'Google Agenda, Apple'},function(){P.toast(CO.offline?'Synchronisation en attente du réseau':'Vos cours sont à jour dans Google Agenda et Apple Calendrier',{icon:CO.offline?'wifi':'checkc'})}],
  ['rev','wallet','Mes revenus',function(){return F.eur(3480)+' en novembre'},function(){P.go('coach-revenus')}],
  ['off','wifi','Tester sans réseau',function(){return CO.offline?'Hors ligne en ce moment':'Comme au fond du manège'},function(){if(CO.offline)reconnect();else{CO.offline=true;P.rerender();P.toast('Hors ligne : vos actions sont gardées sur le téléphone',{icon:'wifi'})}}]];
+/* un raccourci ne mène jamais vers un écran que le club a retiré de la vue coach */
+function qOk(id){var m={block:'coach-dispo',page:'coach-dispo',inv:'coach-revenus',rev:'coach-revenus',stu:'coach-eleves',ex:'coach-eleves',comp:'coach-concours'}[id];return !m||P.prefs.off('coach').indexOf(m)<0}
 function caCfg(){var c=P.prefs.get('coach:home',null)||{},bl=(c.blocks||[]).filter(function(b){return CA_BL.some(function(x){return x[0]===b.id})});
  CA_BL.forEach(function(x){if(!bl.some(function(b){return b.id===x[0]}))bl.push({id:x[0],on:true})});
- var q=(c.quick||['start','add','block','inv']).filter(function(id){return CA_Q.some(function(x){return x[0]===id})}).slice(0,4);return {blocks:bl,quick:q,big:!!c.big}}
+ var all=CA_Q.filter(function(x){return qOk(x[0])}).map(function(x){return x[0]}),q=(c.quick||['start','add','block','inv']).filter(function(id){return all.indexOf(id)>=0});
+ all.forEach(function(id){if(q.length<4&&q.indexOf(id)<0&&!c.quick)q.push(id)});q=q.slice(0,4);return {blocks:bl,quick:q,big:!!c.big}}
 function persoSheet(){var c=caCfg();
  function theme(){return document.documentElement.getAttribute('data-theme')||'auto'}
  var sh=P.sheet({title:'Personnaliser mon agenda',icon:'sliders',body:function(b,sheet){
   function draw(){
    b.innerHTML='<p class="s mut" style="margin-bottom:14px">Réglez votre page d’accueil comme vous l’aimez. Les changements s’appliquent tout de suite, sur votre téléphone et votre ordinateur.</p>'+
-    sec('Mes 4 raccourcis','<span class="xs mut num">'+c.quick.length+' sur 4</span>')+'<div class="ca-ps">'+CA_Q.map(function(q){return '<button data-a="pq" data-id="'+q[0]+'" aria-pressed="'+(c.quick.indexOf(q[0])>=0)+'">'+I(q[1],'sm')+'<span>'+q[2]+'</span></button>'}).join('')+'</div>'+
+    sec('Mes 4 raccourcis','<span class="xs mut num">'+c.quick.length+' sur 4</span>')+'<div class="ca-ps">'+CA_Q.filter(function(q){return qOk(q[0])}).map(function(q){return '<button data-a="pq" data-id="'+q[0]+'" aria-pressed="'+(c.quick.indexOf(q[0])>=0)+'">'+I(q[1],'sm')+'<span>'+q[2]+'</span></button>'}).join('')+'</div>'+
     sec('Blocs affichés et leur ordre')+'<div class="stack" style="--g:8px">'+c.blocks.map(function(x,i){var d=CA_BL.find(function(y){return y[0]===x.id});return '<div class="ca-bl'+(x.on?'':' off')+'">'+sq(d[3])+'<div style="min-width:0"><div class="b s ellip">'+d[1]+'</div><div class="xs mut ellip">'+d[2]+'</div></div><span class="mv"><button class="btn ghost icon sm" data-a="up" data-i="'+i+'" title="Monter"'+(i===0?' disabled':'')+'>'+I('up','sm')+'</button><button class="btn ghost icon sm" data-a="dn" data-i="'+i+'" title="Descendre"'+(i===c.blocks.length-1?' disabled':'')+'>'+I('down','sm')+'</button></span>'+tg(x.on,'bon',String(i))+'</div>'}).join('')+'</div>'+
     sec('Apparence')+U.seg([['auto','Automatique'],['light','Clair'],['dark','Sombre']],theme(),'data-th')+
     '<div class="card flat" style="padding:4px 14px;margin-top:14px">'+row('Texte plus grand',tg(c.big,'big'))+'</div>';
@@ -1151,7 +1155,7 @@ P.mod({id:'coach-agenda',role:'coach',group:'Coaching',title:'Agenda',icon:'plan
   '<div class="ca-side" data-side></div></div>'+
   '<div class="ca-bar"><button class="btn icon" data-a="perso" title="Personnaliser l’agenda">'+I('sliders')+'</button><button class="btn pri" data-a="add">'+I('plus','sm')+'Ajouter un cours</button></div>';
   B.next=(nx?'<div class="card navy ca-next ca-top"><div class="glow"></div>'+(window.ILLU?ILLU.cheval({size:132}):'')+'<div class="hrow sp"><span class="eyebrow" style="color:color-mix(in srgb,var(--navy-ink) 72%,var(--acc))">Prochain cours</span><span class="chip" style="background:color-mix(in srgb,var(--navy-ink) 14%,transparent);color:var(--navy-ink)">'+I('clock','sm')+nx.t.replace(':',' h ')+'</span></div>'+
-    '<div class="ca-cd num">'+th(mins)+'<small>avant de monter</small></div>'+
+    '<div class="ca-cd num">'+th(mins)+'<small>avant le cours</small></div>'+
     '<div class="hrow ca-who" style="--g:12px">'+(nx.who.length>1?lAvs(nx):U.av(s0,'lg'))+'<div style="min-width:0"><h2>'+(nx.who.length>1&&nx.title?nx.title:s0.first+' et '+s0.horse.split(' ')[0])+'</h2><div class="s mut" style="margin-top:4px">'+lSub(nx)+'</div></div></div>'+
     '<div class="m mut">'+(nx.who.length>1?'Avec '+nx.who.map(function(w){return stu(w).first}).join(', ')+'.':'Objectif du moment : '+s0.goal.charAt(0).toLowerCase()+s0.goal.slice(1)+'.')+' Départ conseillé à '+th(hm(nx.t)-stb(nx.stable).min-10)+', '+stb(nx.stable).min+' minutes de route depuis la Vallée.</div>'+
     '<button class="ca-go" data-a="start">'+I('play')+'Démarrer le cours</button><span class="s ca-offok">'+I('wifi','sm')+'Fonctionne aussi sans réseau, au fond du manège</span></div>':'<div class="card pad ca-top">'+U.empty('checkc','Journée terminée','Tous vos cours du jour sont faits.')+'</div>');
@@ -1551,7 +1555,7 @@ P.mod({id:'coach-revenus',role:'coach',group:'Compte',title:'Revenus',icon:'wall
     tile({dom:'tm',icon:'bank',label:'À recevoir le 30',value:F.eur(1776.5,1),sub:'reversement des Tilleuls'})+
     tile({dom:'rd',icon:'percent',label:'Frais d’écurie',value:F.eur(fees,1),sub:'commissions et pistes'})+'</div>'+
    '<div class="g3" style="margin-top:14px"><div class="card span2"><div class="ch"><div><h3>Chiffre d’affaires</h3><div class="xs mut">12 derniers mois</div></div><span class="s"><b class="num">'+F.eur(hist.reduce(function(a,b){return a+b}))+'</b> <span class="mut">sur un an</span></span></div><div class="cb">'+C.bars(hist,D.months,{h:P.isMobile()?300:262,hi:11,fmt:function(v){return (Math.round(v/100)/10+' k').replace('.',',')}}).replace('class="chart"','class="chart cr-ch"')+'</div></div>'+
-   '<div class="card"><div class="ch"><h3>Par écurie</h3><span class="xs mut">Novembre</span></div><div class="cb hrow" style="--g:16px">'+C.donut(by.map(function(b){return {v:b[1],c:stb(b[0]).c}}),{size:118,w:14,center:'3,5 k'})+'<div class="stack grow" style="--g:10px">'+by.map(function(b){var s=stb(b[0]);return '<div><div class="hrow sp s"><span class="hrow" style="--g:6px"><i style="width:8px;height:8px;border-radius:2px;background:'+s.c+';flex:none"></i><span class="ellip">'+s.short+'</span></span><b class="num">'+F.eur(b[1])+'</b></div></div>'}).join('')+'</div></div><div class="cb stack" style="--g:10px;padding-top:0"><div class="hr"></div><div class="eyebrow">Par type de cours</div>'+[['Cours particuliers',2145],['Cours collectifs',885],['Coaching de concours',450]].map(function(t){return '<div><div class="hrow sp s" style="margin-bottom:5px"><span class="mut">'+t[0]+'</span><b class="num">'+F.eur(t[1])+'</b></div>'+U.bar(t[1]/2145*100)+'</div>'}).join('')+'</div></div></div>'+
+   '<div class="card"><div class="ch"><h3>Par écurie</h3><span class="xs mut">Novembre</span></div><div class="cb hrow" style="--g:16px;flex-wrap:wrap;justify-content:center">'+C.donut(by.map(function(b){return {v:b[1],c:stb(b[0]).c}}),{size:118,w:14,center:'3,5 k'})+'<div class="stack grow" style="--g:10px;flex:1 1 150px;min-width:150px">'+by.map(function(b){var s=stb(b[0]);return '<div><div class="hrow sp s"><span class="hrow" style="--g:6px"><i style="width:8px;height:8px;border-radius:2px;background:'+s.c+';flex:none"></i><span class="ellip">'+s.short+'</span></span><b class="num">'+F.eur(b[1])+'</b></div></div>'}).join('')+'</div></div><div class="cb stack" style="--g:10px;padding-top:0"><div class="hr"></div><div class="eyebrow">Par type de cours</div>'+[['Cours particuliers',2145],['Cours collectifs',885],['Coaching de concours',450]].map(function(t){return '<div><div class="hrow sp s" style="margin-bottom:5px"><span class="mut">'+t[0]+'</span><b class="num">'+F.eur(t[1])+'</b></div>'+U.bar(t[1]/2145*100)+'</div>'}).join('')+'</div></div></div>'+
    '<div class="fx-tabs">'+U.tabs([['pay','Paiements'],['inv','Factures'],['com','Frais d’écurie'],['dec','Déclaration']],crTab,'data-t')+'</div><div data-body></div>';
   var body=el.querySelector('[data-body]');
   function draw(){var s='';
