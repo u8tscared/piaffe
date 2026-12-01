@@ -53,6 +53,7 @@ select{font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:
 details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:10px 0 4px;font-size:14px}
 .fichier table{width:100%;border-collapse:collapse;font-size:14px}.fichier td{padding:6px 0;border-bottom:1px solid var(--line)}.fichier td small{display:block;color:var(--mut)}
 .fichier tr.nonpris b{color:var(--mut);font-weight:500}
+.fichier .ia{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e8ecff;color:#2a3aa8;font:700 11px/1.5 Inter,system-ui,sans-serif;vertical-align:1px}
 #tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 18px}
 .t{border-radius:20px;padding:16px;animation:mont .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}.t .big{font-size:32px;line-height:1.1;margin:4px 0 2px}.t small{opacity:.85;font-size:13px}
 .rd{background:var(--rd-bg);color:var(--rd-ink)}.hz{background:var(--hz-bg);color:var(--hz-ink)}.mo{background:var(--mo-bg);color:var(--mo-ink)}.tm{background:var(--tm-bg);color:var(--tm-ink)}.cr{background:var(--cr-bg);color:var(--cr-ink)}
@@ -167,6 +168,36 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:12px;line-heigh
 #robot-distant:empty{display:none}#robot-distant{margin:10px 0}
 @media (max-width:760px){.plan{grid-template-columns:1fr}.options{grid-template-columns:1fr}.progres .etapes{display:none}.progres .ou{display:block}}
 @media (max-width:640px){.grille{grid-template-columns:repeat(2,minmax(0,1fr))}.decision{grid-template-columns:auto 1fr}.decision .seg,.decision .fixe{grid-column:1/-1;justify-self:start}.decision .logo{grid-row:auto}.decision .effet{grid-column:1/-1}}
+
+/* Et vos adhérents ? */
+.options.trois .option{position:relative}.option .oi.hz{background:var(--hz-bg);color:var(--hz-ink)}.option .oi.tm{background:var(--tm-bg);color:var(--tm-ink)}.option .oi.mo{background:var(--mo-bg);color:var(--mo-ink)}.option .oi.rd{background:var(--rd-bg);color:var(--rd-ink)}
+.option small{font-size:14px;line-height:1.45}
+.detail-mode{margin-top:14px;border-radius:18px;background:var(--bg);padding:16px;animation:mont .4s var(--ease) both}
+.detail-mode h4{margin:0 0 6px;font-size:16px}.detail-mode p{margin:0 0 10px}
+.rassure{background:var(--hz-bg);color:var(--hz-ink);border-radius:14px;padding:12px 16px;font-weight:600}
+.quand{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.quand input[type=date]{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);color:var(--ink);color-scheme:light dark}
+.quand input[type=date]:disabled{opacity:.5}.quand-date{display:inline-flex;gap:8px;align-items:center}
+.sel-outils{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+.sel-outils input[type=search]{font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);color:var(--ink);width:100%}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);color:var(--mut);cursor:pointer}
+.puce.on{border-color:var(--acc);background:var(--acc-pale);color:var(--acc)}
+.sel-barre{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);margin:4px 0 8px}
+.sel-barre .lien{font-size:14px;padding:0}
+.liste-adh{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);max-height:420px;overflow:auto}
+.liste-adh li{border-bottom:1px solid var(--line)}.liste-adh li:last-child{border-bottom:0}
+.liste-adh label{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:start;padding:10px 14px;cursor:pointer}
+.liste-adh input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--acc);grid-row:span 2}
+.liste-adh .qui{font-weight:600;min-width:0;overflow-wrap:anywhere}.liste-adh .quoi{color:var(--mut);font-size:13px;min-width:0;overflow-wrap:anywhere}
+.etq{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.etq.mo{background:var(--mo-bg);color:var(--mo-ink)}.etq.tm{background:var(--tm-bg);color:var(--tm-ink)}.etq.cr{background:var(--cr-bg);color:var(--cr-ink)}
+.resume-sel{margin:12px 0 0;font-size:15px}.resume-sel b{color:var(--ink)}
+.apercu{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.apercu ul{margin:6px 0 0;padding-left:18px;max-height:180px;overflow:auto;font-size:14px;color:var(--mut)}
+.apercu li{overflow-wrap:anywhere}
+.retour-bloc{border-top:1px solid var(--line);padding-top:18px}
+#campagne-sortie:empty,#apercu-envoi:empty{display:none}
 </style></head><body><main>
 <div class="hero">
   <div class="marque"><i></i> Stabl</div>
@@ -209,11 +240,20 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:12px;line-heigh
   <div class="bloc" id="etape-resultat" hidden><h3>Prêt pour Stabl</h3><p class="sous">Comparez ces chiffres avec votre ancien logiciel avant d’importer.</p>
   <div id="tuiles"></div><div id="avert"></div>
   <div class="actions"><button class="bouton" id="dl-rapport" type="button">Télécharger le rapport</button><button class="bouton second" id="dl-paquet" type="button">Télécharger le paquet Stabl</button></div>
-  <div class="importer" id="importer-zone" hidden><h3>Importer dans Stabl</h3><p class="fine">On fait d’abord un essai : rien n’est enregistré tant que vous ne confirmez pas.</p>
-    <div class="actions"><button class="bouton" id="importer" type="button">Importer dans Stabl</button><button class="bouton" id="confirmer" type="button" hidden>Confirmer l’import</button></div><pre id="importer-sortie"></pre></div>
+</div>
+  <div class="bloc" id="etape-adherents" hidden><h3>Et vos adhérents ?</h3><p class="sous">Choisissez qui passe dans Stabl et qui reçoit l’e-mail d’accueil. Vous pourrez changer d’avis plus tard.</p>
+  <div class="options trois" id="modes-adherents" role="radiogroup" aria-label="Que faire de vos adhérents ?"></div>
+  <div id="mode-detail"></div></div>
+  <div class="bloc" id="etape-import" hidden>
+  <div class="importer" id="importer-zone" hidden><h3>Importer dans Stabl</h3><p class="fine" id="importer-quoi">On fait d’abord un essai : rien n’est enregistré tant que vous ne confirmez pas.</p>
+    <div class="actions"><button class="bouton" id="importer" type="button">Importer dans Stabl</button><button class="bouton" id="confirmer" type="button" hidden>Confirmer l’import</button></div><pre id="importer-sortie"></pre><div id="campagne-sortie"></div></div>
   <details id="envoi-details"><summary>Envoyer directement à mon compte Stabl</summary>
   <form id="envoi"><input type="url" name="url" placeholder="Adresse de Stabl (https://…)" required><input type="password" name="cle" placeholder="Clé d’API « import » (Réglages)" required>
-  <div class="ligne"><label><input type="checkbox" name="reel"> Enregistrer pour de vrai (sinon c’est un essai)</label><button class="bouton">Envoyer</button></div><pre id="envoi-sortie"></pre></form></details></div>
+  <div class="ligne"><label><input type="checkbox" name="reel"> Enregistrer pour de vrai (sinon c’est un essai)</label><button class="bouton">Envoyer</button></div><pre id="envoi-sortie"></pre></form></details>
+  <div id="apercu-envoi"></div></div>
+  <div class="bloc retour-bloc" id="etape-retour" hidden><h3>Et si vous arrêtez ?</h3><p class="sous" id="retour-sous">Vos données restent à vous. Si l’essai ne vous convient pas, Stabl vous rend vos fiches dans des fichiers prêts à réimporter dans votre ancien logiciel.</p>
+  <div class="actions"><button class="bouton second" id="dl-retour" type="button">Renvoyer vers Kavalog</button></div>
+  <p class="fine" id="retour-info">Une archive .zip avec quatre fichiers : cavaliers, chevaux, factures et règlements (CSV au format des exports Kavalog, lisibles aussi dans Excel).</p></div>
 </section>
 
 <div class="nav" id="nav"><button class="bouton second retour" id="retour" type="button">Retour</button><a class="lien passer" id="passer" href="#">Passer cette étape</a><button class="bouton" id="continuer" type="button">Continuer</button></div>
@@ -620,28 +660,28 @@ const TYPES = {
     indices: ['cavalier', 'adherent', 'licence', 'galop', 'eleve', 'client'],
     champs: {
       id_source: ['id', 'numero', 'code', 'code client', 'code cavalier', 'numero client', 'numero adherent', 'ref', 'reference', 'identifiant', 'id client'],
-      nom_complet: ['cavalier', 'nom prenom', 'nom et prenom', 'adherent', 'client', 'eleve', 'nom complet'],
+      nom_complet: ['cavalier', 'nom prenom', 'nom et prenom', 'adherent', 'client', 'eleve', 'nom complet', 'titulaire', 'licencie', 'nom du client', 'nom du titulaire'],
       nom: ['nom', 'nom cavalier', 'nom de famille', 'nom adherent', 'last name', 'nom usage', 'lastname', 'surname', 'family name', 'nom du cavalier', 'nom membre'],
       prenom: ['prenom', 'prenom cavalier', 'first name', 'prenom adherent', 'firstname', 'given name', 'prenom membre', 'prenom du cavalier'],
       naissance: ['date de naissance', 'naissance', 'ne le', 'nee le', 'ne e le', 'ne e', 'nee', 'date naissance', 'ddn', 'birth', 'date de naiss', 'birth date', 'birthdate', 'date of birth', 'dob', 'birthday'],
       sexe: ['sexe', 'civilite', 'genre'],
       email: ['email', 'e mail', 'mail', 'courriel', 'adresse mail', 'adresse email', 'email cavalier', 'email address', 'adresse e mail'],
       telephone: ['telephone', 'tel', 'portable', 'mobile', 'tel portable', 'gsm', 'tel mobile', 'telephone portable', 'telephone 1', 'phone', 'phone number', 'mobile phone', 'cell phone', 'numero de telephone'],
-      telephone2: ['telephone 2', 'tel fixe', 'fixe', 'tel domicile', 'telephone fixe', 'autre telephone'],
+      telephone2: ['telephone 2', 'tel fixe', 'fixe', 'tel domicile', 'telephone fixe', 'autre telephone', 'tel'],
       adresse: ['adresse', 'adresse 1', 'rue', 'adresse postale', 'voie'],
       adresse2: ['adresse 2', 'complement adresse', 'complement'],
-      code_postal: ['code postal', 'cp', 'cp ville', 'zip', 'zip code', 'postal code', 'postcode'],
+      code_postal: ['code postal', 'cp', 'cp ville', 'zip', 'zip code', 'postal code', 'postcode', 'code postal ville'],
       ville: ['ville', 'commune', 'localite', 'city', 'town'],
-      licence: ['licence', 'numero licence', 'numero de licence', 'licence ffe', 'n licence', 'num licence', 'numero ffe', 'license', 'license number', 'licence number', 'ffe number', 'ffe licence'],
+      licence: ['licence', 'numero licence', 'numero de licence', 'licence ffe', 'n licence', 'num licence', 'numero ffe', 'license', 'license number', 'licence number', 'ffe number', 'ffe licence', 'numero de licence ffe'],
       licence_annee: ['millesime', 'annee licence', 'saison licence', 'licence valide', 'validite licence', 'licence 2027', 'licence 2026'],
       licence_type: ['type licence', 'categorie licence', 'type de licence'],
       galop: ['galop', 'niveau', 'niveau galop', 'galop obtenu', 'degre'],
       certificat: ['certificat medical', 'certificat', 'date certificat', 'certif medical', 'qs sport', 'questionnaire sante'],
       droit_image: ['droit image', 'droit a l image', 'autorisation photo', 'photo'],
-      responsable_nom: ['responsable', 'nom responsable', 'responsable legal', 'parent', 'nom parent', 'representant legal', 'payeur', 'nom du payeur', 'contact'],
+      responsable_nom: ['responsable', 'nom responsable', 'responsable legal', 'parent', 'nom parent', 'representant legal', 'payeur', 'nom du payeur', 'contact', 'paye par', 'titulaire du compte', 'client payeur', 'facture a'],
       responsable_email: ['email responsable', 'mail parent', 'email parent', 'mail responsable', 'email payeur'],
       responsable_telephone: ['tel responsable', 'telephone responsable', 'tel parent', 'telephone parent', 'portable parent', 'tel payeur'],
-      famille: ['famille', 'code famille', 'foyer', 'groupe familial', 'numero famille'],
+      famille: ['famille', 'code famille', 'foyer', 'groupe familial', 'numero famille', 'compte client', 'numero compte', 'numero de compte', 'code compte', 'compte', 'numero compte client', 'compte famille'],
       forfait: ['forfait', 'formule', 'abonnement', 'carte', 'prestation', 'cours'],
       solde: ['solde', 'reste du', 'reste a payer', 'du', 'impaye', 'balance', 'solde du'],
       inscription: ['date inscription', 'inscrit le', 'date adhesion', 'adherent depuis', 'date creation', 'premiere inscription'],
@@ -653,9 +693,9 @@ const TYPES = {
     indices: ['cheval', 'equide', 'poney', 'sire', 'robe', 'race', 'box'],
     champs: {
       id_source: ['id', 'code', 'code cheval', 'ref', 'reference', 'identifiant', 'numero cheval'],
-      nom: ['nom', 'nom cheval', 'nom du cheval', 'cheval', 'equide', 'nom equide', 'poney', 'nom poney', 'monture', 'horse name', 'horse', 'pony name', 'name'],
-      sire: ['sire', 'numero sire', 'n sire', 'numero sire ifce', 'immatriculation', 'sire number', 'sire id', 'num sire'],
-      ueln: ['ueln', 'numero ueln', 'ueln number'],
+      nom: ['nom', 'nom cheval', 'nom du cheval', 'cheval', 'equide', 'nom equide', 'poney', 'nom poney', 'monture', 'horse name', 'horse', 'pony name', 'name', 'nom de l equide'],
+      sire: ['sire', 'numero sire', 'n sire', 'numero sire ifce', 'immatriculation', 'sire number', 'sire id', 'num sire', 'identifiant sire'],
+      ueln: ['ueln', 'numero ueln', 'ueln number', 'code ueln'],
       puce: ['puce', 'transpondeur', 'numero transpondeur', 'puce electronique', 'microchip', 'chip', 'chip number', 'microchip number', 'transponder', 'numero de puce'],
       naissance: ['date de naissance', 'naissance', 'annee', 'annee de naissance', 'ne en', 'age'],
       sexe: ['sexe'],
@@ -666,7 +706,7 @@ const TYPES = {
       proprietaire: ['proprietaire', 'nom proprietaire', 'owner', 'propriétaire', 'owner name'],
       box: ['box', 'numero box', 'boxe', 'stalle', 'logement', 'pre'],
       arrivee: ['date arrivee', 'arrive le', 'entree', 'date entree', 'start date', 'arrival date', 'debut pension'],
-      pension: ['pension', 'formule pension', 'type pension', 'tarif pension', 'formula', 'board', 'board type', 'livery'],
+      pension: ['pension', 'formule pension', 'type pension', 'tarif pension', 'formula', 'board', 'board type', 'livery', 'formule de pension', 'hebergement'],
       notes: ['notes', 'remarques', 'commentaire', 'observations', 'caractere'],
     },
   },
@@ -692,16 +732,16 @@ const TYPES = {
       numero: ['numero facture', 'facture', 'n facture', 'numero', 'num facture', 'piece', 'numero piece', 'ref facture'],
       date: ['date', 'date facture', 'date piece', 'date emission', 'emise le'],
       echeance: ['echeance', 'date echeance', 'a payer avant', 'date limite'],
-      client_id: ['code client', 'id client', 'numero client', 'code cavalier', 'code adherent'],
-      client_nom: ['client', 'nom client', 'cavalier', 'adherent', 'destinataire', 'tiers', 'payeur'],
+      client_id: ['code client', 'id client', 'numero client', 'code cavalier', 'code adherent', 'compte', 'numero compte', 'compte client', 'numero de compte'],
+      client_nom: ['client', 'nom client', 'cavalier', 'adherent', 'destinataire', 'tiers', 'payeur', 'facture a', 'facture au nom de'],
       libelle: ['libelle', 'designation', 'prestation', 'article', 'detail', 'description', 'objet'],
       quantite: ['quantite', 'qte', 'qt', 'nombre'],
       prix_unitaire: ['prix unitaire', 'pu', 'pu ttc', 'prix'],
       tva: ['tva', 'taux tva', 'taux'],
       total_ht: ['total ht', 'montant ht', 'ht'],
       total_ttc: ['total ttc', 'montant ttc', 'ttc', 'montant', 'total'],
-      paye: ['regle', 'paye', 'montant regle', 'deja paye', 'encaisse', 'reglement'],
-      reste: ['reste du', 'reste a payer', 'solde', 'du', 'restant'],
+      paye: ['regle', 'paye', 'montant regle', 'deja paye', 'encaisse', 'reglement', 'deja regle'],
+      reste: ['reste du', 'reste a payer', 'solde', 'du', 'restant', 'reste', 'solde du'],
       statut: ['statut', 'etat', 'situation'],
       moyen: ['mode de reglement', 'mode reglement', 'moyen de paiement', 'mode paiement', 'reglement par'],
     },
@@ -710,13 +750,13 @@ const TYPES = {
     libelle: 'Règlements et encaissements',
     indices: ['reglement', 'encaissement', 'paiement', 'remise', 'banque'],
     champs: {
-      date: ['date', 'date reglement', 'date encaissement', 'date paiement', 'encaisse le'],
-      client_id: ['code client', 'id client', 'numero client'],
+      date: ['date', 'date reglement', 'date encaissement', 'date paiement', 'encaisse le', 'regle le', 'paye le'],
+      client_id: ['code client', 'id client', 'numero client', 'compte', 'numero compte', 'compte client'],
       client_nom: ['client', 'nom client', 'cavalier', 'adherent', 'tiers', 'payeur', 'tireur'],
-      montant: ['montant', 'montant regle', 'somme', 'credit', 'encaisse'],
+      montant: ['montant', 'montant regle', 'somme', 'credit', 'encaisse', 'montant encaisse'],
       moyen: ['mode', 'mode de reglement', 'moyen', 'moyen de paiement', 'type reglement', 'mode paiement'],
-      facture: ['facture', 'numero facture', 'piece', 'n facture'],
-      reference: ['numero cheque', 'reference', 'n cheque', 'banque', 'ref'],
+      facture: ['facture', 'numero facture', 'piece', 'n facture', 'facture reglee', 'facture soldee', 'piece reglee'],
+      reference: ['numero cheque', 'reference', 'n cheque', 'banque', 'ref', 'banque numero cheque', 'numero recu', 'recu'],
       remise: ['remise', 'bordereau', 'numero remise', 'date remise'],
     },
   },
@@ -727,17 +767,17 @@ const TYPES = {
       id_source: ['id', 'code', 'code reprise', 'ref'],
       libelle: ['reprise', 'cours', 'libelle', 'intitule', 'activite', 'nom reprise', 'creneau', 'title', 'lesson', 'activity', 'name'],
       jour: ['jour', 'jour semaine', 'jour de la semaine'],
-      date: ['date', 'date cours', 'le'],
-      debut: ['heure', 'debut', 'heure debut', 'de', 'horaire', 'start time', 'start', 'starts at', 'time', 'heure de debut'],
+      date: ['date', 'date cours', 'le', 'date de la reprise'],
+      debut: ['heure', 'debut', 'heure debut', 'de', 'horaire', 'heure de la reprise', 'start time', 'start', 'starts at', 'time', 'heure de debut'],
       fin: ['fin', 'heure fin', 'a', 'jusqu a', 'end time', 'end', 'ends at'],
       duree: ['duree', 'duree min', 'temps'],
-      moniteur: ['moniteur', 'monitrice', 'enseignant', 'prof', 'coach', 'encadrant', 'animateur', 'instructor', 'instructor first name', 'instructor name', 'teacher', 'trainer', 'moniteur prenom'],
+      moniteur: ['moniteur', 'monitrice', 'enseignant', 'encadrant e', 'prof', 'coach', 'encadrant', 'animateur', 'instructor', 'instructor first name', 'instructor name', 'teacher', 'trainer', 'moniteur prenom'],
       niveau: ['niveau', 'galop', 'public', 'groupe', 'level'],
       lieu: ['lieu', 'carriere', 'manege', 'piste', 'terrain'],
       places: ['places', 'capacite', 'nb places', 'effectif max', 'max', 'capacity', 'spots', 'seats'],
       inscrits: ['inscrits', 'cavaliers', 'participants', 'eleves'],
       cavalier: ['cavalier', 'nom cavalier', 'eleve', 'adherent'],
-      cheval: ['cheval', 'poney', 'monture', 'equide'],
+      cheval: ['cheval', 'poney', 'monture', 'equide', 'cheval affecte'],
     },
   },
   equipe: {
@@ -816,9 +856,12 @@ function associer(type, entetes) {
     (h, s) => (s.length > 3 && (h.startsWith(s + ' ') || h.endsWith(' ' + s))) ? 0.8 : 0,
     (h, s) => (s.length > 4 && h.includes(s)) ? 0.6 : 0,
   ];
-  for (const passe of passes) {
+  // « Nb cavaliers », « Nombre de factures » : un compte, jamais un nom ni un numéro de pièce (sauf intitulé exact).
+  const compteur = h => /^(nb|nbre|nombre( de| d)?|total( de| des)?|qte de) /.test(h);
+  for (const [k, passe] of passes.entries()) {
     cles.forEach((h, i) => {
       if (i in res || !h) return;
+      if (k > 0 && compteur(h)) return;
       for (const { champ, s } of INDEX[type]) {
         if (pris.has(champ)) continue;
         const sc = passe(h, s);
@@ -1319,7 +1362,7 @@ const { lireCSV } = __m["csv.mjs"];
 const { lireXLSX } = __m["xlsx.mjs"];
 const { estCapture, tablesDeCapture } = __m["capture.mjs"];
 const { estICS, tableDeICS } = __m["ics.mjs"];
-const { estFEC, analyserFEC } = __m["fec.mjs"];
+const { estFEC, analyserFEC, COLONNES_FEC } = __m["fec.mjs"];
 const { tablesHelloAsso } = __m["helloasso.mjs"];
 
 async function lireFichier(nom, octets, { inflate } = {}) {
@@ -1339,9 +1382,25 @@ async function lireFichier(nom, octets, { inflate } = {}) {
   if (ext === 'json') return [{ fichier: nom, lignes: [], erreur: 'Fichier JSON qui ne vient pas du robot Stabl : ignoré.' }];
   if (/^\s*<(\?xml|html|table)/i.test(texte) && /<table/i.test(texte)) return [{ fichier: nom, lignes: tableauHTML(texte), encodage }];
   const { lignes, separateur } = lireCSV(texte);
+  const journal = journalVersFEC(lignes);
+  if (journal) return analyserFEC(journal, nom).tables.map(t => ({ ...t, encodage, separateur }));
   const ha = tablesHelloAsso(lignes, nom);
   if (ha) return ha.tables.map(t => ({ ...t, encodage, separateur }));
   return [{ fichier: nom, lignes, encodage, separateur }];
+}
+
+// « Export comptable » d'un logiciel de gestion (Kavalog, logiciels de caisse…) : un journal avec des intitulés français
+// (Code journal, Date, N° pièce, N° compte, Débit, Crédit) au lieu des noms légaux du FEC. Même lecture que le FEC.
+function journalVersFEC(lignes) {
+  const h = (lignes[0] || []).map(x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/n°|no\b/g, 'numero').replace(/[^a-z0-9]+/g, ' ').trim());
+  const i = re => h.findIndex(x => re.test(x));
+  const c = { JournalCode: i(/^(code )?journal$|^jnl$|^code jnl$/), EcritureDate: i(/^date( ecriture| piece)?$/), EcritureNum: i(/^(numero )?(piece|ecriture)( numero)?$|^numero de piece$/),
+    CompteNum: i(/^(numero )?(de )?compte( general| numero)?$|^compte$/), CompAuxNum: i(/^(compte )?auxiliaire$|^numero (de )?compte auxiliaire$|^compte tiers$|^code tiers$/), CompAuxLib: i(/^(nom|libelle) (du )?(tiers|compte auxiliaire|auxiliaire)$/),
+    EcritureLib: i(/^libelle( ecriture)?$/), Debit: i(/^debit$/), Credit: i(/^credit$/), EcritureLet: i(/^lettrage$|^code lettrage$/) };
+  if (c.JournalCode < 0 || c.CompteNum < 0 || c.Debit < 0 || c.Credit < 0) return null;
+  const champ = (l, k) => (c[k] >= 0 ? String(l[c[k]] ?? '').replace(/[\t\r\n]/g, ' ').trim() : '');
+  const corps = lignes.slice(1).filter(l => l.some(v => String(v).trim())).map((l, n) => COLONNES_FEC.map(k => k === 'PieceRef' ? champ(l, 'EcritureNum') : k === 'EcritureNum' ? (champ(l, 'EcritureNum') || String(n + 1)) : champ(l, k)).join('\t'));
+  return [COLONNES_FEC.join('\t'), ...corps].join('\n');
 }
 
 // Beaucoup de vieux logiciels « exportent en Excel » un tableau HTML renommé en .xls.
@@ -1375,6 +1434,7 @@ function construirePaquet(tables, options = {}) {
     const r = analyserTable(t);
     if (!r) { P.avertir('info', 'table_vide', `« ${nomTable(t)} » ne contient pas de tableau exploitable.`, t.fichier); continue; }
     P.sources.push(r.source);
+    if (r.source.statistiques) { P.avertir('info', 'statistiques', `« ${nomTable(t)} » est un tableau de statistiques : gardé pour comparaison, rien n’est importé.`, t.fichier); continue; }
     if (r.source.type === null) { P.avertir('attention', 'type_inconnu', `Je n’ai pas reconnu le contenu de « ${nomTable(t)} ». Choisissez son type à la main.`, t.fichier); continue; }
     lues.push(r);
   }
@@ -1397,6 +1457,10 @@ function analyserTable(t) {
   const entetes = lignes[h].map(v => String(v ?? '').trim());
   const candidats = devinerType(entetes, (t.fichier || '') + ' ' + (t.feuille || ''));
   let type = t.type || null, colonnes = t.colonnes || null;
+  // Un tableau de statistiques (« Mois | Nb factures | Montant TTC ») n'est pas une liste : une période puis que des nombres.
+  const periode = /^(mois|annee|semaine|periode|trimestre|exercice|jour|date|saison)$/.test(cle(entetes[0] || ''));
+  const chiffres = periode && lignes.slice(h + 1, h + 30).every(l => l.slice(1).every(v => vide(v) || /^-?[\d\s  .,]+\s*(€|%)?$/.test(String(v).trim())));
+  if (!type && chiffres && !t.type) return { source: { fichier: t.fichier, feuille: t.feuille || null, logiciel: t.logiciel || null, type: null, statistiques: true, lignes: lignes.length - h - 1, ligne_entete: h + 1, colonnes: {}, ignorees: entetes, candidats: [] }, entetes, colonnes: {}, corps: [], fichier: t.fichier };
   if (!type) {
     const [a, b] = candidats;
     if (a.score >= 3 && Object.keys(a.colonnes).length >= 2) type = a.type;
@@ -1431,6 +1495,8 @@ class Paquet {
     this.factures = []; this.reglements = []; this.reprises = []; this.equipe = []; this.soins = [];
     this.stocks = []; this.fournisseurs = []; this.comptabilite = null;
     this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map() };
+    // Une même facture, un même créneau, vus sur deux écrans ou deux fichiers (« Factures » puis « Impayés ») : une seule fois.
+    this.facturesParNumero = new Map(); this.reprisesParCle = new Map();
     this.fusions = 0;
   }
   avertir(niveau, code, message, fichier = null, ligne = null) { this.avertissements.push({ niveau, code, message, fichier, ligne }); }
@@ -1486,6 +1552,11 @@ class Paquet {
 
   ajouter_adherents(r) {
     const annee = +this.aujourdhui.slice(0, 4);
+    // Liste des comptes clients (payeurs) : aucune colonne propre au cavalier (naissance, galop, licence, certificat) et
+    // un compte ou un payeur nommé. Un parent qui paie n'est pas un cavalier : rôle « client ».
+    const champs = new Set(Object.values(r.colonnes));
+    const payeurs = !['naissance', 'galop', 'licence', 'certificat', 'licence_annee'].some(c => champs.has(c))
+      && (/client|payeur|compte|titulaire|tiers/.test(cle((r.fichier || '') + ' ' + (r.source?.feuille || ''))) || r.entetes.some(e => /^(code |numero |n )?(client|compte|payeur)s?$|^titulaire$/.test(cle(e))));
     for (const { l, n } of r.corps) {
       const e = enregistrement(r, l);
       let nom = V.texte(e.nom), prenom = V.texte(e.prenom);
@@ -1507,7 +1578,7 @@ class Paquet {
         licence: V.licence(e.licence) ? { numero: V.licence(e.licence), annee: licAnnee, type: V.texte(e.licence_type) } : null,
         galop: V.galop(e.galop), certificat_medical: V.date(e.certificat) || (V.ouiNon(e.certificat) ? 'fourni' : null),
         droit_image: V.ouiNon(e.droit_image), inscription: V.date(e.inscription), solde: V.montant(e.solde),
-        famille: V.texte(e.famille), notes: V.texte(e.notes), roles: ['cavalier'],
+        famille: payeurs ? null : V.texte(e.famille), notes: V.texte(e.notes), roles: [payeurs ? 'client' : 'cavalier'],
       };
       if (e.licence && !c.licence) this.avertir('info', 'licence_illisible', `${c.prenom} ${c.nom} : numéro de licence « ${e.licence} » au format inattendu, gardé en note.`, r.fichier, n);
       if (e.licence && !c.licence) c.notes = [c.notes, 'Licence : ' + e.licence].filter(Boolean).join(' · ');
@@ -1621,11 +1692,17 @@ class Paquet {
       const e = enregistrement(r, l);
       const numero = V.texte(e.numero) || `sans-numero-${n}`;
       let f = parNumero.get(numero);
+      const deja = !f && V.texte(e.numero) ? this.facturesParNumero.get(numero) : null;
+      if (deja) {   // déjà lue ailleurs : on complète seulement ce qui manquait
+        if (!deja.client) { const p = this.client(e, r.fichier, n); if (p) deja.client = p.ref; }
+        if (deja.reste === null && e.reste !== undefined) deja.reste = V.montant(e.reste);
+        deja.origine.push({ fichier: r.fichier, ligne: n }); continue;
+      }
       if (!f) {
         const p = this.client(e, r.fichier, n);
         f = { ref: 'fa' + String(this.factures.length + 1).padStart(5, '0'), numero, date: V.date(e.date), echeance: V.date(e.echeance), client: p?.ref || null,
           client_nom: V.texte(e.client_nom), lignes: [], total_ttc: 0, paye: null, reste: null, statut: null, moyen: V.moyen(e.moyen), origine: [] };
-        parNumero.set(numero, f); this.factures.push(f);
+        parNumero.set(numero, f); this.factures.push(f); if (V.texte(e.numero)) this.facturesParNumero.set(numero, f);
         if (!p) this.avertir('attention', 'facture_sans_client', `Facture ${numero} : client introuvable.`, r.fichier, n);
       }
       const q = V.montant(e.quantite) ?? 1, pu = V.montant(e.prix_unitaire), ttc = V.montant(e.total_ttc) ?? (pu !== null ? Math.round(pu * q * 100) / 100 : null);
@@ -1657,7 +1734,7 @@ class Paquet {
 
   // ---------- Planning ----------
   ajouter_reprises(r) {
-    const groupes = new Map();
+    const groupes = this.reprisesParCle;
     for (const { l, n } of r.corps) {
       const e = enregistrement(r, l);
       const date = V.date(e.date);
@@ -1805,6 +1882,114 @@ function typeSoin(s) {
 }
 
 return { VERSION_FORMAT, VERSION_OUTIL, construirePaquet, analyserTable };
+})();
+__m["champs-ia.mjs"] = (() => {
+// Quand un intitulé de colonne n'est pas dans le dictionnaire (core/champs.mjs), on demande à l'IA de le ranger.
+// Ce module ne fait aucun appel lui-même : il prépare la question, vérifie la réponse et l'applique.
+// L'appel passe par l'hôte : l'API Stabl (POST /api/v1/migration/colonnes-ia) ou, dans l'artifact, claude.use('sample').
+// On n'envoie que les intitulés et au plus 5 valeurs d'exemple par colonne, jamais le fichier entier.
+const { TYPES, associer } = __m["champs.mjs"];
+const { vide } = __m["texte.mjs"];
+const { analyserTable } = __m["paquet.mjs"];
+
+const MAX_EXEMPLES = 5;
+
+/** Champs autorisés, par type : la seule liste dans laquelle l'IA peut choisir. */
+function champsAutorises() {
+  return Object.fromEntries(Object.entries(TYPES).map(([t, d]) => [t, Object.keys(d.champs)]));
+}
+
+/** Ce qui mérite une question : type introuvable, ou colonnes remplies sans champ. */
+function aDemander(t) {
+  const a = analyserTable(t);
+  if (!a) return null;
+  const colonnesVides = new Set(a.entetes.map((_, i) => i).filter(i => a.corps.every(({ l }) => vide(l[i]))));
+  const inconnues = a.entetes.map((e, i) => i).filter(i => a.entetes[i] && !(i in a.colonnes) && !colonnesVides.has(i));
+  if (a.source.type && inconnues.length === 0) return null;
+  const exemples = i => a.corps.map(({ l }) => l[i]).filter(v => !vide(v)).slice(0, MAX_EXEMPLES).map(v => String(v).slice(0, 60));
+  return {
+    type_actuel: a.source.type,
+    titre: [t.fichier, t.feuille, t.titre].filter(Boolean).join(' › ').slice(0, 120),
+    colonnes: a.entetes.map((e, i) => ({ i, entete: e || `Colonne ${i + 1}`, deja: a.colonnes[i] || null, exemples: (i in a.colonnes) ? exemples(i).slice(0, 2) : exemples(i) })),
+  };
+}
+
+const CONSIGNE_COLONNES = `Tu ranges les colonnes d'un export de logiciel de centre équestre français (cavaliers, chevaux, tarifs, factures, règlements, planning, équipe, soins, stocks, fournisseurs).
+On te donne le titre du tableau, ses intitulés et quelques valeurs. Réponds en JSON :
+- "type" : le type du tableau parmi la liste fournie, ou null si ce n'est aucun d'eux ;
+- "colonnes" : pour chaque colonne sans champ ("deja" vaut null), le champ exact de ce type qui lui correspond, ou null si aucun ne convient ;
+- "confiance" : de 0 à 1.
+Règles : un champ ne sert qu'une fois ; ne range une colonne que si les valeurs le confirment (une date pour une date, un montant pour un montant) ; dans le doute, null. Ne recopie aucune valeur.`;
+
+function schemaReponse() {
+  return {
+    type: 'object', additionalProperties: false, required: ['type', 'colonnes', 'confiance'],
+    properties: {
+      type: { anyOf: [{ type: 'string', enum: Object.keys(TYPES) }, { type: 'null' }] },
+      colonnes: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['i', 'champ'], properties: { i: { type: 'integer' }, champ: { anyOf: [{ type: 'string' }, { type: 'null' }] } } } },
+      confiance: { type: 'number' },
+    },
+  };
+}
+
+/** Texte de la question envoyée au modèle. */
+function question(q) {
+  return JSON.stringify({ champs_par_type: champsAutorises(), tableau: q });
+}
+
+/** Vérifie la réponse (champ existant, une seule fois, colonne inconnue) et l'applique à la table. Renvoie le nombre de colonnes rangées. */
+function appliquer(t, q, rep) {
+  if (!rep || typeof rep !== 'object' || (rep.confiance ?? 0) < 0.5) return 0;
+  const type = q.type_actuel || (rep.type in TYPES ? rep.type : null);
+  if (!type) return 0;
+  const permis = new Set(Object.keys(TYPES[type].champs));
+  const a = analyserTable({ ...t, type });
+  const colonnes = { ...(t.colonnes || associer(type, a.entetes).colonnes) };
+  const pris = new Set(Object.values(colonnes));
+  const ia = {};
+  for (const { i, champ } of Array.isArray(rep.colonnes) ? rep.colonnes : []) {
+    if (!champ || !permis.has(champ) || pris.has(champ) || i in colonnes || !a.entetes[i]) continue;
+    colonnes[i] = champ; pris.add(champ); ia[a.entetes[i]] = champ;
+  }
+  if (!Object.keys(ia).length && type === q.type_actuel) return 0;
+  t.type = type; t.colonnes = colonnes; t.ia = { ...(t.ia || {}), ...ia };
+  return Object.keys(ia).length || 1;
+}
+
+/**
+ * Passe sur toutes les tables ; `demander(texteQuestion, schema, consigne)` renvoie la réponse JSON (ou null).
+ * Une table qui échoue reste comme elle était : l'IA n'est qu'un plus.
+ */
+async function rangerAvecIA(tables, demander, { max = 12 } = {}) {
+  let n = 0, faites = 0;
+  for (const t of tables) {
+    if (faites >= max || t.ignorer || t.erreur) continue;
+    const q = aDemander(t);
+    if (!q) continue;
+    faites++;
+    try { n += appliquer(t, q, await demander(question(q), schemaReponse(), CONSIGNE_COLONNES)); } catch { /* sans IA, on garde le dictionnaire */ }
+  }
+  return n;
+}
+
+/** Hôtes possibles pour `demander`. */
+function demanderParServeur(base = globalThis.location?.origin || '') {
+  return async (texte) => {
+    const r = await fetch(base.replace(/\/$/, '') + '/api/v1/migration/colonnes-ia', {
+      method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-requested-with': 'piaffe' }, body: JSON.stringify({ question: texte }),
+    });
+    if (!r.ok) return null;
+    return (await r.json()).reponse || null;
+  };
+}
+function demanderParSample(sample) {
+  return async (texte, schema, consigne) => {
+    const v = await sample.json([{ role: 'user', content: consigne + '\n\nSchéma JSON attendu : ' + JSON.stringify(schema) + '\n\n' + texte }], { modelTier: 'quick' });
+    return v && typeof v === 'object' ? v : null;
+  };
+}
+
+return { champsAutorises, aDemander, CONSIGNE_COLONNES, schemaReponse, question, appliquer, rangerAvecIA, demanderParServeur, demanderParSample };
 })();
 __m["rapport.mjs"] = (() => {
 // Rapport de migration lisible par le gérant : ce qui a été repris, ce qu'il faut vérifier.
@@ -2219,6 +2404,354 @@ function reponsesDepuisLien(params) {
 
 return { FAMILLES_OUTILS, QUESTIONS, questionsActives, decisionsPossibles, decisionRecommandee, decision, effetPour, planDeBascule, reponsesDepuisLien };
 })();
+__m["selection.mjs"] = (() => {
+// Choisir quels adhérents passent dans Stabl (étape « Et vos adhérents ? » de la passerelle).
+// Trois modes :
+//   tout   : on importe tout et chaque adhérent reçoit l'e-mail d'accueil ;
+//   choix  : seuls les adhérents cochés sont importés et prévenus (chevaux, tarifs, planning, soins, équipe passent quand même) ;
+//   essai  : tout est importé pour tester, personne n'est prévenu.
+// Tout est pur (aucun accès au navigateur) et testé dans test/tests.mjs.
+const { idPersonne } = __m["vers-api.mjs"];
+
+const MODES = ['tout', 'choix', 'essai'];
+
+// Saison équestre : de septembre à août. Le 24/11/2026 -> saison 2026-2027, licences 2027.
+function saison(aujourdhui = new Date().toISOString().slice(0, 10)) {
+  const an = +aujourdhui.slice(0, 4), debut = aujourdhui.slice(5) >= '09' ? an : an - 1;
+  return { debut: `${debut}-09-01`, fin: `${debut + 1}-08-31`, licence: debut + 1 };
+}
+
+const pureEquipe = p => p.roles.length > 0 && p.roles.every(r => r === 'equipe');
+
+// Les fiches que le gérant peut cocher : tout le monde sauf l'équipe seule (salariés sans fiche d'adhérent).
+function adherentsSelectionnables(paquet, aujourdhui) {
+  const s = saison(aujourdhui);
+  const parRef = new Map(paquet.personnes.map(p => [p.ref, p]));
+  const enfants = new Map();
+  for (const p of paquet.personnes) for (const r of p.responsables || []) { if (!enfants.has(r)) enfants.set(r, []); enfants.get(r).push(p.ref); }
+  const abo = new Map(); for (const a of paquet.abonnements || []) if (!abo.has(a.personne)) abo.set(a.personne, a.libelle);
+  const factureSaison = new Set((paquet.factures || []).filter(f => f.date && f.date >= s.debut && f.date <= s.fin).map(f => f.client));
+  const auPlanning = new Set((paquet.reprises || []).flatMap(r => r.inscrits.map(i => i.personne)));
+  const avecEmail = p => !!p.email || (p.responsables || []).some(r => parRef.get(r)?.email);
+  return paquet.personnes.filter(p => !pureEquipe(p)).map(p => {
+    const forfait = abo.get(p.ref) || null;
+    const kids = enfants.get(p.ref) || [];
+    const actif = (p.licence?.annee >= s.licence) || !!forfait || factureSaison.has(p.ref) || auPlanning.has(p.ref)
+      || kids.some(k => abo.has(k) || auPlanning.has(k) || parRef.get(k)?.licence?.annee >= s.licence);
+    return {
+      ref: p.ref, external_id: idPersonne(p), prenom: p.prenom || '', nom: p.nom || '', email: p.email || null,
+      foyer: p.foyer || null, mineur: p.mineur === true, roles: p.roles, responsables: p.responsables || [], enfants: kids,
+      galop: typeof p.galop === 'number' ? p.galop : null, forfait, actif, a_forfait: !!forfait, sans_email: !avecEmail(p),
+      responsable_seul: p.roles.length === 1 && p.roles[0] === 'responsable',
+    };
+  }).sort((a, b) => (a.nom || '').localeCompare(b.nom || '', 'fr') || (a.prenom || '').localeCompare(b.prenom || '', 'fr'));
+}
+
+const FILTRES = {
+  actifs: { libelle: 'Actifs cette saison', test: a => a.actif },
+  forfait: { libelle: 'Avec un forfait en cours', test: a => a.a_forfait },
+  familles: { libelle: 'Familles', test: a => !!a.foyer },
+  mineurs: { libelle: 'Mineurs', test: a => a.mineur },
+  sans_email: { libelle: 'Sans e-mail', test: a => a.sans_email },
+};
+
+// Ajoute à la sélection les responsables (et leurs propres responsables) : un enfant ne part jamais sans son parent.
+function fermerFamilles(paquet, refs) {
+  const parRef = new Map(paquet.personnes.map(p => [p.ref, p]));
+  const ok = new Set(), pile = [...refs];
+  while (pile.length) {
+    const r = pile.pop(); if (ok.has(r) || !parRef.has(r)) continue;
+    ok.add(r);
+    for (const x of parRef.get(r).responsables || []) pile.push(x);
+  }
+  return ok;
+}
+
+// Traduit une liste d'external_id (ou de refs du paquet) en refs.
+function versRefs(paquet, choisis) {
+  const parExt = new Map(paquet.personnes.map(p => [idPersonne(p), p.ref]));
+  const refs = new Set(paquet.personnes.map(p => p.ref));
+  return [...choisis].map(x => refs.has(x) ? x : parExt.get(x)).filter(Boolean);
+}
+
+// Un paquet qui ne garde que les adhérents choisis, en restant cohérent :
+// - les responsables des enfants choisis viennent avec eux ;
+// - l'équipe reste (sans son rôle de cavalier si elle n'est pas cochée) ;
+// - chevaux, tarifs, planning, soins, stocks restent ; un cheval dont le propriétaire n'est pas choisi perd ce lien (noté sur sa fiche) ;
+// - les reprises ne gardent que les cavaliers choisis ; seules les factures et règlements des personnes choisies restent.
+function filtrerPaquet(paquet, externalIdsChoisis, aujourdhui) {
+  const choisis = fermerFamilles(paquet, versRefs(paquet, externalIdsChoisis));
+  const equipe = new Set((paquet.equipe || []).map(e => e.personne));
+  const gardes = new Set([...choisis, ...paquet.personnes.filter(p => equipe.has(p.ref) && !choisis.has(p.ref)).map(p => p.ref)]);
+  const parRef = new Map(paquet.personnes.map(p => [p.ref, p]));
+  const personnes = paquet.personnes.filter(p => gardes.has(p.ref)).map(p => choisis.has(p.ref) ? p
+    : { ...p, roles: ['equipe'], responsables: [], foyer: null, solde: null });
+  const nomDe = ref => { const p = parRef.get(ref); return p ? [p.prenom, p.nom].filter(Boolean).join(' ') : null; };
+  const chevaux = paquet.chevaux.map(c => c.proprietaire && !choisis.has(c.proprietaire)
+    ? { ...c, proprietaire: null, notes: [c.notes, `Propriétaire : ${nomDe(c.proprietaire)} (fiche non transférée)`].filter(Boolean).join(' · ') } : c);
+  const factures = paquet.factures.filter(f => f.client && choisis.has(f.client));
+  const numeros = new Set(factures.map(f => f.numero));
+  const reglements = paquet.reglements.filter(r => (r.client && choisis.has(r.client)) || (!r.client && r.facture && numeros.has(r.facture)));
+  const reprises = paquet.reprises.map(r => ({ ...r, inscrits: r.inscrits.filter(i => choisis.has(i.personne)) }));
+  // Les remarques qui ne parlent que de personnes écartées disparaissent.
+  const lignesGardees = new Set(personnes.flatMap(p => (p.origine || []).map(o => o.fichier + '#' + o.ligne)));
+  const lignesEcartees = new Set(paquet.personnes.filter(p => !gardes.has(p.ref)).flatMap(p => (p.origine || []).map(o => o.fichier + '#' + o.ligne)));
+  const avertissements = paquet.avertissements.filter(a => !(a.fichier && a.ligne && lignesEcartees.has(a.fichier + '#' + a.ligne) && !lignesGardees.has(a.fichier + '#' + a.ligne)));
+  const total = adherentsSelectionnables(paquet, aujourdhui).length;
+  const q = {
+    ...paquet, personnes, chevaux, factures, reglements, reprises, avertissements,
+    abonnements: paquet.abonnements.filter(a => choisis.has(a.personne)),
+    selection: { mode: 'choix', choisis: [...choisis].map(r => idPersonne(parRef.get(r))), adherents: choisis.size, sur: total },
+  };
+  q.controle = recompterControle(q, aujourdhui);
+  return q;
+}
+
+// Mêmes chiffres que core/paquet.mjs, recalculés après un filtre ou une lecture de records Stabl.
+function recompterControle(p) {
+  const personnes = p.personnes || [], factures = p.factures || [], reglements = p.reglements || [], chevaux = p.chevaux || [];
+  const r2 = n => Math.round(n * 100) / 100;
+  return {
+    personnes: personnes.length, cavaliers: personnes.filter(x => x.roles.includes('cavalier')).length,
+    responsables: personnes.filter(x => x.roles.includes('responsable')).length,
+    foyers: new Set(personnes.map(x => x.foyer).filter(Boolean)).size,
+    fiches_fusionnees: p.controle?.fiches_fusionnees ?? 0,
+    chevaux: chevaux.length, chevaux_proprietaires: chevaux.filter(c => c.type !== 'club').length,
+    prestations: (p.prestations || []).length, factures: factures.length,
+    chiffre_factures_ttc: r2(factures.reduce((a, f) => a + (f.total_ttc || 0), 0)),
+    impayes_factures_ttc: r2(factures.filter(f => f.reste > 0).reduce((a, f) => a + f.reste, 0)),
+    soldes_negatifs_fiches: r2(personnes.filter(x => x.solde < 0).reduce((a, x) => a + x.solde, 0)),
+    reglements: reglements.length, encaisse_ttc: r2(reglements.reduce((a, r) => a + (r.montant || 0), 0)),
+    reprises: (p.reprises || []).length, soins: (p.soins || []).length, stocks: (p.stocks || []).length, fournisseurs: (p.fournisseurs || []).length,
+    sans_email: personnes.filter(x => x.roles.includes('cavalier') && !x.email && !(x.responsables || []).length).length,
+  };
+}
+
+// Ce que le gérant doit savoir avant d'importer : qui passe, qui est prévenu, ce qui est écarté.
+// `choisis` : external_id ou refs ; ignoré pour les modes « tout » et « essai ».
+function resumeSelection(paquet, mode = 'tout', choisis = [], aujourdhui) {
+  const tous = adherentsSelectionnables(paquet, aujourdhui);
+  const q = mode === 'choix' ? filtrerPaquet(paquet, choisis, aujourdhui) : paquet;
+  const gardes = mode === 'choix' ? new Set(versRefs(paquet, q.selection.choisis)) : new Set(tous.map(a => a.ref));
+  const demandes = mode === 'choix' ? new Set(versRefs(paquet, choisis)) : gardes;
+  const liste = tous.filter(a => gardes.has(a.ref));
+  const prevenus = mode === 'essai' ? [] : liste.filter(a => a.email);
+  return {
+    mode, adherents: liste.length, sur: tous.length,
+    ajoutes_famille: liste.filter(a => !demandes.has(a.ref)).map(a => ({ ref: a.ref, prenom: a.prenom, nom: a.nom })),
+    prevenus: prevenus.map(a => ({ ref: a.ref, external_id: a.external_id, prenom: a.prenom, nom: a.nom, email: a.email })),
+    sans_email: mode === 'essai' ? 0 : liste.filter(a => !a.email).length,
+    chevaux: q.chevaux.length, prestations: q.prestations.length, reprises: q.reprises.length,
+    factures: q.factures.length, factures_ecartees: paquet.factures.length - q.factures.length,
+    inscrits_ecartes: paquet.reprises.reduce((n, r) => n + r.inscrits.length, 0) - q.reprises.reduce((n, r) => n + r.inscrits.length, 0),
+    controle: q.controle,
+  };
+}
+
+// Paquet à envoyer selon le mode choisi.
+function paquetPourMode(paquet, mode, choisis = [], aujourdhui) {
+  if (mode !== 'choix') return { ...paquet, selection: { mode, adherents: adherentsSelectionnables(paquet, aujourdhui).length } };
+  return filtrerPaquet(paquet, choisis, aujourdhui);
+}
+
+// Corps de POST /api/migration/campagne après un import réel. `ids` : report.ids renvoyé par /commit.
+// Renvoie null quand personne ne doit être prévenu (mode essai).
+function corpsCampagne({ mode, ids, date_envoi = null, logiciel_precedent = null }) {
+  if (mode === 'essai') return null;
+  const membres = Object.values(ids?.members || {});
+  if (!membres.length && mode === 'choix') return null;   // sans correspondance, on ne prévient pas au hasard
+  return Object.fromEntries(Object.entries({ cibles: membres.length ? membres : 'tous', date_envoi, logiciel_precedent }).filter(([, v]) => v !== null && v !== undefined && v !== ''));
+}
+
+return { MODES, saison, adherentsSelectionnables, FILTRES, fermerFamilles, filtrerPaquet, recompterControle, resumeSelection, paquetPourMode, corpsCampagne };
+})();
+__m["retour.mjs"] = (() => {
+// « Renvoyer mes données vers Kavalog » : à partir d'un paquet Stabl, des fichiers qu'un club peut réimporter
+// dans son ancien logiciel (ou ouvrir dans un tableur). CSV point-virgule, Windows-1252, fin de ligne Windows,
+// dates JJ/MM/AAAA, montants « 12,50 », comme les exports Kavalog.
+// depuisRecords() fait l'inverse de core/vers-api.mjs : records Stabl (members, horses, invoices…) -> paquet minimal,
+// pour que l'appli rende ses données en fin d'essai.
+const { recompterControle } = __m["selection.mjs"];
+
+// En-têtes imitant les exports Kavalog (fixtures/kavalog-cavaliers.csv et kavalog-factures.csv).
+// À CONFIRMER AVEC UN VRAI EXPORT KAVALOG : ces intitulés sont déduits, pas relevés chez un club.
+// Chaque intitulé doit rester reconnu par core/champs.mjs (le test d'aller-retour le vérifie).
+const ENTETES_KAVALOG = {
+  cavaliers: ['Code cavalier', 'NOM', 'Prénom', 'Né(e) le', 'Adresse', 'CP', 'Ville', 'Tél portable', 'E-mail', 'N° licence', 'Galop', 'Responsable légal', 'Tél responsable', 'Forfait', 'Solde'],
+  chevaux: ['Nom du cheval', 'N° SIRE', 'UELN', 'N° transpondeur', 'Année de naissance', 'Sexe', 'Race', 'Robe', 'Taille', 'Type', 'Propriétaire', 'Box', 'Date entrée', 'Pension', 'Observations'],
+  factures: ['N° facture', 'Date', 'Code client', 'Client', 'Désignation', 'Qté', 'PU TTC', 'Taux TVA', 'Total TTC', 'Réglé', 'Mode de règlement'],
+  reglements: ['Date règlement', 'Code client', 'Client', 'Montant', 'Mode de règlement', 'N° facture', 'N° chèque', 'Bordereau'],
+};
+
+const MOYEN = { carte: 'Carte bancaire', prelevement: 'Prélèvement', virement: 'Virement', cheque: 'Chèque', especes: 'Espèces', cheque_vacances: 'Chèques vacances', coupon_sport: 'Coupon sport', pass_sport: "Pass'Sport", en_ligne: 'Paiement en ligne', autre: 'Autre' };
+const SEXE = { hongre: 'Hongre', jument: 'Jument', etalon: 'Étalon' };
+const TYPE = { club: 'Club', proprietaire: 'Propriétaire', demi_pension: 'Demi-pension' };
+
+const dateFr = d => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
+const montantFr = n => typeof n === 'number' && isFinite(n) ? n.toFixed(2).replace('.', ',') : '';
+const tauxFr = n => typeof n === 'number' ? String(n).replace('.', ',') + '%' : '';
+const telFr = t => /^\+33\d{9}$/.test(t || '') ? '0' + t.slice(3).replace(/(\d)(\d{2})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4 $5') : (t || '');
+const nomClient = p => p ? [String(p.nom || '').toUpperCase(), p.prenom].filter(Boolean).join(' ') : '';
+
+function champ(v) {
+  const s = String(v ?? '').replace(/\r?\n/g, ' ');
+  return /[;"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function versCSV(entetes, lignes) {
+  return [entetes, ...lignes].map(l => l.map(champ).join(';')).join('\r\n') + '\r\n';
+}
+
+// Windows-1252 : Latin-1 plus les signes de 0x80 à 0x9F ; un caractère sans équivalent devient « ? ».
+const CP1252 = { '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87, 'ˆ': 0x88, '‰': 0x89, 'Š': 0x8a, '‹': 0x8b, 'Œ': 0x8c, 'Ž': 0x8e,
+  '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '˜': 0x98, '™': 0x99, 'š': 0x9a, '›': 0x9b, 'œ': 0x9c, 'ž': 0x9e, 'Ÿ': 0x9f };
+function encoderWindows1252(texte) {
+  const s = String(texte).normalize('NFC'), out = new Uint8Array(s.length);
+  let n = 0;
+  for (const c of s) {
+    const k = c.codePointAt(0);
+    out[n++] = CP1252[c] ?? ((k < 0x80 || (k >= 0xa0 && k <= 0xff)) ? k : 0x3f);
+  }
+  return out.subarray(0, n);
+}
+
+// Codes cavalier : ceux de l'ancien logiciel quand on les a (« fichier#C0001 »), sinon S0001, S0002…
+function codes(paquet) {
+  const m = new Map(), pris = new Set(); let n = 0;
+  for (const p of paquet.personnes) {
+    const c = (p.ids_source || []).map(s => String(s).split('#').pop()).find(x => x && !pris.has(x));
+    if (c) { m.set(p.ref, c); pris.add(c); }
+  }
+  for (const p of paquet.personnes) if (!m.has(p.ref)) { let c; do c = 'S' + String(++n).padStart(4, '0'); while (pris.has(c)); m.set(p.ref, c); pris.add(c); }
+  return m;
+}
+
+// Une ligne par cavalier, propriétaire ou client ; les responsables apparaissent dans la colonne « Responsable légal »
+// de leurs enfants, comme dans Kavalog ; l'équipe seule n'y figure pas.
+function tablesRetour(paquet) {
+  const parRef = new Map(paquet.personnes.map(p => [p.ref, p]));
+  const code = codes(paquet);
+  const estResponsable = new Set(paquet.personnes.flatMap(p => p.responsables || []));
+  const abo = new Map(); for (const a of paquet.abonnements || []) if (!abo.has(a.personne)) abo.set(a.personne, a.libelle);
+  const lignesPersonnes = paquet.personnes.filter(p => p.roles.includes('cavalier') || (!estResponsable.has(p.ref) && p.roles.some(r => r === 'proprietaire' || r === 'client')));
+  const cavaliers = lignesPersonnes.map(p => {
+    const r = parRef.get((p.responsables || [])[0]);
+    return [code.get(p.ref), String(p.nom || '').toUpperCase(), p.prenom || '', dateFr(p.naissance), p.adresse?.ligne1 || '', p.adresse?.code_postal || '', p.adresse?.ville || '',
+      telFr(p.telephone), p.email || '', p.licence?.numero || '', typeof p.galop === 'number' ? p.galop : '', nomClient(r), telFr(r?.telephone), abo.get(p.ref) || '', montantFr(p.solde ?? 0)];
+  });
+  const chevaux = paquet.chevaux.map(c => [c.nom || '', c.sire || '', c.ueln || '', c.puce || '', c.naissance || '', SEXE[c.sexe] || '', c.race || '', c.robe || '', c.taille_cm || '',
+    TYPE[c.type] || '', nomClient(parRef.get(c.proprietaire)), c.box || '', dateFr(c.arrivee), c.pension || '', c.notes || '']);
+  // Code client : celui du client, ou pour un parent celui de son premier enfant (c'est ainsi que Kavalog relie le payeur).
+  const enfantDe = new Map(); for (const p of paquet.personnes) for (const r of p.responsables || []) if (!enfantDe.has(r)) enfantDe.set(r, p.ref);
+  const codeClient = ref => { if (!ref) return ''; const p = parRef.get(ref); if (lignesPersonnes.includes(p)) return code.get(ref); return enfantDe.has(ref) ? code.get(enfantDe.get(ref)) : ''; };
+  const factures = [];
+  for (const f of paquet.factures) {
+    const lignes = f.lignes.length ? f.lignes : [{ libelle: 'Prestation', quantite: 1, prix_unitaire_ttc: f.total_ttc, tva: null, total_ttc: f.total_ttc }];
+    // Le montant réglé est réparti ligne par ligne (le total réglé de la facture est conservé).
+    let reste = f.avoir ? 0 : (f.paye ?? (f.reste !== null && f.reste !== undefined ? f.total_ttc - f.reste : 0));
+    lignes.forEach((l, i) => {
+      const t = l.total_ttc ?? 0, part = i === lignes.length - 1 ? reste : Math.max(0, Math.min(reste, t));
+      reste = Math.round((reste - part) * 100) / 100;
+      factures.push([f.numero, dateFr(f.date), codeClient(f.client), nomClient(parRef.get(f.client)) || f.client_nom || '', l.libelle || '', l.quantite ?? 1,
+        montantFr(l.prix_unitaire_ttc ?? t), tauxFr(l.tva), montantFr(t), montantFr(part), MOYEN[f.moyen] || '']);
+    });
+  }
+  const reglements = (paquet.reglements || []).map(r => [dateFr(r.date), codeClient(r.client), nomClient(parRef.get(r.client)), montantFr(r.montant), MOYEN[r.moyen] || '', r.facture || '', r.reference || '', r.remise || '']);
+  return { cavaliers, chevaux, factures, reglements };
+}
+
+// Les quatre fichiers, prêts à télécharger : [{ nom, texte, octets }].
+function retour(paquet) {
+  const t = tablesRetour(paquet);
+  return ['cavaliers', 'chevaux', 'factures', 'reglements'].map(k => {
+    const texte = versCSV(ENTETES_KAVALOG[k], t[k]);
+    return { nom: k + '.csv', texte, octets: encoderWindows1252(texte), lignes: t[k].length };
+  });
+}
+
+// ---------- Archive .zip (sans compression, sans bibliothèque) ----------
+const TABLE_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = TABLE_CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zip(fichiers, quand = new Date()) {
+  const enc = new TextEncoder(), parts = [], centre = [];
+  const dosT = (quand.getHours() << 11) | (quand.getMinutes() << 5) | (quand.getSeconds() >> 1);
+  const dosD = ((quand.getFullYear() - 1980) << 9) | ((quand.getMonth() + 1) << 5) | quand.getDate();
+  let pos = 0;
+  for (const f of fichiers) {
+    const nom = enc.encode(f.nom), data = f.octets, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, dosT, true); h.setUint16(12, dosD, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+    h.setUint16(26, nom.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nom, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, dosT, true); c.setUint16(14, dosD, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, nom.length, true); c.setUint32(42, pos, true);
+    centre.push(new Uint8Array(c.buffer), nom);
+    pos += 30 + nom.length + data.length;
+  }
+  const tailleCentre = centre.reduce((a, b) => a + b.length, 0);
+  const fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, fichiers.length, true); fin.setUint16(10, fichiers.length, true);
+  fin.setUint32(12, tailleCentre, true); fin.setUint32(16, pos, true);
+  const tout = [...parts, ...centre, new Uint8Array(fin.buffer)];
+  const out = new Uint8Array(tout.reduce((a, b) => a + b.length, 0)); let o = 0;
+  for (const b of tout) { out.set(b, o); o += b.length; }
+  return out;
+}
+
+// ---------- Records Stabl -> paquet minimal ----------
+const INV_SEXE = { Hongre: 'hongre', Jument: 'jument', 'Étalon': 'etalon' };
+const INV_KIND = { club: 'club', proprietaire: 'proprietaire', demi: 'demi_pension' };
+const INV_MOYEN = { 'Carte bancaire': 'carte', 'Prélèvement SEPA': 'prelevement', Virement: 'virement', 'Chèque': 'cheque', 'Espèces': 'especes', 'Chèques-vacances ANCV': 'cheque_vacances', 'Coupon sport': 'coupon_sport', "Pass'Sport": 'pass_sport', 'Paiement en ligne': 'en_ligne', Autre: 'autre' };
+const STATUT = { 'payée': 'payee', 'annulée': 'annulee', avoir: 'avoir', 'en retard': 'due', 'envoyée': 'due' };
+
+// records : tableaux de { id, data } (forme des collections de l'API) ou directement les objets data avec un id.
+// forfaits et payments sont facultatifs (sans eux, le forfait d'un adhérent n'a pas de libellé).
+function depuisRecords({ members = [], horses = [], invoices = [], payments = [], forfaits = [] } = {}) {
+  const lire = r => ({ id: r.id ?? r.data?.id ?? null, d: r.data && typeof r.data === 'object' ? r.data : r });
+  const sansExt = v => typeof v === 'string' ? v.replace(/^ext:/, '') : v;
+  const M = members.map(lire), refDe = new Map();
+  M.forEach((m, i) => refDe.set(String(m.id), 'p' + String(i + 1).padStart(4, '0')));
+  const forfaitNom = new Map(forfaits.map(lire).map(f => [String(f.id), f.d.name]));
+  const personnes = M.map(({ id, d }) => ({
+    ref: refDe.get(String(id)), prenom: d.first || null, nom: d.last || null, naissance: d.birth || null, sexe: d.sex || null,
+    email: d.email || null, telephone: d.phone || null, telephone2: d.phone2 || null, adresse: d.address || null,
+    roles: Array.isArray(d.roles) && d.roles.length ? d.roles : ['cavalier'],
+    licence: d.lic ? { numero: d.lic, annee: /^\d{4}$/.test(String(d.licence || '')) ? +d.licence : null, type: d.licenceType || null } : null,
+    galop: typeof d.galop === 'number' ? d.galop : null, certificat_medical: d.certDate || (d.cert ? 'fourni' : null), droit_image: d.photo ?? null,
+    responsables: (d.guardians || []).map(g => refDe.get(String(sansExt(g)))).filter(Boolean), foyer: d.fam || null, mineur: d.minor ?? null,
+    solde: typeof d.balance === 'number' ? d.balance : null, inscription: d.since ? d.since + '-09-01' : null, notes: d.notes || null,
+    ids_source: d.code ? ['stabl#' + d.code] : [], origine: [], _forfait: d.forfait ? (forfaitNom.get(String(sansExt(d.forfait))) || null) : null,
+  }));
+  const abonnements = personnes.filter(p => p._forfait).map(p => ({ personne: p.ref, libelle: p._forfait, prestation: null }));
+  for (const p of personnes) delete p._forfait;
+  const chevaux = horses.map(lire).map(({ d }, i) => {
+    const num = String(d.sire || '').toUpperCase();
+    return { ref: 'c' + String(i + 1).padStart(4, '0'), nom: d.name || '', sire: /^\d{8}[A-Z]$/.test(num) ? num : null, ueln: /^\d{3}[0-9A-Z]{12}$/.test(num) ? num : null,
+      puce: d.chip || null, naissance: d.born || null, sexe: INV_SEXE[d.sex] || null, race: d.breed || null, robe: d.coat || null, taille_cm: d.height || null,
+      type: INV_KIND[d.kind] || 'club', proprietaire: refDe.get(String(sansExt(d.owner))) || null, box: d.box || null, arrivee: d.since || null, pension: d.pension || null, notes: d.notes || null, origine: [] };
+  });
+  const factures = invoices.map(lire).map(({ id, d }, i) => {
+    const total = typeof d.amount === 'number' ? d.amount : (d.lines || []).reduce((a, l) => a + (l.total_ttc || 0), 0);
+    const avoir = d.status === 'avoir' || total < 0;
+    const reste = avoir ? 0 : (typeof d.rest === 'number' ? d.rest : d.status === 'payée' ? 0 : null);
+    const paye = typeof d.paid === 'number' ? d.paid : reste !== null ? Math.round((total - reste) * 100) / 100 : null;
+    return { ref: 'fa' + String(i + 1).padStart(5, '0'), numero: String(d.id || id || 'F' + (i + 1)), date: d.date || null, echeance: d.due || null,
+      client: refDe.get(String(sansExt(d.member))) || null, client_nom: null,
+      lignes: d.lines?.length ? d.lines : [{ libelle: d.label || 'Prestation', quantite: 1, prix_unitaire_ttc: total, tva: d.vat ?? null, total_ttc: total }],
+      total_ttc: total, paye, reste, statut: avoir ? 'avoir' : STATUT[d.status] || 'inconnu', moyen: INV_MOYEN[d.method] || null, avoir, origine: [] };
+  });
+  const reglements = payments.map(lire).map(({ d }, i) => ({ ref: 'rg' + String(i + 1).padStart(5, '0'), date: d.date || null, client: refDe.get(String(sansExt(d.member))) || null,
+    montant: d.amount, moyen: INV_MOYEN[d.method] || null, facture: d.invoice ? String(d.invoice).replace(/^ext:facture:/, '') : null, reference: d.ref || null, remise: d.deposit || null, origine: [] }));
+  const p = { format: 'piaffe-import', version: '1.0', genere_le: new Date().toISOString(), outil: { nom: 'Stabl (fin d’essai)', version: '0.1.0' }, sources: [],
+    personnes, chevaux, prestations: [], abonnements, factures, reglements, reprises: [], equipe: [], soins: [], stocks: [], fournisseurs: [], avertissements: [] };
+  p.controle = recompterControle(p);
+  return p;
+}
+
+return { ENTETES_KAVALOG, versCSV, encoderWindows1252, tablesRetour, retour, zip, depuisRecords };
+})();
 __m["robot-distant.mjs"] = (() => {
 // Connexion assistée : le navigateur Stabl (côté serveur) ouvre l'ancien logiciel, le gérant voit son écran
 // dans la page et s'y connecte lui-même (double authentification comprise). Rien à installer.
@@ -2405,6 +2938,9 @@ const { lettreResiliation } = __m["resiliation.mjs"];
 const { QUESTIONS, FAMILLES_OUTILS, questionsActives, decisionsPossibles, decision, planDeBascule, reponsesDepuisLien } = __m["parcours.mjs"];
 const { rapportHTML } = __m["rapport.mjs"];
 const { envoyer } = __m["vers-api.mjs"];
+const { adherentsSelectionnables, FILTRES, fermerFamilles, resumeSelection, paquetPourMode, corpsCampagne } = __m["selection.mjs"];
+const { retour, zip } = __m["retour.mjs"];
+const { rangerAvecIA, aDemander, demanderParServeur, demanderParSample } = __m["champs-ia.mjs"];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -2413,7 +2949,7 @@ const inflate = async b => new Uint8Array(await new Response(new Blob([b]).strea
 const cleRecherche = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const etat = { tables: [], paquet: null };
+const etat = { tables: [], paquet: null, mode: null, choisis: new Set(), filtres: new Set(), cherche: '', quand: 'date', dateEnvoi: null, termine: false };
 const rep = { depart: null, principal: null, adresse: null, outils: [], choix: {} };
 const SERVEUR_MIGRATION = globalThis.PIAFFE_SERVEUR || '';   // ancien envoi chiffré (core/acces.mjs), si le robot en ligne n'est pas là
 const robotEnLigne = () => !!globalThis.PiaffeRobot?.disponible?.();
@@ -2651,6 +3187,7 @@ window.addEventListener('piaffe:capture', async e => {
   // Job déjà ouvert en simulation par le robot : réutilisable tant qu'aucun autre fichier n'a été ajouté.
   etat.jobRobot = e.detail.job?.job_id && e.detail.job.confirmer ? { ...e.detail.job, tables: etat.tables.length, seul: avant === 0 } : null;
 });
+const robotReutilisable = () => etat.mode !== 'choix' && jobRobotUtilisable();
 const jobRobotUtilisable = () => etat.jobRobot?.seul && etat.jobRobot.tables === etat.tables.length;
 async function confirmerJobRobot() {
   const { chemin, corps } = etat.jobRobot.confirmer;
@@ -2695,9 +3232,9 @@ $('#copier-lettre').addEventListener('click', async () => {
 $('#dl-lettre').addEventListener('click', () => telecharger('lettre-resiliation-' + cleRecherche($('#r-logiciel').value || 'logiciel').replace(/[^a-z0-9]+/g, '-') + '.txt', $('#lettre').value, 'text/plain'));
 
 // Fin du parcours intégré : on prévient l'appli (iframe) ou on y retourne.
-function signaler(etatFin, job_id = null, controle = null) {
+function signaler(etatFin, job_id = null, controle = null, extra = {}) {
   if (window.parent !== window) {
-    try { window.parent.postMessage({ type: 'piaffe-migration', etat: etatFin, job_id, controle }, location.origin); } catch {}
+    try { window.parent.postMessage({ type: 'piaffe-migration', etat: etatFin, job_id, controle, mode: extra.mode || null, campagne_id: extra.campagne_id || null }, location.origin); } catch {}
     return;
   }
   const retour = params.get('retour'); if (!retour) return;
@@ -2705,14 +3242,16 @@ function signaler(etatFin, job_id = null, controle = null) {
     const u = new URL(retour, location.href);
     if (u.origin !== location.origin) return;           // pas de redirection vers un autre site
     u.searchParams.set('migration', etatFin); if (job_id) u.searchParams.set('job', job_id);
+    if (extra.mode) u.searchParams.set('mode', extra.mode); if (extra.campagne_id) u.searchParams.set('campagne', extra.campagne_id);
     location.href = u.href;
   } catch {}
 }
 $('#importer').addEventListener('click', async () => {
   const s = $('#importer-sortie'), b = $('#importer'); b.disabled = true; s.textContent = 'Essai en cours…';
   try {
-    const r = jobRobotUtilisable() ? (s.textContent += '\nLe robot a déjà fait l’essai (' + etat.jobRobot.job_id + ').', etat.jobRobot)
-      : await envoyer(etat.paquet, { essai: true, journal: m => { s.textContent += '\n' + m; } });
+    if (!pretAImporter()) throw new Error('Cochez au moins un adhérent, ou choisissez une autre option.');
+    const r = robotReutilisable() ? (s.textContent += '\nLe robot a déjà fait l’essai (' + etat.jobRobot.job_id + ').', etat.jobRobot)
+      : await envoyer(paquetEnvoye(), { essai: true, journal: m => { s.textContent += '\n' + m; } });
     s.textContent += '\nEssai réussi : rien n’a encore été enregistré. Vérifiez les chiffres, puis confirmez.';
     $('#confirmer').hidden = false; b.hidden = true; etat.essai = r;
   } catch (err) { s.textContent += '\nÉchec : ' + err.message; b.disabled = false; }
@@ -2720,10 +3259,14 @@ $('#importer').addEventListener('click', async () => {
 $('#confirmer').addEventListener('click', async () => {
   const s = $('#importer-sortie'), b = $('#confirmer'); b.disabled = true; s.textContent = 'Import en cours…';
   try {
-    const r = jobRobotUtilisable() ? await confirmerJobRobot()
-      : await envoyer(etat.paquet, { essai: false, journal: m => { s.textContent += '\n' + m; } });
+    const q = paquetEnvoye();
+    const r = robotReutilisable() ? await confirmerJobRobot()
+      : await envoyer(q, { essai: false, journal: m => { s.textContent += '\n' + m; } });
     s.textContent += '\nC’est fait : vos données sont dans Stabl.';
-    signaler('termine', r.job_id, etat.paquet.controle);
+    etat.termine = true; b.hidden = true; dessinerModes();
+    $('#importer-quoi').textContent = 'Import terminé : vos données sont dans Stabl.';
+    const campagne_id = await lancerCampagne(r);
+    signaler('termine', r.job_id, q.controle, { mode: etat.mode, campagne_id });
   } catch (err) { s.textContent += '\nÉchec : ' + err.message; b.disabled = false; }
 });
 
@@ -2754,12 +3297,35 @@ async function ajouter(fichiers) {
     } catch (err) { toast(`${f.name} : fichier illisible (${err.message}).`); }
   }
   recalculer();
+  await rangerParIA();
+}
+
+// Colonnes inconnues : l'IA propose, le code vérifie (core/champs-ia.mjs). Dans l'appli, par le serveur Stabl ;
+// dans la page publiée, par claude.use('sample'). Sans IA disponible, le dictionnaire suffit et rien ne change.
+async function hoteIA() {
+  if (integre && /^https?:$/.test(location.protocol)) return demanderParServeur(location.origin);
+  try { const s = await Promise.race([globalThis.claude?.use?.('sample'), new Promise(r => setTimeout(() => r(null), 4000))]); return s ? demanderParSample(s) : null; } catch { return null; }
+}
+async function rangerParIA() {
+  const aVoir = etat.tables.filter(t => !t.ignorer && !t.erreur && !t.iaFaite && aDemander(t));
+  if (!aVoir.length) return;
+  const demander = await hoteIA();
+  if (!demander) return;
+  aVoir.forEach(t => { t.iaFaite = true; });
+  toast('L’IA range les colonnes qu’on ne connaît pas…');
+  const n = await rangerAvecIA(aVoir, demander).catch(() => 0);
+  if (n) { recalculer(); toast(`L’IA a rangé ${n} colonne${n > 1 ? 's' : ''} : vérifiez-les, elles sont marquées « IA ».`); }
 }
 
 function recalculer() {
   etat.paquet = construirePaquet(etat.tables.filter(t => !t.ignorer));
   dessinerFichiers(); dessinerResultat();
   $('#etape-fichiers').hidden = !etat.tables.length; $('#etape-resultat').hidden = !etat.tables.length;
+  // Les fiches ont pu changer : on oublie les coches qui ne correspondent plus à personne.
+  const refs = new Set(etat.paquet.personnes.map(p => p.ref));
+  etat.choisis = new Set([...etat.choisis].filter(r => refs.has(r)));
+  $('#etape-adherents').hidden = !etat.tables.length; $('#etape-retour').hidden = !etat.tables.length;
+  dessinerModes(); dessinerRetour();
 }
 
 function dessinerFichiers() {
@@ -2772,7 +3338,8 @@ function dessinerFichiers() {
       if (!h) return '';
       const c = a.colonnes[j] || '';
       const ex = a.corps.slice(0, 2).map(r => r.l[j]).filter(Boolean).join(' · ');
-      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b><small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option ${ch === c ? 'selected' : ''}>${ch}</option>`).join('')}</select>` : ''}</td></tr>`;
+      const parIA = t.ia && t.ia[h] && t.ia[h] === c;
+      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b>${parIA ? ' <span class="ia" title="Rangée par l’IA, à vérifier">IA</span>' : ''}<small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option ${ch === c ? 'selected' : ''}>${ch}</option>`).join('')}</select>` : ''}</td></tr>`;
     }).join('');
     const ok = a.source.type ? Object.keys(a.colonnes).length : 0;
     return `<article class="fichier ${a.source.type ? 'ok' : 'ko'}" style="--i:${i}">
@@ -2822,15 +3389,17 @@ async function telecharger(nom, contenu, type) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-$('#dl-paquet').addEventListener('click', () => telecharger('paquet-piaffe.json', JSON.stringify(etat.paquet, null, 2), 'application/json'));
+$('#dl-paquet').addEventListener('click', () => telecharger('paquet-piaffe.json', JSON.stringify(etat.mode ? paquetEnvoye() : etat.paquet, null, 2), 'application/json'));
 $('#dl-rapport').addEventListener('click', () => telecharger('rapport-migration.html', rapportHTML(etat.paquet), 'text/html'));
 $('#envoi').addEventListener('submit', async e => {
   e.preventDefault();
   const f = new FormData(e.target), sortie = $('#envoi-sortie');
   sortie.textContent = 'Envoi…';
   try {
-    const r = await envoyer(etat.paquet, { url: f.get('url'), cle: f.get('cle'), essai: !f.get('reel'), journal: m => { sortie.textContent += '\n' + m; } });
+    if (!pretAImporter()) throw new Error('Cochez au moins un adhérent, ou choisissez une autre option.');
+    const r = await envoyer(paquetEnvoye(), { url: f.get('url'), cle: f.get('cle'), essai: !f.get('reel'), journal: m => { sortie.textContent += '\n' + m; } });
     sortie.textContent += '\n' + JSON.stringify(r, null, 2);
+    $('#apercu-envoi').innerHTML = apercuCampagne(true);
   } catch (err) { sortie.textContent += '\nÉchec : ' + err.message; }
 });
 
@@ -2838,6 +3407,188 @@ function toast(m) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t);
   setTimeout(() => t.classList.add('part'), 4200); setTimeout(() => t.remove(), 4700);
 }
+
+// ---------- Et vos adhérents ? (tout transférer, choisir, ou juste récupérer) ----------
+const surServeur = () => integre && /^https?:$/.test(location.protocol);   // hors serveur (fichier, page publiée) : on montre, on n'appelle pas
+const nomAncien = () => (rep.principal && LOGICIELS[rep.principal]?.nom) || 'votre ancien logiciel';
+const jour = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
+const isoJour = (decalage = 0) => { const d = new Date(Date.now() + decalage * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const pluriel = (n, un, plusieurs = un + 's') => `${n} ${n > 1 ? plusieurs : un}`;
+const ICONES_MODES = {
+  tout: ['hz', '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'],
+  choix: ['tm', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>'],
+  essai: ['mo', '<path d="M12 4v10m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/>'],
+};
+function textesModes() {
+  return {
+    tout: ['Tout transférer', 'Tous vos adhérents passent dans Stabl et reçoivent l’e-mail d’accueil pour activer leur espace.'],
+    choix: ['Choisir les adhérents', 'Vous cochez qui passe. Seuls eux sont importés et prévenus ; chevaux, tarifs et planning passent quand même.'],
+    essai: ['Juste récupérer, sans rien transférer', `Tout arrive dans Stabl pour que vous testiez. Personne n’est prévenu, ${nomAncien()} continue de tourner.`],
+  };
+}
+function paquetEnvoye() { return paquetPourMode(etat.paquet, etat.mode || 'essai', [...etat.choisis]); }
+function pretAImporter() { return !!etat.mode && (etat.mode !== 'choix' || etat.choisis.size > 0); }
+function dateEnvoi() { return etat.quand === 'date' ? (etat.dateEnvoi || isoJour(1)) : null; }
+
+function dessinerModes() {
+  if (!etat.paquet) return;
+  const t = textesModes();
+  $('#modes-adherents').innerHTML = Object.entries(t).map(([m, [titre, sous]], i) => { const [c, svg] = ICONES_MODES[m];
+    return `<button class="option ${etat.mode === m ? 'on' : ''}" type="button" role="radio" aria-checked="${etat.mode === m}" data-mode="${m}" style="--i:${i}" ${etat.termine ? 'disabled' : ''}><span class="oi ${c}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></span><b>${esc(titre)}</b><small>${esc(sous)}</small></button>`; }).join('');
+  dessinerDetailMode();
+  $('#etape-import').hidden = !etat.mode;
+  majImport();
+}
+$('#modes-adherents').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b || etat.termine) return;
+  etat.mode = b.dataset.mode;
+  // Un essai fait avec un autre choix ne vaut plus : on repart de l'essai.
+  $('#confirmer').hidden = true; $('#importer').hidden = false; $('#importer').disabled = false; $('#importer-sortie').textContent = ''; etat.essai = null;
+  $('#envoi-sortie').textContent = ''; $('#apercu-envoi').innerHTML = '';
+  dessinerModes();
+  if (!calme()) $('#mode-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+function blocQuand() {
+  const d = etat.dateEnvoi || isoJour(1);
+  return `<div class="quand" role="radiogroup" aria-label="Quand envoyer l’e-mail d’accueil"><span>E-mail d’accueil :</span>
+    <label><input type="radio" name="quand" value="maintenant" ${etat.quand === 'maintenant' ? 'checked' : ''}> dès l’import</label>
+    <span class="quand-date"><label><input type="radio" name="quand" value="date" ${etat.quand === 'date' ? 'checked' : ''}> le</label>
+    <input type="date" id="date-envoi" value="${d}" min="${isoJour(0)}" aria-label="Date d’envoi" ${etat.quand === 'date' ? '' : 'disabled'}></span></div>`;
+}
+function phraseEnvoi(r) {
+  if (!r.prevenus.length) return 'Aucun de ces adhérents n’a d’adresse e-mail : personne ne sera prévenu.';
+  const quand = etat.quand === 'date' ? `le ${jour(dateEnvoi())}` : 'dès l’import';
+  return `${pluriel(r.prevenus.length, 'adhérent recevra', 'adhérents recevront')} l’e-mail d’accueil ${quand}` + (r.sans_email ? ` ; ${pluriel(r.sans_email, 'fiche', 'fiches')} sans adresse e-mail ne ${r.sans_email > 1 ? 'recevront' : 'recevra'} rien (vous pourrez les inviter à la main).` : '.');
+}
+function listePrevenus(r) {
+  if (!r.prevenus.length) return '';
+  return `<details><summary>Voir qui recevra l’e-mail (${r.prevenus.length})</summary><ul>${r.prevenus.map(a => `<li>${esc(a.prenom)} ${esc(a.nom)} · ${esc(a.email)}</li>`).join('')}</ul></details>`;
+}
+function dessinerDetailMode() {
+  const z = $('#mode-detail');
+  if (!etat.mode) { z.innerHTML = ''; return; }
+  if (etat.mode === 'essai') {
+    const r = resumeSelection(etat.paquet, 'essai');
+    z.innerHTML = `<div class="detail-mode"><p class="rassure">Vos adhérents ne voient rien : aucun e-mail ne part, et ${esc(nomAncien())} continue de tourner comme avant.</p>
+      <p style="margin-top:10px">Tout est importé dans Stabl : ${pluriel(r.adherents, 'fiche')}, ${pluriel(r.chevaux, 'cheval', 'chevaux')}, ${pluriel(r.factures, 'facture')} et le planning. Testez une semaine avec vos vraies données ; quand vous êtes prêt, vous prévenez vos adhérents depuis Stabl, en un clic.</p></div>`;
+    return;
+  }
+  if (etat.mode === 'tout') {
+    const r = resumeSelection(etat.paquet, 'tout');
+    z.innerHTML = `<div class="detail-mode"><h4>${pluriel(r.adherents, 'fiche passe', 'fiches passent')} dans Stabl.</h4>${blocQuand()}<p class="resume-sel">${esc(phraseEnvoi(r))}</p>${apercuCampagne(false, r)}</div>`;
+    return;
+  }
+  z.innerHTML = `<div class="detail-mode"><div class="sel-outils"><input type="search" id="cherche-adh" placeholder="Rechercher un adhérent" aria-label="Rechercher un adhérent" value="${esc(etat.cherche)}">
+    <div class="puces" role="group" aria-label="Filtres">${Object.entries(FILTRES).map(([k, f]) => `<button type="button" class="puce ${etat.filtres.has(k) ? 'on' : ''}" data-filtre="${k}" aria-pressed="${etat.filtres.has(k)}">${esc(f.libelle)}</button>`).join('')}</div></div>
+    <div class="sel-barre"><span id="compte-adh"></span><span><button type="button" class="lien" id="tout-cocher">Tout cocher</button> · <button type="button" class="lien" id="tout-decocher">Tout décocher</button></span></div>
+    <ul class="liste-adh" id="liste-adh"></ul><p class="fine">Cocher un enfant coche aussi son responsable : les familles restent ensemble.</p>
+    ${blocQuand()}<div id="resume-choix"></div></div>`;
+  dessinerListe();
+}
+function adherentsVisibles() {
+  const q = cleRecherche(etat.cherche);
+  return adherentsSelectionnables(etat.paquet).filter(a => [...etat.filtres].every(k => FILTRES[k].test(a)) && (!q || cleRecherche(a.prenom + ' ' + a.nom + ' ' + (a.email || '')).includes(q)));
+}
+function dessinerListe() {
+  const tous = adherentsSelectionnables(etat.paquet), vis = adherentsVisibles();
+  const nom = new Map(tous.map(a => [a.ref, a.prenom + ' ' + a.nom]));
+  $('#liste-adh').innerHTML = vis.map(a => {
+    const det = [a.galop !== null ? 'Galop ' + a.galop : null, a.forfait, a.responsable_seul && a.enfants.length ? 'Responsable de ' + a.enfants.map(r => nom.get(r)).filter(Boolean).join(', ') : null,
+      a.responsables.length ? 'Responsable : ' + a.responsables.map(r => nom.get(r)).filter(Boolean).join(', ') : null].filter(Boolean).join(' · ');
+    const etq = (a.mineur ? '<span class="etq tm">mineur</span>' : '') + (a.foyer ? '<span class="etq mo">famille</span>' : '') + (a.sans_email ? '<span class="etq cr">sans e-mail</span>' : '');
+    return `<li><label><input type="checkbox" data-ref="${esc(a.ref)}" ${etat.choisis.has(a.ref) ? 'checked' : ''}><span class="qui">${esc(a.prenom)} ${esc(a.nom)}${etq}</span><span class="quoi">${esc(det || a.email || 'Fiche sans détail')}</span></label></li>`;
+  }).join('') || '<li><p class="vide">Aucun adhérent ne correspond à ces filtres.</p></li>';
+  $('#compte-adh').textContent = `${etat.choisis.size} coché${etat.choisis.size > 1 ? 's' : ''} sur ${tous.length}` + (vis.length < tous.length ? ` · ${vis.length} affiché${vis.length > 1 ? 's' : ''}` : '');
+  dessinerResumeChoix();
+}
+function dessinerResumeChoix() {
+  const z = $('#resume-choix'); if (!z) return;
+  if (!etat.choisis.size) { z.innerHTML = '<p class="resume-sel">Cochez les adhérents à transférer. Chevaux, tarifs et planning passent dans tous les cas.</p>'; majImport(); return; }
+  const r = resumeSelection(etat.paquet, 'choix', [...etat.choisis]);
+  z.innerHTML = `<p class="resume-sel"><b>${pluriel(r.adherents, 'fiche passe', 'fiches passent')}</b> dans Stabl, avec ${pluriel(r.chevaux, 'cheval', 'chevaux')}, ${pluriel(r.prestations, 'tarif')} et ${pluriel(r.reprises, 'reprise')}.`
+    + (r.factures_ecartees ? ` ${pluriel(r.factures_ecartees, 'facture reste', 'factures restent')} dans ${esc(nomAncien())} (clients non cochés).` : '')
+    + (r.inscrits_ecartes ? ` Les reprises ne gardent que les cavaliers cochés.` : '') + `</p><p class="resume-sel">${esc(phraseEnvoi(r))}</p>${apercuCampagne(false, r)}`;
+  majImport();
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'cherche-adh') { etat.cherche = e.target.value; dessinerListe(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('#liste-adh input[data-ref]')) {
+    const ref = t.dataset.ref, p = etat.paquet.personnes;
+    if (t.checked) for (const r of fermerFamilles(etat.paquet, [ref])) etat.choisis.add(r);
+    else {
+      // Décocher un responsable décoche aussi ses enfants : un enfant ne part pas sans lui.
+      const aRetirer = new Set([ref]); let encore = true;
+      while (encore) { encore = false; for (const x of p) if (!aRetirer.has(x.ref) && etat.choisis.has(x.ref) && (x.responsables || []).some(r => aRetirer.has(r))) { aRetirer.add(x.ref); encore = true; } }
+      for (const r of aRetirer) etat.choisis.delete(r);
+    }
+    dessinerListe();
+  }
+  if (t.name === 'quand') { etat.quand = t.value; $('#date-envoi').disabled = t.value !== 'date'; rafraichirEnvoi(); }
+  if (t.id === 'date-envoi') { etat.dateEnvoi = t.value || null; rafraichirEnvoi(); }
+});
+function rafraichirEnvoi() { if (etat.mode === 'choix') dessinerResumeChoix(); else if (etat.mode === 'tout') { const d = $('#mode-detail .resume-sel'); const r = resumeSelection(etat.paquet, 'tout'); d.textContent = phraseEnvoi(r); } majImport(); }
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-filtre]');
+  if (f) { const k = f.dataset.filtre; etat.filtres.has(k) ? etat.filtres.delete(k) : etat.filtres.add(k); f.classList.toggle('on'); f.setAttribute('aria-pressed', etat.filtres.has(k)); dessinerListe(); return; }
+  if (e.target.id === 'tout-cocher') { for (const r of fermerFamilles(etat.paquet, adherentsVisibles().map(a => a.ref))) etat.choisis.add(r); dessinerListe(); }
+  if (e.target.id === 'tout-decocher') { const vis = new Set(adherentsVisibles().map(a => a.ref)); for (const r of [...etat.choisis]) if (vis.has(r)) etat.choisis.delete(r); dessinerListe(); }
+});
+
+// Ce qui partirait (hors de l'appli, on montre sans rien envoyer).
+function apercuCampagne(apresEnvoi, r = etat.mode ? resumeSelection(etat.paquet, etat.mode, [...etat.choisis]) : null) {
+  if (!r || etat.mode === 'essai') return apresEnvoi && etat.mode === 'essai' ? '<p class="apercu">Aucun adhérent n’est prévenu.</p>' : '';
+  if (!apresEnvoi) return `<div class="apercu">${surServeur() ? 'Les e-mails partiront de votre espace Stabl après l’import.' : '<b>Aperçu :</b> rien n’est envoyé depuis cette page.'}${listePrevenus(r)}</div>`;
+  const intro = apresEnvoi ? 'Depuis cette page, aucun e-mail ne part vers vos adhérents.' : 'Aperçu : rien n’est envoyé depuis cette page.';
+  return `<div class="apercu"><b>${intro}</b> Dans votre espace Stabl, ${esc(phraseEnvoi(r).replace(/^./, c => c.toLowerCase()))}${listePrevenus(r)}</div>`;
+}
+function majImport() {
+  if (!etat.mode || etat.termine) return;
+  const r = resumeSelection(etat.paquet, etat.mode, [...etat.choisis]);
+  $('#importer-quoi').textContent = (etat.mode === 'essai' ? 'Tout est importé, personne n’est prévenu. '
+    : (etat.mode === 'choix' ? (etat.choisis.size ? pluriel(r.adherents, 'fiche choisie', 'fiches choisies') : 'Aucune fiche cochée pour l’instant') : 'Toutes vos fiches')
+      + (!etat.choisis.size && etat.mode === 'choix' ? '. ' : r.prevenus.length ? `, ${pluriel(r.prevenus.length, 'adhérent prévenu', 'adhérents prévenus')} ${etat.quand === 'date' ? 'le ' + jour(dateEnvoi()) : 'dès l’import'}. ` : ', personne n’est prévenu (aucune adresse e-mail). '))
+    + 'On fait d’abord un essai : rien n’est enregistré tant que vous ne confirmez pas.';
+  const ok = pretAImporter();
+  if (!etat.termine) { $('#importer').disabled = !ok; }
+}
+
+// Après l'import réel : la campagne d'accueil, avec les ids Stabl renvoyés par le serveur.
+async function lancerCampagne(r) {
+  const z = $('#campagne-sortie');
+  const corps = corpsCampagne({ mode: etat.mode, ids: r.ids || r.report?.ids, date_envoi: dateEnvoi(), logiciel_precedent: rep.principal || null });
+  if (etat.mode === 'essai') { z.innerHTML = `<p class="rassure">Aucun adhérent n’a été prévenu. ${esc(nomAncien())} continue de tourner : testez tranquillement.</p>`; return null; }
+  if (!corps) { z.innerHTML = '<p class="apercu">Le serveur n’a pas renvoyé la liste des fiches créées : prévenez vos adhérents depuis Stabl, écran « Prévenir mes adhérents ».</p>'; return null; }
+  if (!surServeur()) { z.innerHTML = apercuCampagne(true); return null; }
+  try {
+    const rep2 = await fetch(location.origin + '/api/migration/campagne', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-requested-with': 'piaffe' }, body: JSON.stringify(corps) });
+    const j = await rep2.json().catch(() => ({}));
+    if (!rep2.ok) throw new Error(j.error?.code === 'no_targets' ? 'aucun des adhérents transférés n’a d’adresse e-mail' : (j.error?.message || `le serveur a répondu ${rep2.status}`));
+    const c = j.campagne || {};
+    const quand = corps.date_envoi ? 'le ' + jour(corps.date_envoi) : 'dans quelques minutes';
+    z.innerHTML = `<p class="rassure">${pluriel(c.cibles || 0, 'adhérent recevra', 'adhérents recevront')} l’e-mail d’accueil ${quand}.${c.sans_email ? ` ${pluriel(c.sans_email, 'fiche', 'fiches')} sans adresse e-mail.` : ''}</p>`;
+    return c.id || null;
+  } catch (err) {
+    z.innerHTML = `<p class="apercu">Vos données sont bien dans Stabl, mais l’e-mail d’accueil n’a pas pu être programmé : ${esc(err.message)}. Vous pourrez prévenir vos adhérents depuis Stabl.</p>`;
+    return null;
+  }
+}
+
+// ---------- Renvoyer vers Kavalog ----------
+function dessinerRetour() {
+  const l = rep.principal && LOGICIELS[rep.principal];
+  const kavalog = !l || l.id === 'kavalog', equestre = !l || l.famille === 'equestre';
+  $('#dl-retour').textContent = kavalog ? 'Renvoyer vers Kavalog' : equestre ? `Renvoyer vers ${l.nom}` : 'Récupérer mes données en CSV';
+  $('#retour-info').textContent = 'Une archive .zip avec quatre fichiers : cavaliers, chevaux, factures et règlements. CSV au format des exports Kavalog'
+    + (kavalog ? '' : equestre ? `, que ${l.nom} ou un tableur sait relire` : '') + ' ; ils s’ouvrent aussi dans Excel.';
+}
+$('#dl-retour').addEventListener('click', () => {
+  const fichiers = retour(etat.mode ? paquetEnvoye() : etat.paquet);
+  telecharger('retour-' + cleRecherche(nomAncien()).replace(/[^a-z0-9]+/g, '-') + '.zip', zip(fichiers), 'application/zip');
+});
 
 return {  };
 })();
