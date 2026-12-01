@@ -24,8 +24,26 @@ export const BRAND = {
     logoSapphire: `${ASSETS}/stabl-logo-saphir@2x.png`,
     symbolSapphire: `${ASSETS}/stabl-symbole-saphir@2x.png`,
     symbolWhite: `${ASSETS}/stabl-symbole-blanc@2x.png`,
-    /** En-tête « Nuit au box » : tête de cheval en filigrane sur fond box (600 × 520, opaque). */
+    /** Ancien en-tête « Nuit au box » (gardé pour les e-mails déjà envoyés). */
     watermark: `${ASSETS}/filigrane-nuit@2x.png`,
+    /** En-tête Saphir : grande silhouette saphir clair, ton sur ton (fond transparent). */
+    silhouetteHero: `${ASSETS}/silhouette-saphir-hero@2x.png`,
+  },
+  /** DA « Saphir » (choisie le 29/11/2026) : en-tête bleu saphir, carte blanche arrondie, petites icônes animées. */
+  saphir: {
+    page: "#eef1f8",      // autour du mail
+    sap: "#2448d8",       // en-tête, boutons, liens, accents
+    sapDeep: "#1a3cc0",   // pastille d'état sur l'en-tête
+    onSap: "#dfe6ff",     // accroche sur l'en-tête
+    ink: "#0a1636",       // titres, valeurs
+    text: "#3b4562",      // texte courant
+    soft: "#6c7593",      // texte secondaire
+    line: "#e4e8f3",      // filets, bordures de cartes
+    edge: "#c9d3f5",      // bouton secondaire, code
+    tint: "#f2f5ff",      // encadrés
+    tint2: "#e8edff",     // pastilles, colonne date du billet
+    foot: "#e6eaf4",      // pied de carte
+    dark: { page: "#070d1f", card: "#0f1830", ink: "#f1f4ff", text: "#c4cbe2", soft: "#8f98b8", acc: "#8fa6ff", tint: "#16224a", tint2: "#1b2b63", foot: "#0b1428", line: "#223055" },
   },
   /** DA « Nuit au box » (choisie le 28/11/2026) : tout le mail en marine, titres blancs énormes, accents strass. */
   night: {
@@ -75,7 +93,8 @@ export const BRAND = {
   /** Titres : Bricolage Grotesque 800 (DA de l'app), repli sur la police système en gras. */
   fontDisplay: "'Bricolage Grotesque', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
   fontsHref: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&display=swap",
-  legal: "Marceau Ruis (EI), SIREN 934 733 122",
+  /** Mention légale des e-mails envoyés par Stabl lui-même (R123-237 et R526-26 du Code de commerce). Jamais sur les e-mails des clubs. */
+  legal: "Stabl est un service de M. Ruis EI · SIREN 934 733 122",
   supportEmail: "bonjour@stablapp.fr",
 };
 

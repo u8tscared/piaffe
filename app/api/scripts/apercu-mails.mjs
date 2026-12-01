@@ -365,7 +365,7 @@ for (const e of list) {
 rmSync(join(OUT, "m"), { recursive: true, force: true });
 mkdirSync(join(OUT, "m"), { recursive: true });
 mkdirSync(join(OUT, "img"), { recursive: true });
-for (const f of readdirSync(ASSETS_DIR)) if (f.endsWith(".png")) copyFileSync(join(ASSETS_DIR, f), join(OUT, "img", f));
+for (const f of readdirSync(ASSETS_DIR)) if (/\.(png|gif)$/.test(f)) copyFileSync(join(ASSETS_DIR, f), join(OUT, "img", f));
 for (const i of items) writeFileSync(join(OUT, "m", i.key + ".html"), i.htmlStandalone);
 const logoSvg = readFileSync(join(ROOT, "brand/stabl/logo/stabl-logo-blanc.svg"), "utf8").replace(/<svg /, '<svg role="img" aria-label="Stabl" ');
 const symbolSvg = readFileSync(join(ROOT, "brand/stabl/symbole/stabl-symbole-blanc.svg"), "utf8");
