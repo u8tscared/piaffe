@@ -77,6 +77,11 @@ window.stablCompte=compte;
 (function(){var b=$('#bascule'),o=$('#offres');if(!b||!o||o.dataset.js)return;
   $$('button',b).forEach(function(x){x.addEventListener('click',function(){var an=x.dataset.p==='a';b.classList.toggle('annuel',an);o.classList.toggle('annuel',an);$$('button',b).forEach(function(y){y.setAttribute('aria-pressed',y===x)})})})})();
 
+/* ---------- Héros : la grande fenêtre se redresse au défilement ---------- */
+(function(){var w=$('.hx-win');if(!w||RM)return;var raf=0;
+  function maj(){raf=0;var r=w.getBoundingClientRect(),h=innerHeight,p=Math.min(1,Math.max(0,(h-r.top)/(h*.85)));w.style.setProperty('--p',p.toFixed(3))}
+  addEventListener('scroll',function(){if(!raf)raf=requestAnimationFrame(maj)},{passive:true});addEventListener('resize',maj);maj()})();
+
 /* ---------- Apparitions ---------- */
 (function(){var els=$$('[data-r],.scene');
   if(!('IntersectionObserver' in window)||RM){els.forEach(function(e){e.classList.add('in')});return}

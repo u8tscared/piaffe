@@ -15,47 +15,50 @@
 <main>
 
 <!-- ================= HERO ================= -->
-<section class="hero" aria-labelledby="h-hero">
-  <div class="hero-fond" aria-hidden="true"></div>
-  <div class="w hero-g">
-    <div class="hero-t">
-      <p class="sur"><span class="sur-dot"></span>Pour les centres équestres, poney-clubs et écuries</p>
-      <h1 id="h-hero">Tout votre centre équestre <span class="hl">au même endroit.</span></h1>
-      <p class="chapo">Planning, chevaux, adhérents, facturation et équipe : Stabl réunit tout, pour le gérant, les salariés, les cavaliers et les coachs.</p>
-      <div class="prix-l">
-        <p><b>Dès 59 € HT</b> par mois</p>
-        <p class="pl-s">{{i:check}}30 jours d’essai gratuit, sans carte bancaire, sans engagement</p>
-      </div>
-      <div class="hero-cta">
-        <a class="btn pri lg" href="{{app}}">Créer un compte{{i:arrow}}</a>
-        <a class="btn sec lg" {{demo:cockpit}}>{{i:play}}Essayer la démo</a>
-      </div>
-      <p class="legende">La démo s’ouvre sur une écurie déjà remplie, sans inscription. Une question ? <a href="#contact">Être rappelé</a>.</p>
+<section class="hero hx" aria-labelledby="h-hero">
+  <div class="hx-fond" aria-hidden="true"><i class="hx-a a1"></i><i class="hx-a a2"></i><i class="hx-a a3"></i><i class="hx-grille"></i></div>
+  <div class="w hx-t">
+    <a class="hx-pill" href="{{r}}fonctionnalites/stabl-ai/"><span class="hx-pill-n">Nouveau</span><span class="hx-pill-t">Stabl AI prépare vos relances et votre planning</span>{{i:arrow}}</a>
+    <h1 id="h-hero"><span class="hx-l"><span>Tout votre centre équestre</span></span> <span class="hx-l"><span class="hl">au même endroit.<svg class="hx-trait" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C80 4 170 3 230 6s120 6 167 1"/></svg></span></span></h1>
+    <p class="chapo hx-c">Planning, chevaux, adhérents, facturation et équipe. Stabl réunit tout, pour le gérant, les salariés, les cavaliers et les coachs, sur ordinateur, tablette et téléphone.</p>
+    <div class="hero-cta hx-cta">
+      <a class="btn pri lg" href="{{app}}">Créer un compte{{i:arrow}}</a>
+      <a class="btn sec lg" {{demo:cockpit}}>{{i:play}}Essayer la démo</a>
     </div>
+    <ul class="hx-pr">
+      <li>{{coche}}Dès <b>59 € HT</b> par mois</li>
+      <li>{{coche}}30 jours gratuits</li>
+      <li>{{coche}}Sans carte bancaire</li>
+    </ul>
+  </div>
 
-    <div class="scene" id="scene" aria-hidden="true">
-      <figure class="mb">
-        <div class="mb-lid"><div class="mb-scr"><div class="crop" style="--dx:0;--dy:0;--dw:1440;--dh:900">
+  <div class="w hx-v">
+    <div class="scene hx-scene" id="scene" aria-hidden="true">
+      <div class="hx-win">
+        <div class="nf-bar"><i></i><i></i><i></i><span>{{i:lock}}app.stablapp.fr</span></div>
+        <div class="crop" style="--dx:0;--dy:0;--dw:1440;--dh:900">
           <img class="only-l" src="shots/g-cockpit.webp" width="2160" height="1350" alt="" fetchpriority="high">
           <img class="only-d" src="shots/g-cockpit-dark.webp" width="2160" height="1350" alt="" loading="lazy">
-        </div></div></div>
-        <div class="mb-base"></div>
-      </figure>
+        </div>
+        <i class="hx-reflet"></i>
+      </div>
       <div data-ip="p-adh-accueil" data-duo="1" data-vite="1" data-k="sc-ip"></div>
       <div class="vif v1 d-mo"><span class="vf-i">{{i:send}}</span><div><b><span data-c="7">7</span> relances prêtes</b><small><span data-c="2073" data-u=" €">2 073 €</span> à encaisser</small></div></div>
       <div class="vif v2 d-cr"><span class="vf-i pouls">{{i:drop}}</span><div><b>Xanthos, box B23</b><small>Boit 40 % de moins depuis hier</small></div></div>
+      <div class="vif v3"><span class="vf-i">{{i:planning}}</span><div><b>Samedi, 14 h</b><small>Reprise Galop 3 complète</small></div></div>
     </div>
   </div>
 </section>
 
 <!-- ================= GAINS ================= -->
-<section class="gains" aria-label="Ce que vous gagnez">
+<section class="gx" aria-label="Ce que vous gagnez">
   <div class="w">
-    <ul class="gn" id="gains">
-      <li data-r style="--i:0"><span class="gn-i">{{i:invoice}}</span><b>1 geste</b><span>pour préparer les 69 factures du mois, pensions et forfaits compris</span></li>
-      <li data-r style="--i:1"><span class="gn-i">{{i:send}}</span><b>1 clic</b><span>pour envoyer 7 relances, avec le lien de paiement dans le message</span></li>
-      <li data-r style="--i:2"><span class="gn-i">{{i:robot}}</span><b>1 après‑midi</b><span>pour reprendre vos cavaliers, vos chevaux et vos factures</span></li>
-      <li data-r style="--i:3"><span class="gn-i">{{i:gift}}</span><b>0 €</b><span>de frais d’entrée, de reprise ou de résiliation</span></li>
+    <p class="gx-k"><span></span>Ce que Stabl change, concrètement<span></span></p>
+    <ul class="gx-l" id="gains">
+      <li data-r style="--i:0">{{il:factures}}<p class="gx-n"><b>1</b> geste</p><p class="gx-d">pour préparer les 69 factures du mois, pensions et forfaits compris</p></li>
+      <li data-r style="--i:1">{{il:envoi}}<p class="gx-n"><b>1</b> clic</p><p class="gx-d">pour envoyer 7 relances, avec le lien de paiement dans le message</p></li>
+      <li data-r style="--i:2">{{il:soleil}}<p class="gx-n"><b>1</b> après‑midi</p><p class="gx-d">pour reprendre vos cavaliers, vos chevaux et vos factures</p></li>
+      <li data-r style="--i:3">{{il:cadenas}}<p class="gx-n"><b>0</b> €</p><p class="gx-d">de frais d’entrée, de reprise ou de résiliation</p></li>
     </ul>
     <p class="gn-note">Exemples tirés de l’Écurie des Tilleuls, l’écurie de la démo : 44 chevaux, 148 adhérents.</p>
   </div>

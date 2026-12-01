@@ -4,7 +4,7 @@
 const C = require('./contenu');
 
 module.exports = function (h) {
-const { I, r, demo, app, pass, marque, F } = h;
+const { I, r, demo, app, pass, marque, F, ILLU, COCHE } = h;
 
 /* ---------- Méga menu ---------- */
 const item = (href, d, ic, nom, sous) => `<li><a class="mm-i d-${d}" href="${href}"><span class="mm-ic">${I(ic)}</span><span><b>${nom}</b><small>${sous}</small></span></a></li>`;
@@ -58,9 +58,9 @@ const contact = `<section class="sec" id="contact" aria-labelledby="h-contact">
           <li>${I('play')}<a ${demo('cockpit')}>Essayer la démo tout de suite</a></li>
         </ul>
         <ul class="ct-g">
-          <li>${I('check')}Sans engagement, résiliable en un clic</li>
-          <li>${I('check')}Reprise de vos données offerte</li>
-          <li>${I('check')}Offre fondateurs : 99 € HT par mois, à vie</li>
+          <li>${COCHE}Sans engagement, résiliable en un clic</li>
+          <li>${COCHE}Reprise de vos données offerte</li>
+          <li>${COCHE}Offre fondateurs : 99 € HT par mois, à vie</li>
         </ul>
       </div>
       <form class="ct-f" id="ctF" novalidate>
@@ -134,15 +134,15 @@ const pied = `<footer class="pied" id="pied">
 /* ---------- Tarifs : cartes (mensuel et annuel déjà écrits, la bascule montre l’un ou l’autre) ---------- */
 const fr = n => n.toLocaleString('fr-FR');
 const virg = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const icF = { Essentiel: 'saddle', Club: 'stable', Domaine: 'trophy' };
-const offres = C.OFFRES.map((o, i) => `<article class="of${o.v ? ' vedette' : ''}" data-r style="--i:${i}">${o.v ? '<span class="of-tag">' + I('star') + 'La plus choisie</span>' : ''}
-<div class="of-h"><span class="of-ic">${I(icF[o.n] || 'horse')}</span><div><p class="of-pour">${o.pour}</p><h3>${o.n}</h3></div></div><p class="of-p">${o.qui}</p>
+const icF = { Essentiel: 'fer', Club: 'flot', Domaine: 'laurier' };
+const offres = C.OFFRES.map((o, i) => `<article class="of${o.v ? ' vedette' : ''}" data-r style="--i:${i}">${o.v ? '<span class="of-tag"><span>La plus choisie</span></span>' : ''}
+<div class="of-h"><span class="of-ic">${ILLU(icF[o.n])}</span><div><p class="of-pour">${o.pour}</p><h3>${o.n}</h3></div></div><p class="of-p">${o.qui}</p>
 <div class="of-prix"><b><span class="pm">${fr(o.p)}</span><span class="pa">${fr(o.p * 10)}</span></b><span class="of-u">€ HT<br><span class="pm">par mois</span><span class="pa">par an</span></span></div>
 <p class="of-an"><span class="pm">Sans engagement, résiliable en un clic</span><span class="pa">Soit ${virg(o.p * 10 / 12)} € HT par mois, 2 mois offerts</span></p>
 <a class="btn ${o.v ? 'blanc' : 'sec'}" href="${app}?formule=${o.n.toLowerCase()}">Essayer 30 jours gratuits${I('arrow')}</a>
-<ul><li class="t">${o.base}</li>${o.l.map(l => `<li>${I('check')}<span>${l}</span></li>`).join('')}</ul><a class="of-det" href="#cmp">Voir tout le détail${I('down')}</a></article>`).join('');
-const cell = v => v === 1 ? `<td class="oui">${I('check')}<span class="sr">Inclus</span></td>` : v === 0 ? '<td class="non"><span aria-hidden="true">–</span><span class="sr">Non inclus</span></td>' : `<td class="val">${v}</td>`;
-const cmp = `<table><caption class="sr">Détail des formules Essentiel, Club et Domaine</caption><thead><tr><th scope="col"><span class="sr">Fonction</span></th>${C.OFFRES.map(o => `<th scope="col"${o.v ? ' class="v"' : ''}><span class="cmp-ic">${I(icF[o.n])}</span><b>${o.n}</b><small>${o.p} € HT/mois</small></th>`).join('')}</tr></thead>` +
+<ul><li class="t">${o.base}</li>${o.l.map((l, j) => `<li style="--j:${j}">${COCHE}<span>${l}</span></li>`).join('')}</ul><a class="of-det" href="#cmp">Voir tout le détail${I('down')}</a></article>`).join('');
+const cell = v => v === 1 ? `<td class="oui">${COCHE}<span class="sr">Inclus</span></td>` : v === 0 ? '<td class="non"><span aria-hidden="true">–</span><span class="sr">Non inclus</span></td>' : `<td class="val">${v}</td>`;
+const cmp = `<table><caption class="sr">Détail des formules Essentiel, Club et Domaine</caption><thead><tr><th scope="col"><span class="sr">Fonction</span></th>${C.OFFRES.map(o => `<th scope="col"${o.v ? ' class="v"' : ''}><span class="cmp-ic">${ILLU(icF[o.n])}</span><b>${o.n}</b><small>${o.p} € HT/mois</small></th>`).join('')}</tr></thead>` +
   C.DETAIL.map(g => `<tbody><tr class="g"><th colspan="4" scope="colgroup"><span>${g[1] ? I(g[1]) : ''}${g[0]}</span></th></tr>${g[2].map(rw => `<tr><th scope="row">${rw[0]}</th>${cell(rw[1])}${cell(rw[2])}${cell(rw[3])}</tr>`).join('')}</tbody>`).join('') + '</table>';
 const tarifs = (titre = 'h2') => `<div class="tete" data-r>
       <p class="sur2">${I('euro')}Tarifs</p>
@@ -160,7 +160,7 @@ const tarifs = (titre = 'h2') => `<div class="tete" data-r>
       <div class="cmp-t" id="cmpT">${cmp}</div>
     </div>
     <div class="fond-o" id="fondateurs" data-r>
-      <span class="fo-i">${I('star')}</span>
+      <span class="fo-i">${ILLU('laurier')}</span>
       <div><b>Offre fondateurs : la formule Club à 99 € HT par mois, à vie.</b><small>Réservée aux 30 premiers clubs. Le prix ne bougera jamais tant que vous restez abonné.</small></div>
       <a class="btn blanc sm" href="${r}contact/">Réserver ma place${I('arrow')}</a>
     </div>`;

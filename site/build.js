@@ -12,6 +12,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const S = path.join(__dirname, 'src'), CORE = path.join(__dirname, '../demo/core'), BRAND = path.join(__dirname, '../brand/stabl');
 const rd = f => fs.readFileSync(f, 'utf8');
 const C = require('./contenu');
+const { ILLU, COCHE } = require('./illus');
 const SITE = 'https://stablapp.fr/';
 const PAGES = process.env.PIAFFE_DEMO === 'pages';
 const R = PAGES ? '/' : SITE;                                     /* racine des liens internes */
@@ -41,7 +42,7 @@ const barre = () => `<div class="nf-bar"><i></i><i></i><i></i><span>${I('lock')}
 const fen = (n, alt, vite, dx = 0, dw = 1440, dh = 900) => `<figure class="nav-frame">${barre()}<div class="crop" style="--dx:${dx};--dy:0;--dw:${dw};--dh:${dh}"><img src="${SH}${n}.webp" width="2160" height="1350" alt="${esc(alt)}"${vite ? ' fetchpriority="high"' : ' loading="lazy"'}></div></figure>`;
 const tab = (n, alt) => `<figure class="tab"><div class="tab-c"><div class="crop" style="--dx:0;--dy:0;--dw:1180;--dh:820"><img src="${SH}${n}.webp" width="1770" height="1230" loading="lazy" alt="${esc(alt)}" style="--iw:1180"></div></div></figure>`;
 
-const G = require('./gabarits')({ I, r: R, demo, app: APP_URL, pass: PASS, marque: lockup, F });
+const G = require('./gabarits')({ I, r: R, demo, app: APP_URL, pass: PASS, marque: lockup, F, ILLU, COCHE });
 
 /* espaces insécables dans le texte (hors style et script) */
 const nb = html => html.replace(/(<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>|<pre[\s\S]*?<\/pre>)|>([^<]+)</g, (m, blk, t) => blk ? blk : '>' + t.replace(/(\d) (\d{3})(?!\d)/g, '$1 $2').replace(/ ([:;?!%€»])/g, ' $1').replace(/« /g, '« ') + '<');
@@ -185,7 +186,7 @@ html = html.replace('{{>entete}}', () => G.entete('accueil')).replace('{{>contac
 html = html.replace(/\{\{demo:([a-z0-9-]+)\}\}/g, (m, r) => demo(r));
 html = html.replace(/\{\{app\}\}/g, APP_URL).replace(/\{\{demobase\}\}/g, DEMO).replace(/\{\{passerelle\}\}/g, PASS).replace(/\{\{r\}\}/g, R).replace(/\{\{description\}\}/g, DESC);
 html = html.replace(/\{\{marque\}\}/g, () => lockup);
-html = html.replace(/\{\{i:([a-z_]+)\}\}/g, (m, n) => I(n));
+html = html.replace(/\{\{i:([a-z_]+)\}\}/g, (m, n) => I(n)).replace(/\{\{il:([a-z]+)\}\}/g, (m, n) => ILLU(n)).replace(/\{\{coche\}\}/g, COCHE);
 html = html.replace(/\{\{logo:(\d+)\}\}/g, (m, n) => LOGO(+n));
 html = bi(nb(html));
 for (const k in parts) { if (!html.includes(k)) throw new Error('Marqueur absent : ' + k); html = html.replace(k, () => parts[k]); }
