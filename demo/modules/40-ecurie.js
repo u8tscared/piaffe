@@ -40,6 +40,9 @@ var CAMX={
  cam6:{sc:'paddock',zone:'Paddock des poneys',kind:'Extérieur',pos:[-43,-17],dir:2.5,rng:24,fov:1.2},
  cam7:{sc:'tack',zone:'Sellerie',kind:'Lieu de travail',mask:'Aucun poste fixe dans le champ',pos:[23,-5],dir:2.9,rng:12,fov:1.3},
  cam8:{sc:'gate',zone:'Portail et parking',kind:'Lieu ouvert au public',mask:'Voie publique masquée',pos:[31.4,47.6],dir:-.36,rng:26,fov:1.1}};
+function ft(k){return !P.feat||P.feat(k)}
+/* caméras réellement reliées : aucune tant que la fonction est « bientôt » */
+function CAMS(){return ft('cameras')&&!(P.isSoon&&P.isSoon('cameras'))?D.cameras:[]}
 function camOf(id){var c=D.cameras.find(function(x){return x.id===id})||D.cameras[0];return Object.assign({n:D.cameras.indexOf(c)+1},c,CAMX[c.id]||{sc:'box'})}
 
 D.camEvents=D.camEvents||[
@@ -287,7 +290,7 @@ function boxes(){if(BX)return BX;PLAN=planInfo();BX=[];
     (it.labels||[]).forEach(function(l,j){var p=itW(it,-it.n*KBW/2+KBW/2+j*KBW,-KBD/2+2.1),b={id:l,name:l,bld:it.id,bldName:it.name||'Écurie',x:p[0],z:p[1],ry:a};
       var h=D.horses.find(function(x){return x.box===l});if(h){b.horse=h.id;b.where=D.horseWhere(h.id)}
       var g=!h&&D.boxGuests.find(function(x){return x.box===l});if(g){b.guest=g;b.where='box'}
-      var c=D.cameras.find(function(x){return x.box===l});if(c)b.cam=c.id;
+      var c=CAMS().find(function(x){return x.box===l});if(c)b.cam=c.id;
       BX.push(b)})});
   return BX}
 function boxById(id){return boxes().find(function(b){return b.id===id})}
@@ -362,7 +365,7 @@ function scene3d(host,o){
   function lab(cls,html,x,y,z,tag){var e=document.createElement(tag||'span');e.className=cls;e.innerHTML=html;ov.appendChild(e);var L={e:e,v:new T.Vector3(x,y,z),z:/e3-zl/.test(cls),bd:/ bd/.test(cls),s2:/ s2/.test(cls),bl:/e3-bl/.test(cls)};labs.push(L);return L}
   /* caméras : boîtier, champ de vision, pastille cliquable */
   var cones=new T.Group();cones.visible=false;root.add(cones);
-  D.cameras.forEach(function(c0){var c=camOf(c0.id),sp=camSpot(c0);if(!sp)return;var x=sp.x,z=sp.z,hy=sp.box?2.3:3.3;
+  CAMS().forEach(function(c0){var c=camOf(c0.id),sp=camSpot(c0);if(!sp)return;var x=sp.x,z=sp.z,hy=sp.box?2.3:3.3;
     if(!sp.box)root.add((function(){var m=new T.Mesh(new T.BoxGeometry(.14,3.3,.14),mTrunk);m.position.set(x,1.65,z);m.castShadow=true;return m})());
     var bx=new T.Mesh(new T.BoxGeometry(.86,.36,.46),mAcc);bx.position.set(x,hy+.18,z);bx.rotation.y=sp.box?sp.dir:-sp.dir;root.add(bx);
     var cg=sp.box?new T.CircleGeometry(2.4,28):new T.CircleGeometry(sp.rng,24,-sp.dir-sp.fov/2,sp.fov);cg.rotateX(-Math.PI/2);var cm=new T.Mesh(cg,mCone);cm.position.set(x,sp.box?.34:.2,z);cones.add(cm);
@@ -541,7 +544,7 @@ function plan2d(host,o){var items=o.items,mob=!!o.mobile,NS='http://www.w3.org/2
   function lab(cls,html,x,z,id){var e=document.createElement('span');e.className=cls;e.innerHTML=html;ov.appendChild(e);var L={e:e,x:x,z:z,id:id,bl:/e3-bl/.test(cls),bd:/ bd/.test(cls)};labs.push(L);return L}
   items.forEach(function(it){if(it.t==='boxes'&&seen[it.name])return;seen[it.name]=1;var px=it.x,pz=it.z;if(it.t==='boxes'){var q=planBB(items.filter(function(x){return x.t==='boxes'&&x.name===it.name}));px=(q[0]+q[2])/2;pz=q[1]-2.2}lab('e3-zl'+(it.t==='boxes'?' bd':''),E(it.name||KT[it.t].l),px,pz)});
   boxes().forEach(function(b){lab('e3-bl',E(b.name),b.x,b.z,b.id)});
-  D.cameras.forEach(function(c0){var c=camOf(c0.id),sp=camSpot(c0);if(!sp)return;var L=lab('e3-camb'+(c.alert?' al':''),ICON('camera'),sp.x,sp.z);var e=L.e;var bt=document.createElement('button');bt.className=e.className;bt.innerHTML=e.innerHTML;bt.title=c.name;bt.setAttribute('aria-label','Caméra : '+c.name);ov.replaceChild(bt,e);L.e=bt;L.cam=1;bt.onclick=function(){o.onCam&&o.onCam(c.id,bt)}});
+  CAMS().forEach(function(c0){var c=camOf(c0.id),sp=camSpot(c0);if(!sp)return;var L=lab('e3-camb'+(c.alert?' al':''),ICON('camera'),sp.x,sp.z);var e=L.e;var bt=document.createElement('button');bt.className=e.className;bt.innerHTML=e.innerHTML;bt.title=c.name;bt.setAttribute('aria-label','Caméra : '+c.name);ov.replaceChild(bt,e);L.e=bt;L.cam=1;bt.onclick=function(){o.onCam&&o.onCam(c.id,bt)}});
   /* vue : échelle et décalage */
   var view={s:1,x:0,y:0};
   function fit(bb){var top=mob?120:64,bot=mob?150:62,side=mob?14:20,s=Math.min((W-2*side)/(bb[2]-bb[0]),(H-top-bot)/(bb[3]-bb[1]));return {s:s,x:W/2-s*(bb[0]+bb[2])/2,y:top+(H-top-bot)/2-s*(bb[1]+bb[3])/2}}
@@ -723,11 +726,12 @@ function setBoxOf(b){if(b.horse){var h=D.horse(b.horse);if(h)h.box=b.id}if(b.gue
 P.mod({id:'ecurie3d',role:'gerant',group:'Écurie',title:'Plan de l’écurie',icon:'cube',n:20,phoneTitle:'Plan de l’écurie',short:'Plan',
  render:function(el,ctx){
   var mobile=ctx.mobile,api=null,pick=null;S3.iso=null;S3.sel=null;planReset();
+  if(S3.mode==='cam'&&!CAMS().length)S3.mode='occ';
   var all=boxes(),own=PLAN.own;
   function counts(){var c={};all.forEach(function(b){var k=catOf(b,S3.mode);c[k]=(c[k]||0)+1});return c}
   function subTxt(){var o=all.filter(occ).length,bad=all.filter(function(b){var x=occ(b);return x&&x.status==='bad'});
     return o+' boxes occupés sur '+all.length+'. '+(bad.length?(bad.length>1?bad.length+' chevaux demandent':'Un cheval demande')+' votre attention : '+bad.map(function(b){return occ(b).name+' ('+b.name+')'}).join(' et ')+'.':'Aucune alerte santé ce matin.')}
-  var top='<div class="e3-top"><div class="e3-glass">'+U.seg(Object.keys(MODES).map(function(k){return [k,MODES[k][0]]}),S3.mode,'data-mode')+'</div>'+
+  var top='<div class="e3-top"><div class="e3-glass">'+U.seg(Object.keys(MODES).filter(function(k){return k!=='cam'||CAMS().length}).map(function(k){return [k,MODES[k][0]]}),S3.mode,'data-mode')+'</div>'+
     '<div class="e3-glass e3-tools"><span class="e3-vw">'+U.seg([['persp',IC.persp('sm')+'<span>Perspective</span>'],['top',IC.top('sm')+'<span>Dessus</span>']],S3.view,'data-view')+'<span class="sep"></span></span>'+
     '<button class="btn icon sm" data-zoom="1.3" title="Dézoomer">'+ICON('minus','sm')+'</button><button class="btn icon sm" data-zoom=".72" title="Zoomer">'+ICON('plus','sm')+'</button><button class="btn icon sm" data-center title="Recentrer la vue">'+IC.target('sm')+'</button></div></div>';
   var stage='<div class="card e3-stage"><div class="e3-gl"></div>'+top+'<div class="e3-banner"></div><div class="e3-tip"></div><div class="e3-card"></div><div class="e3-pip"></div><div class="e3-leg"></div>'+
@@ -752,7 +756,7 @@ P.mod({id:'ecurie3d',role:'gerant',group:'Écurie',title:'Plan de l’écurie',i
       if(!rows.length)return;rows.sort(function(a,b){return a.name.localeCompare(b.name,'fr',{numeric:true})});h+='<div class="e3-gh"><span class="ellip">'+E(gr.n)+'</span><span class="num">'+rows.length+'</span></div>'+rows.map(rowHtml).join('')});
     return h||U.empty('search','Aucun box ne correspond','Essayez un nom de cheval ou un numéro de box.')}
   function drawList(){listEl.innerHTML=listHtml();var sl=P.$('.sheet .e3-lb',P.app());if(sl)sl.innerHTML=listHtml()}
-  function drawLegend(){var c=counts();legEl.innerHTML=MODES[S3.mode][1].map(function(d){return '<button class="e3-lg" data-iso="'+d[0]+'" aria-pressed="'+(S3.iso===d[0])+'" title="Afficher seulement : '+d[1]+'"><i style="--c:var(--'+d[2]+')"></i>'+d[1]+'<b>'+(c[d[0]]||0)+'</b></button>'}).join('')+(S3.mode==='cam'?'<span class="e3-lg" style="pointer-events:none">'+ICON('camera','sm')+D.cameras.length+' caméras en ligne</span>':'')}
+  function drawLegend(){var c=counts();legEl.innerHTML=MODES[S3.mode][1].map(function(d){return '<button class="e3-lg" data-iso="'+d[0]+'" aria-pressed="'+(S3.iso===d[0])+'" title="Afficher seulement : '+d[1]+'"><i style="--c:var(--'+d[2]+')"></i>'+d[1]+'<b>'+(c[d[0]]||0)+'</b></button>'}).join('')+(S3.mode==='cam'?'<span class="e3-lg" style="pointer-events:none">'+ICON('camera','sm')+CAMS().length+' caméras reliées</span>':'')+(ft('cameras')&&!CAMS().length?'<span class="e3-lg" style="pointer-events:none">'+ICON('camera','sm')+'Caméras '+P.soon(P.SOON&&P.SOON.cameras)+'</span>':'')}
   function refresh(){if(api)api.refresh();drawList();drawLegend();var s=$('[data-sub]');if(s)s.textContent=subTxt()}
 
   /* carte du box sélectionné */
@@ -1049,79 +1053,43 @@ function addDevice(){var sh=P.sheet({title:'Ajouter un appareil',icon:'plus',bod
   sh.querySelector('[data-ok]').onclick=function(){sh.close();P.toast('Recherche de l’appareil sur le réseau de l’écurie. Vous recevrez une notification dès qu’il répond.',{icon:'wifi',ms:4200})}}
 
 P.mod({id:'cameras',role:'gerant',group:'Écurie',title:'Caméras et capteurs',icon:'camera',n:30,phoneTitle:'Caméras',
- badge:function(){return {v:D.camEvents.filter(function(e){return e.st==='à voir'}).length,hot:true}},
+ badge:function(){return null},
  render:function(el,ctx){
-  if(ctx.params.cam){SC.tab='direct';SC.focus=ctx.params.cam}
-  var cams=D.cameras.map(function(c){return camOf(c.id)}),todo=function(){return D.camEvents.filter(function(e){return e.st==='à voir'}).length};
-  function evRow(e){var c=camOf(e.cam);return '<button class="cm-ev" data-ev="'+e.id+'">'+evIcon(e)+'<span><span class="t" style="display:block">'+E(e.title)+'</span><span class="xs mut" style="display:block">'+E(e.t)+' · '+E(c.name)+'</span></span></button>'}
-  function tile(c,x){var f=SC.lay==='focus'&&c.id===SC.focus;return '<button class="cm-tile'+(c.alert?(c.foal?' fo':' al'):'')+(f?' f':'')+(x||'')+'" data-cam="'+c.id+'" title="'+E(c.name)+'">'+feedHtml(c.id)+'<span class="cm-tb"><span class="live">DIRECT</span><span class="cm-name">'+E(c.name)+'</span></span><span class="cm-zoom">'+ICON('expand','sm')+'</span>'+(c.alert?'<span class="cm-al">'+ICON('alert')+'<span>'+E(c.alert)+'</span></span>':'')+'</button>'}
-  /* mosaïque : nombre de colonnes choisi pour ne laisser aucune case vide ; la carte d'option compte comme une tuile */
-  function optTile(x){return '<button class="cm-tile cm-opt'+(x||'')+'" data-foal title="Activer la surveillance de poulinage"><span class="ot"><span class="ec-ico">'+ICON('heart','sm')+'</span>Surveillance de poulinage</span><span class="od">Option désactivée. La caméra du box prévient l’équipe aux premiers signes.</span><span class="oa"><span class="tog" aria-hidden="true"></span>Activer</span></button>'}
-  function wall(list){var opt=SC.lay!=='focus'&&!foalMare()&&(SC.f==='all'||SC.f==='box'),n=list.length+(opt?1:0);
-    if(SC.lay==='focus')return '<div class="cm-wall focus">'+list.map(function(c){return tile(c)}).join('')+'</div>';
-    var cols=n%3===0?3:(n%4===0&&n>4?4:2),wideFirst=cols===2&&n%2===1,pw=n%2===1;
-    /* la tuile qui s'élargit : l'option, sinon l'alerte, sinon la première */
-    var items=list.map(function(c){return {c:c}});if(opt)items.push({opt:true});
-    var wi=pw||wideFirst?(opt?items.length-1:Math.max(0,items.findIndex(function(it){return it.c&&it.c.alert}))):-1;
-    if(wideFirst&&wi>0){items.unshift(items.splice(wi,1)[0]);wi=0}
-    return '<div class="cm-wall" style="--cols:'+cols+'">'+items.map(function(it,i){var x=(i===wi&&wideFirst?' wide':'')+(i===wi&&pw?' pwide':'');return it.opt?optTile(x):tile(it.c,x)}).join('')+'</div>'}
-  function foalCard(){var m=foalMare();if(!m)return '';var c=foalCam(m),due=foalDue(m),dd=Math.round((new Date(due)-new Date(D.iso(D.today)))/864e5);
-    return '<div class="card cm-foal">'+U.hav(m)+'<div class="tx"><div class="hrow wrap" style="--g:8px;margin-bottom:2px">'+U.chip('Poulinage','warn',true)+'<b style="font-size:15px">'+E(m.name)+' ('+m.box+')</b></div><div class="s mut">Terme prévu '+(dd>0?'le '+F.date(due)+', dans '+dd+' jour'+(dd>1?'s':''):dd===0?'aujourd’hui':'dépassé de '+(-dd)+' jour'+(dd<-1?'s':''))+'. La caméra du box surveille les couchers répétés, l’agitation et la perte des eaux. Aucun signe depuis l’activation.</div></div>'+
-      '<div class="hrow" style="--g:8px"><button class="btn" data-cam="'+c.id+'">'+ICON('camera','sm')+'Voir le box</button><button class="btn ghost" data-foaloff>'+ICON('eye_off','sm')+'Arrêter</button></div></div>'}
-  function direct(){var list=cams.filter(function(c){return SC.f==='all'||(SC.f==='box'?c.box:SC.f==='inst'?!c.box:c.alert)});
-    if(SC.lay==='focus'&&!list.some(function(c){return c.id===SC.focus}))SC.focus=(list[0]||{}).id;
-    if(SC.lay==='focus')list=list.slice().sort(function(a,b){return (b.id===SC.focus)-(a.id===SC.focus)});
-    /* l'alerte de démo (Xanthos, box B23) ne s'affiche que si la caméra de ce box existe */
-    return (!cams.some(function(c){return /Xanthos/.test(c.name||'')})?'':'<div class="card tint d-soins cm-hero"><span class="ico lg">'+ICON('alert','lg')+'</span><div class="tx"><div class="b" style="font-size:15px;letter-spacing:-.01em">Xanthos (B23) s’est couché 4 fois depuis 6 h et boit 40 % de moins.</div><div class="s mut">La caméra et l’abreuvoir donnent le même signal : risque de colique. Antoine passe toutes les deux heures.</div></div><div class="hrow cm-ha" style="--g:8px"><button class="btn" data-cam="cam2">'+ICON('camera','sm')+'Voir le box</button><button class="btn pri" data-vet>'+ICON('phone','sm')+'Appeler le Dr Leclerc</button></div></div>')+
-     foalCard()+'<div class="cm-lay"><div class="stack" style="--g:12px"><div class="hrow sp wrap">'+U.seg([['all','Toutes · '+cams.length],['box','Boxes · '+cams.filter(function(c){return c.box}).length],['inst','Installations · '+cams.filter(function(c){return !c.box}).length],['al','Alertes · '+cams.filter(function(c){return c.alert}).length]],SC.f,'data-f')+U.seg([['grid',ICON('grid','sm')+'Mosaïque'],['focus',ICON('expand','sm')+'Focus']],SC.lay,'data-lay')+'</div>'+
-      wall(list)+
-      '<div class="xs mut hrow" style="--g:6px">'+ICON('shield','sm')+'<span>Images conservées 30 jours au plus. Aucun poste de travail n’est filmé en continu.</span></div></div>'+
-     '<aside class="stack" style="--g:14px"><div class="card"><div class="ch"><h3>Détections des caméras</h3><button class="btn ghost sm" data-tab="events">Tout voir'+ICON('arrow','sm')+'</button></div><div style="padding:8px 0 4px">'+D.camEvents.slice(0,5).map(evRow).join('')+'</div></div>'+
-      '<div class="card"><div class="ch"><h3>Capteurs</h3><button class="btn ghost sm" data-tab="sensors">Courbes'+ICON('arrow','sm')+'</button></div><div class="list" style="padding:6px 0">'+D.sensors.map(function(s0){var s=sensOf(s0.id);return '<div class="li click" data-sens="'+s.id+'"><span class="ec-ico '+(s.state==='ok'?'':'warn')+'">'+ICON(s.icon,'sm')+'</span><div class="grow"><div class="t ellip">'+E(s.name)+'</div><div class="s ellip">'+E(s.note)+'</div></div><b class="s num '+(s.state==='ok'?'':'warnc')+'">'+E(s.val)+'</b></div>'}).join('')+'</div></div></aside></div>'}
-  function events(){var kinds=[['all','Tous']].concat(['couche','roule','agite','porte'].map(function(k){return [k,EVK[k][0]]})),list=D.camEvents.filter(function(e){return SC.evf==='all'||e.kind===SC.evf});
-    return '<div class="hrow sp wrap" style="margin-bottom:12px">'+U.seg(kinds,SC.evf,'data-evf')+'<span class="s mut">'+todo()+' à voir sur '+D.camEvents.length+' depuis hier 10 h</span></div>'+
-     '<div class="card" style="padding:0 16px">'+(list.length?list.map(function(e){var c=camOf(e.cam);return '<div class="cm-evc" data-evc="'+e.id+'"><button class="cm-th" data-ev="'+e.id+'" title="Voir l’extrait"><canvas width="240" height="135" data-still="'+e.id+'" class="ec-feed"></canvas><span class="pl">'+ICON('play','lg')+'</span><span class="d">'+E(e.clip)+'</span></button><div style="min-width:0"><div class="hrow wrap" style="--g:6px;margin-bottom:4px">'+U.chip(EVK[e.kind][0],e.sev==='ok'?'':e.sev)+'<span class="xs mut num">'+E(e.t)+' · '+E(c.name)+'</span></div><div class="b">'+E(e.title)+'</div><div class="s mut">'+E(e.sub)+'</div></div><div class="acts hrow" style="--g:6px">'+(e.st==='à voir'?'<button class="btn sm" data-done="'+e.id+'">'+ICON('check','sm')+'Marquer comme vu</button>':e.st==='traité'?U.chip('Traité','ok',true):'')+'<button class="btn sm ghost" data-ev="'+e.id+'">Voir l’extrait</button></div></div>'}).join(''):U.empty('camera','Aucun événement de ce type','Les détections des 30 derniers jours restent consultables.'))+'</div>'}
-  function sensors(){return '<div class="g3 rise">'+D.sensors.map(function(s0){var s=sensOf(s0.id),c=s.state==='ok'?'var(--acc)':'var(--warn)';return '<button class="card cm-sens" data-sens="'+s.id+'"><div class="hrow sp"><div class="hrow" style="--g:10px;min-width:0"><span class="ec-ico '+(s.state==='ok'?'':'warn')+'">'+ICON(s.icon,'sm')+'</span><div style="min-width:0"><div class="b s ellip">'+E(s.name)+'</div><div class="xs mut ellip">'+E(s.where)+'</div></div></div>'+U.chip(s.state==='ok'?'Normal':'À surveiller',s.state==='ok'?'ok':'warn',true)+'</div><div class="hrow sp" style="align-items:flex-end"><span class="v">'+E(s.val)+'</span><span class="xs mut">'+(s.labels?'séance d’hier':'sur 24 h')+'</span></div>'+mini(s.v,{c:c,thr:s.thr})+'<div class="hrow sp xs mut"><span class="ellip">'+E(s.note)+'</span><span class="hrow" style="--g:4px;flex:none">'+ICON('battery','sm')+s.bat+' %</span></div></button>'}).join('')+'</div>'+
-     '<div class="note" style="margin-top:14px">'+ICON('plug','sm')+'<span>Les mesures arrivent dans la fiche de chaque cheval et alimentent les règles d’alerte. Seaver, Equisense et les abreuvoirs connectés se branchent depuis l’écran Connecteurs.</span></div>'}
-  function rules(){var on=D.alertRules.filter(function(r){return r.on}).length;return '<div class="hrow sp wrap" style="margin-bottom:12px"><span class="s mut">'+on+' règles actives sur '+D.alertRules.length+'. Astreinte de cette nuit : <b style="color:var(--ink)">Antoine Leroy</b>, SMS de 22 h à 6 h.</span><button class="btn" data-newrule>'+ICON('plus','sm')+'Créer une règle</button></div>'+
-     '<div class="card">'+D.alertRules.map(function(r){return '<div class="cm-rule'+(r.on?'':' off')+'" data-rule="'+r.id+'"><span class="ec-ico">'+ICON(r.icon,'sm')+'</span><div class="cm-rn" style="min-width:0"><div class="b s ellip">'+E(r.name)+'</div><div class="xs mut ellip">'+ruleTxt(r)+' · '+E(r.src)+'</div></div><div class="hrow wrap hide-t" style="--g:5px">'+r.ch.map(function(x){return U.chip(x,x==='Appel'?'acc':'')}).join('')+'</div><span class="hide-t">'+U.avs(r.who,3)+'</span><button class="tog" role="switch" data-manual data-rt="'+r.id+'" aria-checked="'+r.on+'" title="Activer ou désactiver la règle"></button></div>'}).join('')+'</div>'+
-     '<p class="xs mut" style="margin-top:10px">Une alerte signale un comportement inhabituel. Elle ne remplace pas l’avis du vétérinaire.</p>'}
-  function privacy(){var ret=P.prefs.get('cam:ret',30);return '<div class="g2">'+
-     '<div class="stack" style="--g:14px"><div class="card"><div class="ch"><div><h3>Accès des propriétaires</h3><div class="xs mut">Chacun ne voit que le box de son cheval</div></div></div><div style="padding:8px 0 4px">'+cams.filter(function(c){return c.box}).map(function(c){var h=D.horse(c.horse),o=h.owner&&D.member(h.owner);return '<div class="cm-ok">'+U.hav(h)+'<div style="min-width:0"><div class="b s ellip">'+E(c.name)+'</div><div class="xs mut ellip">'+(o?E(o.first+' '+o.last)+' · de 7 h à 22 h':'Cheval du club, réservé à l’équipe')+'</div></div>'+(o?U.tog(c.id==='cam4'):U.chip('Équipe',''))+'</div>'}).join('')+
-       '<div class="cm-ok"><span class="ec-ico">'+ICON('link','sm')+'</span><div><div class="b s">Lien temporaire pour le vétérinaire</div><div class="xs mut">Une caméra, 24 heures, sans compte à créer.</div></div><button class="btn sm" data-vlink>Créer un lien</button></div></div></div>'+
-      '<div class="card"><div class="ch"><h3>Journal des accès</h3><button class="btn ghost sm" data-log>'+ICON('download','sm')+'Exporter</button></div><div class="list" style="padding:6px 0">'+ACCESS.map(function(a){var p=D.person(a[0]);return '<div class="li">'+(p?U.av(p):'<span class="av" style="--c:var(--c3)">DL</span>')+'<div class="grow"><div class="s" style="color:var(--ink)">'+(p?'<b>'+p.first+' '+p.last+'</b> ':'')+E(a[1])+'</div><div class="xs mut">'+a[2]+'</div></div></div>'}).join('')+'</div></div></div>'+
-     '<div class="stack" style="--g:14px"><div class="card pad"><div class="hrow sp"><h3 style="font-size:15px">Durée de conservation</h3><b class="num"><span data-out="rg-ret">'+ret+'</span> jours</b></div><input type="range" class="ec-range" id="rg-ret" min="7" max="30" step="1" value="'+ret+'" style="margin-top:10px"><div class="hrow sp xs mut"><span>7 jours</span><span>30 jours, maximum recommandé par la CNIL</span></div><p class="s mut" style="margin-top:10px">Passé ce délai, les images sont supprimées automatiquement. Un extrait lié à un incident reste dans la fiche du cheval.</p></div>'+
-      '<div class="card"><div class="ch"><h3>Conformité RGPD</h3>'+U.chip('5 points sur 6','ok',true)+'</div><div style="padding:8px 0 4px">'+RGPD.map(function(r,i){return '<div class="cm-ok w"><span class="ec-ico '+r[0]+'">'+ICON(r[0]==='ok'?'check':'hourglass','sm')+'</span><div><div class="b s">'+r[1]+'</div><div class="xs mut">'+r[2]+'</div></div>'+(r[3]?'<button class="btn ghost sm" data-rg="'+i+'">'+r[3]+'</button>':'')+'</div>'}).join('')+'</div></div>'+
-      '<div class="card"><div class="ch"><h3>Zones filmées</h3></div><div style="padding:6px 0 0">'+U.table([{k:'name',l:'Caméra',f:function(c){return '<b>'+E(c.name)+'</b>'}},{k:'kind',l:'Type de zone'},{k:'mask',l:'Masque',hide:true,f:function(c){return c.mask?E(c.mask):'<span class="mut">Aucun</span>'}}],cams,{card:false})+'</div></div></div></div>'}
-  var cmN=0,cmSw=false,TABS=[['direct','Direct'],['events','Événements'],['sensors','Capteurs'],['rules','Règles d’alerte'],['privacy','Partage et RGPD']];
-  function draw(){var fm=foalMare();if(fm)foalCam(fm);cams=D.cameras.map(function(c){return camOf(c.id)});var body={direct:direct,events:events,sensors:sensors,rules:rules,privacy:privacy}[SC.tab]();
-    el.innerHTML=U.ph('Caméras et capteurs',(ctx.mobile?cams.length+' caméras, '+D.sensors.length+' capteurs · '+todo()+' à voir':cams.length+' caméras et '+D.sensors.length+' capteurs en ligne · '+todo()+' détections à voir'),'<button class="btn pri" data-add>'+ICON('plus','sm')+'Ajouter un appareil</button>')+
-      '<div class="ec-tabs">'+U.tabs(TABS.map(function(t){return [t[0],t[1]+(t[0]==='events'&&todo()?' <span class="chip bad" style="margin-left:4px">'+todo()+'</span>':'')]}),SC.tab,'data-tab')+'</div><div class="'+(cmN?(cmSw?'ec-sw':''):'fade')+'">'+body+'</div>';
-    P.$$('canvas[data-feed]',el).forEach(function(cv){feedAdd(cv,cv.getAttribute('data-feed'))});
-    P.$$('canvas[data-still]',el).forEach(function(cv){var e=D.camEvents.find(function(x){return x.id===cv.getAttribute('data-still')});stillFeed(cv,e.cam,{replay:e.t.replace('Hier ',''),standing:e.kind!=='couche',ir:e.h>11&&e.h<21,osd:true},e.h*7)});
-    bindRange(el);var rr=el.querySelector('#rg-ret');if(rr)rr.onchange=function(){P.prefs.set('cam:ret',+rr.value);P.toast('Conservation réglée sur '+rr.value+' jours pour les '+cams.length+' caméras')};
-    if(!cmN||cmSw)P.animate(el);cmN++;cmSw=false}
+  /* Rien n'est relié pour l'instant : la page montre ce qui est prévu, sans image ni mesure inventée */
+  var cam=ft('cameras'),cap=ft('capteurs'),SO=P.SOON||{};
+  function row(ic,t,s,tip,act){return '<div class="li"><span class="ec-ico">'+ICON(ic,'sm')+'</span><div class="grow" style="min-width:0"><div class="t">'+t+'</div><div class="s">'+s+'</div></div>'+(act||(tip?P.soon(tip):''))+'</div>'}
+  function go(id,l){return P.mods&&P.mods[id]&&P.prefs.off('gerant').indexOf(id)<0?'<button class="btn sm" data-go="'+id+'">'+l+'</button>':''}
+  function draw(){var want=P.prefs.get('cam:want',false);
+   if(!cam&&!cap){el.innerHTML=U.ph('Caméras et capteurs','Coupés pour votre club')+'<div class="card cm-off"><p class="s mut" style="margin:0 0 12px">Vous avez indiqué que votre club n’utilise ni caméras ni capteurs. Vous pouvez changer cela dans les réglages.</p>'+go('reglages','Ouvrir les réglages')+'</div>';return}
+   el.innerHTML=U.ph('Caméras et capteurs','Bientôt dans Stabl. Rien n’est encore relié : aucune image ni mesure n’apparaît ici.','<button class="btn'+(want?'':' pri')+'" data-want aria-pressed="'+want+'">'+ICON(want?'check':'bell','sm')+(want?'Intérêt noté':'Ça m’intéresse')+'</button>')+
+    '<div class="stack rise" style="--g:14px">'+P.soonBox(cam&&cap?'Caméras et capteurs arrivent bientôt':cam?'Les caméras arrivent bientôt':'Les capteurs arrivent bientôt','Stabl se reliera à du matériel compatible. Cette page montre ce qui est prévu, pour que vous puissiez nous dire ce qui vous serait utile.')+
+    '<div class="g2 cm-g">'+
+     (cam?'<div class="card"><div class="ch"><h3>Caméras de box : ce qui est prévu</h3></div><div class="list">'+
+       row('moon','Cheval couché trop longtemps','Une alerte quand un cheval reste couché au-delà de la durée que vous choisissez.',SO.cameras)+
+       row('rotate','Roulades répétées','Un signe possible de colique, que quelqu’un vient toujours vérifier.',SO.cameras)+
+       row('heart','Signes de poulinage','Couchers répétés et agitation de la jument dans les jours avant le terme.',SO.cameras)+
+       row('video','Revoir la nuit','Les images de la nuit, gardées 30 jours au plus.',SO.cameras)+'</div></div>':'')+
+     (cap?'<div class="card"><div class="ch"><h3>Capteurs : ce qui est prévu</h3></div><div class="list">'+
+       row('drop','Abreuvoirs','L’eau bue par box, pour repérer un cheval qui boit moins.',SO.capteurs)+
+       row('thermo','Température de l’écurie','Une alerte avant que les abreuvoirs gèlent.',SO.capteurs)+
+       row('bolt','Clôture électrique','La tension de la clôture, pour savoir quand une branche la touche.',SO.capteurs)+
+       row('pulse','Ceinture cardio','Le cœur du cheval pendant le travail.',SO.capteurs)+'</div></div>':'')+
+     '<div class="card"><div class="ch"><h3>Ce qui marche déjà</h3></div><div class="list">'+
+       row('moon','Rondes de nuit','Une tâche à heure fixe dans la journée de l’équipe, cochée à chaque passage.','',go('entretien','Tâches'))+
+       row('heart','Surveillance d’un cheval','Une note dans ses soins : qui passe, à quelle heure, ce qui a été vu.','',go('soins','Soins'))+
+       row('drop','Eau et température notées','Relevées à la main pendant la tournée du matin.','')+'</div></div>'+
+     (cam?'<div class="card"><div class="ch"><h3>Avant d’installer des caméras</h3></div><div class="list">'+
+       row('doc','Prévenir l’équipe par écrit','Chaque salarié doit savoir où sont les caméras et pourquoi.','')+
+       row('shield','Un panneau à chaque entrée','Avec la durée de conservation et la personne à contacter.','','<button class="btn sm" data-sign>'+ICON('download','sm')+'Modèle</button>')+
+       row('eye_off','Pas de poste de travail filmé en continu','Ni vestiaire, ni salle de pause, ni sanitaires.','')+
+       row('car','Lieu ouvert au public','Un parking ou un portail ouvert au public demande une autorisation de la préfecture.','')+
+       '</div><p class="xs mut cm-src">Règles de la CNIL : <a class="cm-lnk" href="https://www.cnil.fr/fr/la-videosurveillance-videoprotection-au-travail" target="_blank" rel="noopener">la vidéosurveillance au travail</a>.</p></div>':'')+
+    '</div></div>';
+   P.animate(el)}
   draw();
-  el.onclick=function(e){var t=e.target,x;
-    if((x=t.closest('[data-tab]'))){SC.tab=x.getAttribute('data-tab');cmSw=true;draw();return}
-    if((x=t.closest('[data-f]'))){SC.f=x.getAttribute('data-f');cmSw=true;draw();return}
-    if((x=t.closest('[data-lay]'))){SC.lay=x.getAttribute('data-lay');cmSw=true;draw();return}
-    if((x=t.closest('[data-evf]'))){SC.evf=x.getAttribute('data-evf');draw();return}
-    if((x=t.closest('[data-done]'))){var ev=D.camEvents.find(function(q){return q.id===x.getAttribute('data-done')});ev.st='traité';draw();P.toast('Événement marqué comme vu',{undo:function(){ev.st='à voir';draw()}});return}
-    if((x=t.closest('[data-ev]'))){var e2=D.camEvents.find(function(q){return q.id===x.getAttribute('data-ev')});camSheet(e2.cam,e2);return}
-    if((x=t.closest('[data-cam]'))){var id=x.getAttribute('data-cam');if(SC.lay==='focus'&&SC.tab==='direct'&&x.classList.contains('cm-tile')&&!x.classList.contains('f')){SC.focus=id;draw()}else camSheet(id);return}
-    if((x=t.closest('[data-sens]'))){sensSheet(x.getAttribute('data-sens'));return}
-    if((x=t.closest('[data-rt]'))){var r=D.alertRules.find(function(q){return q.id===x.getAttribute('data-rt')});r.on=!r.on;x.setAttribute('aria-checked',r.on);x.closest('.cm-rule').classList.toggle('off',!r.on);P.toast(r.on?'Règle activée : '+E(r.name.toLowerCase()):'Règle désactivée : '+E(r.name.toLowerCase()),{icon:r.on?'bell':'eye_off'});return}
-    if((x=t.closest('[data-rule]'))){ruleSheet(D.alertRules.find(function(q){return q.id===x.getAttribute('data-rule')}),draw);return}
-    if(t.closest('[data-newrule]')){ruleSheet(null,draw);return}
-    if(t.closest('[data-add]')){addDevice();return}
-    if(t.closest('[data-foal]')){foalSheet(function(){cams=D.cameras.map(function(c){return camOf(c.id)});draw()});return}
-    if(t.closest('[data-foaloff]')){var fm=foalMare();if(fm){var due0=fm.foaling;foalOff(fm);cams=D.cameras.map(function(c){return camOf(c.id)});draw();P.toast('Surveillance de poulinage arrêtée pour '+fm.name,{icon:'eye_off',undo:function(){fm.foaling=due0;foalCam(fm);cams=D.cameras.map(function(c){return camOf(c.id)});draw()}})}return}
-    if((x=t.closest('[data-vet]'))){x.innerHTML=ICON('check','sm')+'Appel lancé';x.disabled=true;P.toast('Appel du Dr Leclerc au 06 12 48 30 17. La fiche de Xanthos lui est envoyée par SMS.',{icon:'phone',ms:4200});return}
-    if((x=t.closest('[data-vlink]'))){x.innerHTML=ICON('check','sm')+'Lien copié';P.toast('Lien copié : box B23, valable jusqu’à demain 9 h 41',{icon:'link'});return}
-    if(t.closest('[data-log]')){accessPdf();return}
-    if((x=t.closest('[data-rg]'))){var g=RGPD[+x.getAttribute('data-rg')];if(g[3]==='Télécharger le modèle')signPdf();else if(g[3]==='Ouvrir le registre')treatPdf();else if(g[3]==='Voir la note'){if(P.mods.contrats)P.go('contrats');else P.toast('La note signée est rangée dans les contrats de l’équipe',{icon:'doc'})}else if(g[3]==='Régler les masques')camSheet('cam1');else P.toast('Demande n° 78-2026-1104 en cours d’instruction en préfecture. Réponse attendue sous deux mois.',{icon:'doc'});return}};
-  if(ctx.params.cam&&D.cameras.some(function(c){return c.id===ctx.params.cam}))setTimeout(function(){if(el.isConnected)camSheet(ctx.params.cam)},350);
+  el.onclick=function(e){var t=e.target;
+   if(t.closest('[data-want]')){var w=!P.prefs.get('cam:want',false);P.prefs.set('cam:want',w);draw();P.toast(w?'Intérêt noté sur cet appareil. Pour nous dire quel matériel vous avez, écrivez-nous depuis l’aide.':'Intérêt retiré',{icon:w?'check':'refresh',real:true});return}
+   if(t.closest('[data-sign]')){signPdf();return}}
  }});
 
 /* =====================================================================
@@ -1152,7 +1120,7 @@ var EQX=[
  {kind:'Outil attelé',icon:'harrow',meter:'184 passages cette saison',pct:100,dueT:'8 dents à changer',dueD:null,cost:260,log:[['2026-10-02','Réglage de la profondeur à 4 cm','Kévin Bernard',0],['2026-04-14','Jeu de 12 dents remplacé','Sellerie du Parc',260]],docs:['Notice de réglage']},
  {kind:'Installation',icon:'rotate',meter:'5 h 40 par jour en moyenne',pct:78,dueT:'Contrôle annuel',dueD:D.iso(D.day(16)),cost:420,log:[['2026-08-30','Courroie retendue, capteur de porte changé','Équi-Tech',160],['2025-12-04','Contrôle annuel sans réserve','Équi-Tech',260]],docs:['Rapport de contrôle 2025','Notice de sécurité']},
  {kind:'Installation',icon:'sun',meter:'12 lampes, 310 h',pct:100,dueT:'2 lampes à remplacer',dueD:null,cost:95,log:[['2026-11-16','Deux lampes hors service signalées','Inès Garnier',0],['2026-03-09','4 lampes infrarouges remplacées','Kévin Bernard',95]],docs:['Notice']},
- {kind:'Installation',icon:'drop',meter:'46 abreuvoirs, 3 connectés',pct:24,dueT:'Purge de printemps',dueD:D.iso(D.day(120)),cost:140,log:[['2026-11-12','Antigel et cordons chauffants vérifiés','Kévin Bernard',0],['2026-06-20','Deux flotteurs remplacés (B07, B31)','Kévin Bernard',46],['2026-03-28','Purge et détartrage','Kévin Bernard',94]],docs:['Plan du réseau d’eau']},
+ {kind:'Installation',icon:'drop',meter:'46 abreuvoirs, nettoyés chaque lundi',pct:24,dueT:'Purge de printemps',dueD:D.iso(D.day(120)),cost:140,log:[['2026-11-12','Antigel et cordons chauffants vérifiés','Kévin Bernard',0],['2026-06-20','Deux flotteurs remplacés (B07, B31)','Kévin Bernard',46],['2026-03-28','Purge et détartrage','Kévin Bernard',94]],docs:['Plan du réseau d’eau']},
  {kind:'Véhicule · GH-512-KT',icon:'truck',meter:'148 200 km',pct:89,dueT:'Contrôle technique',dueD:D.iso(D.day(41)),cost:2180,log:[['2026-10-08','Vidange et plaquettes avant','Garage Poids Lourds 78',486],['2026-06-02','Plancher et pont vérifiés avant la saison','Thomas Roux',0],['2026-01-15','Contrôle technique favorable','Autovision PL',148],['2025-12-10','4 pneus neufs','Garage Poids Lourds 78',1546]],docs:['Carte grise','Assurance jusqu’au 31 mars 2027','Certificat d’aptitude au transport']}];
 function equip(){return D.equipment.map(function(e,i){return Object.assign({i:i},e,EQX[i]||{kind:'Matériel',icon:'wrench',pct:50,log:[],docs:[]})})}
 var DUES=[['Marcheur 6 chevaux','Contrôle annuel',16,2],['Camion 6 places','Contrôle technique',41,5],['Extincteurs (6)','Vérification annuelle',23,null],['Tracteur Kubota L1361','Assurance à renouveler',56,0],['Van 2 places','Contrôle technique',97,null],['Installation électrique','Contrôle périodique',134,null]];
@@ -1248,6 +1216,20 @@ function photo(cv,kind,after){var g=cv.getContext('2d'),W=cv.width,H=cv.height,r
   vign(g,W,H,.3);g.globalAlpha=.5;g.drawImage(noise(),0,0,W,H);g.globalAlpha=1}
 function photoTile(cap,after){return '<div class="en-photo"><canvas width="240" height="180" data-photo="'+(after?1:0)+'"></canvas><span class="cap">'+cap+'</span></div>'}
 
+/* Rappel sur le téléphone de la personne affectée (notification web de l'appli Stabl installée) */
+function hmOf(s){var m=/^(\d{1,2})\s*(?:h|:)\s*(\d{2})?/.exec(String(s||'').trim());return m&&+m[1]<24?[+m[1],+(m[2]||0)]:null}
+function pushAt(t,off){var hm=hmOf(t.time);if(!hm)return null;var d=new Date();d.setHours(hm[0],hm[1]-(off==null?(+t.pushOff||0):off),0,0);return d}
+function pushHm(d){var m=d.getMinutes();return d.getHours()+' h'+(m?' '+pad(m):'')}
+function pushReal(){return !!(P.real&&P.real()&&window.PL&&PL.push&&PL.push.remind)}
+function pushSet(t,quiet){var s=t.who&&D.staffer(t.who),d=pushAt(t);
+  if(!s){P.toast('Choisissez d’abord la personne affectée à la tâche',{icon:'info',real:true});return false}
+  if(!d){P.toast('Indiquez une heure, par exemple 16:30, pour programmer le rappel',{icon:'info',real:true});return false}
+  var body=pushHm(pushAt(t,0))+(t.zone?' · '+t.zone:''),msg='Rappel programmé : '+s.first+' le reçoit sur son téléphone à '+pushHm(d)+'.';
+  if(pushReal()){Promise.resolve(PL.push.cancel(t.id)).catch(function(){}).then(function(){return PL.push.remind({title:t.title,body:body,at:d,user:t.who,source:t.id,url:'/#emp-jour'})})
+    .then(function(){if(!quiet)P.toast(msg,{icon:'bell',real:true})},function(e){t.push=false;P.toast(PL.msg?PL.msg(e):'Le rappel n’a pas pu être programmé.',{icon:'alert',real:true})})}
+  else if(!quiet)P.toast(msg,{icon:'bell',real:true});
+  return true}
+function pushOff(t){if(pushReal())Promise.resolve(PL.push.cancel(t.id)).catch(function(){})}
 function taskSheet(t,redraw){var nw=!t;t=t||{id:'n'+Date.now(),title:'',zone:'',who:'s07',time:'14:00',kind:'entretien',st:'todo',rec:RECS[0]};var p=t.who&&D.staffer(t.who),after=!!t.after;
   var sh=P.sheet({title:nw?'Nouvelle tâche':t.title,icon:'upkeep',body:function(b){
     function draw(){b.innerHTML=(nw?'<label class="field" style="margin-bottom:14px"><span>Que faut-il faire ?</span><input class="in" data-f="title" placeholder="Exemple : réparer la porte du box B12" value="'+E(t.title)+'"></label>':
@@ -1257,29 +1239,34 @@ function taskSheet(t,redraw){var nw=!t;t=t||{id:'n'+Date.now(),title:'',zone:'',
       '<label class="field"><span>Quand</span><input class="in" data-f="time" value="'+E(t.time)+'"></label>'+
       '<label class="field"><span>Lieu</span><input class="in" data-f="zone" placeholder="Box, paddock, carrière…" value="'+E(t.zone)+'"></label>'+
       '<label class="field"><span>Répétition</span><select class="in" data-f="rec">'+RECS.map(function(r){return '<option'+(r===(t.rec||RECS[0])?' selected':'')+'>'+r+'</option>'}).join('')+'</select></label></div>'+
+      '<div class="card flat list ec-push"><div class="li"><span class="ec-ico">'+ICON('bell','sm')+'</span><div class="grow" style="min-width:0"><div class="t" data-pn>Prévenir '+E(t.who&&D.staffer(t.who)?D.staffer(t.who).first:'la personne')+' sur son téléphone</div><div class="s">Un rappel s’affiche sur son téléphone, même Stabl fermé. Il faut que Stabl soit installé sur l’écran d’accueil (iPhone avec iOS 16.4 ou plus, Android).</div></div>'+U.tog(!!t.push,'tk-push').replace('class="tog"','class="tog" data-manual')+'</div>'+
+        (t.push?'<div class="li"><span class="s mut grow">Quand</span>'+U.seg([['0','À l’heure'],['15','15 min avant']],String(+t.pushOff||0),'data-po')+'</div>':'')+'</div>'+
       (nw?'<div class="field" style="margin-top:12px"><span>Type</span>'+U.seg([['entretien','Entretien'],['soin','Soin'],['routine','Routine']],t.kind,'data-kd')+'</div>':'')+
       '<div class="ec-sec">Photos avant et après</div><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">'+(t.photos||nw?(nw?'<button class="en-photo add" data-ph="0">'+ICON('camera')+'Photo avant</button>':photoTile('Avant · '+(t.id==='t2'?'8 h 31':'hier 17 h 20'),false)):'<button class="en-photo add" data-ph="0">'+ICON('camera')+'Photo avant</button>')+
         (after||t.photos>1?photoTile('Après · '+(t.id==='t2'?'8 h 52':'à l’instant'),true):'<button class="en-photo add" data-ph="1">'+ICON('camera')+'Photo après</button>')+'</div>'+
       (nw?'':'<div class="ec-sec">Historique</div><div class="tl"><div class="ev" style="--c:var(--mut-2)"><div class="s b">Créée par Claire Dumont</div><div class="xs mut">Aujourd’hui à 7 h 02'+(t.rec&&t.rec!==RECS[0]?', automatiquement':'')+'</div></div>'+(t.st!=='todo'&&p?'<div class="ev"><div class="s b">Commencée par '+p.first+' '+p.last+'</div><div class="xs mut">Aujourd’hui à '+(t.id==='t5'?'6 h 10':'9 h 05')+', depuis son téléphone</div></div>':'')+(t.st==='fait'&&p?'<div class="ev" style="--c:var(--ok)"><div class="s b">Terminée par '+p.first+' '+p.last+'</div><div class="xs mut">Aujourd’hui à '+(t.id==='t1'?'7 h 38':'8 h 52')+'</div></div>':'')+'</div>');
       P.$$('canvas[data-photo]',b).forEach(function(c){photo(c,t.id,c.getAttribute('data-photo')==='1')})}
     draw();
-    b.onclick=function(e){var s=e.target.closest('[data-st]'),ph=e.target.closest('[data-ph]'),kd=e.target.closest('[data-kd]');
-      if(s){t.st=s.getAttribute('data-st');upd();redraw()}if(kd)t.kind=kd.getAttribute('data-kd');
+    b.onclick=function(e){var s=e.target.closest('[data-st]'),ph=e.target.closest('[data-ph]'),kd=e.target.closest('[data-kd]'),pt=e.target.closest('#tk-push'),po=e.target.closest('[data-po]');
+      if(pt){read();t.push=!t.push;if(!nw){if(t.push){if(!pushSet(t))t.push=false}else{pushOff(t);P.toast('Rappel annulé',{icon:'refresh',real:true})}}draw();return}
+      if(po){read();t.pushOff=+po.getAttribute('data-po');if(!nw&&t.push)pushSet(t);draw();return}
+      if(s){t.st=s.getAttribute('data-st');if(t.st==='fait'&&t.push)pushOff(t);upd();redraw()}if(kd)t.kind=kd.getAttribute('data-kd');
       if(ph){read();if(ph.getAttribute('data-ph')==='1'){after=true;t.after=true}else t.photos=Math.max(1,t.photos||0);draw();P.toast('Photo ajoutée depuis l’appareil',{icon:'image'})}};
     function read(){P.$$('[data-f]',b).forEach(function(i){t[i.getAttribute('data-f')]=i.value})}
-    b.addEventListener('change',read)},
+    b.addEventListener('change',read);
+    b.addEventListener('change',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-f');if(k!=='who'&&k!=='time')return;var pn=b.querySelector('[data-pn]'),w=t.who&&D.staffer(t.who);if(pn)pn.textContent='Prévenir '+(w?w.first:'la personne')+' sur son téléphone';if(!nw&&t.push)pushSet(t)})},
    foot:nw?'<button class="btn pri" data-ok>'+ICON('plus','sm')+'Créer la tâche</button>':'<button class="btn ghost danger" data-del>'+ICON('trash','sm')+'Supprimer</button><button class="btn pri" data-ok></button>'});
   function upd(){var o=sh.querySelector('[data-ok]');if(!nw&&o)o.innerHTML=t.st==='fait'?ICON('refresh','sm')+'Rouvrir la tâche':ICON('check','sm')+'Marquer comme faite'}upd();
   sh.querySelector('[data-ok]').onclick=function(){P.$$('[data-f]',sh).forEach(function(i){t[i.getAttribute('data-f')]=i.value});t.who=t.who||null;if(t.rec===RECS[0])t.rec='';
-    if(nw){if(!t.title.trim()){sh.querySelector('[data-f="title"]').focus();return}tasks().push(t);sh.close();redraw();P.toast('Tâche créée'+(t.who?' et envoyée à '+D.staffer(t.who).first:''))}
-    else{t.st=t.st==='fait'?'todo':'fait';sh.close();redraw();P.toast(t.st==='fait'?'Tâche terminée':'Tâche rouverte')}};
-  var del=sh.querySelector('[data-del]');if(del)del.onclick=function(){var a=tasks(),i=a.indexOf(t);a.splice(i,1);sh.close();redraw();P.toast('Tâche supprimée',{icon:'trash',undo:function(){a.splice(i,0,t);redraw()}})};
+    if(nw){if(!t.title.trim()){sh.querySelector('[data-f="title"]').focus();return}if(t.push&&!pushSet(t,true))return;tasks().push(t);sh.close();redraw();var d=t.push&&pushAt(t);P.toast('Tâche créée'+(t.who?' et ajoutée à la journée de '+D.staffer(t.who).first:'')+(d?'. Rappel sur son téléphone à '+pushHm(d)+'.':''),{real:true,icon:d?'bell':null})}
+    else{t.st=t.st==='fait'?'todo':'fait';if(t.push){if(t.st==='fait')pushOff(t);else pushSet(t,true)}sh.close();redraw();P.toast(t.st==='fait'?'Tâche terminée':'Tâche rouverte')}};
+  var del=sh.querySelector('[data-del]');if(del)del.onclick=function(){var a=tasks(),i=a.indexOf(t);a.splice(i,1);if(t.push)pushOff(t);sh.close();redraw();P.toast('Tâche supprimée',{icon:'trash',undo:function(){a.splice(i,0,t);if(t.push)pushSet(t,true);redraw()}})};
   sh.addEventListener('change',function(){if(!nw)redraw()})}
 
-function recSheet(){P.sheet({title:'Tâches récurrentes',icon:'repeat',body:'<p class="s mut" style="margin-bottom:14px">Stabl crée ces tâches toutes seules et les envoie sur le téléphone de la personne affectée.</p><div class="card flat list">'+D.recurring.map(function(r){return '<div class="li">'+U.av(r[2])+'<div class="grow"><div class="t">'+r[0]+'</div><div class="s">'+r[1]+'</div></div>'+U.tog(r[3])+'</div>'}).join('')+'</div>',foot:'<button class="btn pri" data-ok>'+ICON('plus','sm')+'Ajouter une tâche récurrente</button>'}).querySelector('[data-ok]').onclick=function(){P.closeSheets();taskSheet(null,P.rerender)}}
+function recSheet(){P.sheet({title:'Tâches récurrentes',icon:'repeat',body:'<p class="s mut" style="margin-bottom:14px">Stabl crée ces tâches toutes seules et les ajoute à la journée de la personne affectée.</p><div class="card flat list">'+D.recurring.map(function(r){return '<div class="li">'+U.av(r[2])+'<div class="grow"><div class="t">'+r[0]+'</div><div class="s">'+r[1]+'</div></div>'+U.tog(r[3])+'</div>'}).join('')+'</div>',foot:'<button class="btn pri" data-ok>'+ICON('plus','sm')+'Ajouter une tâche récurrente</button>'}).querySelector('[data-ok]').onclick=function(){P.closeSheets();taskSheet(null,P.rerender)}}
 
 function equipSheet(e,redraw){var sum=e.log.reduce(function(a,l){return a+l[3]},0);
-  var sh=P.sheet({title:e.name,icon:e.icon==='harrow'?'wrench':e.icon,body:'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">'+[['Compteur',e.meter],['Coût sur 12 mois',F.eur(sum)],['Interventions',e.log.length+' en 12 mois']].map(function(x){return '<div class="card soft" style="padding:10px 12px"><div class="xs mut">'+x[0]+'</div><div class="b s">'+x[1]+'</div></div>'}).join('')+'</div>'+
+  var sh=P.sheet({title:e.name,icon:e.icon==='harrow'?'wrench':e.icon,body:'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">'+[['Dernier relevé',e.meter],['Coût sur 12 mois',F.eur(sum)],['Interventions',e.log.length+' en 12 mois']].map(function(x){return '<div class="card soft" style="padding:10px 12px"><div class="xs mut">'+x[0]+'</div><div class="b s">'+x[1]+'</div></div>'}).join('')+'</div>'+
     '<div class="ec-sec">Prochaine échéance</div><div class="card flat" style="padding:14px"><div class="hrow sp"><div><div class="b s">'+E(e.dueT)+'</div><div class="xs mut">'+E(e.next)+(e.dueD?' · '+F.dateY(e.dueD):'')+'</div></div>'+U.chip(e.status==='ok'?'Dans les temps':'À faire',e.status==='ok'?'ok':'warn',true)+'</div><div style="margin-top:10px">'+U.bar(e.pct,e.status==='ok'?'var(--acc)':'var(--warn)')+'</div></div>'+
     '<div class="ec-sec">Carnet d’entretien</div><div class="tl">'+e.log.map(function(l){return '<div class="ev" style="--c:var(--'+(l[3]?'acc':'mut-2')+')"><div class="hrow sp"><span class="s b">'+E(l[1])+'</span><span class="s num '+(l[3]?'':'mut')+'">'+(l[3]?F.eur(l[3]):'En interne')+'</span></div><div class="xs mut">'+F.dateY(l[0])+' · '+E(l[2])+'</div></div>'}).join('')+'</div>'+
     '<div class="ec-sec">Documents</div><div class="card flat list">'+e.docs.map(function(d){return '<div class="li click" data-doc>'+ICON('doc')+'<div class="grow t">'+E(d)+'</div>'+ICON('download','sm')+'</div>'}).join('')+'</div>',
@@ -1289,18 +1276,22 @@ function equipSheet(e,redraw){var sum=e.log.reduce(function(a,l){return a+l[3]},
   P.$$('[data-doc]',sh).forEach(function(d){d.onclick=function(){P.toast('Document ouvert : '+d.querySelector('.t').textContent,{icon:'doc'})}})}
 
 function orderTxt(s){return 'Commander '+s.x.pack+' '+s.unit.split(' ')[0]}
-function order(s,redraw){s.x.order={qty:s.x.pack,eta:s.x.lead<=2?'jeudi':'vendredi'};redraw();
-  P.toast('Commande de '+s.x.pack+' '+E(s.unit)+' envoyée à '+E(s.supplier)+' pour '+F.eur(s.x.pack*s.price)+'. Livraison '+s.x.order.eta+'.',{ms:4600,undo:function(){s.x.order=null;redraw();P.toast('Commande annulée',{icon:'refresh'})}})}
+function order(s,redraw){var sup=s.supplier||'votre fournisseur',me=D.me&&D.me.first,txt='Bonjour,\n\nPouvez-vous nous livrer '+s.x.pack+' '+s.unit+' ('+s.name.toLowerCase()+') ?\nLivraison souhaitée sous '+s.x.lead+' jours.\n\nMerci et bonne journée,\n'+(me?me+', ':'')+clubN();
+  var sh=P.sheet({title:'Commander : '+s.name,icon:'truck',body:'<div class="stack" style="--g:14px"><p class="s mut" style="margin:0;line-height:1.5">Stabl prépare l’e-mail de commande. Relisez-le, puis envoyez-le : il part de l’adresse du club, et la réponse du fournisseur arrive dans votre boîte.</p><label class="field"><span>Destinataire</span><input class="in" data-to value="'+E(sup)+'"></label><label class="field"><span>Message</span><textarea class="in" data-tx rows="8" style="height:auto;padding:12px;line-height:1.5">'+E(txt)+'</textarea></label></div>',
+   foot:'<button class="btn ghost" data-x>Annuler</button><span class="grow"></span><button class="btn pri" data-ok>'+ICON('send','sm')+'Envoyer l’e-mail</button>'});
+  sh.querySelector('[data-x]').onclick=function(){sh.close()};
+  sh.querySelector('[data-ok]').onclick=function(){var to=sh.querySelector('[data-to]').value||sup;sh.close();s.x.order={qty:s.x.pack,eta:'à confirmer par le fournisseur'};redraw();
+    P.toast('E-mail de commande envoyé à '+E(to)+'. Notez la livraison quand elle arrive.',{icon:'send',ms:4600,undo:function(){s.x.order=null;redraw()}})}}
 function stockSheet(s,redraw){var x=s.x,n=22,proj=[],lab=[],q=s.qty,rupt=null;
   for(var i=0;i<n;i++){proj.push(Math.max(0,+q.toFixed(1)));lab.push(i%3===0?F.date(D.day(i)):'');if(q<=0&&rupt==null)rupt=i;q-=s.daily;if(x.order&&i===x.lead)q+=x.order.qty}
   var dp=(x.hist[11]-x.hist[0])/x.hist[0]*100;
   var sh=P.sheet({title:s.name,icon:'stock',body:function(b){b.innerHTML='<div class="hrow sp" style="align-items:flex-end"><div><div class="eyebrow">En stock</div><div class="disp num" style="font-size:34px;font-weight:700;line-height:1.1">'+F.num(s.qty)+' <span class="l mut" style="font-weight:600">'+E(s.unit)+'</span></div></div>'+(s.low?U.chip('Sous le seuil de '+s.min,'warn',true):U.chip('Stock suffisant','ok',true))+'</div>'+
-     (x.order?'<div class="note ok" style="margin-top:12px">'+ICON('truck','sm')+'<span>Commande de '+x.order.qty+' '+E(s.unit)+' en cours chez '+E(s.supplier)+'. Livraison '+x.order.eta+'.</span></div>':'')+
+     (x.order?'<div class="note ok" style="margin-top:12px">'+ICON('truck','sm')+'<span>Commande de '+x.order.qty+' '+E(s.unit)+' demandée par e-mail à '+E(s.supplier)+'. Livraison '+x.order.eta+'.</span></div>':'')+
      '<div class="ec-sec">Prévision sur trois semaines<span class="xs mut" style="font-weight:500">'+(s.daily?String(s.daily).replace('.',',')+' par jour':E(x.need||''))+'</span></div>'+
      (s.daily?C.line([{v:proj,c:s.low&&!x.order?'var(--warn)':'var(--acc)',area:true},{v:proj.map(function(){return s.min}),c:'var(--mut-2)',dash:true}],lab,{h:180,min:0})+'<p class="s '+(rupt!=null?'badc':'mut')+'" style="margin-top:6px">'+(rupt!=null?'Rupture prévue '+F.dateL(D.day(rupt))+' sans nouvelle commande.':'Le stock reste au-dessus de zéro sur toute la période. La ligne pointillée marque le seuil d’alerte.')+'</p>':'<div class="note warn">'+ICON('syringe','sm')+'<span>Consommation par campagne : '+E(x.need)+'. Il en reste '+s.qty+'.</span></div>')+
      '<div class="ec-sec">Prix unitaire sur 12 mois<span class="xs '+(dp>0?'warnc':'okc')+'" style="font-weight:600">'+(dp>0?'+':'')+dp.toFixed(1).replace('.',',')+' % en un an</span></div>'+C.line([{v:x.hist,c:'var(--c2)'}],D.months,{h:130,min:Math.floor(x.hist[0]*.9),fmt:function(v){return v.toFixed(0)+' €'}})+
      '<div class="ec-sec">Réapprovisionnement</div><div class="card flat list"><div class="li"><div class="grow"><div class="t">Seuil d’alerte</div><div class="s">Alerte quand le stock passe dessous</div></div><span class="ec-step"><button data-th="-1" title="Baisser le seuil">'+ICON('minus','sm')+'</button><b data-thv>'+s.min+'</b><button data-th="1" title="Monter le seuil">'+ICON('plus','sm')+'</button></span></div>'+
-      '<div class="li"><div class="grow"><div class="t">Commande automatique</div><div class="s">'+x.pack+' '+E(s.unit)+' chez '+E(s.supplier)+', livrés en '+x.lead+' jours</div></div>'+U.tog(x.auto,'st-auto')+'</div></div>'+
+      '<div class="li"><div class="grow"><div class="t">Commande habituelle</div><div class="s">'+x.pack+' '+E(s.unit)+' chez '+E(s.supplier)+', livrés en '+x.lead+' jours. Stabl prépare l’e-mail, vous l’envoyez.</div></div></div></div>'+
      '<div class="ec-sec">Derniers mouvements</div><div class="card flat list">'+x.mv.map(function(m){return '<div class="li"><span class="ec-ico '+(m[0]==='Livraison'?'ok':'')+'">'+ICON(m[0]==='Livraison'?'truck':'up','sm')+'</span><div class="grow"><div class="t">'+m[0]+'</div><div class="s">'+m[2]+'</div></div><b class="num s">'+m[1]+'</b></div>'}).join('')+'</div>';
      b.onclick=function(e){var t=e.target.closest('[data-th]');if(t){s.min=Math.max(0,s.min+(+t.getAttribute('data-th'))*(s.min>=20?5:1));b.querySelector('[data-thv]').textContent=s.min;redraw()}var a=e.target.closest('#st-auto');if(a){x.auto=a.getAttribute('aria-checked')!=='true';P.toast(x.auto?'Commande automatique activée pour '+E(s.name.toLowerCase()):'Commande automatique désactivée',{icon:'repeat'})}}},
    foot:'<button class="btn" data-fix>'+ICON('edit','sm')+'Corriger le stock</button><button class="btn pri" data-ord'+(x.order?' disabled':'')+'>'+(x.order?ICON('check','sm')+'Commande en cours':ICON('truck','sm')+orderTxt(s)+' · '+F.eur(x.pack*s.price))+'</button>'});
@@ -1333,9 +1324,9 @@ P.mod({id:'entretien',role:'gerant',group:'Écurie',title:'Entretien et stocks',
      '<div class="note" style="margin-top:14px">'+ICON('trend','sm')+'<span>La prévision tient compte des '+D.horses.length+' chevaux présents, des rations et de la météo. Les sorties de stock viennent des distributions cochées par l’équipe.</span></div>'}
   function tabArena(){var day=['Mar','Mer','Jeu','Ven','Sam','Dim','Lun'];return '<div class="note warn" style="margin-bottom:14px">'+ICON('rain','sm')+'<span>Pluie annoncée jeudi et vendredi : l’arrosage est suspendu ces deux jours et la carrière d’honneur sera hersée samedi matin avant le stage.</span></div>'+
      '<div class="g2">'+D.club.arenas.map(function(a){var x=ARX[a.id],on=spr[a.id];return '<div class="card en-ar"><div class="hrow sp"><div class="hrow" style="--g:10px;min-width:0"><span class="ec-ico '+(x.st==='ok'?'':'warn')+'">'+ICON('arena','sm')+'</span><div style="min-width:0"><div class="b ellip">'+E(a.name)+'</div><div class="xs mut ellip">'+E(a.kind)+' · '+E(a.size)+'</div></div></div>'+U.chip(x.sol,x.st==='ok'?'ok':'warn',true)+'</div>'+
-       '<div class="en-met"><div><span class="xs mut">'+(ctx.mobile?'Humidité':'Humidité du sol')+'</span><b class="num">'+x.hum+' %</b></div><div><span class="xs mut">'+(ctx.mobile?'Hersage':'Dernier hersage')+'</span><b>'+x.herse+'</b></div><div><span class="xs mut">'+(ctx.mobile?'Arrosage':'Dernier arrosage')+'</span><b>'+x.eau+'</b></div></div>'+
+       '<div class="en-met"><div><span class="xs mut">'+(ctx.mobile?'Arroseurs':'Arroseurs fixes')+'</span><b>'+(x.spr?'Oui':'Non')+'</b></div><div><span class="xs mut">'+(ctx.mobile?'Hersage':'Dernier hersage')+'</span><b>'+x.herse+'</b></div><div><span class="xs mut">'+(ctx.mobile?'Arrosage':'Dernier arrosage')+'</span><b>'+x.eau+'</b></div></div>'+
        '<div><div class="hrow sp xs" style="margin-bottom:5px"><span class="mut">Utilisation aujourd’hui</span><b class="num">'+String(x.use).replace('.',',')+' h de reprises</b></div>'+U.bar(x.use/8*100,'var(--c2)')+'</div>'+
-       '<div class="en-act">'+(on?'<div class="en-spr">'+IC.sprinkler('sm')+'<span class="grow">Arrosage en cours, 12 minutes</span><button class="btn sm ghost" data-stop="'+a.id+'">Arrêter</button></div>':(x.spr?'<button class="btn sm" data-spr="'+a.id+'">'+IC.sprinkler('sm')+'Lancer l’arrosage</button>':'')+'<button class="btn sm" data-hrs="'+a.id+'">'+IC.harrow('sm')+'Planifier un hersage</button><span class="xs mut nx">'+(ctx.mobile?'Prochain : ':'')+E(x.next)+'</span>')+'</div></div>'}).join('')+'</div>'+
+       '<div class="en-act">'+(on?'<div class="en-spr">'+IC.sprinkler('sm')+'<span class="grow">Arrosage en cours, 12 minutes</span><button class="btn sm ghost" data-stop="'+a.id+'">Arrêter</button></div>':(x.spr?'<button class="btn sm" data-spr="'+a.id+'">'+IC.sprinkler('sm')+'Noter un arrosage</button>':'')+'<button class="btn sm" data-hrs="'+a.id+'">'+IC.harrow('sm')+'Planifier un hersage</button><span class="xs mut nx">'+(ctx.mobile?'Prochain : ':'')+E(x.next)+'</span>')+'</div></div>'}).join('')+'</div>'+
      '<div class="card" style="margin-top:14px"><div class="ch"><h3>Programme de la semaine</h3>'+C.legend([['Hersage','var(--ink-2)'],['Arrosage','var(--acc)'],['Pluie annoncée','var(--line-2)']])+'</div><div class="cb"><div class="en-wk"><span></span>'+day.map(function(d,i){return '<span class="h'+(i?'':' t')+'">'+d+'</span>'}).join('')+
        D.club.arenas.map(function(a){return '<span class="b ellip">'+E(a.name)+'</span>'+WEEK[a.id].map(function(c,i){var rain=(i===2||i===3)&&a.kind.indexOf('Couvert')<0;return '<span class="c'+(i?'':' t')+(rain?' rain':'')+'" title="'+(rain?'Pluie : pas d’arrosage':'')+'">'+(c.indexOf('H')>=0?IC.harrow():'')+(c.indexOf('A')>=0&&!rain?IC.sprinkler('w'):'')+'</span>'}).join('')}).join('')+'</div></div></div>'}
   var TABS=[['tasks','Tâches'],['equip','Matériel et véhicules'],['stock','Stocks'],['arena','Carrières et sols']];
@@ -1355,7 +1346,7 @@ P.mod({id:'entretien',role:'gerant',group:'Écurie',title:'Entretien et stocks',
      '<button class="card en-t'+(urg.length?' tint d-soins':'')+'" data-tab="tasks"><span class="lab"><span class="ico sm d-soins">'+ICON('alert','sm')+'</span>Urgent</span><span class="v num">'+urg.length+'</span><span class="s">'+(urg.length?urg.map(function(t){return E(t.title)}).join(', '):'Rien d’urgent')+'</span></button>'+
      '<button class="card en-t" data-tab="arena"><span class="lab"><span class="ico sm d-exterieur">'+ICON('arena','sm')+'</span>Carrières et sols</span><span class="v num">'+D.club.arenas.length+'</span><span class="s">Pluie jeudi et vendredi, hersage samedi matin</span></button></div>'}
   function plural(n,s){return n+' '+s+(n>1?'s':'')}
-  function move(t,st){var old=t.st;if(old===st)return;t.st=st;draw();P.toast('« '+E(t.title)+' » : '+COLS.find(function(c){return c[0]===st})[1].toLowerCase(),{undo:function(){t.st=old;draw()}})}
+  function move(t,st){var old=t.st;if(old===st)return;t.st=st;if(t.push){if(st==='fait')pushOff(t);else if(old==='fait')pushSet(t,true)}draw();P.toast('« '+E(t.title)+' » : '+COLS.find(function(c){return c[0]===st})[1].toLowerCase(),{undo:function(){t.st=old;draw()}})}
   function dnd(){P.$$('.en-card',el).forEach(function(c){c.addEventListener('dragstart',function(e){e.dataTransfer.setData('text/plain',c.getAttribute('data-task'));e.dataTransfer.effectAllowed='move';setTimeout(function(){c.classList.add('drag')},0)});c.addEventListener('dragend',function(){c.classList.remove('drag');P.$$('.en-col',el).forEach(function(x){x.classList.remove('over')})})});
     P.$$('.en-col',el).forEach(function(col){col.addEventListener('dragover',function(e){e.preventDefault();col.classList.add('over')});col.addEventListener('dragleave',function(e){if(!col.contains(e.relatedTarget))col.classList.remove('over')});
       col.addEventListener('drop',function(e){e.preventDefault();var t=T.find(function(q){return q.id===e.dataTransfer.getData('text/plain')});if(t)move(t,col.getAttribute('data-col'))})})}
@@ -1375,7 +1366,7 @@ P.mod({id:'entretien',role:'gerant',group:'Écurie',title:'Entretien et stocks',
     if((x=t.closest('[data-due]'))){var d=DUES[+x.getAttribute('data-due')];x.innerHTML=ICON('check','sm')+'Planifié';x.disabled=true;addTask({title:d[1]+' : '+d[0],zone:'Atelier',who:'s07',time:F.date(D.day(d[2]-7)),from:'Échéance réglementaire'});P.toast('Rendez-vous à prendre ajouté aux tâches de Kévin pour le '+F.date(D.day(d[2]-7)));return}
     if((x=t.closest('[data-ord]'))){order(stock().find(function(s){return s.id===x.getAttribute('data-ord')}),draw);return}
     if((x=t.closest('[data-sk]'))){stockSheet(stock().find(function(s){return s.id===x.getAttribute('data-sk')}),draw);return}
-    if((x=t.closest('[data-spr]'))){var id=x.getAttribute('data-spr');spr[id]=1;draw();ARX[id].eau='à l’instant';P.toast('Arrosage lancé pour 12 minutes. Les reprises de 12 h sont prévenues.',{icon:'drop',undo:function(){delete spr[id];draw()}});return}
+    if((x=t.closest('[data-spr]'))){var id=x.getAttribute('data-spr'),e0=ARX[id].eau;ARX[id].eau='à l’instant';draw();P.toast('Arrosage noté pour aujourd’hui',{icon:'drop',undo:function(){ARX[id].eau=e0;draw()}});return}
     if((x=t.closest('[data-stop]'))){delete spr[x.getAttribute('data-stop')];draw();P.toast('Arrosage arrêté',{icon:'pause'});return}
     if((x=t.closest('[data-hrs]'))){var ar=D.club.arenas.find(function(a){return a.id===x.getAttribute('data-hrs')});addTask({title:'Hersage, '+ar.name.toLowerCase(),zone:ar.name,who:'s07',time:'Demain '+((D.facts&&D.facts.hersage&&D.facts.hersage.at)||'13:30')});x.innerHTML=ICON('check','sm')+'Hersage planifié';x.disabled=true;P.toast('Hersage ajouté aux tâches de Kévin, demain à '+HZ);return}};
  }});
@@ -1386,8 +1377,6 @@ P.mod({id:'entretien',role:'gerant',group:'Écurie',title:'Entretien et stocks',
 P.actions.push(
  {role:'gerant',label:'Ouvrir le plan 3D de l’écurie',icon:'cube',run:function(){P.go('ecurie3d')}},
  {role:'gerant',label:'Assigner un cheval à un box libre',icon:'stable',run:function(){var f=boxes().find(function(b){return !occ(b)});P.go('ecurie3d',f?{box:f.id}:{})}},
- {role:'gerant',label:'Voir la caméra du box B23 (Xanthos)',icon:'camera',run:function(){P.go('cameras',{cam:'cam2'})}},
- {role:'gerant',label:'Régler les règles d’alerte',icon:'bell',run:function(){SC.tab='rules';P.go('cameras')}},
  {role:'gerant',label:'Créer une tâche d’entretien',icon:'upkeep',run:function(){SE.tab='tasks';P.go('entretien');setTimeout(function(){taskSheet(null,P.rerender)},320)}},
  {role:'gerant',label:'Commander des copeaux',icon:'truck',run:function(){SE.tab='stock';P.go('entretien');var s=stock().find(function(q){return q.id==='k2'});if(!s.x.order)setTimeout(function(){order(s,P.rerender)},320)}},
  {role:'gerant',label:'Faire l’inventaire des stocks',icon:'stock',run:function(){SE.tab='stock';P.go('entretien');setTimeout(function(){invSheet(P.rerender)},320)}});
@@ -1397,20 +1386,19 @@ P.brain.push(
    return {text:free.length?free.length+' box'+(free.length>1?'es sont libres':' est libre')+' sur '+all.length+' : '+free.map(function(b){return b.name}).join(' et ')+' ('+(BLD[free[0].bld]||'nouveaux boxes')+'). '+rq.length+' demandes de pension attendent une place :':'Les '+all.length+' boxes sont occupés. '+rq.length+' demandes de pension sont en attente.',
      card:rq.map(function(r){return '<div class="hrow sp"><span class="s"><b>'+E(r.name)+'</b> · '+E(r.owner)+'</span><span class="s num mut">'+F.eur(r.price)+' / mois</span></div>'}).join(''),
      actions:[{label:'Ouvrir le plan 3D',run:function(){P.go('ecurie3d',free[0]?{box:free[0].id}:{});return 'Plan ouvert'}}].concat(free.length&&rq.length?[{label:'Installer '+rq[0].name.split(' ')[0]+' en '+free[0].name,run:function(){var b=free[0],r=rq[0];b.guest={name:r.name,breed:r.breed,owner:r.owner,kind:'proprietaire',note:r.kind+', '+F.eur(r.price)+' par mois'};b.where='box';r.done=true;P.toast(E(r.name)+' est installé en '+b.name+'. Contrat prêt à signer.');return r.name+' installé en '+b.name}}]:[])}}},
- {role:'gerant',re:/capteur|cam[ée]ra|abreuvoir|xanthos|colique|alerte|surveill/i,reply:function(){var w=D.sensors.filter(function(s){return s.state!=='ok'}),ev=D.camEvents.filter(function(e){return e.st==='à voir'});
-   return {text:w.length+' capteur sur '+D.sensors.length+' sort de la normale et '+ev.length+' détections vidéo restent à voir. Le point sensible est Xanthos (B23) : il boit 40 % de moins et s’est couché 4 fois depuis 6 h.',
-     card:w.map(function(s){return '<div class="hrow sp"><span class="s">'+E(s.name)+'</span><b class="s num warnc">'+E(s.val)+'</b></div>'}).concat(ev.slice(0,2).map(function(e){return '<div class="hrow sp"><span class="s ellip">'+E(e.title)+'</span><span class="xs mut num" style="flex:none">'+E(e.t)+'</span></div>'})).join(''),
-     actions:[{label:'Voir la caméra du B23',run:function(){P.go('cameras',{cam:'cam2'});return 'Caméra ouverte'}},{label:'Prévenir Antoine',run:function(){P.toast('SMS envoyé à Antoine avec le lien de la caméra');return 'Antoine prévenu par SMS'}}]}}},
+ {role:'gerant',re:/capteur|cam[ée]ra|abreuvoir|xanthos|colique|alerte|surveill/i,reply:function(){
+   return {text:'Les caméras et les capteurs ne sont pas encore reliés à Stabl : ils arrivent bientôt. Pour l’instant, Xanthos (B23) est surveillé à la main : Antoine passe le voir toutes les deux heures et note ce qu’il voit dans sa fiche.',
+     actions:[{label:'Ouvrir la fiche de Xanthos',run:function(){P.go('cheval',{id:'h23'});return 'Fiche ouverte'}}]}}},
  {role:'gerant',re:/stock|copeaux|foin|paille|granul|commande|rupture|vermifuge/i,reply:function(){var L=stock(),low=L.filter(function(s){return s.low}),k2=L.find(function(s){return s.id==='k2'});
    return {text:low.length?low.length+' articles sont sous leur seuil. Les copeaux tiennent encore '+Math.floor(k2.days)+' jours à 9 sacs par jour. Le foin couvre '+Math.floor(L[0].days)+' jours.':'Tous les stocks sont au-dessus de leur seuil.',
      card:L.map(function(s){return '<div class="hrow sp"><span class="s">'+E(s.name)+'</span><b class="s num '+(s.low?'warnc':'')+'">'+(s.days==null?s.qty+' '+E(s.unit):Math.floor(s.days)+' jours')+'</b></div>'}).join(''),
-     actions:(k2.x.order?[]:[{label:'Commander 60 sacs de copeaux',run:function(){k2.x.order={qty:60,eta:'jeudi'};P.toast('Commande de 60 sacs envoyée à Litière Pro pour '+F.eur(690)+'. Livraison jeudi.');return 'Commande envoyée, livraison jeudi'}}]).concat([{label:'Voir les stocks',run:function(){SE.tab='stock';P.go('entretien');return 'Stocks ouverts'}}])}}},
+     actions:(k2.x.order?[]:[{label:'Préparer la commande de copeaux',run:function(){order(k2,P.rerender);return 'E-mail de commande prêt à relire'}}]).concat([{label:'Voir les stocks',run:function(){SE.tab='stock';P.go('entretien');return 'Stocks ouverts'}}])}}},
  {role:'gerant',re:/t[âa]che|entretien|herse|tracteur|contr[ôo]le technique|vidange|mat[ée]riel|carri[èe]re/i,reply:function(){var T=tasks(),todo=T.filter(function(t){return t.st!=='fait'}),urg=todo.filter(function(t){return t.urgent});
    return {text:todo.length+' tâches restent à faire aujourd’hui, dont '+urg.length+' urgente. Côté matériel, la herse et le solarium sont à réviser, et le contrôle annuel du marcheur tombe dans 16 jours.',
      card:todo.slice(0,4).map(function(t){return '<div class="hrow sp"><span class="s ellip">'+E(t.title)+'</span><span class="xs mut num" style="flex:none">'+E(t.time)+'</span></div>'}).join(''),
      actions:[{label:'Ouvrir les tâches',run:function(){SE.tab='tasks';P.go('entretien');return 'Tâches ouvertes'}},{label:'Voir les échéances',run:function(){SE.tab='equip';P.go('entretien');return 'Échéances ouvertes'}}]}}});
 
-P.tourSteps.push({route:'ecurie3d',title:'L’écurie en maquette vivante',text:'Les 46 boxes, les carrières et les paddocks en 3D. Chaque box prend la couleur de son état, les caméras s’ouvrent depuis leur emplacement, et le mode constructeur redessine le plan en glissant les boxes.'});
+P.tourSteps.push({route:'ecurie3d',title:'L’écurie en maquette vivante',text:'Les 46 boxes, les carrières et les paddocks en 3D. Chaque box prend la couleur de son état, et le mode constructeur redessine le plan en glissant les boxes.'});
 
 /* =====================================================================
    Manche 3 : entretien en direction Paddock
@@ -1484,6 +1472,8 @@ P.css(`
 
 /* ---- caméras : mosaïque premium ---- */
 P.css(`
+.ec-push{margin-top:14px}.ec-push .li{flex-wrap:wrap}.ec-push .seg{flex:none}
+.cm-lnk{color:var(--acc);text-decoration:underline;text-underline-offset:2px}.cm-src{padding:10px 16px 14px;margin:0}.cm-off{padding:18px}.cm-g{align-items:start}
 .cm-hero{padding:20px 22px;gap:18px;margin-bottom:18px;border-radius:24px}
 .cm-hero .tx .b{font:800 19px/1.25 var(--f-display)!important;letter-spacing:-.02em!important}
 .cm-hero .tx .s{color:inherit;opacity:.85;font-size:15px;margin-top:4px}

@@ -33,7 +33,7 @@ function msg(el,text,kind){var m=el.querySelector('.lv-msgs');if(!m)return;m.inn
 function busy(btn,on){if(!btn)return;btn.classList.toggle('busy',on);btn.disabled=on}
 function mainBtn(label){return '<button class="btn pri lv-btn-main" type="submit"><span class="lv-spin"></span><span class="lv-bt">'+label+'</span></button>'}
 /* textes légaux : publiés sur stablapp.fr (legal/), version acceptée envoyée au serveur */
-PL.LEGAL={version:'2026-11-28',base:'https://stablapp.fr',url:function(k){return PL.LEGAL.base+'/'+k+'/'}};
+PL.LEGAL={version:'2026-12-01',base:'https://stablapp.fr',url:function(k){return PL.LEGAL.base+'/'+k+'/'}};
 function legalA(k,t){return '<a href="'+PL.LEGAL.url(k)+'" target="_blank" rel="noopener" class="lv-a">'+t+'</a>'}
 function cguBox(){return '<label class="lv-cgu"><input type="checkbox" id="lv-cgu" required><span>J’accepte les '+legalA('cgu','conditions d’utilisation')+' et j’ai lu la '+legalA('confidentialite','politique de confidentialité')+'.</span></label>'}
 function cguOk(el){var c=el.querySelector('#lv-cgu');if(!c||c.checked)return true;msg(el,'Cochez la case pour accepter les conditions d’utilisation.');var l=c.closest('.lv-cgu');if(l){l.classList.add('lv-cgu-err');setTimeout(function(){l.classList.remove('lv-cgu-err')},1600)}c.focus();return false}

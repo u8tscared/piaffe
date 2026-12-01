@@ -68,6 +68,7 @@ Chaque `src/<lot>/routes.ts` exporte par défaut un `Hono<AppEnv>` monté à la 
 - `GET /api/club/bootstrap` → `{club, me:{user, role, person_ref}, data:{<coll>:[…]}, versions:{"<coll>/<id>":n}, server_time}` : toutes les collections que ce rôle a le droit de lire, au format exact de `window.DATA` de la démo.
 - `POST /api/records/batch` `{ops:[{op:"upsert"|"delete", coll, id, data?, version?}]}` → `{results:[{coll,id,ok,version,conflict?}]}`. Si `version` est fourni et ne correspond pas : `conflict:true` + la version serveur.
 - `GET /api/records/changes?since=ISO` → objets modifiés depuis (synchro entre appareils).
+- `GET /api/club/export.zip` (gérant, journalisé `club.export.full`, 20 par heure) : réversibilité, toutes les données du club en un ZIP : un CSV par sujet (`;`, UTF-8 avec BOM, en-têtes français, dates JJ/MM/AAAA, montants à virgule : adhérents, familles, chevaux avec SIRE et puce, pensions, forfaits, cartes, reprises, réservations, factures, paiements, équipe, soins…), `donnees.json` (tout, brut) et `LISEZMOI.txt`. Code : `src/records/export.ts`, tests `test/records-export.test.ts`.
 - Politique d'accès par rôle et par collection dans `src/records/policy.ts` (gérant : tout ; employé : chevaux, soins, tâches, stocks, planning, présences ; coach : ses reprises et ses élèves ; adhérent : sa fiche et sa famille, ses chevaux, les reprises, ses factures, ses contrats, ses messages ; comptable : rien dans records, seulement factures et exports).
 - Déclencheurs (`src/records/triggers.ts`) : nouvel adhérent avec e-mail → invitation et e-mail de bienvenue (si l'option du club est active) ; réservation d'une reprise → `booking_confirmed` ; place libérée → `waitlist_spot`.
 
@@ -123,6 +124,13 @@ Pages servies par le Worker (HTML sans cadre, style Stabl, téléphone d'abord, 
 - **Annonce de cheval** `GET /c/:club/cheval/:ad` : lit l'API publique existante des annonces en ligne ; demande d'essai → `horseLeads`.
 - **Pour le gérant** : `GET /api/growth/links[?member=&survey=]` donne toutes les adresses à partager ; `live/75-public.js` les affiche dans Cadeaux, Avis, Satisfaction et Annonce.
 - Anti-robots : champ piège `site`, délai minimal entre l'affichage et l'envoi, limites par adresse IP et par club.
+
+### Notifications sur le téléphone et rappels · `src/push/`
+Web Push standard (RFC 8291 aes128gcm + VAPID RFC 8292, WebCrypto seulement), migration `0030_push.sql`, tests `test/push.test.ts`, secrets `VAPID_*` (voir `COMPTES-A-CREER.md`, section 7).
+- `GET /api/push/key`, `GET|POST|DELETE /api/push/subscriptions` `{endpoint, keys}`, `POST /api/push/test`.
+- `POST /api/reminders` `{title, body?, at (ISO avec fuseau), user? (usr_… ou fiche s05), url? (/#emp-jour), source? (t12)}` : un employé ou un moniteur pour lui-même, un gérant pour l'équipe. Même `source` et même personne : le rappel en attente est remplacé. `GET /api/reminders?user=&status=&source=`, `DELETE /api/reminders/:id`, `DELETE /api/reminders?source=`.
+- Envoi par la tâche planifiée `* * * * *` (seule tâche lancée chaque minute, voir `index.ts`), abonnements morts (404, 410) supprimés.
+- Appli : `live/18-push.js` (`PL.push.enable()` dans un toucher, `PL.push.remind({...})`, `PL.push.sheet()`), `sw.js` (`push`, `notificationclick`, `pushsubscriptionchange`).
 
 ## API d'import (pour l'outil de migration)
 

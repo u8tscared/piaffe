@@ -72,6 +72,19 @@ Coût : compte gratuit jusqu'à 1 000 factures par mois ; par l'API 0,01 € HT 
 ## 6. Robot de migration (rien à installer chez le client)
 Il tourne sur Cloudflare Browser Rendering. Palier gratuit : 10 minutes de navigateur par jour (une ou deux migrations). Workers Paid : 10 h de navigateur par mois, puis 0,09 $ par heure, soit environ 20 à 40 migrations par mois sans frais en plus. Rien d'autre à activer : le binding suffit et `wrangler deploy` crée le Durable Object. Réglages (sessions par club et par heure, délai d'inactivité) dans `app/api/src/robot/reglages.ts`.
 
+## 7. Notifications sur le téléphone (rappels « Rentrer Caramel au box · 16 h 30 »)
+Web Push standard : gratuit, aucun compte à ouvrir (ni Firebase, ni Apple Developer, ni OneSignal). Il faut seulement une paire de clés « VAPID », créée **une seule fois** (en changer désabonne tous les téléphones) :
+```
+cd app/api
+node scripts/vapid-keys.mjs          # affiche les 3 valeurs (à garder dans un gestionnaire de mots de passe)
+node scripts/vapid-keys.mjs --put    # ou : crée les clés et les enregistre directement comme secrets du Worker
+```
+Secrets : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:bonjour@stablapp.fr`, adresse que Google, Mozilla ou Apple peuvent contacter en cas de problème). Pour `wrangler dev`, copier les trois lignes dans `app/api/.dev.vars`.
+- La migration `0030_push.sql` (tables `push_subscriptions` et `reminders`) part avec le déploiement habituel.
+- `wrangler.jsonc` ajoute une tâche planifiée **chaque minute** (`* * * * *`) qui n'envoie que les rappels (les autres tâches restent toutes les 10 minutes). Coût : 1 440 réveils par jour, gratuits (tâches planifiées incluses, 3 sur 5 permises). Au plus 25 notifications par minute (variable `PUSH_MAX_PER_RUN`, à monter sur Workers Paid) ; le surplus part la minute suivante. Un rappel en retard de plus de 2 heures n'est plus envoyé.
+- Sans ces secrets, rien ne casse : l'appli affiche « bientôt disponible » et les rappels attendent.
+- Limites : chaque personne active les notifications **sur chaque appareil** (un toucher, le téléphone demande l'autorisation). Sur **iPhone et iPad**, il faut iOS 16.4 ou plus récent **et** Stabl ajouté à l'écran d'accueil (Partager › Sur l'écran d'accueil), puis ouvert depuis son icône : l'appli l'explique toute seule.
+
 ## Déploiement automatique (en place depuis le 29/11/2026)
 Chaque push sur `main` de GitHub republie Stabl (Cloudflare Workers Builds, Worker « piaffe », compte Cloudflare Stabl) :
 - dossier racine `app/api`, commande de build `node ../web/build.js` ;

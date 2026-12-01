@@ -20,7 +20,8 @@ D.empTasks=D.empTasks||[
  {id:'e5',t:'11:45',title:'Distribution de midi',zone:'Foin · 14 chevaux au box',icon:'hay'},
  {id:'e6',t:'14:00',title:'Réceptionner le foin',zone:'Hangar · 12 balles, Fourrages du Hurepoix',icon:'truck'},
  {id:'e7',t:'15:00',title:'Donner les soins du jour',zone:'4 soins à valider',icon:'care',go:'emp-soins'},
- {id:'e8',t:'16:30',title:'Rentrer les paddocks',zone:'Avec Lucie · tous les paddocks',icon:'paddock'},
+ {id:'e9',t:'16:30',title:'Rentrer Caramel au box',zone:(function(){var h=(D.horses||[]).find(function(x){return x.name==='Caramel'});return h?(h.paddock?h.paddock+' → ':'')+'box '+h.box:'Paddock → box'})(),icon:'paddock'},
+ {id:'e8',t:'16:45',title:'Rentrer les autres paddocks',zone:'Avec Lucie',icon:'paddock'},
  {id:'t10',t:'18:00',title:'Distribution du soir',zone:'Toutes les écuries',icon:'feed'},
  {id:'e10',t:'18:20',title:'Tournée du soir',zone:'Eau, couvertures, lumières',icon:'moon'}];
 /* Le numéro du vétérinaire n'est celui de personne d'autre dans la démo. */
@@ -128,7 +129,7 @@ D.empIncidents=D.empIncidents||[
    État de la session (en mémoire)
    ===================================================================== */
 var E={who:'s05',offline:false,queue:0,
- tour:null,cons:{},care:{},obs:{},clock:{state:'in',since:'6 h 56',base:2*3600+45*60,pause:0,log:[['6 h 56','Arrivée pointée','Sellerie, position vérifiée']]},
+ tour:null,cons:{},care:{},obs:{},clock:{state:'in',since:'6 h 56',base:2*3600+45*60,pause:0,log:[['6 h 56','Arrivée pointée','Depuis le téléphone']]},
  ctl:[{t:'4 h',st:'bad',x:'Colique, Dr Leclerc appelé'},{t:'6 h',st:'warn',x:'Pas de crottins, marché 10 min'},{t:'8 h',st:'ok',x:'A recrotté, mange un peu'},{t:'10 h',st:null},{t:'12 h',st:null}],
  pres:{},assign:null,swap:null,pad:{},t0:Date.now()};
 function me(){return D.staffer(E.who)}
@@ -145,6 +146,34 @@ function offBar(){return E.offline?'<button class="em-off" data-online>'+ICON('w
 function hd(title,sub,acts){return '<div class="ph em-hd"><div class="grow"><h1>'+title+'</h1><div class="sub">'+sub+'</div></div>'+(acts?'<div class="acts">'+acts+'</div>':'')+'</div>'+offBar()}
 function unqueue(){D.empHugo.concat(D.empTasks).forEach(function(t){t.queued=false})}
 function online(el,draw){on(el,'[data-online]',function(){var n=E.queue;E.offline=false;E.queue=0;unqueue();draw();P.toast(n?'Réseau retrouvé : '+n+' action'+(n>1?'s':'')+' synchronisée'+(n>1?'s':''):'Réseau retrouvé',{icon:'wifi'})})}
+/* ---------- Me le rappeler : notification sur ce téléphone (appli Stabl installée : iPhone iOS 16.4+, Android) ---------- */
+function remReal(){return !!(P.real&&P.real()&&window.PL&&PL.push&&PL.push.remind)}
+function remOk(s){return /^\d{1,2}:\d{2}$/.test(String(s||''))}
+function remAt(s,off){var p=String(s).split(':'),d=new Date();d.setHours(+p[0],+p[1]-(off||0),0,0);return d}
+function remClock(d){return (d.getHours()<10?'0':'')+d.getHours()+':'+(d.getMinutes()<10?'0':'')+d.getMinutes()}
+function remBell(t,time){if(t.done||!remOk(time))return '';var on=t.rem!=null;
+  return '<button class="btn ghost icon sm em-bell'+(on?' on':'')+'" data-rem="'+F.esc(String(t.id))+'" title="'+(on?'Rappel à '+hm(remClock(remAt(time,t.rem))):'Me le rappeler')+'" aria-label="'+(on?'Rappel programmé, modifier':'Me le rappeler')+'">'+ICON('bell','sm')+'</button>'}
+function remSet(t,time,zone,off,quiet){var d=remAt(time,off);t.rem=off;var msg='Rappel programmé à '+hm(remClock(d))+' sur ce téléphone.';
+  if(remReal()){Promise.resolve(PL.push.cancel(t.id)).catch(function(){}).then(function(){return PL.push.remind({title:t.title,body:PL.push.hm(time)+' · '+(zone||''),at:d,source:String(t.id),url:'/#emp-jour'})})
+    .then(function(){if(!quiet)P.toast(msg,{icon:'bell',real:true})},function(e){delete t.rem;P.toast(PL.msg?PL.msg(e):'Le rappel n’a pas pu être programmé.',{icon:'alert',real:true})})}
+  else if(!quiet)P.toast(msg,{icon:'bell',real:true})}
+function remCancel(t){if(t.rem==null)return;delete t.rem;if(remReal())Promise.resolve(PL.push.cancel(String(t.id))).catch(function(){})}
+function remSheet(t,time,zone,redraw){var off=t.rem!=null?t.rem:15,real=remReal(),st=real?null:!!P.prefs.get('emp:push',false),bx=null;
+  var sh=P.sheet({title:'Me le rappeler',icon:'bell',body:function(b){b.innerHTML='<div data-rp></div>';bx=b.querySelector('[data-rp]');paint();
+     if(real&&PL.push.status)PL.push.status().then(function(s){st=s.subscribed?true:s.needsInstall?'install':false;if(bx.isConnected)paint()},function(){})},
+   foot:(t.rem!=null?'<button class="btn ghost" data-rx>Annuler le rappel</button>':'')+'<span class="grow"></span><button class="btn pri" data-rok>'+ICON('bell','sm')+'Me le rappeler</button>'});
+  function paint(){var b=bx,d=remAt(time,off);
+    b.innerHTML='<div class="em-lock" aria-hidden="true"><div class="em-lk-t num">'+remClock(d)+'</div><div class="em-lk-d">Écran verrouillé</div>'+
+      '<div class="em-lk-n"><span class="em-lk-i">'+LOGO(20,'var(--navy-ink)','var(--strass)')+'</span><div class="grow" style="min-width:0"><div class="hrow sp"><b>Stabl</b><span>maintenant</span></div><div class="em-lk-x"><b>'+F.esc(t.title)+'</b> · '+(off?'dans '+off+' min':hm(time))+'</div></div></div></div>'+
+      '<div class="field em-rf"><span>Quand</span>'+U.seg([['0','À '+hm(time)],['15','15 min avant']],String(off),'data-roff')+'</div>'+
+      '<div class="card flat list em-rf"><div class="li">'+ico('bell','sm')+'<div class="grow" style="min-width:0"><div class="t">Rappels sur ce téléphone</div><div class="s">'+(st===true?'Activés':st==='install'?'Ajoutez d’abord Stabl à l’écran d’accueil':st===null?'Vérification…':'À autoriser une fois')+'</div></div>'+
+        (st===true?U.chip('Activés','ok',true):'')+'</div>'+(st===true||st===null?'':'<div class="em-ra"><button class="btn block" data-rallow>'+ICON('bell','sm')+(st==='install'?'Comment faire':'Autoriser les notifications')+'</button></div>')+'</div>'+
+      '<p class="xs mut em-rn">Fonctionne quand Stabl est installé sur l’écran d’accueil du téléphone : iPhone avec iOS 16.4 ou plus récent, et Android.</p>'}
+  sh.addEventListener('click',function(e){var o=e.target.closest('[data-roff]');if(o){off=+o.getAttribute('data-roff');paint();return}
+    if(e.target.closest('[data-rallow]')){if(real){PL.push.sheet()}else{P.prefs.set('emp:push',true);st=true;paint();P.toast('Notifications autorisées sur ce téléphone',{icon:'bell',real:true})}return}
+    if(e.target.closest('[data-rx]')){remCancel(t);sh.close();redraw();P.toast('Rappel annulé',{icon:'refresh',real:true});return}
+    if(e.target.closest('[data-rok]')){if(!real&&!st){P.prefs.set('emp:push',true)}sh.close();remSet(t,time,zone,off);redraw()}});
+  return sh}
 function ck(id,isOn,k){return '<button class="em-ck '+(k||'')+(isOn?' on':'')+'" data-ck="'+id+'" title="'+(isOn?'Décocher':'Cocher')+'" aria-pressed="'+(!!isOn)+'"><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></button>'}
 function tri(k,opts,sel){return '<div class="em-3" data-k="'+k+'">'+opts.map(function(o,i){return '<button type="button" class="k'+i+'" data-v="'+i+'" aria-pressed="'+(i===sel)+'">'+o+'</button>'}).join('')+'</div>'}
 function bindTri(root,fn){on(root,'.em-3 button',function(b){$$('button',b.parentNode).forEach(function(x){x.setAttribute('aria-pressed',x===b)});if(fn)fn(b.parentNode.getAttribute('data-k'),+b.getAttribute('data-v'))})}
@@ -156,11 +185,17 @@ function ownerOf(h){return h.owner?D.name(h.owner):'Club'}
 /* fausse photo : un cadre teinté avec la silhouette du cheval */
 function shot(lbl){return '<span class="em-shot pop">'+HORSE_GLYPH()+'<small>'+(lbl||'Photo 1')+'</small></span>'}
 /* dictée simulée : le texte s'écrit tout seul dans le champ */
-function dictate(btn,ta,text){if(btn.classList.contains('rec'))return;btn.classList.add('rec');var lab=btn.querySelector('span');var old=lab?lab.textContent:'';if(lab)lab.textContent='J’écoute…';
+/* Dictée : la reconnaissance vocale du navigateur dans un vrai club ; en démo, le texte d'exemple s'écrit */
+function dictate(btn,ta,text){if(btn.classList.contains('rec'))return;var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(P.real&&P.real()){if(!SR){P.toast('La dictée n’est pas disponible sur ce navigateur. Utilisez le micro du clavier du téléphone.',{icon:'mic',real:true});return}
+    var r=new SR(),lb=btn.querySelector('span'),o=lb?lb.textContent:'',base0=ta.value?ta.value+' ':'';r.lang='fr-FR';r.interimResults=true;btn.classList.add('rec');if(lb)lb.textContent='J’écoute…';
+    r.onresult=function(e){var s='';for(var k=0;k<e.results.length;k++)s+=e.results[k][0].transcript;ta.value=base0+s};
+    r.onend=r.onerror=function(){btn.classList.remove('rec');if(lb)lb.textContent=o};try{r.start()}catch(x){r.onend()}return}
+  btn.classList.add('rec');var lab=btn.querySelector('span');var old=lab?lab.textContent:'';if(lab)lab.textContent='J’écoute…';
   var i=0,base=ta.value?ta.value+' ':'';(function step(){if(!btn.isConnected)return;i+=P.RM?text.length:2;ta.value=base+text.slice(0,i);if(i<text.length)setTimeout(step,28);else{btn.classList.remove('rec');if(lab)lab.textContent=old}})()}
 function vetSheet(h){var s=P.sheet({title:'Appeler le vétérinaire',icon:'phone',body:
   '<div class="stack" style="--g:14px"><div class="card flat hrow" style="padding:14px">'+ico('care','lg','var(--bad)')+'<div class="grow"><b class="l">Dr Antoine Leclerc</b><div class="s mut">Vétérinaire de l’écurie · de garde aujourd’hui</div><div class="num b" style="font-size:19px;margin-top:4px">'+VET+'</div></div></div>'+
-  (h?'<div class="note">'+ICON('info','sm')+'<span>Stabl lui envoie la fiche de <b>'+h.name+'</b> ('+h.box+') avec les derniers contrôles pendant l’appel.</span></div>':'')+
+  (h?'<div class="note">'+ICON('info','sm')+'<span>Gardez la fiche de <b>'+h.name+'</b> ('+h.box+') ouverte pendant l’appel : les derniers contrôles y sont notés.</span></div>':'')+
   '<div class="list card flat"><button class="li click" data-alt="clinique" style="width:100%;text-align:left">'+ico('phone','','var(--acc)')+'<div class="grow"><div class="t">Clinique équine de Rambouillet</div><div class="s">Urgences jour et nuit · 01 30 00 00 00</div></div>'+ICON('right','sm')+'</button><button class="li click" data-alt="Claire" style="width:100%;text-align:left">'+U.av('s01')+'<div class="grow"><div class="t">Claire Dumont, gérante</div><div class="s">À prévenir avant tout appel non urgent</div></div>'+ICON('right','sm')+'</button></div></div>',
   foot:'<button class="btn em-b pri block" data-call>'+ICON('phone')+'Appeler le Dr Leclerc</button>'});
   s.querySelector('[data-call]').onclick=function(){s.close();P.toast('Appel du Dr Leclerc en cours'+(h?', fiche de '+h.name+' envoyée':''),{icon:'phone'});if(h)(E.obs[h.id]=E.obs[h.id]||[]).unshift({who:E.who,when:'À l’instant',text:'Appel au Dr Leclerc.',kind:'soin'})};
@@ -170,6 +205,16 @@ function vetSheet(h){var s=P.sheet({title:'Appeler le vétérinaire',icon:'phone
    Styles
    ===================================================================== */
 P.css(`
+.em-bell{flex:none;color:var(--mut)}.em-bell.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.em-lock{border-radius:22px;padding:20px 14px 14px;background:linear-gradient(165deg,var(--navy),color-mix(in srgb,var(--navy) 70%,var(--acc)));color:var(--navy-ink);text-align:center;overflow:hidden}
+.em-lk-t{font:300 44px/1 var(--f-display);letter-spacing:-.02em}.em-lk-d{font-size:12px;opacity:.75;margin:6px 0 14px}
+.em-lk-n{display:flex;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);box-shadow:var(--shadow-2);animation:em-lkin .45s var(--e-out) both .1s}
+.em-lk-n .hrow span{font-size:12px;color:var(--mut)}.em-lk-i{width:34px;height:34px;border-radius:9px;background:var(--navy);display:grid;place-items:center;flex:none}
+.em-lk-x{font-size:14px;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.em-rf{margin-top:14px}.em-ra{padding:0 14px 14px}.em-bell{width:34px;height:34px}.em-rn{margin:12px 0 0;line-height:1.5}
+@keyframes em-lkin{from{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.em-lk-n{animation:none}}
+
 .em-cl2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.35}
 .em-sw{animation:em-sw 240ms var(--e-out) both}
 @keyframes em-sw{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
@@ -297,7 +342,7 @@ P.css(`
 function finishTask(id,root,draw){var t=tasks().find(function(x){return x.id===id});if(!t)return;
   var row=root.querySelector('[data-task="'+id+'"]'),c=row&&row.querySelector('.em-ck');
   if(t.done){t.done=false;var dt0=D.tasks.find(function(x){return x.id===id});if(dt0)dt0.done=false;draw();return}
-  if(c){c.classList.add('on','go')}if(row)row.classList.add('fin');
+  if(c){c.classList.add('on','go')}if(row)row.classList.add('fin');remCancel(t);
   setTimeout(function(){t.done=true;var dt=D.tasks.find(function(x){return x.id===id});if(dt)dt.done=true;if(root.isConnected)draw();
     say('Tâche terminée : '+t.title,{undo:function(){t.done=false;if(dt)dt.done=false;if(root.isConnected)draw()}})},P.RM?10:620)}
 
@@ -306,7 +351,7 @@ function controlSheet(draw){var h=D.horse('h23'),nx=E.ctl.find(function(c){retur
    '<div class="stack" style="--g:16px"><div class="hrow">'+U.hav(h,'lg')+'<div class="grow"><b class="l">Xanthos · box B23</b><div class="s mut">Colique légère cette nuit. Dernier contrôle à 8 h : a recrotté, mange un peu.</div></div></div>'+
    '<div><span class="em-lbl">Crottins depuis 8 h</span>'+tri('dung',['Normaux','Peu','Aucun'],1)+'</div>'+
    '<div><span class="em-lbl">Appétit</span>'+tri('eat',['Mange bien','Un peu','Refuse'],1)+'</div>'+
-   '<div><span class="em-lbl">Eau bue (abreuvoir connecté : 3,1 L par heure)</span>'+tri('water',['Normale','Peu','Rien'],1)+'</div>'+
+   '<div><span class="em-lbl">Eau bue depuis le dernier contrôle</span>'+tri('water',['Normale','Peu','Rien'],1)+'</div>'+
    '<div><span class="em-lbl">Attitude</span>'+tri('mood',['Calme','Agité','Se roule'],0)+'</div>'+
    '<div class="hrow sp card flat" style="padding:10px 14px"><div><b>Température</b><div class="xs mut">Normale : 37,2 à 38,2 °C</div></div><div class="hrow" style="--g:12px"><button class="btn icon em-b" style="width:52px" data-tm="-1" title="Baisser">'+ICON('minus')+'</button><b class="num disp" style="font-size:24px;min-width:64px;text-align:center" data-tv>37,8°</b><button class="btn icon em-b" style="width:52px" data-tm="1" title="Monter">'+ICON('plus')+'</button></div></div>'+
    '<div class="note bad" data-warn style="display:none">'+ICON('alert','sm')+'<span><b>Un cheval qui se roule ou refuse de manger doit voir le vétérinaire sans attendre.</b> Appelez le Dr Leclerc et marchez Xanthos en main.</span></div></div>',
@@ -346,7 +391,7 @@ function contactSheet(id){var p=D.staffer(id),s=P.sheet({title:p.first+' '+p.las
   on(s,'[data-c]',function(b){s.close();if(b.getAttribute('data-c')==='call')P.toast('Appel de '+p.first+' en cours',{icon:'phone'});else P.go('emp-messages',{id:id==='s01'?'cl':id==='s06'?'lu':'eq'})})}
 
 /* ---------- Personnaliser la journée : raccourcis, blocs, apparence ---------- */
-var QA={signaler:['alert','Signaler','Un problème, avec photo'],scan:['qr','Scanner','Le QR code d’un box'],puce:['scan','Lire la puce','Le transpondeur d’un cheval'],soins:['care','Soins','Soins du jour à valider'],pointage:['clockin','Pointage','Arrivée, pause, départ'],messages:['chat','Messages','Équipe et consignes'],tournee:['stable','Tournée','La tournée des boxes'],chevaux:['horse','Chevaux','Fiches et paddocks'],conges:['holiday','Congés','Demandes et soldes'],vet:['phone','Vétérinaire','Appeler le Dr Leclerc']};
+var QA={signaler:['alert','Signaler','Un problème, avec photo'],scan:['qr','Scanner','Le QR code d’un box'],puce:['scan','Puce','Le numéro lu au lecteur'],soins:['care','Soins','Soins du jour à valider'],pointage:['clockin','Pointage','Arrivée, pause, départ'],messages:['chat','Messages','Équipe et consignes'],tournee:['stable','Tournée','La tournée des boxes'],chevaux:['horse','Chevaux','Fiches et paddocks'],conges:['holiday','Congés','Demandes et soldes'],vet:['phone','Vétérinaire','Appeler le Dr Leclerc']};
 var QA0=['signaler','scan','puce','soins'];
 var QD={signaler:'em-dbad',scan:'d-chevaux',puce:'d-chevaux',tournee:'d-chevaux',chevaux:'d-chevaux',soins:'d-soins',vet:'d-soins',pointage:'d-equipe',conges:'d-equipe',messages:'d-cavaliers'};
 var BLK=[['urg','Urgence du jour','alert','L','Colique de Xanthos, attributions manquantes'],['now','Tâche en cours','today','L','Ce que vous faites maintenant'],['sum','Ma journée en chiffres','gauge','R','Tâches, boxes et soins restants'],['qa','Raccourcis','grid','L','Vos quatre boutons'],['next','Ensuite','list','L','Le reste de la journée'],['cons','Consignes de Claire','chat','R','Les consignes à lire'],['wx','Météo de l’écurie','cloud','R','Pluie, froid, couvertures'],['pres','Présents aujourd’hui','members','R','Qui est où']];
@@ -397,20 +442,21 @@ function persoSheet(draw){var o=jourPrefs();
   s.querySelector('[data-ok]').onclick=function(){s.close();P.toast('Ma journée est enregistrée sur ce téléphone',{icon:'sliders'})};
   return s}
 
-/* ---------- Lire la puce : le transpondeur sous la crinière ---------- */
+/* ---------- Puce : le numéro lu au lecteur, tapé dans le téléphone (un téléphone ne lit pas une puce de cheval) ---------- */
 function chipFmt(c){return String(c).replace(/(\d{3})(?=\d)/g,'$1 ')}
-function puceSheet(){var T=tourState(),order=[],c=tourCur();if(c>=0)order.push(T.boxes[c].h);['h12','h23','h04','h16'].forEach(function(id){if(order.indexOf(id)<0&&D.horse(id))order.push(id)});var k=0,tm=null;
-  var s=P.sheet({title:'Lire la puce',icon:'scan',body:function(b){b.innerHTML='<div data-pz></div>'},foot:'<button class="btn em-b" data-again disabled>'+ICON('refresh')+'Autre puce</button><button class="btn em-b pri" style="flex:1" data-open disabled>'+ICON('horse')+'Ouvrir la fiche</button>'});
-  var z=s.querySelector('[data-pz]'),bo=s.querySelector('[data-open]'),ba=s.querySelector('[data-again]');
-  function read(){bo.disabled=ba.disabled=true;
-    z.innerHTML='<div class="stack" style="--g:14px"><div class="em-pu"><i></i><i></i><i></i><span class="pd">'+ICON('scan')+'</span></div><div class="b" style="font-size:15px;text-align:center">Approchez le téléphone de l’encolure</div><div class="s mut" style="text-align:center">Côté gauche, sous la crinière, à mi-hauteur. Le lecteur répond en moins de deux secondes.</div></div>';
-    clearTimeout(tm);tm=setTimeout(function(){if(!s.isConnected)return;var h=D.horse(order[k%order.length]),note=D.empNotes[h.id]||h.alerts[0];z.querySelector('.em-pu').classList.add('ok');
-      z.innerHTML='<div class="stack pop" style="--g:14px"><div class="em-pu ok" style="height:110px"><span class="pd" style="width:56px;height:56px;border-radius:50%">'+ICON('check')+'</span></div><div class="hrow">'+U.hav(h,'lg')+'<div class="grow"><div class="b" style="font-size:17px">'+h.name+'</div><div class="s mut">Box '+h.box+' · '+h.breed+' · '+h.sex.toLowerCase()+' de '+h.age+' ans</div></div></div>'+
-       '<div class="stack" style="--g:8px"><div class="em-kv"><small>'+ICON('scan')+'Puce</small><b class="em-chip">'+chipFmt(h.chip)+'</b></div><div class="em-kv"><small>'+ICON('doc')+'SIRE</small><b class="num">'+h.sire+'</b></div></div>'+
-       (note?'<div class="note '+(h.status==='bad'?'bad':'warn')+'">'+ICON('alert','sm')+'<span><b>Consigne :</b> '+note+'</span></div>':'<div class="note ok">'+ICON('checkc','sm')+'<span>Identité confirmée. Aucune consigne particulière aujourd’hui.</span></div>')+'</div>';
-      bo.disabled=ba.disabled=false;say('Puce lue : '+h.name+', box '+h.box,{icon:'scan'})},P.RM?60:1700)}
-  bo.onclick=function(){var h=order[k%order.length];s.close();P.go('emp-cheval',{id:h})};
-  ba.onclick=function(){k++;read()};read();return s}
+function puceSheet(){var T=tourState(),c=tourCur(),h0=D.horse(c>=0?T.boxes[c].h:'h12')||D.horses[0],cur=null,dg=function(x){return String(x||'').replace(/\D/g,'')};
+  var s=P.sheet({title:'Retrouver un cheval par sa puce',icon:'scan',body:'<div class="stack" style="--g:14px"><p class="s mut" style="margin:0;line-height:1.5">Passez le lecteur de puce le long de l’encolure, côté gauche, puis tapez le numéro qu’il affiche.</p><label class="field"><span>Numéro lu au lecteur</span><input class="in num" data-pn inputmode="numeric" autocomplete="off" placeholder="15 chiffres, ou les 6 derniers" value="'+(DEMO&&h0&&h0.chip?F.esc(String(h0.chip)):'')+'"></label><div data-pz></div></div>',
+    foot:'<button class="btn em-b pri block" data-open disabled>'+ICON('horse')+'Ouvrir la fiche</button>'});
+  var z=s.querySelector('[data-pz]'),bo=s.querySelector('[data-open]'),inp=s.querySelector('[data-pn]');
+  function find(){var q=dg(inp.value);cur=q.length>=6?(D.horses||[]).find(function(h){var k=dg(h.chip);return k&&(k===q||(q.length<15&&k.slice(-q.length)===q))}):null;bo.disabled=!cur;
+    if(!q){z.innerHTML='';return}
+    if(!cur){z.innerHTML='<div class="note">'+ICON('info','sm')+'<span>'+(q.length<6?'Tapez au moins les 6 derniers chiffres.':'Aucun cheval du club avec ce numéro. Vérifiez le numéro, ou ajoutez-le dans la fiche du cheval.')+'</span></div>';return}
+    var h=cur,note=(D.empNotes&&D.empNotes[h.id])||(h.alerts||[])[0];
+    z.innerHTML='<div class="stack" style="--g:12px"><div class="hrow">'+U.hav(h,'lg')+'<div class="grow" style="min-width:0"><div class="b" style="font-size:17px">'+F.esc(h.name)+'</div><div class="s mut">Box '+F.esc(h.box||'')+(h.breed?' · '+F.esc(h.breed):'')+(h.sex?' · '+F.esc(h.sex.toLowerCase())+(h.age?' de '+h.age+' ans':''):'')+'</div></div></div>'+
+     '<div class="stack" style="--g:8px"><div class="em-kv"><small>'+ICON('scan')+'Puce</small><b class="em-chip">'+chipFmt(h.chip)+'</b></div>'+(h.sire?'<div class="em-kv"><small>'+ICON('doc')+'SIRE</small><b class="num">'+F.esc(h.sire)+'</b></div>':'')+'</div>'+
+     (note?'<div class="note '+(h.status==='bad'?'bad':'warn')+'">'+ICON('alert','sm')+'<span><b>Consigne :</b> '+note+'</span></div>':'<div class="note ok">'+ICON('checkc','sm')+'<span>Cheval trouvé. Aucune consigne particulière aujourd’hui.</span></div>')+'</div>'}
+  inp.addEventListener('input',find);find();
+  bo.onclick=function(){if(!cur)return;s.close();P.go('emp-cheval',{id:cur.id})};return s}
 
 P.mod({id:'emp-jour',role:'employe',group:'Ma journée',title:'Aujourd’hui',icon:'today',n:10,short:'Journée',phoneTitle:'Bonjour Antoine',
  badge:function(){var n=tasksLeft();return n?{v:n}:null},
@@ -423,7 +469,7 @@ P.mod({id:'emp-jour',role:'employe',group:'Ma journée',title:'Aujourd’hui',ic
    var B={};
    /* urgence */
    if(!mon()){var nx=E.ctl.find(function(c){return !c.st});
-    B.urg='<div class="em-urg"><div class="hrow" style="--g:12px;align-items:flex-start">'+U.hav('h23','lg')+'<div class="grow"><div class="eyebrow">Urgence · colique sous surveillance</div><div class="ti">Xanthos · box B23</div><div class="s" style="color:var(--ink-2);margin-top:3px">'+(nx&&nx.t==='10 h'?'Prochain contrôle à 10 h, dans 19 minutes. Il boit 40 % de moins depuis hier soir.':'Contrôle de 10 h noté. Prochain contrôle à 12 h, vétérinaire à 14 h.')+'</div></div></div>'+
+    B.urg='<div class="em-urg"><div class="hrow" style="--g:12px;align-items:flex-start">'+U.hav('h23','lg')+'<div class="grow"><div class="eyebrow">Urgence · colique sous surveillance</div><div class="ti">Xanthos · box B23</div><div class="s" style="color:var(--ink-2);margin-top:3px">'+(nx&&nx.t==='10 h'?'Prochain contrôle à 10 h, dans 19 minutes. Il boit moins depuis hier soir.':'Contrôle de 10 h noté. Prochain contrôle à 12 h, vétérinaire à 14 h.')+'</div></div></div>'+
      '<div class="em-ctl">'+E.ctl.map(function(c){return '<div class="'+(c.st||(c===nx?'next':''))+'" title="'+(c.x||'À faire')+'"><i></i>'+c.t+'</div>'}).join('')+'</div>'+
      '<div class="hrow" style="--g:8px"><button class="btn em-b dark grow" data-ctl>'+ICON('pulse')+'Noter le contrôle</button><button class="btn em-b icon" style="width:52px" data-vet title="Appeler le vétérinaire">'+ICON('phone')+'</button><button class="btn em-b icon" style="width:52px" data-go="emp-cheval" data-id="h23" title="Ouvrir la fiche de Xanthos">'+ICON('horse')+'</button></div></div>'}
    else if(missing()){B.urg='<div class="em-urg warn"><div class="hrow" style="--g:12px;align-items:flex-start">'+ico('alert','lg','var(--warn)')+'<div class="grow"><div class="eyebrow">À régler avant 19 h</div><div class="ti">'+missing()+' cavaliers sans cheval</div><div class="s" style="color:var(--ink-2);margin-top:3px">Tornado et Opale sont arrêtés. La reprise Adultes Galop 4 doit être réattribuée.</div></div></div><button class="btn em-b dark" data-les="g5">'+ICON('swap')+'Attribuer les chevaux</button></div>'}
@@ -461,19 +507,20 @@ P.mod({id:'emp-jour',role:'employe',group:'Ma journée',title:'Aujourd’hui',ic
    else if(P.isMobile())h+='<div class="stack'+(first?' rise':'')+'" style="--g:14px">'+on1.map(function(b){return B[b.id]}).join('')+'</div>';
    else h+='<div class="em-cols"><div class="stack'+(first?' rise':'')+'" style="--g:14px">'+col('L')+'</div><div class="stack'+(first?' rise':'')+'" style="--g:14px">'+col('R')+'</div></div>';
    el.innerHTML='<div class="'+(O.big?'em-big':'')+'">'+h+'</div>';if(first)P.animate(el);first=false}
-  function taskRow(t){var isL=t.priv||t.lesson;return '<div class="em-row em-task'+(t.done?' done':'')+(isL||t.go?' click':'')+'" data-task="'+t.id+'"'+(isL?' data-les="'+t.id+'"':'')+'><span class="em-tm">'+t.t+'</span><div class="grow"><div class="t">'+t.title+(t.priv?' · '+D.member(t.rider).first:'')+'</div><div class="s">'+t.zone+(t.lesson?' · 8 cavaliers':'')+'</div>'+(t.lesson&&missing()&&!t.done?'<div style="margin-top:6px">'+U.chip(missing()+' chevaux à attribuer','warn',true)+'</div>':'')+(t.queued?'<div style="margin-top:6px">'+U.chip('Appel gardé sur le téléphone, envoi au retour du réseau','warn',true)+'</div>':'')+'</div>'+(isL&&!t.done?'<span class="btn sm">Appel</span>':ck(t.id,t.done))+'</div>'}
+  function taskRow(t){var isL=t.priv||t.lesson;return '<div class="em-row em-task'+(t.done?' done':'')+(isL||t.go?' click':'')+'" data-task="'+t.id+'"'+(isL?' data-les="'+t.id+'"':'')+'><span class="em-tm">'+t.t+'</span><div class="grow"><div class="t">'+t.title+(t.priv?' · '+D.member(t.rider).first:'')+'</div><div class="s">'+t.zone+(t.lesson?' · 8 cavaliers':'')+'</div>'+(t.lesson&&missing()&&!t.done?'<div style="margin-top:6px">'+U.chip(missing()+' chevaux à attribuer','warn',true)+'</div>':'')+(t.queued?'<div style="margin-top:6px">'+U.chip('Appel gardé sur le téléphone, envoi au retour du réseau','warn',true)+'</div>':'')+'</div>'+(isL&&!t.done?'<span class="btn sm">Appel</span>':(!isL&&t.t>'09:41'?remBell(t,t.t):'')+ck(t.id,t.done))+'</div>'}
   function consRow(c){var r=E.cons[c.id]||c.mine,n=c.read.length+(r&&!c.mine?1:0);return '<div class="em-cons">'+(c.urgent?'<div>'+U.chip('Prioritaire','bad',true)+'</div>':'')+'<p>'+c.text+'</p><div class="hrow sp"><span class="xs mut">Claire · '+c.when+' · lu par '+n+' sur 8</span>'+(r?'<span class="chip ok">'+ICON('check','sm')+'Lu'+(E.cons[c.id]?' à 9 h 41':'')+'</span>':'<button class="btn sm dark" data-read="'+c.id+'">'+ICON('check','sm')+'J’ai lu</button>')+'</div></div>'}
   on(el,'[data-who]',function(b){E.who=b.getAttribute('data-who');first=true;draw();P.toast('Vous voyez la journée de '+me().first+' '+me().last+', '+me().role.toLowerCase(),{icon:'user'})});
   on(el,'[data-net]',function(){E.offline=!E.offline;if(E.offline){E.queue=E.queue||2;draw();P.toast('Réseau perdu. Stabl continue de fonctionner sur le téléphone',{icon:'wifi'})}else{var n=E.queue;E.queue=0;unqueue();draw();P.toast('Réseau retrouvé : '+n+' actions synchronisées',{icon:'wifi'})}});
   online(el,draw);
   on(el,'[data-perso]',function(){persoSheet(draw)});
   on(el,'[data-puce]',function(){puceSheet()});
+  on(el,'[data-rem]',function(b,e){e.stopPropagation();var t=tasks().find(function(x){return String(x.id)===b.getAttribute('data-rem')});if(t)remSheet(t,t.t,t.zone,draw)});
   on(el,'[data-ck]',function(b,e){e.stopPropagation();finishTask(b.getAttribute('data-ck'),el,draw)});
   on(el,'[data-fin]',function(b){finishTask(b.getAttribute('data-fin'),el,draw)});
   on(el,'[data-ctl]',function(){controlSheet(draw)});
   on(el,'[data-vet]',function(){vetSheet(D.horse('h23'))});
   on(el,'[data-les]',function(b,e){if(e.target.closest('[data-ck]'))return;var it=D.empHugo.find(function(x){return x.id===b.getAttribute('data-les')});if(it)lessonSheet(it,draw)});
-  on(el,'.em-task.click',function(b,e){if(e.target.closest('[data-ck]')||b.hasAttribute('data-les'))return;var t=tasks().find(function(x){return x.id===b.getAttribute('data-task')});if(t&&t.go)P.go(t.go)});
+  on(el,'.em-task.click',function(b,e){if(e.target.closest('[data-ck]')||e.target.closest('[data-rem]')||b.hasAttribute('data-les'))return;var t=tasks().find(function(x){return x.id===b.getAttribute('data-task')});if(t&&t.go)P.go(t.go)});
   on(el,'[data-done]',function(){showDone=!showDone;draw()});
   on(el,'[data-read]',function(b){E.cons[b.getAttribute('data-read')]=true;draw();say('Accusé de lecture envoyé à Claire')});
   on(el,'[data-st]',function(b){contactSheet(b.getAttribute('data-st'))});
@@ -695,7 +742,7 @@ function obsSheet(h,draw){var TG=['Appétit','Crottins','Boiterie','Plaie','Comp
    '<div><span class="em-lbl">Sujet</span><div class="hrow wrap" style="--g:6px">'+TG.map(function(t){return '<button class="tag" style="height:40px;padding:0 14px;font-size:13.5px" data-tg>'+t+'</button>'}).join('')+'</div></div>'+
    '<div><span class="em-lbl">Photo et dictée</span><div class="hrow" style="--g:8px" data-ph><button class="em-add" data-photo>'+ICON('image')+'Photo</button><button class="em-add" data-mic>'+ICON('mic')+'<span>Dicter</span></button></div></div>'+
    '<textarea class="in" rows="3" placeholder="Ce que vous avez vu"></textarea>'+
-   '<div class="card flat">'+(h.owner?'<div class="li"><div class="grow"><div class="t">Prévenir '+D.name(h.owner)+'</div><div class="s">Propriétaire, dans « Nouvelles de mon cheval »</div></div>'+U.tog(false,'ob-own')+'</div>':'')+'<div class="li"><div class="grow"><div class="t">Prévenir Claire</div><div class="s">Notification immédiate à la gérante</div></div>'+U.tog(h.status!=='ok','ob-cl')+'</div></div></div>',
+   '<div class="card flat">'+(h.owner?'<div class="li"><div class="grow"><div class="t">Prévenir '+D.name(h.owner)+'</div><div class="s">Propriétaire, dans « Nouvelles de mon cheval »</div></div>'+U.tog(false,'ob-own')+'</div>':'')+'<div class="li"><div class="grow"><div class="t">Prévenir Claire</div><div class="s">Par e-mail à la gérante</div></div>'+U.tog(h.status!=='ok','ob-cl')+'</div></div></div>',
    foot:'<button class="btn em-b pri block" data-save>'+ICON('check')+'Ajouter au journal</button>'});
   var ta=s.querySelector('textarea'),ph=0;
   s.querySelector('[data-photo]').onclick=function(){if(ph>2)return;ph++;s.querySelector('[data-ph]').insertAdjacentHTML('afterbegin',shot('Photo '+ph))};
@@ -714,7 +761,7 @@ P.mod({id:'emp-cheval',role:'employe',group:'Écurie',title:'Fiche cheval',icon:
      '<div class="hrow hide-s" style="--g:8px"><button class="btn" data-vet>'+ICON('phone','sm')+'Vétérinaire</button><button class="btn pri" data-obs>'+ICON('plus','sm')+'Ajouter une observation</button></div></div>';
    x+='<div class="em-cols"><div class="stack" style="--g:14px">';
    if(note)x+='<div class="note '+(h.status==='bad'?'bad':'warn')+'" style="font-size:14.5px;padding:14px 16px">'+ICON('alert')+'<div><b>Consigne</b><div style="margin-top:2px;color:var(--ink)">'+note+'</div></div></div>';
-   if(isX){var nx=E.ctl.find(function(c){return !c.st});x+='<div class="card"><div class="ch"><h3>Surveillance toutes les 2 heures</h3><span class="s mut">'+(nx?'Prochain : '+nx.t:'Terminée')+'</span></div><div class="cb stack" style="--g:14px"><div class="em-ctl">'+E.ctl.map(function(c){return '<div class="'+(c.st||(c===nx?'next':''))+'"><i></i>'+c.t+'</div>'}).join('')+'</div><div class="s mut">'+E.ctl.filter(function(c){return c.st}).slice(-1)[0].x+'. Abreuvoir connecté : 3,1 L par heure, en baisse de 40 %.</div><button class="btn em-b dark" data-ctl>'+ICON('pulse')+'Noter le contrôle</button></div></div>'}
+   if(isX){var nx=E.ctl.find(function(c){return !c.st});x+='<div class="card"><div class="ch"><h3>Surveillance toutes les 2 heures</h3><span class="s mut">'+(nx?'Prochain : '+nx.t:'Terminée')+'</span></div><div class="cb stack" style="--g:14px"><div class="em-ctl">'+E.ctl.map(function(c){return '<div class="'+(c.st||(c===nx?'next':''))+'"><i></i>'+c.t+'</div>'}).join('')+'</div><div class="s mut">'+E.ctl.filter(function(c){return c.st}).slice(-1)[0].x+'.</div><button class="btn em-b dark" data-ctl>'+ICON('pulse')+'Noter le contrôle</button></div></div>'}
    x+='<div class="card"><div class="ch" style="padding-bottom:6px"><h3>Soins du jour</h3><button class="btn ghost sm" data-go="emp-soins">Tous les soins'+ICON('arrow','sm')+'</button></div>'+(care.length?care.map(function(c){var dn=c.done||E.care[c.id];return '<div class="em-row">'+ico(c.icon,'',dn?'var(--ok)':'var(--acc)')+'<div class="grow"><div class="t">'+c.kind+' · '+c.prod+'</div><div class="s">'+c.poso+'</div></div>'+(dn?U.chip('Fait à '+dn,'ok',true):'<button class="btn sm pri" data-care="'+c.id+'">Valider</button>')+'</div>'}).join(''):'<div class="empty" style="padding:22px">'+ICON('checkc')+'<span class="s">Aucun soin prévu aujourd’hui pour '+h.name+'.</span></div>')+'</div>';
    x+='<div class="card"><div class="ch"><h3>Journal</h3><button class="btn sm" data-obs>'+ICON('plus','sm')+'Observation</button></div><div class="cb"><div class="tl">'+J.slice(0,7).map(function(j,i){var s=D.person(j.who);return '<div class="ev em-ev'+(i===0&&j.when==='À l’instant'?' fade':'')+'" style="--c:var(--'+(j.kind==='alerte'?'bad':j.kind==='travail'||j.kind==='balade'?'acc':'ok')+')"><div class="hrow sp"><b>'+(s?s.first+' '+s.last:'Équipe')+'</b><span class="xs mut">'+j.when+'</span></div><p>'+j.text+'</p>'+(j.photos?'<div class="hrow" style="--g:6px;margin-top:8px">'+Array.apply(null,Array(j.photos)).map(function(_,k){return shot('Photo '+(k+1))}).join('')+'</div>':'')+'</div>'}).join('')+'</div></div></div>';
    x+='</div><div class="stack" style="--g:14px">';
@@ -783,7 +830,7 @@ var DL=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
 function nightSheet(){P.sheet({title:'Astreinte de nuit',icon:'moonstar',body:'<div class="stack" style="--g:14px"><div class="card flat" style="padding:14px"><div class="eyebrow">Votre prochaine astreinte</div><div class="em-h2" style="font-size:19px;margin-top:4px">'+(function(i){return i<0?'Aucune cette semaine':DL[i]+' '+myWeek()[i].n+' novembre, de 20 h à 7 h'})(nextNight())+'</div><div class="s mut" style="margin-top:4px">Prime de 18 € par nuit. Une intervention est comptée en heures et majorée.</div></div>'+
   '<div><span class="em-lbl">Votre tour de 22 h</span><div class="card flat">'+['Vérifier les 46 abreuvoirs et les portes des boxes','Regarder Xanthos (B23) et noter un contrôle','Fermer la sellerie et le portail, éteindre les lumières du manège'].map(function(t){return '<div class="li"><div class="grow s" style="color:var(--ink);font-weight:500">'+t+'</div>'+U.chk(false)+'</div>'}).join('')+'</div></div>'+
   '<div><span class="em-lbl">Qui appeler la nuit</span><div class="card flat">'+[['Dr Leclerc, vétérinaire de garde',VET],['Claire Dumont, gérante','06 45 12 78 30'],['Clinique équine de Rambouillet','01 30 00 00 00']].map(function(c){return '<button class="em-row" data-nc="'+c[0].split(',')[0]+'">'+ico('phone','sm')+'<div class="grow"><div class="t">'+c[0]+'</div><div class="s num">'+c[1]+'</div></div>'+ICON('right','sm')+'</button>'}).join('')+'</div></div>'+
-  '<div class="note">'+ICON('camera','sm')+'<span>Les caméras des boxes B23 et B04 vous envoient une alerte si un cheval reste couché plus de 40 minutes.</span></div></div>',
+  (P.feat&&P.feat('cameras')?'<div class="note">'+ICON('camera','sm')+'<span>Alerte des caméras si un cheval reste couché trop longtemps '+P.soon(P.SOON&&P.SOON.cameras)+'</span></div>':'')+'</div>',
   foot:'<button class="btn em-b block" data-go="emp-signaler">'+ICON('alert')+'Signaler un incident</button>'}).addEventListener('click',function(e){var b=e.target.closest('[data-nc]');if(b)P.toast('Appel en cours : '+b.getAttribute('data-nc'),{icon:'phone'})})}
 
 function swapSheet(draw){var W=myWeek().filter(function(s){return s.parts.length&&s.d>0});
@@ -939,7 +986,7 @@ P.mod({id:'emp-pointage',role:'employe',group:'Moi',title:'Pointage',icon:'clock
      '<span class="dk"><span class="lb">'+(st==='out'?'Hors service':st==='pause'?'En pause':'En service')+'</span><span class="tm" data-tm>'+(st==='out'?(C.left||'9 h 41'):fmtT(secs()))+'</span><span class="sb">'+(st==='out'?'Maintenez pour pointer l’arrivée':st==='pause'?'Maintenez pour reprendre':'Maintenez pour pointer le départ')+'</span></span></button>'+
      '<div class="s mut" style="max-width:300px">Un appui long d’une seconde évite les pointages par erreur, même avec des gants.</div>'+
      (st==='in'?'<button class="btn em-b block" data-pause>'+ICON('pause')+'Prendre ma pause</button>':st==='out'?'<div class="note ok" style="text-align:left;width:100%">'+ICON('checkc','sm')+'<span>Départ pointé à '+(C.left||'9 h 41')+'. Journée de '+hh(C.base/3600)+' enregistrée.</span></div>':'<div class="note" style="text-align:left;width:100%">'+ICON('info','sm')+'<span>La pause de midi n’est pas comptée dans votre temps de travail.</span></div>')+'</div>'+
-     '<div class="card"><div class="ch"><h3>Position vérifiée</h3>'+U.chip('À 12 m de la sellerie','ok',true)+'</div><div class="cb stack" style="--g:10px">'+planSvg(null,'sel')+'<div class="xs mut">Stabl vérifie seulement que vous êtes à l’écurie au moment du pointage. Votre position n’est pas suivie pendant la journée.</div></div></div></div>';
+     '<div class="card"><div class="ch"><h3>Où pointer</h3>'+U.chip('Sellerie','',true)+'</div><div class="cb stack" style="--g:10px">'+planSvg(null,'sel')+'<div class="xs mut">Vérifier que vous êtes bien à l’écurie au moment du pointage '+P.soon('Pas encore disponible. Votre position ne sera jamais suivie pendant la journée.')+'</div></div></div></div>';
    x+='<div class="stack'+(first?' rise':'')+'" style="--g:14px"><div class="card"><div class="ch"><h3>Aujourd’hui</h3><span class="s mut">Prévu : '+W[1].parts.map(function(q){return hm(q[0])+' à '+hm(q[1])}).join(', ')+'</span></div><div class="cb"><div class="tl">'+C.log.slice().reverse().map(function(l,i){return '<div class="ev em-ev'+(l[3]&&i===0?' fade':'')+'" style="--c:var(--'+(/Départ/.test(l[1])?'bad':/ause/.test(l[1])?'warn':'ok')+')"><div class="hrow sp"><b>'+l[1]+'</b><span class="s num b">'+l[0]+'</span></div><div class="s mut">'+l[2]+'</div></div>'}).join('')+'</div></div></div>'+
      '<div class="card"><div class="ch"><h3>Ma semaine</h3><span class="s mut">Du 16 au 22 novembre</span></div><div class="cb stack" style="--g:14px"><div class="em-bigh"><span data-wk>'+hh(wk)+'</span><small> sur '+(m?'35 h':hh(tot))+' prévues</small></div>'+
      '<div class="em-wb">'+W.map(function(s,i){var v=i===0?monH():i===1?secs()/3600:s.h;return '<div class="'+(i===1?'td':i>1?'pl':'')+'"><b>'+(s.h?(i===0?hh(monH()):i===1?hh(Math.floor(v*60)/60):hh(s.h)):'')+'</b><i style="--h:'+(i===1?s.h:v)/mx*72+'%;--d:'+Math.min(100,v/s.h*100||0).toFixed(0)+'%"></i>'+s.l+'</div>'}).join('')+'</div>'+
@@ -955,10 +1002,10 @@ P.mod({id:'emp-pointage',role:'employe',group:'Moi',title:'Pointage',icon:'clock
    b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);b.addEventListener('pointerleave',up);
    b.addEventListener('keydown',function(e){if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();start()}});b.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter')up()});
    b.addEventListener('contextmenu',function(e){e.preventDefault()})}
-  function toggle(){var st=C.state;if(st==='in'){C.base=secs();C.state='out';C.left='9 h 41';C.log.push(['9 h 41','Départ pointé','Sellerie, position vérifiée · journée de '+hh(Math.floor(C.base/60)/60),1])}
-   else if(st==='out'){E.t0=Date.now();C.state='in';C.since='9 h 41';C.log.push(['9 h 41','Arrivée pointée','Sellerie, position vérifiée',1])}
+  function toggle(){var st=C.state;if(st==='in'){C.base=secs();C.state='out';C.left='9 h 41';C.log.push(['9 h 41','Départ pointé','Depuis le téléphone · journée de '+hh(Math.floor(C.base/60)/60),1])}
+   else if(st==='out'){E.t0=Date.now();C.state='in';C.since='9 h 41';C.log.push(['9 h 41','Arrivée pointée','Depuis le téléphone',1])}
    else{E.t0=Date.now();C.state='in';C.log.push(['9 h 41','Reprise après la pause','Pause de '+Math.max(1,Math.round((Date.now()-C.p0)/60000))+' min, non comptée',1])}
-   draw();var b=el.querySelector('[data-hold]');b.classList.add('done');say(st==='in'?'Départ pointé à 9 h 41. Bonne fin de journée':st==='out'?'Arrivée pointée à 9 h 41, position vérifiée':'Pause terminée, bon courage',{icon:'clockin'})}
+   draw();var b=el.querySelector('[data-hold]');b.classList.add('done');say(st==='in'?'Départ pointé à 9 h 41. Bonne fin de journée':st==='out'?'Arrivée pointée à 9 h 41':'Pause terminée, bon courage',{icon:'clockin'})}
   on(el,'[data-pause]',function(){C.base=secs();C.state='pause';C.pauseAt='9 h 41';C.p0=Date.now();C.log.push(['9 h 41','Début de pause','Maintenez le bouton pour reprendre',1]);draw();say('Pause commencée à 9 h 41',{icon:'pause'})});
   on(el,'[data-export]',function(){P.toast('Feuille d’heures de la semaine envoyée à antoine.leroy@exemple.fr',{icon:'mail'})});
   on(el,'[data-fix]',function(){var s=P.sheet({title:'Corriger un pointage',icon:'edit',body:'<div class="stack" style="--g:14px"><p class="s mut">Un oubli ou une erreur ? Claire reçoit votre demande et la valide. L’heure d’origine reste visible dans l’historique.</p><label class="field"><span>Jour</span><select class="in em-in"><option>Lundi 16 novembre</option><option>Mardi 17 novembre</option></select></label><div class="g2" style="--g:10px;grid-template-columns:1fr 1fr"><label class="field"><span>Arrivée</span><input class="in em-in num" type="time" value="07:02"></label><label class="field"><span>Départ</span><input class="in em-in num" type="time" value="17:01"></label></div><label class="field"><span>Motif</span><select class="in em-in"><option>J’ai oublié de pointer</option><option>Pas de réseau, pointage non parti</option><option>Je suis resté plus tard pour un cheval</option></select></label></div>',foot:'<button class="btn em-b pri block" data-send>'+ICON('send')+'Envoyer à Claire</button>'});s.querySelector('[data-send]').onclick=function(){s.close();say('Demande de correction envoyée à Claire',{icon:'send'})}});
@@ -977,9 +1024,9 @@ P.mod({id:'emp-signaler',role:'employe',group:'Écurie',title:'Signaler',icon:'a
     '<div><div class="em-step"><i>1</i>Que se passe-t-il ?</div><div class="em-ty">'+TY.map(function(t){return '<button data-ty="'+t[0]+'" aria-pressed="'+(S.type===t[0])+'">'+ICON(t[2])+t[1]+'</button>'}).join('')+'</div><div data-extra>'+extra()+'</div></div>'+
     '<div><div class="em-step"><i>2</i>Montrez et racontez</div><div class="hrow" style="--g:8px;align-items:stretch" data-ph>'+Array.apply(null,Array(S.photos)).map(function(_,k){return shot('Photo '+(k+1))}).join('')+'<button class="em-add" data-photo>'+ICON('image')+'Photo</button><button class="em-add" data-mic>'+ICON('mic')+'<span>Dicter</span></button></div><textarea class="in" rows="2" style="margin-top:8px" placeholder="Décrivez en quelques mots (facultatif)" data-note>'+F.esc(S.note)+'</textarea></div>'+
     '<div><div class="em-step"><i>3</i>Est-ce grave ?</div>'+tri('sev',['Pour info','Aujourd’hui','Urgent'],S.sev)+'</div>'+
-    '<div><div class="em-step"><i>4</i>Où ? <span class="chip acc" style="margin-left:auto" data-zl>'+ICON('pin','sm')+zoneName(S.zone)+'</span></div><div data-plan>'+planSvg(S.zone)+'</div><div class="xs mut" style="margin-top:6px">Lieu proposé d’après votre position. Touchez le plan pour le changer.</div></div>'+
+    '<div><div class="em-step"><i>4</i>Où ? <span class="chip acc" style="margin-left:auto" data-zl>'+ICON('pin','sm')+zoneName(S.zone)+'</span></div><div data-plan>'+planSvg(S.zone)+'</div><div class="xs mut" style="margin-top:6px">Touchez le plan pour indiquer le lieu.</div></div>'+
     '<button class="btn em-b pri block hide-s" data-send>'+ICON('send')+'Envoyer à Claire</button></div>';
-   x+='<div class="stack'+(first?' rise':'')+'" style="--g:14px"><div class="card"><div class="ch" style="padding-bottom:6px"><h3>Mes signalements</h3><span class="s mut">Suivi en direct</span></div><div data-mine>'+mine()+'</div></div>'+
+   x+='<div class="stack'+(first?' rise':'')+'" style="--g:14px"><div class="card"><div class="ch" style="padding-bottom:6px"><h3>Mes signalements</h3><span class="s mut">Mis à jour par Claire</span></div><div data-mine>'+mine()+'</div></div>'+
     '<div class="note">'+ICON('bell','sm')+'<span>Un signalement <b>urgent</b> fait sonner le téléphone de Claire et de la personne d’astreinte. Les autres arrivent dans sa liste « À traiter ».</span></div></div></div>'+
     '<div class="em-sticky"><button class="btn em-b pri" data-send>'+ICON('send')+'Envoyer à Claire</button></div>';
    el.innerHTML=x;if(first)P.animate(el);first=false}
@@ -1168,8 +1215,8 @@ function ewDone(i,msg){if(EW.done.indexOf(i)<0)EW.done.push(i);P.toast(msg,{icon
 P.mod({id:'emp-bienvenue',role:'employe',group:'Moi',title:'Mon arrivée',icon:'onboarding',hidden:true,tab:'emp-jour',phoneTitle:'Mon arrivée',
  render:function(el,ctx){var p=me(),first=true;
   function stepHTML(){var i=EW.step;
-   if(i===0)return '<div class="eyebrow">Étape 1 · Invitation</div><h2>Claire vous invite dans l’équipe des Tilleuls</h2><div class="ew-mail"><div class="hrow">'+U.av('s01')+'<div class="grow"><div class="b s">Claire Dumont, gérante</div><div class="xs mut">Reçu par SMS et par e-mail le 9 novembre à 18 h 02</div></div></div><p class="s" style="line-height:1.5;color:var(--ink)">Bonjour Antoine, l’écurie passe sur Stabl. Votre journée, les soins, la tournée et le pointage seront sur votre téléphone. Touchez le lien pour créer votre accès, cela prend deux minutes.</p><div class="hrow wrap" style="--g:6px">'+U.chip('Écurie des Tilleuls','acc',true)+U.chip('Lien valable 7 jours','',true)+'</div></div>'+
-     '<div class="card flat" style="padding:4px 0"><div class="li"><div class="grow"><div class="t">Votre numéro</div><div class="s num">06 •• •• 41 27, vérifié par code SMS</div></div>'+U.chip('Vérifié','ok',true)+'</div><div class="li"><div class="grow"><div class="t">Votre code à 4 chiffres</div><div class="s">Pour ouvrir l’application, même avec des gants</div></div>'+U.chip('Choisi','ok',true)+'</div></div>'+
+   if(i===0)return '<div class="eyebrow">Étape 1 · Invitation</div><h2>Claire vous invite dans l’équipe des Tilleuls</h2><div class="ew-mail"><div class="hrow">'+U.av('s01')+'<div class="grow"><div class="b s">Claire Dumont, gérante</div><div class="xs mut">Reçu par e-mail le 9 novembre à 18 h 02</div></div></div><p class="s" style="line-height:1.5;color:var(--ink)">Bonjour Antoine, l’écurie passe sur Stabl. Votre journée, les soins, la tournée et le pointage seront sur votre téléphone. Touchez le lien pour créer votre accès, cela prend deux minutes.</p><div class="hrow wrap" style="--g:6px">'+U.chip('Écurie des Tilleuls','acc',true)+U.chip('Lien valable 7 jours','',true)+'</div></div>'+
+     '<div class="card flat" style="padding:4px 0"><div class="li"><div class="grow"><div class="t">Votre numéro</div><div class="s num">06 •• •• 41 27</div></div>'+U.chip('Enregistré','ok',true)+'</div><div class="li"><div class="grow"><div class="t">Votre code à 4 chiffres</div><div class="s">Pour ouvrir l’application, même avec des gants</div></div>'+U.chip('Choisi','ok',true)+'</div></div>'+
      '<div class="ew-foot"><button class="btn em-b pri" data-ok="0">'+ICON('check')+'Accepter l’invitation</button></div>';
    if(i===1)return '<div class="eyebrow">Étape 2 · Rôle attribué</div><h2>Vous êtes palefrenier soigneur</h2><p class="s mut">Claire a choisi ce rôle pour vous. Il décide de ce que vous voyez et de ce que vous pouvez modifier.</p>'+
      '<div class="card flat">'+[['ok','Vous pouvez','Faire la tournée, valider les soins, signaler un problème, pointer, écrire à l’équipe'],['acc','Vous voyez','Les fiches des chevaux, les rations, les stocks, votre planning et vos bulletins'],['','Vous ne voyez pas','Les factures des familles, la comptabilité et la paie de vos collègues']].map(function(r){return '<div class="li" style="align-items:flex-start">'+ico(r[0]==='ok'?'checkc':r[0]==='acc'?'eye':'eye_off','sm',r[0]==='ok'?'var(--ok)':r[0]==='acc'?'var(--acc)':'var(--mut)')+'<div class="grow"><div class="t">'+r[1]+'</div><div class="s">'+r[2]+'</div></div></div>'}).join('')+'</div>'+
@@ -1229,7 +1276,7 @@ P.actions.push(
  {role:'employe',label:'Scanner le QR code d’un box',icon:'qr',run:function(){scanSheet(function(i){P.go('emp-tournee',{jump:i})})}},
  {role:'employe',label:'Noter le contrôle de Xanthos',icon:'pulse',run:function(){P.go('emp-cheval',{id:'h23'})}},
  {role:'employe',label:'Demander un congé',icon:'holiday',run:function(){P.go('emp-conges')}},
- {role:'employe',label:'Lire la puce d’un cheval',icon:'scan',run:function(){puceSheet()}},
+ {role:'employe',label:'Retrouver un cheval par sa puce',icon:'scan',run:function(){puceSheet()}},
  {role:'employe',label:'Personnaliser ma journée',icon:'sliders',run:function(){P.go('emp-jour');setTimeout(function(){var b=$('[data-perso]',P.app());if(b)b.click()},350)}},
  {role:'employe',label:'Revoir mon arrivée',icon:'onboarding',run:function(){P.go('emp-bienvenue')}},
  {role:'employe',label:'Voir la journée de Hugo, moniteur',icon:'whistle',run:function(){E.who='s02';P.go('emp-jour');P.rerender()}});
@@ -1493,10 +1540,10 @@ function leCareDone(){var t=leT();return (D.care||[]).filter(function(c){return 
 function leLessons(dow){var me=leMe();return (D.lessons||[]).filter(function(l){return l.dow===dow&&l.coach===me.id&&!/annul/i.test(l.status||'')}).sort(function(a,b){return String(a.start).localeCompare(String(b.start))})}
 function leSafe(id,fn){return function(el,ctx){ctx=ctx||{params:{}};ctx.params=ctx.params||{};try{fn(el,ctx)}catch(e){console.warn('[employé] '+id,e);
   if(window.PL&&PL.renderEmpty){PL.renderErrors[id]=String(e&&e.message||e);PL.renderEmpty(el,P.mods[id],e)}else throw e}}}
-function leTaskRow(t){return '<div class="em-row em-task'+(t.done?' done':'')+'" data-task="'+leEsc(t.id)+'"><span class="em-tm">'+leEsc(t.time||'')+'</span><div class="grow"><div class="t">'+leEsc(t.title)+'</div><div class="s">'+leEsc(t.zone||'')+(t.done&&t.doneBy&&t.doneBy!==leMe().id?' · fait par '+leEsc((D.person(t.doneBy)||{}).first||''):'')+'</div>'+(t.urgent&&!t.done?'<div style="margin-top:6px">'+U.chip('Prioritaire','bad',true)+'</div>':'')+'</div>'+ck(leEsc(t.id),t.done)+'</div>'}
+function leTaskRow(t){return '<div class="em-row em-task'+(t.done?' done':'')+'" data-task="'+leEsc(t.id)+'"><span class="em-tm">'+leEsc(t.time||'')+'</span><div class="grow"><div class="t">'+leEsc(t.title)+'</div><div class="s">'+leEsc(t.zone||'')+(t.done&&t.doneBy&&t.doneBy!==leMe().id?' · fait par '+leEsc((D.person(t.doneBy)||{}).first||''):'')+'</div>'+(t.urgent&&!t.done?'<div style="margin-top:6px">'+U.chip('Prioritaire','bad',true)+'</div>':'')+'</div>'+(String(t.time||'')>leNowHM()?remBell(t,t.time):'')+ck(leEsc(t.id),t.done)+'</div>'}
 function leToggle(id,el,draw){var t=(D.tasks||[]).filter(function(x){return String(x.id)===id})[0];if(!t)return;var me=leMe();
   if(t.done){t.done=false;delete t.doneBy;delete t.doneAt;leSave();draw();return}
-  var row=el.querySelector('[data-task="'+id+'"]'),c=row&&row.querySelector('.em-ck');if(c)c.classList.add('on','go');if(row)row.classList.add('fin');
+  var row=el.querySelector('[data-task="'+id+'"]'),c=row&&row.querySelector('.em-ck');if(c)c.classList.add('on','go');if(row)row.classList.add('fin');remCancel(t);
   setTimeout(function(){t.done=true;t.doneBy=me.id;t.doneAt=new Date().toISOString();leSave();if(el.isConnected)draw();
     P.toast('Tâche terminée : '+t.title,{icon:'checkc',undo:function(){t.done=false;delete t.doneBy;delete t.doneAt;leSave();if(el.isConnected)draw()}})},P.RM?10:520)}
 function leCareCard(c){var h=D.horse(c.horse)||{name:'Cheval'},late=c.date<leT();
@@ -1527,6 +1574,7 @@ LE['emp-jour']=function(el,ctx){var showDone=false,first=true;
    el.innerHTML=h+'<div class="stack'+(first?' rise':'')+'" style="--g:14px">'+B.join('')+'</div>';if(first)P.animate(el);first=false}
   on(el,'[data-ck]',function(b,e){e.stopPropagation();leToggle(b.getAttribute('data-ck'),el,draw)});
   on(el,'[data-fin]',function(b){leToggle(b.getAttribute('data-fin'),el,draw)});
+  on(el,'[data-rem]',function(b,e){e.stopPropagation();var t=(D.tasks||[]).filter(function(x){return String(x.id)===b.getAttribute('data-rem')})[0];if(t)remSheet(t,t.time,t.zone,draw)});
   on(el,'[data-done]',function(){showDone=!showDone;draw()});
   draw()};
 

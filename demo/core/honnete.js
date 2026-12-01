@@ -13,6 +13,7 @@
 (function(){
 var P=window.P,F=P.fmt||{esc:function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}};
 var esc=F.esc||function(s){return String(s)};
+P.RM=(function(){try{return matchMedia('(prefers-reduced-motion:reduce)').matches}catch(e){return false}})();
 
 /* ---------- Fonctions (drapeaux) ---------- */
 P.FEATS=[
@@ -61,6 +62,15 @@ P.applyProfile=function(id,o){o=o||{};var p=prof(id);if(!p)return;P.store.set('p
 
 /* ---------- « Bientôt » ---------- */
 P.css(`
+/* écran figé : la page entière ne glisse jamais (iPhone, Android, pavé tactile) ; seules les zones prévues défilent */
+html,body{overscroll-behavior:none;height:100%}
+html{overflow:hidden;-webkit-text-size-adjust:100%}
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.view,.sheet .sb,.aip .aib{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.view{overflow-x:hidden;min-width:0}
+/* iPhone zoome tout seul sur un champ de moins de 16 px, et la page reste décalée : on l'évite */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:max(16px,1em)!important}}
+
 .chip.soon{background:var(--surface-2);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line-2);font-weight:650}
 .chip.soon::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warn);display:inline-block;margin-right:6px}
 .soon-dim{opacity:.62;filter:saturate(.5)}
@@ -78,11 +88,24 @@ P.css(`
 .how-p .in{height:40px}
 .how-src a{color:var(--acc);text-decoration:underline;font-size:13.5px}
 .how-legal{font-size:13px;color:var(--mut);line-height:1.45}
-.pfp-l{display:grid;gap:8px}
-.pfp-l button{display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2);transition:box-shadow var(--t-2),background var(--t-2)}
-.pfp-l button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--acc);background:var(--acc-pale)}
-.pfp-l button b{display:block;font-size:15px}.pfp-l button small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
-.pfp-l .ico{flex:none}
+.pfp-l{display:grid;gap:10px}
+.pfp-l button{position:relative;display:flex;gap:14px;align-items:flex-start;text-align:left;padding:14px 46px 14px 14px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line-2),0 1px 0 rgba(10,22,54,.03);transition:box-shadow .22s,background .22s,transform .28s cubic-bezier(.2,.8,.2,1);animation:pfpIn .5s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*55ms + 60ms)}
+.pfp-l button:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px var(--acc-line,var(--line-2)),0 10px 24px -14px rgba(10,22,54,.35)}
+.pfp-l button:active{transform:translateY(0) scale(.985)}
+.pfp-l button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--acc),0 12px 28px -16px color-mix(in srgb,var(--acc) 70%,transparent);background:var(--acc-pale)}
+.pfp-l button b{display:block;font-size:15.5px}.pfp-l button small{display:block;color:var(--mut);font-size:13px;line-height:1.4;margin-top:2px}
+.pfp-l .ico{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--surface-2);transition:background .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.pfp-l button[aria-pressed="true"] .ico{background:var(--surface);transform:rotate(-6deg) scale(1.06)}
+.pfp-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.pfp-tags i{font-style:normal;font-size:12px;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--surface-2);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--line)}
+.pfp-tags i.so{color:var(--mut)}
+.pfp-ck{position:absolute;right:14px;top:16px;width:24px;height:24px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line-2);transition:background .25s,box-shadow .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.pfp-ck svg{width:24px;height:24px;display:block}
+.pfp-ck path{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .38s .08s cubic-bezier(.6,0,.3,1)}
+.pfp-l button[aria-pressed="true"] .pfp-ck{background:var(--acc);box-shadow:none;transform:scale(1.08)}
+.pfp-l button[aria-pressed="true"] .pfp-ck path{stroke-dashoffset:0}
+@keyframes pfpIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.pfp-l button,.pfp-l .ico,.pfp-ck,.pfp-ck path{animation:none!important;transition:none!important}}
 .dbar .pfb{max-width:260px}
 .dbar .pfb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:900px){.dbar .pfb span.lbl{display:none}}
@@ -126,10 +149,14 @@ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.c
 P.profileSheet=function(first){var cur=(P.profile()||{}).id||'';
   var sh=P.sheet({title:first?'Quel club ressemble au vôtre ?':'Type de club de la démo',icon:'stable',
    body:'<div class="stack" style="--g:14px"><p class="s" style="margin:0;line-height:1.5">'+(first?'La démo s’adapte : elle ne montre que ce qui sert à ce type de club. ':'')+'Dans Stabl, chaque club choisit ses fonctions à l’inscription, et peut tout changer ensuite dans Réglages.</p><div class="pfp-l">'+
-    P.profiles.map(function(p){return '<button data-pf="'+p.id+'" aria-pressed="'+(p.id===cur)+'"><span class="ico">'+ICON(p.icon)+'</span><span><b>'+esc(p.label)+'</b><small>'+esc(p.sub)+'</small></span></button>'}).join('')+'</div></div>',
+    P.profiles.map(function(p,i){var tags=P.FEATS.filter(function(f){return p.feats[f[0]]}).map(function(f){var so=!!P.SOON[f[0]];return '<i'+(so?' class="so"':'')+'>'+esc(f[1])+(so?' · bientôt':'')+'</i>'}).join('');
+      return '<button data-pf="'+p.id+'" aria-pressed="'+(p.id===cur)+'" style="--i:'+i+'"><span class="ico">'+ICON(p.icon)+'</span><span class="grow"><b>'+esc(p.label)+'</b><small>'+esc(p.sub)+'</small>'+(p.id==='tout'?'':'<span class="pfp-tags">'+tags+'</span>')+'</span><span class="pfp-ck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 12.5l3.2 3.2L17 9"/></svg></span></button>'}).join('')+'</div></div>',
    foot:first?'<span class="grow"></span><button class="btn ghost" data-pfskip>Tout voir</button>':''});
-  sh.addEventListener('click',function(e){var t=e.target.closest('button');if(!t)return;
-   if(t.hasAttribute('data-pf')){sh.close();P.applyProfile(t.getAttribute('data-pf'));markBar()}
+  var busy=false;
+  sh.addEventListener('click',function(e){var t=e.target.closest('button');if(!t||busy)return;
+   if(t.hasAttribute('data-pf')){busy=true;var id=t.getAttribute('data-pf');
+     [].forEach.call(sh.querySelectorAll('[data-pf]'),function(b){b.setAttribute('aria-pressed',String(b===t))});
+     setTimeout(function(){sh.close();P.applyProfile(id);markBar()},P.RM?0:460)}
    if(t.hasAttribute('data-pfskip')){sh.close();P.applyProfile('tout');markBar()}});
   return sh};
 function markBar(){var b=document.querySelector('.dbar [data-pfsel] span.lbl');if(b){var p=P.profile();b.textContent=p?p.label:'Type de club'}}

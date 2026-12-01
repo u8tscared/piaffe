@@ -1,6 +1,6 @@
 # Ce qui est faux ou factice : prés, concours, certificats, météo (relevé du 30/11/2026)
 
-Fichiers relus : `demo/modules/45-terrain.js`, `70-coach-compet.js`, `46-certificats.js`, `47-meteo.js` (et `80-adherent.js` en lecture seule). **Aucun code modifié** : c'est une liste de travail.
+Fichiers : `demo/modules/45-terrain.js`, `70-coach-compet.js`, `46-certificats.js`, `47-meteo.js`, `core/data.js`. Liste appliquée le 01/12/2026 (voir « Fait » sous chaque point). Règle suivie : ce qui n'existe pas encore reste visible avec « Bientôt », la partie réelle (saisie) marche.
 
 ---
 
@@ -148,3 +148,21 @@ Rien de faux. Le texte de loi est cité (code rural L. 211-10-1, D. 214-37-1, in
 | Concours affichés à un club sans concours | 70 (competitions, coach-concours), 45 | Menus | Écrans concours visibles | Le profil « Petit centre » coupe déjà `competitions`, mais pas le reste | Masquer tout bloc concours si `!P.feat('compet')` |
 | Capteurs, rythme cardiaque | mes 4 fichiers | — | Rien trouvé (les abreuvoirs « automatiques » sont un type d'abreuvoir saisi, pas un capteur) | — | Rien à faire ici |
 | Liaison FFE (engagements) | 70 · 588 | Envoyer les engagements | Texte déjà honnête : « FFE Compet n'ouvre pas d'accès direct… », copier les numéros | Correct | Garder ; seulement corriger la phrase « Stabl a déjà vérifié » (partie 1, §5) |
+
+
+---
+
+# Fait (01/12/2026)
+
+| Point | Fait |
+|---|---|
+| 1. Rotation des prés | Règle IFCE appliquée dans `P.how.def('rotation-pres')` : 9 valeurs UGB (poney, selle, trait ; adulte, suitée, poulain), surface par saison, entrée 10 cm, sortie 5 cm (+1 cm sol humide), séjour 7 j, repos 21/35/75 j, pluie max 20 mm sur 3 j, saison forçable ; 3 sources IFCE avec liens ; mention « repères indicatifs ». Pré : type (prairie / paddock sans herbe), sol (portant / humide), hauteur relevée par le club avec sa date. Carte « Rotation et herbe » refaite : saison, conseil de saison (17 novembre : repos d'hiver, bouton « Mettre ces 3 prés au repos jusqu'au 31 janv. »), par pré jauge de hauteur avec seuils, charge en UGB et barre par rapport à la surface conseillée, conseil en clair. « Stabl AI conseille » et « Proposer avec Stabl AI » renommés (ce sont des règles). Bouton « Comment c'est calculé » : carte, feuille du pré, écran employé (pré à quitter), assistant, suggestion météo « prés détrempés ». `P.pastureAdvice(id)` exposé. |
+| 2. Hauteurs | Tableau unique `P.how.def('cotes-cso')` « Hauteurs des épreuves », modifiable, phrase FFE Compet + 5 cm, lien vers le règlement. Global : `P.cotesCSO` (niveau → cm, suit les réglages), `P.coteCSO('Club 2')` → « 85 cm », `P.csoLabel(texte, discipline)`, `P.niveauCSO(texte)`. Tous les libellés d'épreuves de 70 passent par le tableau. `core/data.js` : hauteurs de Rambouillet corrigées, `D.facts.leaRambouillet.classe` = « Club Élite · 105 cm », nouvelle source unique `D.facts.leaResults` (Chantilly : Club Élite Grand Prix, 3e sur 52). Chantilly et Fontainebleau cohérents avec les niveaux, hauteurs travaillées des élèves corrigées. Hunter : nom de l'épreuve seul, sans hauteur. 80-adherent.js : non touché, à aligner sur `D.facts.leaResults` et `P.csoLabel`. |
+| 3. Météo | `P.how.def('meteo-seuils')` : pluie, probabilité, rafales (reprise, prés), sol gelé, gel de nuit, chaleur, prés détrempés ; bouton dans la carte Suggestions, « Pourquoi » sur chaque suggestion, « Régler les seuils » en bas. Open-Meteo gardé. |
+| 4. Certificats | Rien à changer. |
+| 5. Phrases | Licence « vérifiée » par Stabl, certificat de transport, itinéraire (e-mail), horaires (e-mail), matériel, buvette, portail : corrigés. |
+| FFE | Engagements : saisie assistée inchangée, phrase honnête. Résultats : saisie par le club qui marche (rang, sur, points), import du fichier « Bientôt ». Calendrier, engagés, listes de départ : boutons gardés avec « Bientôt », feuille explicative + lien FFE Compet. |
+| IFCE | Fiche cheval de la coach : saisie (nom, SIRE contrôlé, puce, race, robe, année), lien infochevaux.ifce.fr, bouton « Vérifier auprès de l'IFCE » avec « Bientôt ». |
+| SMS, notifications | Réglage SMS coach et code SMS de l'IBAN : « Bientôt ». Réglages par e-mail. Notification de sortie au pré du propriétaire : « Bientôt ». Pense-bête employé : la rentrée s'affiche dans l'appli à l'heure dite, alerte téléphone « Bientôt ». « SMS aux familles (bientôt) » dans la feuille Sans réseau. Pièces de la coach : « déposées », vérification auprès des organismes « Bientôt ». |
+| Concours masqués | `competitions` et `coach-concours` cachés du menu si `!P.feat('compet')` (profil Petit centre), message « Concours non activés » si on y arrive par un lien. |
+| Pages qui bougent | Trouvé sur téléphone : 8 écrans plus larges que la fenêtre (jusqu'à 1 132 px pour 390), invisibles pour check.js (Sorties au pré, Prés, Annonce, Cours, Météo, Coachs, Compétitions, Revenus et Concours du coach). Corrigé : `contain:inline-size` sur la vue de mes écrans, en-tête des Compétitions qui passe à la ligne. Contrôle : largeur de la vue = largeur de la fenêtre sur les 18 écrans, aux 3 tailles. |

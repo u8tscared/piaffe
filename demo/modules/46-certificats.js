@@ -104,4 +104,7 @@ function render(el){seed();var L=D.cecs.slice().sort(function(a,b){var o={'à de
 
 P.mod({id:'certificats',role:'gerant',group:'Écurie',title:'Certificats d’engagement',icon:'doc',n:86,phoneTitle:'Certificats',short:'Certificats',
   badge:function(){seed();var n=D.cecs.filter(function(c){return c.status==='à demander'}).length;return n?{v:n}:null},render:render});
+
+/* l'écran ne s'élargit jamais au-delà de la fenêtre (un texte sur une ligne ou une bande défilante ne pousse plus la page) */
+P.css('.view:has(> .page[data-screen="certificats"]){contain:inline-size}');
 })();

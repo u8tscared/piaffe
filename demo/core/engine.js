@@ -317,7 +317,7 @@ P.closeAll=function(){P.closeSheets();$$('[data-transient]',app).forEach(functio
 /* ---------- Notifications éphémères ---------- */
 P.toast=function(msg,o){o=o||{};
   /* vrai club : aucun SMS, aucune notification ni WhatsApp ne part encore. Un écran de démonstration qui l'annonce est corrigé ici. */
-  if(P.real()&&!o.real&&/SMS|notification|WhatsApp|appel (et|lancé)|appelé|\bprévenue?s?\b/i.test(String(msg))&&!/envoyez|collez|copiez|copié|seront prévenus/i.test(String(msg))){msg='C’est noté dans Stabl. Rien n’est parti : les SMS et les notifications ne sont pas encore disponibles, prévenez la personne vous-même.';o=Object.assign({},o,{icon:'info',undo:null,ms:6000})}var t=document.createElement('div');t.className='toast';t.innerHTML=ICON(o.icon||'checkc')+'<span>'+msg+'</span>'+(o.undo?'<button>Annuler</button>':'');
+  if(P.real()&&!o.real&&/SMS|notification|WhatsApp|appel (et|lancé)|appelé|\bprévenue?s?\b/i.test(String(msg))&&!/envoyez|collez|copiez|copié|seront prévenus/i.test(String(msg))){msg='C’est noté dans Stabl. Rien n’est parti : les SMS arrivent bientôt. Pour prévenir quelqu’un sur son téléphone, programmez un rappel sur la tâche, ou prévenez-le vous-même.';o=Object.assign({},o,{icon:'info',undo:null,ms:6000})}var t=document.createElement('div');t.className='toast';t.innerHTML=ICON(o.icon||'checkc')+'<span>'+msg+'</span>'+(o.undo?'<button>Annuler</button>':'');
   var box=$('.toasts',app);if(!box)return;box.appendChild(t);if(o.undo)$('button',t).onclick=function(){o.undo();t.remove()};
   setTimeout(function(){t.classList.add('out');setTimeout(function(){t.remove()},320)},o.ms||3200)};
 

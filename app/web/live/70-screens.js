@@ -40,7 +40,8 @@ function renderAbo(el){var interval=P.prefs.get('lv:interval','year');
         '<ul>'+(p.features||[]).map(function(x){return '<li>'+ICON('check','sm')+'<span>'+esc(x)+'</span></li>'}).join('')+'</ul>'+
         (cur?'<button class="btn" disabled>Votre offre</button>':owner?'<button class="btn '+(p.highlighted?'pri':'')+'" data-plan="'+esc(p.key)+'"><span class="lv-spin" style="display:none"></span>Choisir '+esc(p.name)+'</button>':'<p class="lv-note">Seul le gérant titulaire peut changer d’offre.</p>')+'</div>'}).join('')+'</div>';
     h+='<p class="lv-note" style="margin-top:16px">'+esc((plans.vat&&plans.vat.note)||'')+' Paiement sécurisé par Stripe. Vendeur : '+esc(PL.vendor)+'. Résiliable à tout moment depuis le portail.</p>';
-    b.innerHTML=h;
+    h+='<div style="margin-top:16px">'+dataExportCard()+'</div>';
+    b.innerHTML=h;bindDataExport(b);
     b.querySelectorAll('[data-int]').forEach(function(x){x.addEventListener('click',function(){P.prefs.set('lv:interval',x.getAttribute('data-int'));interval=x.getAttribute('data-int');run()})});
     b.querySelectorAll('[data-plan]').forEach(function(x){x.onclick=function(){btnBusy(x,true);PL.post('/api/billing/checkout',{plan:x.getAttribute('data-plan'),interval:interval}).then(function(r){PL.openUrl(r.url)},function(e){btnBusy(x,false);PL.fail(e,'Abonnement')})}});
     var pt=b.querySelector('[data-portal]');if(pt)pt.onclick=function(){btnBusy(pt,true);PL.post('/api/billing/portal',{}).then(function(r){PL.openUrl(r.url)},function(e){btnBusy(pt,false);PL.fail(e,'Portail')})}})}
@@ -106,6 +107,12 @@ function exportsCard(){var m=PL.isoDay().slice(0,7),prev=new Date();prev.setMont
      ['zip2','Factures PDF du mois en cours','Archive ZIP, mois de '+F.dateL(m+'-15').split(' ').slice(2).join(' ')+'.','download','/api/accounting/exports/pdfs.zip?month='+m]]
     .map(function(x){return '<button class="lv-stp" data-dl="'+esc(x[4])+'"><span class="ico">'+ICON(x[3])+'</span><span class="grow"><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+ICON('download','sm')+'</button>'}).join('')+'</div></div>'}
 function bindExports(root){root.querySelectorAll('[data-dl]').forEach(function(x){x.onclick=function(){x.disabled=true;PL.download(x.getAttribute('data-dl')).then(function(){P.toast('Téléchargement lancé',{icon:'download'})},function(e){PL.fail(e,'Export')}).then(function(){x.disabled=false})}})}
+/* réversibilité : tout le club en un ZIP (gérant). Les fichiers s'ouvrent dans Excel et se réimportent dans un autre logiciel. */
+function dataExportCard(){if(!PL.isManager||!PL.isManager())return '';
+  return '<div class="card pad lv-dx"><div class="eyebrow">Vos données vous appartiennent</div><div class="hrow" style="gap:14px;align-items:flex-start;margin-top:12px"><span class="ico">'+ICON('folder')+'</span><div class="grow"><h3 style="margin:2px 0 4px">Récupérer toutes les données du club</h3>'+
+    '<p class="lv-note" style="margin:0">Adhérents, familles, chevaux (avec SIRE et puce), pensions, forfaits et cartes, reprises, factures, paiements, équipe, soins. Un fichier par sujet, qui s’ouvre dans Excel et se remet dans un autre logiciel. Un mode d’emploi est inclus.</p></div></div>'+
+    '<div class="hrow wrap" style="margin-top:14px;gap:10px"><button class="btn pri" data-dx data-needs-net>'+ICON('download','sm')+'Tout télécharger</button><span class="xs mut" style="flex:1 1 220px">Fichier ZIP, prêt en quelques secondes. Besoin d’aide pour revenir à votre ancien logiciel ? Écrivez-nous, on s’en occupe avec vous.</span></div></div>'}
+function bindDataExport(root){var x=root.querySelector('[data-dx]');if(!x)return;x.onclick=function(){btnBusy(x,true);PL.download('/api/club/export.zip','donnees-du-club.zip').then(function(){P.toast('Vos données sont téléchargées',{icon:'download'})},function(e){PL.fail(e,'Récupération des données')}).then(function(){btnBusy(x,false)})}}
 function renderAccountant(el){screen(el,ph('Votre comptable','Factures électroniques, exports FEC et pièces : tout ce dont votre cabinet a besoin.'),function(){return opt(PL.get('/api/club/users'))},function(b,d){
     var acc=d.__err?[]:(d.users||d||[]).filter(function(u){return u.role==='accountant'});
     b.innerHTML='<div class="g2" style="gap:16px"><div class="card pad tint d-mo"><span class="ico">'+ICON('accounting')+'</span><h2 style="font-size:22px;margin:12px 0 6px">'+(acc.length?'Votre comptable a son accès':'Invitez votre comptable')+'</h2>'+
@@ -113,8 +120,8 @@ function renderAccountant(el){screen(el,ph('Votre comptable','Factures électron
       (acc.length?'<div class="list" style="margin-top:12px">'+acc.map(function(u){return '<div class="li">'+U.av({first:u.first||u.email,last:u.last||'',color:'var(--c4)'})+'<div class="grow"><b>'+esc(((u.first||'')+' '+(u.last||'')).trim()||u.email)+'</b><div class="xs mut">'+esc(u.email)+'</div></div></div>'}).join('')+'</div>':'')+
       '<button class="btn '+(acc.length?'':'pri')+'" data-ia style="margin-top:14px">'+ICON('mail','sm')+(acc.length?'Inviter un autre comptable':'Inviter mon comptable')+'</button></div>'+
       '<div class="card pad"><div class="eyebrow">Facture électronique</div><h3 style="margin:10px 0 6px">Prêt pour la réforme</h3><p class="lv-note">Vos factures sont émises au format Factur-X (PDF lisible et données structurées). Les factures aux professionnels sont transmises par une plateforme agréée, les ventes aux particuliers font l’objet de l’e-reporting. Si votre comptable gère déjà votre plateforme, il récupère tout depuis ses exports.</p></div></div>'+
-      '<div style="margin-top:16px">'+exportsCard()+'</div>';
-    b.querySelector('[data-ia]').onclick=function(){PL.inviteSheet('accountant',{done:function(){P.rerender()}})};bindExports(b)})}
+      '<div style="margin-top:16px">'+exportsCard()+'</div><div style="margin-top:16px">'+dataExportCard()+'</div>';
+    b.querySelector('[data-ia]').onclick=function(){PL.inviteSheet('accountant',{done:function(){P.rerender()}})};bindExports(b);bindDataExport(b)})}
 
 /* ---------- Calendriers (ICS) ---------- */
 var SCOPES={gerant:[['club','Planning du club','Reprises, stages, concours et soins']],employe:[['club','Planning du club','Reprises, soins et tâches de la journée']],coach:[['coach','Mon agenda de coach','Cours et réservations']],adherent:[['member','Mes reprises','Reprises réservées, rendez-vous et concours']],comptable:[]};

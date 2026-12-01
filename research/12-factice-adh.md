@@ -1,6 +1,6 @@
 # Vue adhérent : ce qui est faux ou pas encore réel (fichier demo/modules/80-adherent.js)
 
-Relevé du 30/11/2026. Aucune modification du code : le fichier est dans son état d'origine. Cette liste suit les règles de demo/HONNETE.md. Les numéros de ligne sont ceux du fichier actuel.
+Relevé du 30/11/2026, corrections appliquées le 01/12/2026 dans demo/modules/80-adherent.js. Cette liste suit les règles de demo/HONNETE.md. Les numéros de ligne renvoient au fichier d'origine. Ce qui a été fait est indiqué après chaque partie, sous « Fait ».
 
 ## À améliorer (la fonction existe, mais l'affichage est faux ou trompeur)
 
@@ -89,3 +89,18 @@ Ces données n'existent pas. Si le club n'a pas choisi l'équipement connecté, 
 - Le relevé des diplômes : il renvoie bien à l'espace FFE pour le diplôme officiel.
 - Les paiements par carte, SEPA, ANCV et Stripe, la signature électronique et les vrais téléchargements PDF, CSV et ICS sont hors du champ de ce relevé.
 - La partie « Club réel » (P.real, fonctions lv…) n'a pas été modifiée.
+
+## Fait (01/12/2026)
+
+| Sujet | Ce qui a été fait |
+|---|---|
+| Hauteurs | P.coteCSO (module 70) avec un repli local identique. Rambouillet suit D.facts.leaRambouillet (Club Élite 105 cm). Le palmarès vient de D.facts.leaResults, la hauteur est recalculée selon le niveau. La feuille S'engager calcule les hauteurs. La mention « hauteur du programme du concours » est ajoutée (bandeau, calendrier, résultats, feuille d'un résultat, engagement). Les thèmes de séance passent à 1,05 m. |
+| FFE | Calendrier : « le club saisit votre engagement sur FFE Compet ». Le bouton ouvre ffecompet.ffe.com. Renouvellement de licence : rappel seulement. Mon arrivée : la licence est « enregistrée », avec « Vérification automatique FFE » en Bientôt. Assistant : « d'après le dossier du club ». |
+| Notifications | Notification sur le téléphone (application installée) et e-mail, aucun SMS. Le tableau du Profil a deux colonnes (Téléphone, E-mail). Les lignes sont filtrées selon le club (reprises, pension, concours ; la caméra est en Bientôt). La validation en deux étapes passe par e-mail. |
+| Agenda et itinéraire | « Ajouter à mon agenda (.ics) » télécharge un vrai fichier. L'itinéraire ouvre une carte. Messages : « Conversation privée ». |
+| Type de club | Accueil : raccourcis, blocs, sous-titre, annonces et météo selon le club. Poney-club sans pension : l'espace s'ouvre sur Jules. Jules disparaît s'il n'y a pas de reprises. Paiements : factures, solde, échéances, carte de séances et attestations selon le club. Concours : seulement le calendrier sans cheval en pension. Messages, coachs et réservation sont filtrés aussi. |
+| Calculs | « Comment c'est calculé » sur le solde (factures ouvertes moins l'avoir), la charge de travail (maximum réglable, « règle du club », seuil d'alerte) et la progression du galop (compétences validées ÷ compétences du programme FFE). Le chiffre « 6 reprises sur 10 » est retiré. |
+| Capteurs | 38 bpm, 28 L, capteur de selle et allures : visibles seulement si le club a l'équipement connecté, et alors en Bientôt sans chiffre. Sinon, l'âge du cheval, et des séances, jours de repos et séance la plus longue tirés du journal. |
+| Caméra du box | Visible seulement si le club a choisi les caméras. Aperçu marqué Bientôt, « image de synthèse », sans « EN DIRECT » ni horloge. La feuille caméra explique ce qui est prévu, sans mesure inventée. Commande de la palette et invitation : Bientôt, seulement avec les caméras. Sans caméra, le bloc devient « Sa journée ». |
+| IFCE | Saisie à la main (nom, SIRE, puce, race, robe, année, sexe) avec contrôle du format. Lien « Voir sa fiche sur infochevaux.ifce.fr » et « Vérification automatique auprès de l'IFCE » en Bientôt. Les fausses fiches sont retirées. |
+| Balade, écran verrouillé, annonces, vidéos | Gardés en Bientôt. Balade et écran verrouillé seulement avec l'équipement connecté. L'aperçu de balade est dit « simulé » et n'ajoute plus rien au journal. « Publier hors du club » et l'option « 20 km » sont en Bientôt. La vidéo de parcours est en Bientôt avec les caméras. « Ajouter à Cartes » est en Bientôt. |

@@ -84,7 +84,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media (prefers-reduced-motion:reduce){.side .grp .gl,.side .nv .pl svg.i{animation:none!important}}
 
 /* ---------- Zone principale ---------- */
-.main{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-width:0;min-height:0;container:main/inline-size;position:relative}
+.main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);min-width:0;min-height:0;container:main/inline-size;position:relative}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,580px) minmax(max-content,1fr);align-items:center;gap:20px;height:76px;padding:0 28px 0 32px;position:relative;z-index:5;min-width:0;background:var(--bg)}
 .top .lft{display:flex;align-items:center;gap:10px;min-width:0}
 .top .crumb{display:flex;align-items:center;gap:9px;color:var(--mut);font:600 15px/1 var(--f-text);min-width:0;white-space:nowrap}

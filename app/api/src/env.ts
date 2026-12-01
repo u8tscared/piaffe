@@ -39,6 +39,12 @@ export interface Env {
   BROWSER?: Fetcher;
   /** Durable Object RobotSession : une session du robot de migration. */
   ROBOT?: DurableObjectNamespace;
+  /** Notifications Web Push (src/push) : clés VAPID en base64url (scripts/vapid-keys.mjs) et contact (mailto: ou https:). */
+  VAPID_PUBLIC_KEY?: string;
+  VAPID_PRIVATE_KEY?: string;
+  VAPID_SUBJECT?: string;
+  /** Notifications envoyées au plus par passage de la tâche de chaque minute (25 par défaut). */
+  PUSH_MAX_PER_RUN?: string;
 }
 
 export type Role = "owner" | "manager" | "staff" | "coach" | "member" | "accountant" | "provider";

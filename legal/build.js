@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * Textes légaux de Stabl : CGU, CGV, politique de confidentialité, accord de sous-traitance (RGPD art. 28), mentions légales.
+ * Textes légaux de Stabl : CGU, CGV, politique de confidentialité, accord de sous-traitance (RGPD art. 28), essai gratuit, mentions légales.
  * Sources : legal/src/<slug>.html (fragments). Sortie : legal/dist/<slug>/index.html (pages autonomes, servies sur stablapp.fr/<slug>/).
  * Les faits communs (éditeur, adresse, sous-traitants) sont ici, une seule fois.
  * Changer un texte : modifier la source, changer VERSION si le changement est important, relancer `node legal/build.js` (ou `sh tools-pages.sh`).
@@ -9,8 +9,8 @@
 const fs = require("fs"), path = require("path");
 const ROOT = __dirname, SRC = path.join(ROOT, "src"), OUT = path.join(ROOT, "dist");
 
-const VERSION = "2026-11-28";
-const DATE = "28 novembre 2026";
+const VERSION = "2026-12-01";
+const DATE = "1er décembre 2026";
 const EMAIL = "contact@stablapp.fr";
 const ADRESSE = "36 rue Jacques-Louis Hénon, 69004 Lyon";
 const EDITEUR_COURT = "Marceau Ruis, entrepreneur individuel (nom commercial Ruis Global), SIREN 934 733 122";
@@ -36,6 +36,7 @@ const DOCS = [
   { slug: "cgv", court: "CGV clubs" },
   { slug: "confidentialite", court: "Confidentialité" },
   { slug: "sous-traitance", court: "Contrat RGPD" },
+  { slug: "essai", court: "Essai gratuit" },
   { slug: "mentions-legales", court: "Mentions légales" },
 ];
 
