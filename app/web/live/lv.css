@@ -157,6 +157,8 @@ body.lv-booting #demo{display:none}
   .lv-opts.two .lv-opt,.lv-opts.one .lv-opt{grid-column:span 2}
   .lv-ob-foot{padding-left:16px;padding-right:16px}
   .lv-ob-foot .btn.pri{min-width:0;flex:1}
+  .lv-ob-foot .grow{display:none}
+  .lv-ob-foot .btn.pri .lv-bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lv-kbd{display:none}
 }
 
@@ -254,6 +256,7 @@ html.lv-noscroll,html.lv-noscroll body{overflow:hidden}
 .lv-migframe{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg);animation:lvIn .3s var(--e-out) both}
 .lv-migframe.out{opacity:0;transition:opacity .25s}
 .lv-migbar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.lv-migbar .lv-brand{color:var(--ink);font-size:19px;gap:8px;flex:none}.lv-migbar .lv-brand svg,.lv-migbar .lv-brand img{width:24px;height:24px}
 .lv-migbar .grow{display:flex;flex-direction:column;min-width:0}
 .lv-migbar small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv-migframe iframe{flex:1;border:0;width:100%;background:var(--bg)}

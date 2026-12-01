@@ -1,7 +1,9 @@
 import { Hono, type Context } from "hono";
 import type { AppEnv } from "../env";
 import { ApiError, bad, body, forbidden, unauthorized } from "../lib/http";
-import { one, rateLimit, run } from "../lib/db";
+import { audit, one, rateLimit, run } from "../lib/db";
+import { requireRole } from "../lib/auth";
+import { clubExportZip } from "./export";
 import { nowIso } from "../lib/ids";
 import { csrf } from "../auth/csrf";
 import { slideSession, clientIp } from "../auth/session";
@@ -80,6 +82,19 @@ app.get("/api/records/changes", slideSession, async (c) => {
   const serverTime = nowIso();
   const r = await changesSince(c.env, p, since, lim, ac && aid ? { coll: ac, id: aid } : undefined);
   return c.json({ changes: r.changes, more: r.more, next_since: r.more ? r.next : overlap(since), server_time: serverTime });
+});
+
+/** Récupération de toutes les données du club (réversibilité) : un ZIP de CSV lisibles, donnees.json et LISEZMOI.txt. Gérant seulement. */
+app.get("/api/club/export.zip", requireRole("owner", "manager"), async (c) => {
+  const club = c.get("club")!, u = c.get("user")!;
+  if (!(await rateLimit(c.env.DB, "club-export:" + club.id, 20, 3600))) throw new ApiError(429, "rate_limited", "Vous avez déjà récupéré vos données plusieurs fois cette heure-ci. Réessayez un peu plus tard.");
+  const r = await clubExportZip(c.env, club.id);
+  await audit(c.env.DB, { club_id: club.id, user_id: u.id, action: "club.export.full", data: { counts: r.counts, bytes: r.data.length }, ip: clientIp(c) });
+  return c.body(r.data as any, 200, {
+    "content-type": "application/zip",
+    "content-disposition": `attachment; filename="${r.filename.replace(/[^A-Za-z0-9._-]/g, "_")}"`,
+    "cache-control": "private, no-store",
+  });
 });
 
 /** Recouvrement de 5 secondes : une écriture horodatée juste avant la lecture mais validée juste après n'est jamais perdue (le client dédoublonne par version). */

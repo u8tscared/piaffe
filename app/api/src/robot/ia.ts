@@ -43,3 +43,27 @@ export function creerPilote(env: EnvRobot, fabrique?: (cle: string) => Pick<Anth
     try { return JSON.parse(bloc.text); } catch { return null; }
   };
 }
+
+/**
+ * Rangement des colonnes inconnues (migration/core/champs-ia.mjs) : le modèle rapide reçoit les intitulés et
+ * au plus 5 valeurs d'exemple par colonne ; sa réponse est revérifiée par le code avant d'être appliquée.
+ */
+export type DemanderColonnes = (question: string, schema: Record<string, unknown>, consigne: string) => Promise<Record<string, unknown> | null>;
+export function creerColonnesIA(env: EnvRobot, fabrique?: (cle: string) => Pick<Anthropic, "messages">): DemanderColonnes | null {
+  const cle = env.ANTHROPIC_API_KEY;
+  if (!cle) return null;
+  const client = fabrique ? fabrique(cle) : new Anthropic({ apiKey: cle, maxRetries: 1, timeout: 20000 });
+  return async (question, schema, consigne) => {
+    const r = await client.messages.create({
+      model: MODELE_RAPIDE,
+      max_tokens: 1200,
+      system: [{ type: "text", text: consigne, cache_control: { type: "ephemeral" } }],
+      output_config: { format: { type: "json_schema", schema } },
+      messages: [{ role: "user", content: question.slice(0, 40000) }],
+    });
+    if (r.stop_reason === "refusal") return null;
+    const bloc = r.content.find((b) => b.type === "text");
+    if (!bloc || bloc.type !== "text") return null;
+    try { return JSON.parse(bloc.text); } catch { return null; }
+  };
+}

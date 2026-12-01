@@ -40,7 +40,8 @@ function renderAbo(el){var interval=P.prefs.get('lv:interval','year');
         '<ul>'+(p.features||[]).map(function(x){return '<li>'+ICON('check','sm')+'<span>'+esc(x)+'</span></li>'}).join('')+'</ul>'+
         (cur?'<button class="btn" disabled>Votre offre</button>':owner?'<button class="btn '+(p.highlighted?'pri':'')+'" data-plan="'+esc(p.key)+'"><span class="lv-spin" style="display:none"></span>Choisir '+esc(p.name)+'</button>':'<p class="lv-note">Seul le gérant titulaire peut changer d’offre.</p>')+'</div>'}).join('')+'</div>';
     h+='<p class="lv-note" style="margin-top:16px">'+esc((plans.vat&&plans.vat.note)||'')+' Paiement sécurisé par Stripe. Vendeur : '+esc(PL.vendor)+'. Résiliable à tout moment depuis le portail.</p>';
-    b.innerHTML=h;
+    h+='<div style="margin-top:16px">'+dataExportCard()+'</div>';
+    b.innerHTML=h;bindDataExport(b);
     b.querySelectorAll('[data-int]').forEach(function(x){x.addEventListener('click',function(){P.prefs.set('lv:interval',x.getAttribute('data-int'));interval=x.getAttribute('data-int');run()})});
     b.querySelectorAll('[data-plan]').forEach(function(x){x.onclick=function(){btnBusy(x,true);PL.post('/api/billing/checkout',{plan:x.getAttribute('data-plan'),interval:interval}).then(function(r){PL.openUrl(r.url)},function(e){btnBusy(x,false);PL.fail(e,'Abonnement')})}});
     var pt=b.querySelector('[data-portal]');if(pt)pt.onclick=function(){btnBusy(pt,true);PL.post('/api/billing/portal',{}).then(function(r){PL.openUrl(r.url)},function(e){btnBusy(pt,false);PL.fail(e,'Portail')})}})}
@@ -106,6 +107,12 @@ function exportsCard(){var m=PL.isoDay().slice(0,7),prev=new Date();prev.setMont
      ['zip2','Factures PDF du mois en cours','Archive ZIP, mois de '+F.dateL(m+'-15').split(' ').slice(2).join(' ')+'.','download','/api/accounting/exports/pdfs.zip?month='+m]]
     .map(function(x){return '<button class="lv-stp" data-dl="'+esc(x[4])+'"><span class="ico">'+ICON(x[3])+'</span><span class="grow"><b>'+x[1]+'</b><small>'+x[2]+'</small></span>'+ICON('download','sm')+'</button>'}).join('')+'</div></div>'}
 function bindExports(root){root.querySelectorAll('[data-dl]').forEach(function(x){x.onclick=function(){x.disabled=true;PL.download(x.getAttribute('data-dl')).then(function(){P.toast('Téléchargement lancé',{icon:'download'})},function(e){PL.fail(e,'Export')}).then(function(){x.disabled=false})}})}
+/* réversibilité : tout le club en un ZIP (gérant). Les fichiers s'ouvrent dans Excel et se réimportent dans un autre logiciel. */
+function dataExportCard(){if(!PL.isManager||!PL.isManager())return '';
+  return '<div class="card pad lv-dx"><div class="eyebrow">Vos données vous appartiennent</div><div class="hrow" style="gap:14px;align-items:flex-start;margin-top:12px"><span class="ico">'+ICON('folder')+'</span><div class="grow"><h3 style="margin:2px 0 4px">Récupérer toutes les données du club</h3>'+
+    '<p class="lv-note" style="margin:0">Adhérents, familles, chevaux (avec SIRE et puce), pensions, forfaits et cartes, reprises, factures, paiements, équipe, soins. Un fichier par sujet, qui s’ouvre dans Excel et se remet dans un autre logiciel. Un mode d’emploi est inclus.</p></div></div>'+
+    '<div class="hrow wrap" style="margin-top:14px;gap:10px"><button class="btn pri" data-dx data-needs-net>'+ICON('download','sm')+'Tout télécharger</button><span class="xs mut" style="flex:1 1 220px">Fichier ZIP, prêt en quelques secondes. Besoin d’aide pour revenir à votre ancien logiciel ? Écrivez-nous, on s’en occupe avec vous.</span></div></div>'}
+function bindDataExport(root){var x=root.querySelector('[data-dx]');if(!x)return;x.onclick=function(){btnBusy(x,true);PL.download('/api/club/export.zip','donnees-du-club.zip').then(function(){P.toast('Vos données sont téléchargées',{icon:'download'})},function(e){PL.fail(e,'Récupération des données')}).then(function(){btnBusy(x,false)})}}
 function renderAccountant(el){screen(el,ph('Votre comptable','Factures électroniques, exports FEC et pièces : tout ce dont votre cabinet a besoin.'),function(){return opt(PL.get('/api/club/users'))},function(b,d){
     var acc=d.__err?[]:(d.users||d||[]).filter(function(u){return u.role==='accountant'});
     b.innerHTML='<div class="g2" style="gap:16px"><div class="card pad tint d-mo"><span class="ico">'+ICON('accounting')+'</span><h2 style="font-size:22px;margin:12px 0 6px">'+(acc.length?'Votre comptable a son accès':'Invitez votre comptable')+'</h2>'+
@@ -113,8 +120,8 @@ function renderAccountant(el){screen(el,ph('Votre comptable','Factures électron
       (acc.length?'<div class="list" style="margin-top:12px">'+acc.map(function(u){return '<div class="li">'+U.av({first:u.first||u.email,last:u.last||'',color:'var(--c4)'})+'<div class="grow"><b>'+esc(((u.first||'')+' '+(u.last||'')).trim()||u.email)+'</b><div class="xs mut">'+esc(u.email)+'</div></div></div>'}).join('')+'</div>':'')+
       '<button class="btn '+(acc.length?'':'pri')+'" data-ia style="margin-top:14px">'+ICON('mail','sm')+(acc.length?'Inviter un autre comptable':'Inviter mon comptable')+'</button></div>'+
       '<div class="card pad"><div class="eyebrow">Facture électronique</div><h3 style="margin:10px 0 6px">Prêt pour la réforme</h3><p class="lv-note">Vos factures sont émises au format Factur-X (PDF lisible et données structurées). Les factures aux professionnels sont transmises par une plateforme agréée, les ventes aux particuliers font l’objet de l’e-reporting. Si votre comptable gère déjà votre plateforme, il récupère tout depuis ses exports.</p></div></div>'+
-      '<div style="margin-top:16px">'+exportsCard()+'</div>';
-    b.querySelector('[data-ia]').onclick=function(){PL.inviteSheet('accountant',{done:function(){P.rerender()}})};bindExports(b)})}
+      '<div style="margin-top:16px">'+exportsCard()+'</div><div style="margin-top:16px">'+dataExportCard()+'</div>';
+    b.querySelector('[data-ia]').onclick=function(){PL.inviteSheet('accountant',{done:function(){P.rerender()}})};bindExports(b);bindDataExport(b)})}
 
 /* ---------- Calendriers (ICS) ---------- */
 var SCOPES={gerant:[['club','Planning du club','Reprises, stages, concours et soins']],employe:[['club','Planning du club','Reprises, soins et tâches de la journée']],coach:[['coach','Mon agenda de coach','Cours et réservations']],adherent:[['member','Mes reprises','Reprises réservées, rendez-vous et concours']],comptable:[]};
@@ -190,14 +197,18 @@ function renderConnectors(el){var mgr=PL.isManager();
         sh.querySelector('[data-ok]').onclick=function(){var y=this;btnBusy(y,true);PL.del('/api/mcp/grants/'+encodeURIComponent(id)).then(function(){sh.close();P.toast(n+' n’a plus accès au club',{icon:'shield'});run()},function(e){btnBusy(y,false);PL.fail(e,'Connecteurs')})}}})})}
 
 /* ---------- Import (fichier ou outil de migration) ---------- */
-function renderImport(el){var A=(PL.onbData&&PL.onbData.answers)||{},sw=A.software||'',legacy=['kavalog','equimondo','pegase'].indexOf(sw)>=0,name={kavalog:'Kavalog',equimondo:'Equimondo',pegase:'Pégase'}[sw]||'votre ancien logiciel';
+function renderImport(el){var A=(PL.onbData&&PL.onbData.answers)||{},
+  /* logiciel remplacé, choisi à l'onboarding (answers.migration.tools) ; answers.software dans les anciens comptes */
+  sw=A.software||(((A.migration&&A.migration.tools)||[]).filter(function(t){return t&&t.action==='replace'&&['kavalog','equimondo','pegase'].indexOf(t.id)>=0})[0]||{}).id||'',legacy=['kavalog','equimondo','pegase'].indexOf(sw)>=0,name={kavalog:'Kavalog',equimondo:'Equimondo',pegase:'Pégase'}[sw]||'votre ancien logiciel';
   el.innerHTML=ph('Importer vos données','Adhérents, chevaux, forfaits : reprenez tout sans ressaisie.')+
     '<div class="g2" style="gap:16px"><div class="card pad"><span class="ico">'+ICON('upload')+'</span><h3 style="margin:12px 0 6px">Depuis un fichier Excel ou CSV</h3><p class="lv-note">Nous reconnaissons les colonnes et vous montrons un aperçu : rien n’est enregistré avant votre accord.</p>'+
       '<div class="lv-drop" style="margin-top:14px" tabindex="0">'+ICON('upload')+'<b>Déposez votre fichier ici</b><span>ou cliquez pour le choisir (CSV, 10 Mo au plus)</span><input type="file" accept=".csv,text/csv,.txt" hidden></div><div class="lv-imp"></div></div>'+
-    '<div class="card pad '+(legacy?'tint d-pf':'')+'"><span class="ico">'+ICON('robot')+'</span><h3 style="margin:12px 0 6px">Outil de migration'+(legacy?' depuis '+esc(name):'')+'</h3><p class="lv-note">Un petit programme gratuit s’installe sur l’ordinateur où '+esc(name)+' est ouvert. Il lit vos adhérents, chevaux, forfaits et factures et les envoie ici avec une clé réservée à l’import. Un essai à blanc vous montre le résultat avant validation, et tout import peut être annulé.</p>'+
-      '<ol class="lv-note" style="padding-left:18px;margin:10px 0 0;line-height:1.8"><li>Créez une clé d’import.</li><li>Lancez l’outil et collez la clé.</li><li>Vérifiez l’essai à blanc, puis validez.</li></ol><button class="btn pri" data-key style="margin-top:14px">'+ICON('key','sm')+'Créer ma clé d’import</button></div></div>';
+    '<div class="card pad '+(legacy?'tint d-pf':'')+'"><span class="ico">'+ICON('robot')+'</span><h3 style="margin:12px 0 6px">Récupérer depuis '+esc(name)+'</h3><p class="lv-note">Rien à installer. Connectez-vous à '+esc(name)+' dans la fenêtre Stabl, ou déposez ses exports Excel : on récupère adhérents, familles, chevaux, forfaits et factures. Ensuite, vous choisissez : tout transférer, choisir des adhérents, ou juste récupérer pour tester sans prévenir personne.</p>'+
+      '<div class="hrow wrap" style="gap:8px;margin-top:14px"><button class="btn pri" data-mig>'+ICON('import','sm')+'Lancer la récupération</button><button class="btn ghost" data-key>'+ICON('key','sm')+'Clé d’import (outil pour ordinateur)</button></div></div></div>'+
+    '<div class="card pad" style="margin-top:16px"><span class="ico">'+ICON('download')+'</span><h3 style="margin:12px 0 6px">Vous arrêtez l’essai ?</h3><p class="lv-note">Récupérez vos données actuelles au format de '+esc(legacy?name:'Kavalog')+' (adhérents, chevaux, factures, règlements), prêtes à être rendues à votre ancien logiciel. Rien n’est effacé ici.</p><a class="btn" style="margin-top:14px" href="/api/v1/migration/retour-kavalog" download>'+ICON('download','sm')+'Télécharger mes données</a></div>';
   var drop=el.querySelector('.lv-drop'),file=drop.querySelector('input'),out=el.querySelector('.lv-imp');
   el.querySelector('[data-key]').onclick=function(){PL.newKeySheet({name:'Outil de migration '+(legacy?name:'')})};
+  el.querySelector('[data-mig]').onclick=function(){if(PL.mig&&PL.mig.launch)PL.mig.launch({source:legacy?sw:undefined})};
   drop.onclick=function(){file.click()};drop.onkeydown=function(e){if(e.key==='Enter')file.click()};
   ['dragover','dragenter'].forEach(function(t){drop.addEventListener(t,function(e){e.preventDefault();drop.classList.add('over')})});['dragleave','drop'].forEach(function(t){drop.addEventListener(t,function(){drop.classList.remove('over')})});
   drop.addEventListener('drop',function(e){e.preventDefault();if(e.dataTransfer.files[0])send(e.dataTransfer.files[0],'preview')});file.onchange=function(){if(file.files[0])send(file.files[0],'preview')};
@@ -218,7 +229,16 @@ PL.invoiceToDemo=function(x){var c=x.customer||{},tot=x.total_ttc!=null?x.total_
   if((st==='envoyée')&&x.due_date&&x.due_date<PL.isoDay()&&due>0)st='en retard';
   return {id:x.number||x.id,_id:x.id,member:c.ref||'',label:x.label||'Facture',amount:tot/100,left:Math.max(0,due)/100,vat:0,date:(x.issue_date||x.created_at||'').slice(0,10),due:(x.due_date||'').slice(0,10),status:st,method:x.payment_method||'',live:x}};
 /* factures : dernière liste gardée sur l'appareil pour la consultation hors ligne */
-PL.loadInvoices=function(){var k='inv:'+PL.clubId,use=function(l){PL.invoices=l;PL.setColl('invoices',l.map(PL.invoiceToDemo));PL.derive();return l};
+/* factures reprises d'un autre logiciel (records « invoices » posés par l'import) : affichées avec celles de Stabl,
+   en lecture seule, sous la même forme que l'API pour que totaux, retards et écrans les comptent */
+var IMP_ST={'payée':'paid','en retard':'overdue','envoyée':'sent','annulée':'cancelled','brouillon':'draft'};
+PL.importedInvoices=function(){var rec=(PL.server&&Array.isArray(PL.server.invoices)?PL.server.invoices:[]);
+  return rec.filter(function(r){return r&&(r.imported||r.readonly)}).map(function(r){var avoir=r.status==='avoir'||(+r.amount<0),tot=Math.round((+r.amount||0)*100),rest=Math.round((+r.rest||0)*100);
+    return {id:'imp:'+r.id,imported:true,rec:r,number:r.number||r.id,kind:avoir?'credit_note':'invoice',status:avoir?'issued':(IMP_ST[r.status]||'sent'),customer:{ref:r.member||'',name:r.member&&D.name?D.name(r.member):''},
+      label:r.label||'Facture',issue_date:r.date||'',due_date:r.due||'',total_ttc:Math.abs(tot),paid_amount:Math.max(0,tot-rest),amount_due:avoir?0:rest,payment_method:''}})};
+PL.loadInvoices=function(){var k='inv:'+PL.clubId,use=function(l){var seen={};l.forEach(function(x){if(x&&x.number)seen[x.number]=1});
+    l=l.filter(function(x){return !x.imported}).concat(PL.importedInvoices().filter(function(x){return !seen[x.number]}));
+    PL.invoices=l;PL.setColl('invoices',l.map(PL.invoiceToDemo));PL.derive();return l};
   return PL.get('/api/invoices').then(function(j){var l=j.invoices||j.items||(Array.isArray(j)?j:[]);if(PL.store)PL.store.set(k,l).catch(function(){});return use(l)},
     function(e){if(!e.offline||!PL.store)throw e;return PL.store.get(k).then(function(l){if(!Array.isArray(l))throw e;return use(l)})})};
 var IST={draft:['Brouillon',''],issued:['Émise','acc'],sent:['Envoyée','acc'],partially_paid:['Partiellement payée','warn'],paid:['Payée','ok'],overdue:['En retard','bad'],cancelled:['Annulée','']};
@@ -261,7 +281,14 @@ PL.invoiceForm=function(done){var lines=[{label:'',qty:1,price:'',cat:'lesson'}]
     btnBusy(btn,true);PL.post('/api/invoices',p).then(function(r){var inv=r.invoice||r;return issue?PL.post('/api/invoices/'+inv.id+'/issue',{send:true}).then(function(x){return x.invoice||x}):inv}).then(function(inv){sh.close();P.toast(issue?'Facture '+(inv.number||'')+' émise et envoyée':'Brouillon enregistré');(done||P.rerender)()},function(e){btnBusy(btn,false);sh.querySelector('.lv-fmsg').innerHTML='<div class="lv-msg">'+ICON('alert','sm')+'<span>'+esc(e.unavailable?'La facturation arrive très bientôt sur votre espace.':PL.msg(e))+'</span></div>'})}
   sh.querySelector('[data-dr]').onclick=function(){go(false,this)};sh.querySelector('[data-is]').onclick=function(){go(true,this)}};
 var METH=[['transfer','Virement'],['check','Chèque'],['cash','Espèces'],['card','Carte sur place'],['ancv','Chèques-vacances ANCV'],['pass_sport','Pass’Sport'],['sepa','Prélèvement'],['other','Autre']];
-PL.invoiceSheet=function(x,done){var manager=PL.isManager();var sh=P.sheet({title:esc(x.number||'Brouillon'),icon:'invoice',body:function(b){
+PL.importedInvoiceSheet=function(x){var r=x.rec||{},lines=Array.isArray(r.lines)&&r.lines.length?r.lines:[{libelle:r.label||'Prestation',quantite:1,total_ttc:+r.amount||0}];
+  var pays=Array.isArray(r.payments)?r.payments:[];
+  var sh=P.sheet({title:esc(x.number),icon:'invoice',body:'<div class="lv-msg info">'+ICON('info','sm')+'<span>Facture reprise de votre ancien logiciel : elle garde son numéro d’origine et ne se modifie pas.</span></div>'+
+    '<div class="card flat" style="padding:4px 14px;margin-top:12px">'+[['Client',esc(who(x))],['Date',x.issue_date?F.date(x.issue_date):'–'],['Échéance',x.due_date?F.date(x.due_date):'–'],['Montant TTC',eur(x.total_ttc)],['Réglé',eur(x.paid_amount)],['Reste dû',eur(x.amount_due)]].map(function(k){return '<div class="hrow sp" style="padding:9px 0;border-bottom:1px solid var(--line)"><span class="mut">'+k[0]+'</span><b>'+k[1]+'</b></div>'}).join('')+'</div>'+
+    '<div class="eyebrow" style="margin-top:14px">Lignes</div>'+lines.map(function(l){return '<div class="hrow sp" style="padding:6px 0"><span>'+esc(l.libelle||l.label||'Prestation')+'</span><span class="num">'+F.eur(+l.total_ttc||0,true)+'</span></div>'}).join('')+
+    (pays.length?'<div class="eyebrow" style="margin-top:14px">Règlements</div>'+pays.map(function(p){return '<div class="hrow sp" style="padding:6px 0"><span>'+(p.date?F.date(p.date):'')+(p.method?' · '+esc(p.method):'')+(p.ref?' · '+esc(p.ref):'')+'</span><span class="num">'+F.eur(+p.amount||0,true)+'</span></div>'}).join(''):''),
+    foot:'<button class="btn pri" data-ok>Fermer</button>'});sh.querySelector('[data-ok]').onclick=function(){sh.close()}};
+PL.invoiceSheet=function(x,done){if(x&&x.imported)return PL.importedInvoiceSheet(x);var manager=PL.isManager();var sh=P.sheet({title:esc(x.number||'Brouillon'),icon:'invoice',body:function(b){
     b.innerHTML='<div class="stack" style="--g:16px"><div class="hrow sp"><div><div class="big num">'+eur(x.total_ttc)+'</div><div class="mut">'+esc(who(x))+' · '+esc(x.label||'')+'</div></div>'+invChip(x)+'</div>'+
       '<dl class="lv-kv"><dt>Date</dt><dd>'+(x.issue_date?F.dateY(x.issue_date):'Non émise')+'</dd><dt>Échéance</dt><dd>'+(x.due_date?F.dateY(x.due_date):'–')+'</dd><dt>Reste dû</dt><dd>'+eur(x.amount_due)+'</dd>'+(x.einvoice&&x.einvoice.channel&&x.einvoice.channel!=='none'?'<dt>Facture électronique</dt><dd>'+esc(x.einvoice.channel==='b2b'?'Transmise par la plateforme agréée':'E-reporting')+(x.einvoice.status?' · '+esc(x.einvoice.status):'')+'</dd>':'')+'</dl>'+
       '<div class="lv-inv-act">'+(x.has_pdf?'<button class="btn" data-pdf data-needs-net>'+ICON('download','sm')+'PDF Factur-X</button>':'')+

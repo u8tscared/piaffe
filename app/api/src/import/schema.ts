@@ -163,7 +163,9 @@ export function normalizeItem(c: Coll, input: Record<string, any>, today = new D
 export function dedupeKeys(c: Coll, d: Record<string, any>): string[] {
   const k: string[] = [];
   if (c === "members" || c === "staff" || c === "coaches") {
-    if (d.email) k.push("email:" + d.email);
+    // Une adresse de famille est souvent partagée (frères et sœurs, parent et enfant) : l'e-mail seul ne suffit
+    // pas à dire « même personne » quand les prénoms diffèrent.
+    if (d.email) k.push("email:" + d.email + (d.first ? "|" + key(d.first) : ""));
     if (d.birth && (d.first || d.last)) k.push("nb:" + key(d.last) + "|" + key(d.first) + "|" + d.birth);
     if (c === "members" && d.lic) k.push("lic:" + d.lic);
     if (c !== "members" && !d.email && (d.first || d.last)) k.push("n:" + key(d.last) + "|" + key(d.first));

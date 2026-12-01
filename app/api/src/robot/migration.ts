@@ -36,6 +36,8 @@ export const migrerDepuisPage = entree.migrerDepuisPage as (page: PageRobot, o: 
   logiciel?: string | null; famille?: string | null; recette?: unknown; envoyer?: ((l: { coll: string; items: unknown[] }) => Promise<void>) | null;
   surEtat?: (e: Record<string, unknown>) => void; signal?: { arret: boolean }; fiches?: boolean; hotes?: string[];
   ia?: ((vue: any, o?: { fort?: boolean }) => Promise<unknown>) | null; historiqueJours?: number; limiteMs?: number;
+  reconnecter?: (() => Promise<boolean>) | null;
+  colonnesIA?: ((question: string, schema: Record<string, unknown>, consigne: string) => Promise<Record<string, unknown> | null>) | null;
 }) => Promise<ResultatMigration>;
 export const seConnecter = entree.seConnecter as (page: PageRobot, o: {
   adresse: string; identifiant: string; motDePasse: string; demanderCode?: (() => Promise<string>) | null; journal?: (m: string) => void;

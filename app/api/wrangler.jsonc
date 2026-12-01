@@ -13,7 +13,8 @@
   "browser": { "binding": "BROWSER" },
   "durable_objects": { "bindings": [{ "name": "ROBOT", "class_name": "RobotSession" }] },
   "migrations": [{ "tag": "robot-v1", "new_sqlite_classes": ["RobotSession"] }],
-  "triggers": { "crons": ["*/10 * * * *", "0 6 * * *"] },
+  // "* * * * *" : rappels sur téléphone à la minute près (src/push) ; les autres tâches restent toutes les 10 minutes.
+  "triggers": { "crons": ["* * * * *", "*/10 * * * *", "0 6 * * *"] },
   "vars": {
     "APP_URL": "http://localhost:8787",
     "MAIL_FROM": "Stabl <bonjour@mail.stablapp.fr>",
@@ -32,5 +33,6 @@
   // Secrets (wrangler secret put …) : SESSION_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET,
   // STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, STRIPE_CONNECT_WEBHOOK_SECRET, MAIL_API_KEY, MAIL_WEBHOOK_SECRET, EINVOICE_API_KEY, BILLING_ADMIN_SECRET,
   // ADMIN_EMAILS (adresses des admins de l'espace /admin, séparées par des virgules)
+  // VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT (notifications sur téléphone : node scripts/vapid-keys.mjs)
   // SUPPORT_EMAILS (facultatif : qui reçoit un e-mail à chaque message ou demande de rappel du site ; par défaut ADMIN_EMAILS)
 }

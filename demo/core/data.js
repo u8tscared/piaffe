@@ -148,11 +148,11 @@ D.competitions=[
  {id:'k4',name:'CCE Poney',place:'Lamotte-Beuvron, Parc fédéral',km:162,date:iso(day(26)),disc:'CCE',level:'Poney 2 à Poney Élite',entries:5,closes:iso(day(16)),vans:2,status:'Préparation'},
  {id:'k5',name:'CSO Amateur',place:'Chantilly, Grand Parquet',km:88,date:iso(day(-4)),disc:'CSO',level:'Club Élite et Amateur 3',entries:6,closes:iso(day(-10)),vans:1,status:'Terminé',results:'2 sans-faute, 1 classement (3e)'}];
 D.entries=[
- {comp:'k1',rider:'m003',horse:'h12',class:'Club 2 · 95 cm',fee:22,transport:'v1',coach:'c06'},{comp:'k1',rider:'m008',horse:'h05',class:'Club 1 · 105 cm',fee:24,transport:'v1',coach:'c06'},
- {comp:'k1',rider:'m011',horse:'h18',class:'Poney 2 · 85 cm',fee:18,transport:'v1',coach:'c06'},{comp:'k1',rider:'m016',horse:'h09',class:'Club 3 · 85 cm',fee:22,transport:'v1',coach:'c06'},
- {comp:'k1',rider:'m001',horse:'h01',class:'Club Élite · 115 cm',fee:26,transport:'v2',coach:'c01'},{comp:'k1',rider:'m022',horse:'h14',class:'Club 2 · 95 cm',fee:22,transport:'v2',coach:'c06'},
- {comp:'k1',rider:'m029',horse:'h20',class:'Poney 1 · 95 cm',fee:18,transport:'proprio',coach:'c06'},{comp:'k1',rider:'m034',horse:'h07',class:'Club 3 · 85 cm',fee:22,transport:'car',coach:'c06'},
- {comp:'k1',rider:'m040',horse:'h16',class:'Club 2 · 95 cm',fee:22,transport:'proprio',coach:'c06'}];
+ {comp:'k1',rider:'m003',horse:'h12',class:'Club 2 · 85 cm',fee:22,transport:'v1',coach:'c06'},{comp:'k1',rider:'m008',horse:'h05',class:'Club 1 · 95 cm',fee:24,transport:'v1',coach:'c06'},
+ {comp:'k1',rider:'m011',horse:'h18',class:'Poney 2 · 80 cm',fee:18,transport:'v1',coach:'c06'},{comp:'k1',rider:'m016',horse:'h09',class:'Club 3 · 75 cm',fee:22,transport:'v1',coach:'c06'},
+ {comp:'k1',rider:'m001',horse:'h01',class:'Club Élite · 105 cm',fee:26,transport:'v2',coach:'c01'},{comp:'k1',rider:'m022',horse:'h14',class:'Club 2 · 85 cm',fee:22,transport:'v2',coach:'c06'},
+ {comp:'k1',rider:'m029',horse:'h20',class:'Poney 1 · 90 cm',fee:18,transport:'proprio',coach:'c06'},{comp:'k1',rider:'m034',horse:'h07',class:'Club 3 · 75 cm',fee:22,transport:'car',coach:'c06'},
+ {comp:'k1',rider:'m040',horse:'h16',class:'Club 2 · 85 cm',fee:22,transport:'proprio',coach:'c06'}];
 /* engagés : âge et galop cohérents avec l'épreuve (Club 1 ≥ Galop 5, Club 2 / Poney 1 ≥ Galop 4, Club 3 / Poney 2 ≥ Galop 3) */
 (function(){var need={'Club Élite':7,'Club 1':5,'Club 2':4,'Club 3':3,'Poney 1':4,'Poney 2':3};
  D.entries.forEach(function(e){var m=D.members.find(function(x){return x.id===e.rider});if(!m)return;var k=e.class.split(' · ')[0],g=need[k]||3,pony=/^Poney/.test(k);
@@ -251,8 +251,15 @@ D.trackBookings=[
  {id:'tb2',who:'m052',horse:'h06',arena:'a2',date:iso(day(0)),from:'15:00',to:'16:00'},
  {id:'tb3',who:'m001',horse:'h01',arena:'a2',date:iso(day(1)),from:'09:00',to:'10:00'}];
 /* faits de référence partagés : un seul chiffre partout */
-D.facts={leaRambouillet:{passage:'11:42',order:'14e sur 32',bib:214,recon:'11:10',warmup:'11:20',paddock:'B',classe:'Club Élite · 115 cm'},
- leaBalance:410,leaInvoice:{id:'F-2026-1173',total:520,left:410},
+D.facts={leaRambouillet:{passage:'11:42',order:'14e sur 32',bib:214,recon:'11:10',warmup:'11:20',paddock:'B',classe:'Club Élite · 105 cm'},
+ leaBalance:410,
+ /* résultats de Léa et Ulysse : source unique (écrans adhérent, coach, compétitions). Hauteurs : repères du tableau « Hauteurs des épreuves » (70-coach-compet.js) */
+ leaResults:[
+  {comp:'CSO Amateur, Chantilly',k:'k5',date:iso(day(-4)),level:'Club Élite',epreuve:'Grand Prix',rank:3,of:52,pen:0,time:'61,84 s',clear:true,classed:true,note:'Sans-faute, classée'},
+  {comp:'CSO Club, Le Pin',date:'2026-10-25',level:'Club Élite',rank:9,of:31,pen:4,time:'68,10 s',note:'Une barre à l’oxer 7'},
+  {comp:'CSO Club, Rambouillet',date:'2026-10-04',level:'Club Élite',rank:2,of:26,pen:0,time:'59,87 s',clear:true,classed:true,note:'Sans-faute, classée'},
+  {comp:'CSO Club, Les Bréviaires',date:'2026-09-13',level:'Club 1',rank:1,of:22,pen:0,time:'57,02 s',clear:true,classed:true,note:'Sans-faute, victoire'},
+  {comp:'CSO Club, Jardy',date:'2026-06-21',level:'Club 1',rank:14,of:35,pen:8,time:'71,55 s',note:'Deux barres'}],leaInvoice:{id:'F-2026-1173',total:520,left:410},
  paulineToday:[{at:'11:15',what:'Cours particulier Léa Martin et Ulysse',arena:'a2'},{at:'12:15',what:'Cours collectif CSO',arena:'a2'},{at:'14:00',what:'Créneau libre'}],
  hersage:{at:'13:30',arena:'a2'},staff:'8 salariés et la gérante',bcsScale:'sur 5',ulysseBcs:3,
  emmaContract:'Avenant de renouvellement de la demi-pension (en place depuis le 1er septembre)'};

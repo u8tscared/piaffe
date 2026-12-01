@@ -61,4 +61,5 @@ function lancer(fichier, env = {}) {
   for (const m of ok) console.log('  ✓', m);
   for (const m of ko) console.log('  ✗', m);
   if (ko.length) { console.log('--- journal robot ---\n' + robot.journal.slice(-2000)); process.exit(1); }
+  process.exit(0);
 })();

@@ -17,12 +17,15 @@ export function construirePaquet(tables, options = {}) {
     const r = analyserTable(t);
     if (!r) { P.avertir('info', 'table_vide', `« ${nomTable(t)} » ne contient pas de tableau exploitable.`, t.fichier); continue; }
     P.sources.push(r.source);
+    if (r.source.statistiques) { P.avertir('info', 'statistiques', `« ${nomTable(t)} » est un tableau de statistiques : gardé pour comparaison, rien n’est importé.`, t.fichier); continue; }
     if (r.source.type === null) { P.avertir('attention', 'type_inconnu', `Je n’ai pas reconnu le contenu de « ${nomTable(t)} ». Choisissez son type à la main.`, t.fichier); continue; }
     lues.push(r);
   }
   // Ordre utile : les personnes d'abord, puis ce qui s'y rattache.
   const ordre = ['adherents', 'equipe', 'prestations', 'chevaux', 'factures', 'reglements', 'reprises', 'soins', 'fournisseurs', 'stocks'];
-  lues.sort((a, b) => ordre.indexOf(a.source.type) - ordre.indexOf(b.source.type));
+  // À type égal, le tableau le plus détaillé d'abord (ex. factures Excel avant l'export comptable, dont les libellés sont génériques).
+  const detail = r => Object.keys(r.colonnes || {}).length;
+  lues.sort((a, b) => ordre.indexOf(a.source.type) - ordre.indexOf(b.source.type) || detail(b) - detail(a));
   for (const r of lues) P['ajouter_' + r.source.type](r);
   // Comptabilité (FEC) : le résumé est joint ; les clients et les factures arrivent par les tables ci-dessus.
   for (const t of tables) if (t.comptabilite) P.comptabilite = t.comptabilite;
@@ -39,6 +42,10 @@ export function analyserTable(t) {
   const entetes = lignes[h].map(v => String(v ?? '').trim());
   const candidats = devinerType(entetes, (t.fichier || '') + ' ' + (t.feuille || ''));
   let type = t.type || null, colonnes = t.colonnes || null;
+  // Un tableau de statistiques (« Mois | Nb factures | Montant TTC ») n'est pas une liste : une période puis que des nombres.
+  const periode = /^(mois|annee|semaine|periode|trimestre|exercice|jour|date|saison)$/.test(cle(entetes[0] || ''));
+  const chiffres = periode && lignes.slice(h + 1, h + 30).every(l => l.slice(1).every(v => vide(v) || /^-?[\d\s  .,]+\s*(€|%)?$/.test(String(v).trim())));
+  if (!type && chiffres && !t.type) return { source: { fichier: t.fichier, feuille: t.feuille || null, logiciel: t.logiciel || null, type: null, statistiques: true, lignes: lignes.length - h - 1, ligne_entete: h + 1, colonnes: {}, ignorees: entetes, candidats: [] }, entetes, colonnes: {}, corps: [], fichier: t.fichier };
   if (!type) {
     const [a, b] = candidats;
     if (a.score >= 3 && Object.keys(a.colonnes).length >= 2) type = a.type;
@@ -72,7 +79,9 @@ class Paquet {
     this.personnes = []; this.chevaux = []; this.prestations = []; this.abonnements = [];
     this.factures = []; this.reglements = []; this.reprises = []; this.equipe = []; this.soins = [];
     this.stocks = []; this.fournisseurs = []; this.comptabilite = null;
-    this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map() };
+    this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map(), tel: new Map(), homonymes: new Map() };
+    // Une même facture, un même créneau, vus sur deux écrans ou deux fichiers (« Factures » puis « Impayés ») : une seule fois.
+    this.facturesParNumero = new Map(); this.reprisesParCle = new Map();
     this.fusions = 0;
   }
   avertir(niveau, code, message, fichier = null, ligne = null) { this.avertissements.push({ niveau, code, message, fichier, ligne }); }
@@ -84,23 +93,32 @@ class Paquet {
     if (c._idSource) k.push(this.idx.idSource.get(c._idSource));
     if (c.nom && c.prenom && c.naissance) k.push(this.idx.nomNaiss.get(cle(c.nom + ' ' + c.prenom + ' ' + c.naissance)));
     if (c.email && c.prenom) k.push(this.idx.email.get(c.email + '|' + cle(c.prenom)));
+    if (c.telephone && c.prenom) k.push(this.idx.tel.get(c.telephone + '|' + cle(c.prenom)));
     if (c.nom && c.prenom) {
+      // Plusieurs homonymes déjà connus : le nom seul ne dit pas lequel (une fiche sans date rattachée au mauvais
+      // « GARCIA Théo », puis la fiche du bon devenait un doublon). Pour une fiche de cavalier, il faut alors la date,
+      // l'e-mail, le téléphone ou un numéro ; un simple nom de client sur une facture garde l'ancien rattachement (averti).
       const p = this.idx.nom.get(cle(c.nom + ' ' + c.prenom));
-      if (p && (!p.naissance || !c.naissance || p.naissance === c.naissance)) k.push(p);
+      if (p && (!p.naissance || !c.naissance || p.naissance === c.naissance) && (!c._origine || (this.idx.homonymes.get(cle(c.nom + ' ' + c.prenom)) || 0) <= 1)) k.push(p);
     }
     // Deux homonymes ne sont pas la même personne si un identifiant les distingue.
     return k.filter(Boolean).find(p => !(
       (p.licence?.numero && c.licence?.numero && p.licence.numero !== c.licence.numero) ||
       (p.naissance && c.naissance && p.naissance !== c.naissance) ||
       (p.email && c.email && p.email !== c.email && !(c.licence?.numero && p.licence?.numero === c.licence.numero)) ||
-      (c._origine && !c.licence?.numero && p.origine.some(o => o.fichier === c._origine.fichier && o.ligne !== c._origine.ligne) && !(c._idSource && p._idSources?.includes(c._idSource)))
+      // même liste, autre ligne : deux personnes, sauf même licence (avant : la seule présence d'une licence sur la 2e
+      // ligne suffisait à fusionner deux homonymes dont le 1er n'avait ni licence, ni date, ni e-mail)
+      (c._origine && !(c.licence?.numero && p.licence?.numero === c.licence.numero) && p.origine.some(o => o.fichier === c._origine.fichier && o.ligne !== c._origine.ligne) && !(c._idSource && p._idSources?.includes(c._idSource)))
     )) || null;
   }
   indexer(p) {
     if (p.licence?.numero) this.idx.licence.set(p.licence.numero, p);
     for (const s of p._idSources || []) this.idx.idSource.set(s, p);
+    if (p.telephone && p.prenom) this.idx.tel.set(p.telephone + '|' + cle(p.prenom), p);
     if (p.nom && p.prenom) {
-      this.idx.nom.set(cle(p.nom + ' ' + p.prenom), p);
+      const kn = cle(p.nom + ' ' + p.prenom);
+      if (!p._homonymeCompte) { p._homonymeCompte = kn; this.idx.homonymes.set(kn, (this.idx.homonymes.get(kn) || 0) + 1); }
+      this.idx.nom.set(kn, p);
       if (p.naissance) this.idx.nomNaiss.set(cle(p.nom + ' ' + p.prenom + ' ' + p.naissance), p);
     }
     if (p.email && p.prenom) this.idx.email.set(p.email + '|' + cle(p.prenom), p);
@@ -128,6 +146,11 @@ class Paquet {
 
   ajouter_adherents(r) {
     const annee = +this.aujourdhui.slice(0, 4);
+    // Liste des comptes clients (payeurs) : aucune colonne propre au cavalier (naissance, galop, licence, certificat) et
+    // un compte ou un payeur nommé. Un parent qui paie n'est pas un cavalier : rôle « client ».
+    const champs = new Set(Object.values(r.colonnes));
+    const payeurs = !['naissance', 'galop', 'licence', 'certificat', 'licence_annee'].some(c => champs.has(c))
+      && (/client|payeur|compte|titulaire|tiers/.test(cle((r.fichier || '') + ' ' + (r.source?.feuille || ''))) || r.entetes.some(e => /^(code |numero |n )?(client|compte|payeur)s?$|^titulaire$/.test(cle(e))));
     for (const { l, n } of r.corps) {
       const e = enregistrement(r, l);
       let nom = V.texte(e.nom), prenom = V.texte(e.prenom);
@@ -144,12 +167,14 @@ class Paquet {
       const c = {
         _idSource: e.id_source ? r.fichier + '#' + e.id_source : null,
         nom: V.joliNom(nom), prenom: V.joliNom(prenom), naissance, sexe: V.sexePersonne(e.sexe),
-        email: mail, telephone: telBrut || tel2, telephone2: telBrut ? tel2 : null,
+        // Le portable d'abord (SMS, accès sur téléphone), le fixe en second.
+        ...(() => { const fixe = t => /^\+33[1-59]/.test(t || ''); const [a, b] = telBrut && tel2 && fixe(telBrut) && !fixe(tel2) ? [tel2, telBrut] : [telBrut || tel2, telBrut ? tel2 : null]; return { telephone: a, telephone2: b }; })(),
+        email: mail,
         adresse: (e.adresse || cp || ville) ? { ligne1: V.texte(e.adresse), ligne2: V.texte(e.adresse2), code_postal: cp, ville: ville ? V.joliNom(ville) : null } : null,
         licence: V.licence(e.licence) ? { numero: V.licence(e.licence), annee: licAnnee, type: V.texte(e.licence_type) } : null,
         galop: V.galop(e.galop), certificat_medical: V.date(e.certificat) || (V.ouiNon(e.certificat) ? 'fourni' : null),
         droit_image: V.ouiNon(e.droit_image), inscription: V.date(e.inscription), solde: V.montant(e.solde),
-        famille: V.texte(e.famille), notes: V.texte(e.notes), roles: ['cavalier'],
+        famille: payeurs ? null : V.texte(e.famille), notes: V.texte(e.notes), roles: [payeurs ? 'client' : 'cavalier'],
       };
       if (e.licence && !c.licence) this.avertir('info', 'licence_illisible', `${c.prenom} ${c.nom} : numéro de licence « ${e.licence} » au format inattendu, gardé en note.`, r.fichier, n);
       if (e.licence && !c.licence) c.notes = [c.notes, 'Licence : ' + e.licence].filter(Boolean).join(' · ');
@@ -263,11 +288,17 @@ class Paquet {
       const e = enregistrement(r, l);
       const numero = V.texte(e.numero) || `sans-numero-${n}`;
       let f = parNumero.get(numero);
+      const deja = !f && V.texte(e.numero) ? this.facturesParNumero.get(numero) : null;
+      if (deja) {   // déjà lue ailleurs : on complète seulement ce qui manquait
+        if (!deja.client) { const p = this.client(e, r.fichier, n); if (p) deja.client = p.ref; }
+        if (deja.reste === null && e.reste !== undefined) deja.reste = V.montant(e.reste);
+        deja.origine.push({ fichier: r.fichier, ligne: n }); continue;
+      }
       if (!f) {
         const p = this.client(e, r.fichier, n);
         f = { ref: 'fa' + String(this.factures.length + 1).padStart(5, '0'), numero, date: V.date(e.date), echeance: V.date(e.echeance), client: p?.ref || null,
           client_nom: V.texte(e.client_nom), lignes: [], total_ttc: 0, paye: null, reste: null, statut: null, moyen: V.moyen(e.moyen), origine: [] };
-        parNumero.set(numero, f); this.factures.push(f);
+        parNumero.set(numero, f); this.factures.push(f); if (V.texte(e.numero)) this.facturesParNumero.set(numero, f);
         if (!p) this.avertir('attention', 'facture_sans_client', `Facture ${numero} : client introuvable.`, r.fichier, n);
       }
       const q = V.montant(e.quantite) ?? 1, pu = V.montant(e.prix_unitaire), ttc = V.montant(e.total_ttc) ?? (pu !== null ? Math.round(pu * q * 100) / 100 : null);
@@ -292,14 +323,23 @@ class Paquet {
       const e = enregistrement(r, l);
       const montant = V.montant(e.montant); if (montant === null) continue;
       const p = this.client(e, r.fichier, n);
-      this.reglements.push({ ref: 'rg' + String(this.reglements.length + 1).padStart(5, '0'), date: V.date(e.date), client: p?.ref || null, montant, moyen: V.moyen(e.moyen),
-        facture: V.texte(e.facture), reference: V.texte(e.reference), remise: V.texte(e.remise), origine: [{ fichier: r.fichier, ligne: n }] });
+      const date = V.date(e.date), reference = V.texte(e.reference), facture = V.texte(e.facture);
+      // Le même règlement lu dans deux exports (liste des règlements et export comptable) ne compte qu'une fois :
+      // même référence et même montant, ou même jour, même montant et même client quand une référence manque.
+      const double = this.reglements.find(x => x.montant === montant && !x.origine.some(o => o.fichier === r.fichier) &&
+        ((reference && x.reference) ? x.reference === reference : (x.date === date && x.client && x.client === (p?.ref || null))));
+      if (double) {
+        for (const [k, v] of Object.entries({ date, client: p?.ref || null, moyen: V.moyen(e.moyen), facture, reference, remise: V.texte(e.remise) })) if (v && !double[k]) double[k] = v;
+        double.origine.push({ fichier: r.fichier, ligne: n }); continue;
+      }
+      this.reglements.push({ ref: 'rg' + String(this.reglements.length + 1).padStart(5, '0'), date, client: p?.ref || null, montant, moyen: V.moyen(e.moyen),
+        facture, reference, remise: V.texte(e.remise), origine: [{ fichier: r.fichier, ligne: n }] });
     }
   }
 
   // ---------- Planning ----------
   ajouter_reprises(r) {
-    const groupes = new Map();
+    const groupes = this.reprisesParCle;
     for (const { l, n } of r.corps) {
       const e = enregistrement(r, l);
       const date = V.date(e.date);
@@ -382,7 +422,7 @@ class Paquet {
         else if (!p.email && !p.telephone && !p.responsables.length) this.avertir('attention', 'sans_contact', `${p.prenom} ${p.nom} n’a ni e-mail ni téléphone.`, p.origine[0]?.fichier, p.origine[0]?.ligne);
         if (p.licence?.annee && p.licence.annee < +this.aujourdhui.slice(0, 4) + (this.aujourdhui.slice(5) >= '09' ? 1 : 0)) this.avertir('info', 'licence_ancienne', `${p.prenom} ${p.nom} : licence ${p.licence.annee}, à renouveler.`, p.origine[0]?.fichier, p.origine[0]?.ligne);
       }
-      p.ids_source = p._idSources; delete p._idSources;
+      p.ids_source = p._idSources; delete p._idSources; delete p._homonymeCompte;
     }
     for (const c of this.chevaux) if (!c.sire && !c.ueln) this.avertir('info', 'cheval_sans_sire', `${c.nom} n’a pas de numéro SIRE : Stabl ne pourra pas pré-remplir sa fiche IFCE.`, c.origine[0]?.fichier, c.origine[0]?.ligne);
     for (const f of this.prestations) if (f.deduite) this.avertir('info', 'tarif_manquant', `Forfait « ${f.libelle} » trouvé sur des fiches mais sans tarif : à compléter.`);
@@ -402,7 +442,7 @@ class Paquet {
         responsables: this.personnes.filter(p => p.roles.includes('responsable')).length,
         foyers: new Set(this.personnes.map(p => p.foyer).filter(Boolean)).size,
         fiches_fusionnees: this.fusions,
-        chevaux: this.chevaux.length, chevaux_proprietaires: this.chevaux.filter(c => c.type !== 'club').length,
+        chevaux: this.chevaux.length, chevaux_proprietaires: this.chevaux.filter(c => c.type === 'proprietaire' || (c.type === 'demi_pension' && c.proprietaire)).length,
         prestations: this.prestations.length, factures: this.factures.length,
         chiffre_factures_ttc: Math.round(this.factures.reduce((a, f) => a + f.total_ttc, 0) * 100) / 100,
         impayes_factures_ttc: Math.round(impayes * 100) / 100, soldes_negatifs_fiches: Math.round(soldes * 100) / 100,

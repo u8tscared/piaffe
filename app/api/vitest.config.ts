@@ -19,6 +19,10 @@ export default defineConfig(async () => {
             GOOGLE_CLIENT_ID: "google-client-test",
             GOOGLE_CLIENT_SECRET: "google-secret-test",
             ADMIN_EMAILS: "admin.stabl@exemple.fr, seconde.admin@exemple.fr",
+            // notifications (src/push) : paire de clés de l'annexe A de la RFC 8291, pour les tests seulement
+            VAPID_PUBLIC_KEY: "BP4z9KsN6nGRTbVYI_c7VJSPQTBtkgcy27mlmlMoZIIgDll6e3vCYLocInmYWAmS6TlzAC8wEqKK6PBru3jl7A8",
+            VAPID_PRIVATE_KEY: "yfWPiYE-n46HLnH0KqZOF1fJJU3MYrct3AELtAQ-oRw",
+            VAPID_SUBJECT: "mailto:test@stablapp.fr",
           },
         },
       }),

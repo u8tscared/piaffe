@@ -18,6 +18,7 @@ import { cron as robotCron } from "./robot/routes";
 import { cron as mcpCron } from "./mcp/routes";
 import { cron as mediaCron } from "./media/routes";
 import { cron as proCron } from "./pro/routes";
+import { cron as pushCron, CRON_EVERY_MINUTE } from "./push/routes";
 
 /*
  * Plan des URL :
@@ -69,6 +70,7 @@ app.route("/", R.adminRoutes);
 app.route("/", R.mediaRoutes);
 app.route("/", R.publicRoutes);
 app.route("/", R.proRoutes);
+app.route("/", R.pushRoutes);
 
 app.all("/api/*", (c) => c.json({ error: { code: "not_found", message: "Route d'API inconnue." } }, 404));
 app.get("*", (c) => c.env.ASSETS.fetch(c.req.raw));
@@ -106,7 +108,10 @@ export default {
   async scheduled(ev: ScheduledController, rawEnv: Env, ctx: ExecutionContext) {
     const env = withSecrets(rawEnv);
     if (!env) { console.error("cron ignoré : SESSION_SECRET manquant"); return; }
-    for (const f of [authCron, recordsCron, billingCron, invoicingCron, mailCron, icsCron, importCron, onboardingCron, robotCron, mcpCron, mediaCron, proCron]) {
+    /* tâche de chaque minute : seulement les rappels sur téléphone (les autres lots gardent leur rythme de 10 minutes) */
+    const jobs = ev.cron === CRON_EVERY_MINUTE ? [pushCron]
+      : [authCron, recordsCron, billingCron, invoicingCron, mailCron, icsCron, importCron, onboardingCron, robotCron, mcpCron, mediaCron, proCron, pushCron];
+    for (const f of jobs) {
       ctx.waitUntil(f(env, ev.cron).catch((e) => console.error("cron", e)));
     }
   },

@@ -8,7 +8,7 @@
      les données du club sont gardées par l'appli elle-même (IndexedDB) avec leur file de synchronisation.
    - Mise à jour : la nouvelle version s'installe en arrière-plan puis attend ; l'appli affiche « Recharger »
      et envoie SKIP_WAITING quand l'utilisateur le décide (ou tout de suite s'il n'est pas dans l'appli). */
-const VERSION = '202611291550';
+const VERSION = '202612011130';
 const SHELL = 'stabl-shell-' + VERSION;
 const RUNTIME = 'stabl-runtime-v1';
 const PRECACHE = ["/","/manifest.webmanifest","/vendor/three-r128.min.js","/icon-180.png","/icon-192.png","/icon-512.png","/icon-maskable-512.png","/icon.svg"];
@@ -76,4 +76,51 @@ self.addEventListener('fetch', (e) => {
       return r || Response.error();
     })());
   }
+});
+
+/* ---------- Notifications sur le téléphone (Web Push, src/push côté serveur) ----------
+   Le serveur envoie {title, body, url, tag, id} chiffré ; on l'affiche toujours (iOS retire le droit
+   aux applis qui reçoivent un push sans rien montrer). Au toucher : l'appli s'ouvre sur le bon écran. */
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { body: e.data ? e.data.text() : '' }; }
+  const title = d.title || 'Stabl';
+  const opts = {
+    body: d.body || '',
+    icon: '/icon-192.png',
+    tag: d.tag || undefined,
+    renotify: !!d.tag,
+    timestamp: d.at ? Date.parse(d.at) || Date.now() : Date.now(),
+    vibrate: [80, 40, 80],
+    data: { url: d.url || '/', id: d.id || null },
+  };
+  e.waitUntil(self.registration.showNotification(title, opts));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const raw = (e.notification.data && e.notification.data.url) || '/';
+  const target = new URL(raw, self.location.origin);
+  if (target.origin !== self.location.origin) return;
+  e.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    const w = wins.find((c) => new URL(c.url).origin === self.location.origin);
+    if (w) {
+      try { await w.focus(); } catch (x) { /* rien */ }
+      w.postMessage({ type: 'stabl-open', url: target.pathname + target.search + target.hash });
+      return;
+    }
+    await self.clients.openWindow(target.href);
+  })());
+});
+/* le navigateur a renouvelé l'abonnement : on prévient le serveur (cookie de session de l'appli) */
+self.addEventListener('pushsubscriptionchange', (e) => {
+  e.waitUntil((async () => {
+    try {
+      const old = e.oldSubscription;
+      const sub = e.newSubscription || await self.registration.pushManager.subscribe(old ? old.options : { userVisibleOnly: true });
+      const h = { 'content-type': 'application/json', 'x-requested-with': 'piaffe' };
+      if (old) await fetch('/api/push/subscriptions', { method: 'DELETE', credentials: 'include', headers: h, body: JSON.stringify({ endpoint: old.endpoint }) });
+      await fetch('/api/push/subscriptions', { method: 'POST', credentials: 'include', headers: h, body: JSON.stringify(sub.toJSON()) });
+    } catch (x) { /* l'appli resynchronise l'abonnement à sa prochaine ouverture */ }
+  })());
 });

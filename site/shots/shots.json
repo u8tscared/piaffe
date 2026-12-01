@@ -13,7 +13,7 @@
   "dark": true,
   "w": 1440,
   "h": 900,
-  "kb": 143
+  "kb": 142
  },
  "g-planning": {
   "route": "planning",
@@ -53,7 +53,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 117
+  "kb": 116
  },
  "g-alimentation": {
   "route": "alimentation",
@@ -61,7 +61,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 133
+  "kb": 134
  },
  "g-3d": {
   "route": "ecurie3d",
@@ -69,7 +69,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 112
+  "kb": 113
  },
  "g-cameras": {
   "route": "cameras",
@@ -77,7 +77,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 184
+  "kb": 160
  },
  "g-adherents": {
   "route": "adherents",
@@ -101,7 +101,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 132
+  "kb": 134
  },
  "g-communication": {
   "route": "communication",
@@ -133,7 +133,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 126
+  "kb": 124
  },
  "g-equipe": {
   "route": "equipe",
@@ -181,7 +181,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 151
+  "kb": 150
  },
  "g-ai-planning": {
   "route": "planning",
@@ -205,7 +205,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 130
+  "kb": 129
  },
  "c-eleves": {
   "route": "coach-eleves",
@@ -213,7 +213,7 @@
   "dark": false,
   "w": 1440,
   "h": 900,
-  "kb": 106
+  "kb": 105
  },
  "e-jour-tab": {
   "route": "emp-jour",
@@ -221,7 +221,7 @@
   "dark": false,
   "w": 1180,
   "h": 820,
-  "kb": 110
+  "kb": 109
  },
  "e-tournee-tab": {
   "route": "emp-tournee",
@@ -237,7 +237,7 @@
   "dark": false,
   "w": 393,
   "h": 852,
-  "kb": 57
+  "kb": 56
  },
  "p-adh-reserver": {
   "route": "adh-reserver",
@@ -253,7 +253,7 @@
   "dark": false,
   "w": 393,
   "h": 852,
-  "kb": 51
+  "kb": 54
  },
  "p-adh-paiements": {
   "route": "adh-paiements",
@@ -261,7 +261,7 @@
   "dark": false,
   "w": 393,
   "h": 852,
-  "kb": 56
+  "kb": 59
  },
  "p-adh-progression": {
   "route": "adh-progression",
@@ -269,7 +269,7 @@
   "dark": false,
   "w": 393,
   "h": 852,
-  "kb": 51
+  "kb": 52
  },
  "p-adh-concours": {
   "route": "adh-concours",
@@ -277,7 +277,7 @@
   "dark": false,
   "w": 393,
   "h": 852,
-  "kb": 63
+  "kb": 65
  },
  "p-emp-jour": {
   "route": "emp-jour",
@@ -285,7 +285,7 @@
   "dark": false,
   "w": 393,
   "h": 852,
-  "kb": 61
+  "kb": 60
  },
  "p-emp-tournee": {
   "route": "emp-tournee",
@@ -309,7 +309,7 @@
   "dark": false,
   "w": 393,
   "h": 852,
-  "kb": 47
+  "kb": 45
  },
  "p-coach-agenda": {
   "route": "coach-agenda",
@@ -333,7 +333,7 @@
   "dark": false,
   "w": 393,
   "h": 852,
-  "kb": 67
+  "kb": 70
  },
  "p-adh-accueil-dark": {
   "route": "adh-accueil",
@@ -341,7 +341,7 @@
   "dark": true,
   "w": 393,
   "h": 852,
-  "kb": 53
+  "kb": 52
  },
  "p-pro-jour": {
   "route": "pro-jour",
@@ -365,6 +365,6 @@
   "dark": false,
   "w": 393,
   "h": 852,
-  "kb": 58
+  "kb": 61
  }
 }

@@ -17,7 +17,7 @@ const exists = (p) => { try { fs.accessSync(p); return true; } catch (e) { retur
 const PROBE = process.argv.includes('--probe');
 
 const VERSION = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12);
-const coreFiles = ['brand.js', 'horse.inc.js', 'icons.js', 'data.js', 'engine.js'].filter((f) => exists(path.join(DEMO, 'core', f)));
+const coreFiles = ['brand.js', 'horse.inc.js', 'icons.js', 'data.js', 'engine.js', 'honnete.js'].filter((f) => exists(path.join(DEMO, 'core', f)));
 const mods = fs.readdirSync(path.join(DEMO, 'modules')).filter((f) => f.endsWith('.js')).sort();
 const liveAll = fs.readdirSync(path.join(WEB, 'live')).filter((f) => f.endsWith('.js')).sort();
 const livePre = liveAll.filter((f) => f.startsWith('00-'));
@@ -197,7 +197,9 @@ const CSP_LINE = "  Content-Security-Policy: " + CSP_COMMON + "; script-src 'sel
 if (CSP_LINE.length > 2000) throw new Error('CSP de ' + CSP_LINE.length + ' caractères : Cloudflare l’ignorerait (2 000 au plus)');
 fs.writeFileSync(path.join(DIST, '_headers'), [
   '/*', ...SEC, CSP_LINE,
-  '/migration/*', '  ! Content-Security-Policy', "  Content-Security-Policy: " + CSP_COMMON + "; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
+  // La passerelle s'ouvre dans une iframe de l'appli (55-migration.js) : même origine autorisée, pas les autres sites.
+  '/migration/*', '  ! Content-Security-Policy', '  ! X-Frame-Options', '  X-Frame-Options: SAMEORIGIN',
+  "  Content-Security-Policy: " + CSP_COMMON.replace("frame-ancestors 'none'", "frame-ancestors 'self'") + "; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com",
   '/sw.js', '  Cache-Control: no-cache',
   '/index.html', '  Cache-Control: no-cache',
   '/', '  Cache-Control: no-cache',

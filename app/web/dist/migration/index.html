@@ -53,8 +53,9 @@ select{font:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:
 details summary{cursor:pointer;color:var(--acc);font-weight:600;margin:10px 0 4px;font-size:14px}
 .fichier table{width:100%;border-collapse:collapse;font-size:14px}.fichier td{padding:6px 0;border-bottom:1px solid var(--line)}.fichier td small{display:block;color:var(--mut)}
 .fichier tr.nonpris b{color:var(--mut);font-weight:500}
+.fichier .ia{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#e8ecff;color:#2a3aa8;font:700 11px/1.5 Inter,system-ui,sans-serif;vertical-align:1px}
 #tuiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 18px}
-.t{border-radius:20px;padding:16px;animation:mont .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}.t .big{font-size:32px;line-height:1.1;margin:4px 0 2px}.t small{opacity:.85;font-size:13px}
+.t{border-radius:20px;padding:16px;animation:mont .5s var(--ease) both;animation-delay:calc(var(--i)*70ms)}.t .big{font-size:32px;line-height:1.1;margin:4px 0 2px;white-space:nowrap}.t .big.long{font-size:clamp(20px,2.2vw,26px);line-height:1.45}.t{min-width:0;overflow:hidden}.t small{opacity:.85;font-size:13px}
 .rd{background:var(--rd-bg);color:var(--rd-ink)}.hz{background:var(--hz-bg);color:var(--hz-ink)}.mo{background:var(--mo-bg);color:var(--mo-ink)}.tm{background:var(--tm-bg);color:var(--tm-ink)}.cr{background:var(--cr-bg);color:var(--cr-ink)}
 #avert h3{margin:0 0 8px;font-size:17px}#avert ul{margin:0;padding:0;list-style:none}#avert li{border-left:3px solid var(--warn);background:var(--bg);border-radius:10px;padding:8px 12px;margin:0 0 6px;font-size:15px}
 #avert ul.discret li{border-color:var(--line)}.bravo{background:var(--hz-bg);color:var(--hz-ink);border-radius:14px;padding:12px 16px}
@@ -167,6 +168,36 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:12px;line-heigh
 #robot-distant:empty{display:none}#robot-distant{margin:10px 0}
 @media (max-width:760px){.plan{grid-template-columns:1fr}.options{grid-template-columns:1fr}.progres .etapes{display:none}.progres .ou{display:block}}
 @media (max-width:640px){.grille{grid-template-columns:repeat(2,minmax(0,1fr))}.decision{grid-template-columns:auto 1fr}.decision .seg,.decision .fixe{grid-column:1/-1;justify-self:start}.decision .logo{grid-row:auto}.decision .effet{grid-column:1/-1}}
+
+/* Et vos adhérents ? */
+.options.trois .option{position:relative}.option .oi.hz{background:var(--hz-bg);color:var(--hz-ink)}.option .oi.tm{background:var(--tm-bg);color:var(--tm-ink)}.option .oi.mo{background:var(--mo-bg);color:var(--mo-ink)}.option .oi.rd{background:var(--rd-bg);color:var(--rd-ink)}
+.option small{font-size:14px;line-height:1.45}
+.detail-mode{margin-top:14px;border-radius:18px;background:var(--bg);padding:16px;animation:mont .4s var(--ease) both}
+.detail-mode h4{margin:0 0 6px;font-size:16px}.detail-mode p{margin:0 0 10px}
+.rassure{background:var(--hz-bg);color:var(--hz-ink);border-radius:14px;padding:12px 16px;font-weight:600}
+.quand{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.quand input[type=date]{font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);color:var(--ink);color-scheme:light dark}
+.quand input[type=date]:disabled{opacity:.5}.quand-date{display:inline-flex;gap:8px;align-items:center}
+.sel-outils{display:flex;flex-direction:column;gap:10px;margin:0 0 10px}
+.sel-outils input[type=search]{font:inherit;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--card);color:var(--ink);width:100%}
+.puces{display:flex;flex-wrap:wrap;gap:8px}
+.puce{font:inherit;font-size:14px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);color:var(--mut);cursor:pointer}
+.puce.on{border-color:var(--acc);background:var(--acc-pale);color:var(--acc)}
+.sel-barre{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);margin:4px 0 8px}
+.sel-barre .lien{font-size:14px;padding:0}
+.liste-adh{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;background:var(--card);max-height:420px;overflow:auto}
+.liste-adh li{border-bottom:1px solid var(--line)}.liste-adh li:last-child{border-bottom:0}
+.liste-adh label{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:start;padding:10px 14px;cursor:pointer}
+.liste-adh input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--acc);grid-row:span 2}
+.liste-adh .qui{font-weight:600;min-width:0;overflow-wrap:anywhere}.liste-adh .quoi{color:var(--mut);font-size:13px;min-width:0;overflow-wrap:anywhere}
+.etq{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:1px}
+.etq.mo{background:var(--mo-bg);color:var(--mo-ink)}.etq.tm{background:var(--tm-bg);color:var(--tm-ink)}.etq.cr{background:var(--cr-bg);color:var(--cr-ink)}
+.resume-sel{margin:12px 0 0;font-size:15px}.resume-sel b{color:var(--ink)}
+.apercu{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px}
+.apercu ul{margin:6px 0 0;padding-left:18px;max-height:180px;overflow:auto;font-size:14px;color:var(--mut)}
+.apercu li{overflow-wrap:anywhere}
+.retour-bloc{border-top:1px solid var(--line);padding-top:18px}
+#campagne-sortie:empty,#apercu-envoi:empty{display:none}
 </style></head><body><main>
 <div class="hero">
   <div class="marque"><i></i> Stabl</div>
@@ -209,15 +240,24 @@ footer{color:var(--mut);font-size:14px;text-align:center;padding:12px;line-heigh
   <div class="bloc" id="etape-resultat" hidden><h3>Prêt pour Stabl</h3><p class="sous">Comparez ces chiffres avec votre ancien logiciel avant d’importer.</p>
   <div id="tuiles"></div><div id="avert"></div>
   <div class="actions"><button class="bouton" id="dl-rapport" type="button">Télécharger le rapport</button><button class="bouton second" id="dl-paquet" type="button">Télécharger le paquet Stabl</button></div>
-  <div class="importer" id="importer-zone" hidden><h3>Importer dans Stabl</h3><p class="fine">On fait d’abord un essai : rien n’est enregistré tant que vous ne confirmez pas.</p>
-    <div class="actions"><button class="bouton" id="importer" type="button">Importer dans Stabl</button><button class="bouton" id="confirmer" type="button" hidden>Confirmer l’import</button></div><pre id="importer-sortie"></pre></div>
+</div>
+  <div class="bloc" id="etape-adherents" hidden><h3>Et vos adhérents ?</h3><p class="sous">Choisissez qui passe dans Stabl et qui reçoit l’e-mail d’accueil. Vous pourrez changer d’avis plus tard.</p>
+  <div class="options trois" id="modes-adherents" role="radiogroup" aria-label="Que faire de vos adhérents ?"></div>
+  <div id="mode-detail"></div></div>
+  <div class="bloc" id="etape-import" hidden>
+  <div class="importer" id="importer-zone" hidden><h3>Importer dans Stabl</h3><p class="fine" id="importer-quoi">On fait d’abord un essai : rien n’est enregistré tant que vous ne confirmez pas.</p>
+    <div class="actions"><button class="bouton" id="importer" type="button">Importer dans Stabl</button><button class="bouton" id="confirmer" type="button" hidden>Confirmer l’import</button></div><pre id="importer-sortie"></pre><div id="campagne-sortie"></div></div>
   <details id="envoi-details"><summary>Envoyer directement à mon compte Stabl</summary>
   <form id="envoi"><input type="url" name="url" placeholder="Adresse de Stabl (https://…)" required><input type="password" name="cle" placeholder="Clé d’API « import » (Réglages)" required>
-  <div class="ligne"><label><input type="checkbox" name="reel"> Enregistrer pour de vrai (sinon c’est un essai)</label><button class="bouton">Envoyer</button></div><pre id="envoi-sortie"></pre></form></details></div>
+  <div class="ligne"><label><input type="checkbox" name="reel"> Enregistrer pour de vrai (sinon c’est un essai)</label><button class="bouton">Envoyer</button></div><pre id="envoi-sortie"></pre></form></details>
+  <div id="apercu-envoi"></div></div>
+  <div class="bloc retour-bloc" id="etape-retour" hidden><h3>Et si vous arrêtez ?</h3><p class="sous" id="retour-sous">Vos données restent à vous. Si l’essai ne vous convient pas, Stabl vous rend vos fiches dans des fichiers prêts à réimporter dans votre ancien logiciel.</p>
+  <div class="actions"><button class="bouton second" id="dl-retour" type="button">Renvoyer vers Kavalog</button></div>
+  <p class="fine" id="retour-info">Une archive .zip avec quatre fichiers : cavaliers, chevaux, factures et règlements (CSV au format des exports Kavalog, lisibles aussi dans Excel).</p></div>
 </section>
 
 <div class="nav" id="nav"><button class="bouton second retour" id="retour" type="button">Retour</button><a class="lien passer" id="passer" href="#">Passer cette étape</a><button class="bouton" id="continuer" type="button">Continuer</button></div>
-<footer>Les marques et logos cités appartiennent à leurs propriétaires ; Stabl n’est pas affilié à ces éditeurs.<br>Passerelle Stabl · prototype. Les fichiers déposés sont lus dans ce navigateur et ne sont envoyés nulle part tant que vous n’importez pas.</footer>
+<footer>Les marques et logos cités appartiennent à leurs propriétaires ; Stabl n’est pas affilié à ces éditeurs.<br>Passerelle Stabl. Les fichiers déposés sont lus dans ce navigateur et ne sont envoyés nulle part tant que vous n’importez pas.</footer>
 </main>
 <script>globalThis.EXEMPLES={"cavalerie.xlsx":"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","equipe-salaries.xls":"PGh0bWw+PGhlYWQ+PG1ldGEgY2hhcnNldD0idXRmLTgiPjwvaGVhZD48Ym9keT48dGFibGU+Cjx0cj48dGg+Tm9tPC90aD48dGg+UHLDqW5vbTwvdGg+PHRoPlBvc3RlPC90aD48dGg+Q29udHJhdDwvdGg+PHRoPkhldXJlcyBoZWJkbzwvdGg+PHRoPlTDqWzDqXBob25lPC90aD48L3RyPgo8dHI+PHRkPkJMQU5DPC90ZD48dGQ+SHVnbzwvdGQ+PHRkPk1vbml0ZXVyPC90ZD48dGQ+Q0RJPC90ZD48dGQ+MzU8L3RkPjx0ZD4wNiAwMSAwMiAwMyAwNDwvdGQ+PC90cj4KPHRyPjx0ZD5OSUNPTEFTPC90ZD48dGQ+SmFkZTwvdGQ+PHRkPkFwcHJlbnRpZSBCUEpFUFM8L3RkPjx0ZD5BcHByZW50aXNzYWdlPC90ZD48dGQ+MzU8L3RkPjx0ZD4wNiAwNSAwNiAwNyAwODwvdGQ+PC90cj4KPHRyPjx0ZD5HVcOJUklOPC90ZD48dGQ+VGhvbWFzPC90ZD48dGQ+TW9uaXRldXIgREVKRVBTPC90ZD48dGQ+Q0RJPC90ZD48dGQ+MzA8L3RkPjx0ZD48L3RkPjwvdHI+CjwvdGFibGU+PC9ib2R5PjwvaHRtbD4=","ffe-licencies-2027.xlsx":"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","kavalog-cavaliers.csv":"TGlzdGUgZGVzIGNhdmFsaWVycyAtIEVjdXJpZSBkZSBkZW1vbnN0cmF0aW9uIC0gZWRpdGUgbGUgMjQvMTEvMjAyNg0KDQpDb2RlIGNhdmFsaWVyO05PTTtQculub207TukoZSkgbGU7QWRyZXNzZTtDUDtWaWxsZTtU6WwgcG9ydGFibGU7RS1tYWlsO06wIGxpY2VuY2U7R2Fsb3A7UmVzcG9uc2FibGUgbOlnYWw7VOlsIHJlc3BvbnNhYmxlO0ZvcmZhaXQ7U29sZGUNCkMwMDAxO01BUlRJTjtM6WE7MTQvMDMvMjAxMjszIHJ1ZSBkZXMgTGlsYXM7Nzg3MzA7U2FpbnQtQXJub3VsdC1lbi1ZdmVsaW5lczs2IDEyIDM0IDU2IDc4O2ZhbWlsbGUubWFydGluQGV4ZW1wbGUuZnI7MTIzNDU2N0E7NDtNQVJUSU4gU29waGllOzA2IDExIDIyIDMzIDQ0O0ZvcmZhaXQgYW5udWVsIDEgaCAvIHNlbWFpbmU7MCwwMA0KQzAwMDI7TUFSVElOO0h1Z287MDIvMDkvMjAxNTszIHJ1ZSBkZXMgTGlsYXM7Nzg3MzA7U2FpbnQtQXJub3VsdC1lbi1ZdmVsaW5lczs7ZmFtaWxsZS5tYXJ0aW5AZXhlbXBsZS5mcjsxMjM0NTY4QjsyO01BUlRJTiBTb3BoaWU7MDYgMTEgMjIgMzMgNDQ7Rm9yZmFpdCBhbm51ZWwgMSBoIC8gc2VtYWluZTstMTk1LDAwDQpDMDAwMztMQVVSRU5UO0VtbWE7MjEvMDYvMjAwOTsxMiBhdmVudWUgZHUgUGFyYzs3ODEyMDtSYW1ib3VpbGxldDswNyA0NSA2NyA4OSAwMTtlbW1hLmxhdXJlbnRAZXhlbXBsZS5mcjsyMzQ1Njc4Qzs2Ozs7Rm9yZmFpdCBhbm51ZWwgMiBoIC8gc2VtYWluZTswLDAwDQpDMDAwNDtST1VTU0VBVTtDaGxv6TswNS8wMS8xOTg4OzggY2hlbWluIGRlcyBQculzOzc4NzMwO1JvY2hlZm9ydC1lbi1ZdmVsaW5lczswNi45OC43Ni41NC4zMjtjaGxvZS5yb3Vzc2VhdUBleGVtcGxlOzM0NTY3ODlEOzc7OztQcm9wcmnpdGFpcmUsIGFjY+hzIGluc3RhbGxhdGlvbnM7LTQyMCwwMA0KQzAwMDU7RkFVUkU7SnVsZXM7MzAvMTEvMjAxNzs7Nzg3MzA7U2FpbnQtQXJub3VsdC1lbi1ZdmVsaW5lczs7OzsxOzs7QmFieSBwb25leSAodHJpbWVzdHJlKTswLDAwDQpDMDAwNjtHSVJBUkQ7TWFub247MTcvMDcvMjAwMTs0IHBsYWNlIGRlIGwnyWdsaXNlOzkxNDEwO0RvdXJkYW47MDYzNDU2Nzg5MDttYW5vbi5naXJhcmRAZXhlbXBsZS5mcjs0NTY3ODkwRTs1Ozs7Q2FydGUgMTAgc+lhbmNlczstNTgsMDANCkMwMDA3O0xBTUJFUlQ7SW7oczswOS8wMi8yMDEzOzE5IHJ1ZSBQYXN0ZXVyOzc4MTIwO1JhbWJvdWlsbGV0Ozs7NTY3ODkwMUY7MztMQU1CRVJUIEp1bGllbjswNiAyMiAzMyA0NCA1NTtGb3JmYWl0IGFubnVlbCAxIGggLyBzZW1haW5lOzAsMDANCkMwMDA4O0ZPTlRBSU5FO0NhbWlsbGU7MjMvMDQvMTk5NTsyIGFsbOllIGRlcyBDaOpuZXM7Nzg3MzA7U2FpbnQtQXJub3VsdC1lbi1ZdmVsaW5lczswNiA1NSA0NCAzMyAyMjtjYW1pbGxlLmZvbnRhaW5lQGV4ZW1wbGUuZnI7Njc4OTAxMkc7Nzs7O0RlbWktcGVuc2lvbiAyIGpvdXJzOzAsMDANCg==","kavalog-factures.csv":"TrAgZmFjdHVyZTtEYXRlO0NvZGUgY2xpZW50O0NsaWVudDtE6XNpZ25hdGlvbjtRdOk7UFUgVFRDO1RhdXggVFZBO1RvdGFsIFRUQztS6Wds6TtNb2RlIGRlIHLoZ2xlbWVudA0KRkEyMDI2LTA0MTI7MDEvMDkvMjAyNjtDMDAwMTtNQVJUSU4gU29waGllO0ZvcmZhaXQgYW5udWVsIDEgaCAvIHNlbWFpbmU7MTs3ODAsMDA7NSw1JTs3ODAsMDA7NzgwLDAwO1By6WzodmVtZW50DQpGQTIwMjYtMDQxMjswMS8wOS8yMDI2O0MwMDAxO01BUlRJTiBTb3BoaWU7TGljZW5jZSBGRkUgMjAyNyBtb2lucyBkZSAxOCBhbnM7MTsyNSwwMDswJTsyNSwwMDsyNSwwMDtQculs6HZlbWVudA0KRkEyMDI2LTA0MTM7MDEvMDkvMjAyNjtDMDAwMjtNQVJUSU4gU29waGllO0ZvcmZhaXQgYW5udWVsIDEgaCAvIHNlbWFpbmU7MTs3ODAsMDA7NSw1JTs3ODAsMDA7NTg1LDAwO0No6HF1ZQ0KRkEyMDI2LTA0MjA7MDEvMTEvMjAyNjtDMDAwNDtST1VTU0VBVSBDaGxv6TtQZW5zaW9uIGJveCBwYWRkb2NrIG5vdmVtYnJlOzE7NDIwLDAwOzIwJTs0MjAsMDA7MCwwMDtWaXJlbWVudA0KRkEyMDI2LTA0MjE7MDUvMTEvMjAyNjtDMDAwNjtHSVJBUkQgTWFub247Q2FydGUgMTAgc+lhbmNlczsxOzI5MCwwMDs1LDUlOzI5MCwwMDsyMzIsMDA7Q2FydGUgYmFuY2FpcmUNCkFWMjAyNi0wMDA3OzEwLzExLzIwMjY7QzAwMDM7TEFVUkVOVCBFbW1hO0F2b2lyIGNvdXJzIGFubnVs6TsxOy0zOCwwMDs1LDUlOy0zOCwwMDswLDAwOw0K","planning-reprises.csv":"Sm91cjtIZXVyZSBkw6lidXQ7SGV1cmUgZmluO1JlcHJpc2U7TW9uaXRldXI7Tml2ZWF1O0xpZXU7Q2F2YWxpZXI7Q2hldmFsCk1lcmNyZWRpOzE0aDAwOzE1aDAwO0dhbG9wIDMtNDtIdWdvO0dhbG9wIDMtNDtHcmFuZCBtYW7DqGdlO01BUlRJTiBMw6lhO1ZhbmlsbGUKTWVyY3JlZGk7MTRoMDA7MTVoMDA7R2Fsb3AgMy00O0h1Z287R2Fsb3AgMy00O0dyYW5kIG1hbsOoZ2U7TEFNQkVSVCBJbsOocztPcGFsZQpNZXJjcmVkaTsxNGgwMDsxNWgwMDtHYWxvcCAzLTQ7SHVnbztHYWxvcCAzLTQ7R3JhbmQgbWFuw6hnZTtDSEVWQUxJRVIgTmF0aGFuO1Rvcm5hZG8KU2FtZWRpOzEwOjAwOzEwOjQ1O0JhYnkgcG9uZXk7SmFkZTtEw6lidXRhbnQ7UGV0aXRlIGNhcnJpw6hyZTtGQVVSRSBKdWxlcztWYW5pbGxlClNhbWVkaTsxMDowMDsxMDo0NTtCYWJ5IHBvbmV5O0phZGU7RMOpYnV0YW50O1BldGl0ZSBjYXJyacOocmU7RFVQT05UIFJvc2U7Ck1hcmRpOzE4OjAwOzE5OjAwO0dhbG9wIDYtNyBDU087VGhvbWFzO0dhbG9wIDYtNztDYXJyacOocmUgZCdob25uZXVyO0xBVVJFTlQgRW1tYTtUb3JuYWRvCg==","tarifs.csv":"77u/RMOpc2lnbmF0aW9uLENhdMOpZ29yaWUsUHJpeCBUVEMsVFZBLE5iIHPDqWFuY2VzCiJGb3JmYWl0IGFubnVlbCAxIGggLyBzZW1haW5lIixFbnNlaWduZW1lbnQsIjc4MCwwMCIsNS41LDMzCiJGb3JmYWl0IGFubnVlbCAyIGggLyBzZW1haW5lIixFbnNlaWduZW1lbnQsIjEgMzkwLDAwIiw1LjUsNjYKQ2FydGUgMTAgc8OpYW5jZXMsRW5zZWlnbmVtZW50LCIyOTAsMDAiLDUuNSwxMAoiQmFieSBwb25leSAodHJpbWVzdHJlKSIsRW5zZWlnbmVtZW50LCIxOTUsMDAiLDUuNSwxMQpQZW5zaW9uIGJveCBwYWRkb2NrLFBlbnNpb24sIjQyMCwwMCIsMjAsCg=="}</script>
 <script type="module">
@@ -436,8 +476,16 @@ function date(v) {
   }
   if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return iso(+m[1], +m[2], +m[3]);
   if (/^\d{5}(\.\d+)?$/.test(s) && +s > 10000 && +s < 80000) return dateExcel(+s);
+  // Date en lettres des vieux logiciels : « 3 mars 2012 », « lundi 1er avril 2024 », « 12-sept.-2008 », « 3 March 2012 »
+  if ((m = s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').match(/^(?:[a-z]+\.?,?\s+)?(\d{1,2})(?:er)?[\s\-.]+([a-z]{3,9})\.?[\s\-.]+(\d{2,4})\b/))) {
+    const mo = MOIS_LETTRES.findIndex(x => x.some(p => m[2].startsWith(p))) + 1;
+    let a = +m[3]; if (a < 100) a += a > 40 ? 1900 : 2000;
+    if (mo) return iso(a, mo, +m[1]);
+  }
   return null;
 }
+// débuts de noms de mois (français sans accents, anglais) ; « mars » avant « mai » ne pose pas de souci : préfixes de 3 lettres
+const MOIS_LETTRES = [['jan'], ['fev', 'feb'], ['mar'], ['avr', 'apr'], ['mai', 'may'], ['juin', 'jun'], ['juil', 'jul'], ['aou', 'aug'], ['sep'], ['oct'], ['nov'], ['dec']];
 function iso(a, mo, j) {
   if (mo < 1 || mo > 12 || j < 1 || j > 31 || a < 1900 || a > 2100) return null;
   return `${a}-${String(mo).padStart(2, '0')}-${String(j).padStart(2, '0')}`;
@@ -620,28 +668,28 @@ const TYPES = {
     indices: ['cavalier', 'adherent', 'licence', 'galop', 'eleve', 'client'],
     champs: {
       id_source: ['id', 'numero', 'code', 'code client', 'code cavalier', 'numero client', 'numero adherent', 'ref', 'reference', 'identifiant', 'id client'],
-      nom_complet: ['cavalier', 'nom prenom', 'nom et prenom', 'adherent', 'client', 'eleve', 'nom complet'],
+      nom_complet: ['cavalier', 'nom prenom', 'nom et prenom', 'adherent', 'client', 'eleve', 'nom complet', 'titulaire', 'licencie', 'nom du client', 'nom du titulaire'],
       nom: ['nom', 'nom cavalier', 'nom de famille', 'nom adherent', 'last name', 'nom usage', 'lastname', 'surname', 'family name', 'nom du cavalier', 'nom membre'],
       prenom: ['prenom', 'prenom cavalier', 'first name', 'prenom adherent', 'firstname', 'given name', 'prenom membre', 'prenom du cavalier'],
       naissance: ['date de naissance', 'naissance', 'ne le', 'nee le', 'ne e le', 'ne e', 'nee', 'date naissance', 'ddn', 'birth', 'date de naiss', 'birth date', 'birthdate', 'date of birth', 'dob', 'birthday'],
       sexe: ['sexe', 'civilite', 'genre'],
       email: ['email', 'e mail', 'mail', 'courriel', 'adresse mail', 'adresse email', 'email cavalier', 'email address', 'adresse e mail'],
       telephone: ['telephone', 'tel', 'portable', 'mobile', 'tel portable', 'gsm', 'tel mobile', 'telephone portable', 'telephone 1', 'phone', 'phone number', 'mobile phone', 'cell phone', 'numero de telephone'],
-      telephone2: ['telephone 2', 'tel fixe', 'fixe', 'tel domicile', 'telephone fixe', 'autre telephone'],
+      telephone2: ['telephone 2', 'tel fixe', 'fixe', 'tel domicile', 'telephone fixe', 'autre telephone', 'tel', 'portable', 'mobile', 'tel portable'],
       adresse: ['adresse', 'adresse 1', 'rue', 'adresse postale', 'voie'],
       adresse2: ['adresse 2', 'complement adresse', 'complement'],
-      code_postal: ['code postal', 'cp', 'cp ville', 'zip', 'zip code', 'postal code', 'postcode'],
+      code_postal: ['code postal', 'cp', 'cp ville', 'zip', 'zip code', 'postal code', 'postcode', 'code postal ville'],
       ville: ['ville', 'commune', 'localite', 'city', 'town'],
-      licence: ['licence', 'numero licence', 'numero de licence', 'licence ffe', 'n licence', 'num licence', 'numero ffe', 'license', 'license number', 'licence number', 'ffe number', 'ffe licence'],
+      licence: ['licence', 'numero licence', 'numero de licence', 'licence ffe', 'n licence', 'num licence', 'numero ffe', 'license', 'license number', 'licence number', 'ffe number', 'ffe licence', 'numero de licence ffe'],
       licence_annee: ['millesime', 'annee licence', 'saison licence', 'licence valide', 'validite licence', 'licence 2027', 'licence 2026'],
       licence_type: ['type licence', 'categorie licence', 'type de licence'],
       galop: ['galop', 'niveau', 'niveau galop', 'galop obtenu', 'degre'],
       certificat: ['certificat medical', 'certificat', 'date certificat', 'certif medical', 'qs sport', 'questionnaire sante'],
       droit_image: ['droit image', 'droit a l image', 'autorisation photo', 'photo'],
-      responsable_nom: ['responsable', 'nom responsable', 'responsable legal', 'parent', 'nom parent', 'representant legal', 'payeur', 'nom du payeur', 'contact'],
+      responsable_nom: ['responsable', 'nom responsable', 'responsable legal', 'parent', 'nom parent', 'representant legal', 'payeur', 'nom du payeur', 'contact', 'paye par', 'titulaire du compte', 'client payeur', 'facture a'],
       responsable_email: ['email responsable', 'mail parent', 'email parent', 'mail responsable', 'email payeur'],
       responsable_telephone: ['tel responsable', 'telephone responsable', 'tel parent', 'telephone parent', 'portable parent', 'tel payeur'],
-      famille: ['famille', 'code famille', 'foyer', 'groupe familial', 'numero famille'],
+      famille: ['famille', 'code famille', 'foyer', 'groupe familial', 'numero famille', 'compte client', 'numero compte', 'numero de compte', 'code compte', 'compte', 'numero compte client', 'compte famille'],
       forfait: ['forfait', 'formule', 'abonnement', 'carte', 'prestation', 'cours'],
       solde: ['solde', 'reste du', 'reste a payer', 'du', 'impaye', 'balance', 'solde du'],
       inscription: ['date inscription', 'inscrit le', 'date adhesion', 'adherent depuis', 'date creation', 'premiere inscription'],
@@ -653,11 +701,11 @@ const TYPES = {
     indices: ['cheval', 'equide', 'poney', 'sire', 'robe', 'race', 'box'],
     champs: {
       id_source: ['id', 'code', 'code cheval', 'ref', 'reference', 'identifiant', 'numero cheval'],
-      nom: ['nom', 'nom cheval', 'nom du cheval', 'cheval', 'equide', 'nom equide', 'poney', 'nom poney', 'monture', 'horse name', 'horse', 'pony name', 'name'],
-      sire: ['sire', 'numero sire', 'n sire', 'numero sire ifce', 'immatriculation', 'sire number', 'sire id', 'num sire'],
-      ueln: ['ueln', 'numero ueln', 'ueln number'],
+      nom: ['nom', 'nom cheval', 'nom du cheval', 'cheval', 'equide', 'nom equide', 'poney', 'nom poney', 'monture', 'horse name', 'horse', 'pony name', 'name', 'nom de l equide'],
+      sire: ['sire', 'numero sire', 'n sire', 'numero sire ifce', 'immatriculation', 'sire number', 'sire id', 'num sire', 'identifiant sire'],
+      ueln: ['ueln', 'numero ueln', 'ueln number', 'code ueln'],
       puce: ['puce', 'transpondeur', 'numero transpondeur', 'puce electronique', 'microchip', 'chip', 'chip number', 'microchip number', 'transponder', 'numero de puce'],
-      naissance: ['date de naissance', 'naissance', 'annee', 'annee de naissance', 'ne en', 'age'],
+      naissance: ['date de naissance', 'naissance', 'annee', 'annee de naissance', 'ne en', 'age', 'ne le', 'nee le', 'ne e le', 'date naissance', 'birth date', 'year of birth', 'foaled'],
       sexe: ['sexe'],
       race: ['race', 'stud book', 'studbook', 'origine', 'breed'],
       robe: ['robe', 'couleur', 'coat', 'color', 'colour', 'coat color'],
@@ -666,7 +714,7 @@ const TYPES = {
       proprietaire: ['proprietaire', 'nom proprietaire', 'owner', 'propriétaire', 'owner name'],
       box: ['box', 'numero box', 'boxe', 'stalle', 'logement', 'pre'],
       arrivee: ['date arrivee', 'arrive le', 'entree', 'date entree', 'start date', 'arrival date', 'debut pension'],
-      pension: ['pension', 'formule pension', 'type pension', 'tarif pension', 'formula', 'board', 'board type', 'livery'],
+      pension: ['pension', 'formule pension', 'type pension', 'tarif pension', 'formula', 'board', 'board type', 'livery', 'formule de pension', 'hebergement'],
       notes: ['notes', 'remarques', 'commentaire', 'observations', 'caractere'],
     },
   },
@@ -692,16 +740,16 @@ const TYPES = {
       numero: ['numero facture', 'facture', 'n facture', 'numero', 'num facture', 'piece', 'numero piece', 'ref facture'],
       date: ['date', 'date facture', 'date piece', 'date emission', 'emise le'],
       echeance: ['echeance', 'date echeance', 'a payer avant', 'date limite'],
-      client_id: ['code client', 'id client', 'numero client', 'code cavalier', 'code adherent'],
-      client_nom: ['client', 'nom client', 'cavalier', 'adherent', 'destinataire', 'tiers', 'payeur'],
+      client_id: ['code client', 'id client', 'numero client', 'code cavalier', 'code adherent', 'compte', 'numero compte', 'compte client', 'numero de compte'],
+      client_nom: ['client', 'nom client', 'cavalier', 'adherent', 'destinataire', 'tiers', 'payeur', 'facture a', 'facture au nom de'],
       libelle: ['libelle', 'designation', 'prestation', 'article', 'detail', 'description', 'objet'],
       quantite: ['quantite', 'qte', 'qt', 'nombre'],
       prix_unitaire: ['prix unitaire', 'pu', 'pu ttc', 'prix'],
       tva: ['tva', 'taux tva', 'taux'],
       total_ht: ['total ht', 'montant ht', 'ht'],
       total_ttc: ['total ttc', 'montant ttc', 'ttc', 'montant', 'total'],
-      paye: ['regle', 'paye', 'montant regle', 'deja paye', 'encaisse', 'reglement'],
-      reste: ['reste du', 'reste a payer', 'solde', 'du', 'restant'],
+      paye: ['regle', 'paye', 'montant regle', 'deja paye', 'encaisse', 'reglement', 'deja regle'],
+      reste: ['reste du', 'reste a payer', 'solde', 'du', 'restant', 'reste', 'solde du'],
       statut: ['statut', 'etat', 'situation'],
       moyen: ['mode de reglement', 'mode reglement', 'moyen de paiement', 'mode paiement', 'reglement par'],
     },
@@ -710,13 +758,13 @@ const TYPES = {
     libelle: 'Règlements et encaissements',
     indices: ['reglement', 'encaissement', 'paiement', 'remise', 'banque'],
     champs: {
-      date: ['date', 'date reglement', 'date encaissement', 'date paiement', 'encaisse le'],
-      client_id: ['code client', 'id client', 'numero client'],
+      date: ['date', 'date reglement', 'date encaissement', 'date paiement', 'encaisse le', 'regle le', 'paye le'],
+      client_id: ['code client', 'id client', 'numero client', 'compte', 'numero compte', 'compte client'],
       client_nom: ['client', 'nom client', 'cavalier', 'adherent', 'tiers', 'payeur', 'tireur'],
-      montant: ['montant', 'montant regle', 'somme', 'credit', 'encaisse'],
+      montant: ['montant', 'montant regle', 'somme', 'credit', 'encaisse', 'montant encaisse'],
       moyen: ['mode', 'mode de reglement', 'moyen', 'moyen de paiement', 'type reglement', 'mode paiement'],
-      facture: ['facture', 'numero facture', 'piece', 'n facture'],
-      reference: ['numero cheque', 'reference', 'n cheque', 'banque', 'ref'],
+      facture: ['facture', 'numero facture', 'piece', 'n facture', 'facture reglee', 'facture soldee', 'piece reglee'],
+      reference: ['numero cheque', 'reference', 'n cheque', 'banque', 'ref', 'banque numero cheque', 'numero recu', 'recu'],
       remise: ['remise', 'bordereau', 'numero remise', 'date remise'],
     },
   },
@@ -727,17 +775,17 @@ const TYPES = {
       id_source: ['id', 'code', 'code reprise', 'ref'],
       libelle: ['reprise', 'cours', 'libelle', 'intitule', 'activite', 'nom reprise', 'creneau', 'title', 'lesson', 'activity', 'name'],
       jour: ['jour', 'jour semaine', 'jour de la semaine'],
-      date: ['date', 'date cours', 'le'],
-      debut: ['heure', 'debut', 'heure debut', 'de', 'horaire', 'start time', 'start', 'starts at', 'time', 'heure de debut'],
+      date: ['date', 'date cours', 'le', 'date de la reprise'],
+      debut: ['heure', 'debut', 'heure debut', 'de', 'horaire', 'heure de la reprise', 'start time', 'start', 'starts at', 'time', 'heure de debut'],
       fin: ['fin', 'heure fin', 'a', 'jusqu a', 'end time', 'end', 'ends at'],
       duree: ['duree', 'duree min', 'temps'],
-      moniteur: ['moniteur', 'monitrice', 'enseignant', 'prof', 'coach', 'encadrant', 'animateur', 'instructor', 'instructor first name', 'instructor name', 'teacher', 'trainer', 'moniteur prenom'],
+      moniteur: ['moniteur', 'monitrice', 'enseignant', 'encadrant e', 'prof', 'coach', 'encadrant', 'animateur', 'instructor', 'instructor first name', 'instructor name', 'teacher', 'trainer', 'moniteur prenom'],
       niveau: ['niveau', 'galop', 'public', 'groupe', 'level'],
       lieu: ['lieu', 'carriere', 'manege', 'piste', 'terrain'],
       places: ['places', 'capacite', 'nb places', 'effectif max', 'max', 'capacity', 'spots', 'seats'],
       inscrits: ['inscrits', 'cavaliers', 'participants', 'eleves'],
       cavalier: ['cavalier', 'nom cavalier', 'eleve', 'adherent'],
-      cheval: ['cheval', 'poney', 'monture', 'equide'],
+      cheval: ['cheval', 'poney', 'monture', 'equide', 'cheval affecte'],
     },
   },
   equipe: {
@@ -816,9 +864,12 @@ function associer(type, entetes) {
     (h, s) => (s.length > 3 && (h.startsWith(s + ' ') || h.endsWith(' ' + s))) ? 0.8 : 0,
     (h, s) => (s.length > 4 && h.includes(s)) ? 0.6 : 0,
   ];
-  for (const passe of passes) {
+  // « Nb cavaliers », « Nombre de factures » : un compte, jamais un nom ni un numéro de pièce (sauf intitulé exact).
+  const compteur = h => /^(nb|nbre|nombre( de| d)?|total( de| des)?|qte de) /.test(h);
+  for (const [k, passe] of passes.entries()) {
     cles.forEach((h, i) => {
       if (i in res || !h) return;
+      if (k > 0 && compteur(h)) return;
       for (const { champ, s } of INDEX[type]) {
         if (pris.has(champ)) continue;
         const sc = passe(h, s);
@@ -1319,7 +1370,7 @@ const { lireCSV } = __m["csv.mjs"];
 const { lireXLSX } = __m["xlsx.mjs"];
 const { estCapture, tablesDeCapture } = __m["capture.mjs"];
 const { estICS, tableDeICS } = __m["ics.mjs"];
-const { estFEC, analyserFEC } = __m["fec.mjs"];
+const { estFEC, analyserFEC, COLONNES_FEC } = __m["fec.mjs"];
 const { tablesHelloAsso } = __m["helloasso.mjs"];
 
 async function lireFichier(nom, octets, { inflate } = {}) {
@@ -1339,9 +1390,25 @@ async function lireFichier(nom, octets, { inflate } = {}) {
   if (ext === 'json') return [{ fichier: nom, lignes: [], erreur: 'Fichier JSON qui ne vient pas du robot Stabl : ignoré.' }];
   if (/^\s*<(\?xml|html|table)/i.test(texte) && /<table/i.test(texte)) return [{ fichier: nom, lignes: tableauHTML(texte), encodage }];
   const { lignes, separateur } = lireCSV(texte);
+  const journal = journalVersFEC(lignes);
+  if (journal) return analyserFEC(journal, nom).tables.map(t => ({ ...t, encodage, separateur }));
   const ha = tablesHelloAsso(lignes, nom);
   if (ha) return ha.tables.map(t => ({ ...t, encodage, separateur }));
   return [{ fichier: nom, lignes, encodage, separateur }];
+}
+
+// « Export comptable » d'un logiciel de gestion (Kavalog, logiciels de caisse…) : un journal avec des intitulés français
+// (Code journal, Date, N° pièce, N° compte, Débit, Crédit) au lieu des noms légaux du FEC. Même lecture que le FEC.
+function journalVersFEC(lignes) {
+  const h = (lignes[0] || []).map(x => String(x).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/n°|no\b/g, 'numero').replace(/[^a-z0-9]+/g, ' ').trim());
+  const i = re => h.findIndex(x => re.test(x));
+  const c = { JournalCode: i(/^(code )?journal$|^jnl$|^code jnl$/), EcritureDate: i(/^date( ecriture| piece)?$/), EcritureNum: i(/^(numero )?(piece|ecriture)( numero)?$|^numero de piece$/),
+    CompteNum: i(/^(numero )?(de )?compte( general| numero)?$|^compte$/), CompAuxNum: i(/^(compte )?auxiliaire$|^numero (de )?compte auxiliaire$|^compte tiers$|^code tiers$/), CompAuxLib: i(/^(nom|libelle) (du )?(tiers|compte auxiliaire|auxiliaire)$/),
+    EcritureLib: i(/^libelle( ecriture)?$/), Debit: i(/^debit$/), Credit: i(/^credit$/), EcritureLet: i(/^lettrage$|^code lettrage$/) };
+  if (c.JournalCode < 0 || c.CompteNum < 0 || c.Debit < 0 || c.Credit < 0) return null;
+  const champ = (l, k) => (c[k] >= 0 ? String(l[c[k]] ?? '').replace(/[\t\r\n]/g, ' ').trim() : '');
+  const corps = lignes.slice(1).filter(l => l.some(v => String(v).trim())).map((l, n) => COLONNES_FEC.map(k => k === 'PieceRef' ? champ(l, 'EcritureNum') : k === 'EcritureNum' ? (champ(l, 'EcritureNum') || String(n + 1)) : champ(l, k)).join('\t'));
+  return [COLONNES_FEC.join('\t'), ...corps].join('\n');
 }
 
 // Beaucoup de vieux logiciels « exportent en Excel » un tableau HTML renommé en .xls.
@@ -1375,12 +1442,15 @@ function construirePaquet(tables, options = {}) {
     const r = analyserTable(t);
     if (!r) { P.avertir('info', 'table_vide', `« ${nomTable(t)} » ne contient pas de tableau exploitable.`, t.fichier); continue; }
     P.sources.push(r.source);
+    if (r.source.statistiques) { P.avertir('info', 'statistiques', `« ${nomTable(t)} » est un tableau de statistiques : gardé pour comparaison, rien n’est importé.`, t.fichier); continue; }
     if (r.source.type === null) { P.avertir('attention', 'type_inconnu', `Je n’ai pas reconnu le contenu de « ${nomTable(t)} ». Choisissez son type à la main.`, t.fichier); continue; }
     lues.push(r);
   }
   // Ordre utile : les personnes d'abord, puis ce qui s'y rattache.
   const ordre = ['adherents', 'equipe', 'prestations', 'chevaux', 'factures', 'reglements', 'reprises', 'soins', 'fournisseurs', 'stocks'];
-  lues.sort((a, b) => ordre.indexOf(a.source.type) - ordre.indexOf(b.source.type));
+  // À type égal, le tableau le plus détaillé d'abord (ex. factures Excel avant l'export comptable, dont les libellés sont génériques).
+  const detail = r => Object.keys(r.colonnes || {}).length;
+  lues.sort((a, b) => ordre.indexOf(a.source.type) - ordre.indexOf(b.source.type) || detail(b) - detail(a));
   for (const r of lues) P['ajouter_' + r.source.type](r);
   // Comptabilité (FEC) : le résumé est joint ; les clients et les factures arrivent par les tables ci-dessus.
   for (const t of tables) if (t.comptabilite) P.comptabilite = t.comptabilite;
@@ -1397,6 +1467,10 @@ function analyserTable(t) {
   const entetes = lignes[h].map(v => String(v ?? '').trim());
   const candidats = devinerType(entetes, (t.fichier || '') + ' ' + (t.feuille || ''));
   let type = t.type || null, colonnes = t.colonnes || null;
+  // Un tableau de statistiques (« Mois | Nb factures | Montant TTC ») n'est pas une liste : une période puis que des nombres.
+  const periode = /^(mois|annee|semaine|periode|trimestre|exercice|jour|date|saison)$/.test(cle(entetes[0] || ''));
+  const chiffres = periode && lignes.slice(h + 1, h + 30).every(l => l.slice(1).every(v => vide(v) || /^-?[\d\s  .,]+\s*(€|%)?$/.test(String(v).trim())));
+  if (!type && chiffres && !t.type) return { source: { fichier: t.fichier, feuille: t.feuille || null, logiciel: t.logiciel || null, type: null, statistiques: true, lignes: lignes.length - h - 1, ligne_entete: h + 1, colonnes: {}, ignorees: entetes, candidats: [] }, entetes, colonnes: {}, corps: [], fichier: t.fichier };
   if (!type) {
     const [a, b] = candidats;
     if (a.score >= 3 && Object.keys(a.colonnes).length >= 2) type = a.type;
@@ -1430,7 +1504,9 @@ class Paquet {
     this.personnes = []; this.chevaux = []; this.prestations = []; this.abonnements = [];
     this.factures = []; this.reglements = []; this.reprises = []; this.equipe = []; this.soins = [];
     this.stocks = []; this.fournisseurs = []; this.comptabilite = null;
-    this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map() };
+    this.idx = { licence: new Map(), email: new Map(), nomNaiss: new Map(), nom: new Map(), idSource: new Map(), famille: new Map(), tel: new Map(), homonymes: new Map() };
+    // Une même facture, un même créneau, vus sur deux écrans ou deux fichiers (« Factures » puis « Impayés ») : une seule fois.
+    this.facturesParNumero = new Map(); this.reprisesParCle = new Map();
     this.fusions = 0;
   }
   avertir(niveau, code, message, fichier = null, ligne = null) { this.avertissements.push({ niveau, code, message, fichier, ligne }); }
@@ -1442,23 +1518,32 @@ class Paquet {
     if (c._idSource) k.push(this.idx.idSource.get(c._idSource));
     if (c.nom && c.prenom && c.naissance) k.push(this.idx.nomNaiss.get(cle(c.nom + ' ' + c.prenom + ' ' + c.naissance)));
     if (c.email && c.prenom) k.push(this.idx.email.get(c.email + '|' + cle(c.prenom)));
+    if (c.telephone && c.prenom) k.push(this.idx.tel.get(c.telephone + '|' + cle(c.prenom)));
     if (c.nom && c.prenom) {
+      // Plusieurs homonymes déjà connus : le nom seul ne dit pas lequel (une fiche sans date rattachée au mauvais
+      // « GARCIA Théo », puis la fiche du bon devenait un doublon). Pour une fiche de cavalier, il faut alors la date,
+      // l'e-mail, le téléphone ou un numéro ; un simple nom de client sur une facture garde l'ancien rattachement (averti).
       const p = this.idx.nom.get(cle(c.nom + ' ' + c.prenom));
-      if (p && (!p.naissance || !c.naissance || p.naissance === c.naissance)) k.push(p);
+      if (p && (!p.naissance || !c.naissance || p.naissance === c.naissance) && (!c._origine || (this.idx.homonymes.get(cle(c.nom + ' ' + c.prenom)) || 0) <= 1)) k.push(p);
     }
     // Deux homonymes ne sont pas la même personne si un identifiant les distingue.
     return k.filter(Boolean).find(p => !(
       (p.licence?.numero && c.licence?.numero && p.licence.numero !== c.licence.numero) ||
       (p.naissance && c.naissance && p.naissance !== c.naissance) ||
       (p.email && c.email && p.email !== c.email && !(c.licence?.numero && p.licence?.numero === c.licence.numero)) ||
-      (c._origine && !c.licence?.numero && p.origine.some(o => o.fichier === c._origine.fichier && o.ligne !== c._origine.ligne) && !(c._idSource && p._idSources?.includes(c._idSource)))
+      // même liste, autre ligne : deux personnes, sauf même licence (avant : la seule présence d'une licence sur la 2e
+      // ligne suffisait à fusionner deux homonymes dont le 1er n'avait ni licence, ni date, ni e-mail)
+      (c._origine && !(c.licence?.numero && p.licence?.numero === c.licence.numero) && p.origine.some(o => o.fichier === c._origine.fichier && o.ligne !== c._origine.ligne) && !(c._idSource && p._idSources?.includes(c._idSource)))
     )) || null;
   }
   indexer(p) {
     if (p.licence?.numero) this.idx.licence.set(p.licence.numero, p);
     for (const s of p._idSources || []) this.idx.idSource.set(s, p);
+    if (p.telephone && p.prenom) this.idx.tel.set(p.telephone + '|' + cle(p.prenom), p);
     if (p.nom && p.prenom) {
-      this.idx.nom.set(cle(p.nom + ' ' + p.prenom), p);
+      const kn = cle(p.nom + ' ' + p.prenom);
+      if (!p._homonymeCompte) { p._homonymeCompte = kn; this.idx.homonymes.set(kn, (this.idx.homonymes.get(kn) || 0) + 1); }
+      this.idx.nom.set(kn, p);
       if (p.naissance) this.idx.nomNaiss.set(cle(p.nom + ' ' + p.prenom + ' ' + p.naissance), p);
     }
     if (p.email && p.prenom) this.idx.email.set(p.email + '|' + cle(p.prenom), p);
@@ -1486,6 +1571,11 @@ class Paquet {
 
   ajouter_adherents(r) {
     const annee = +this.aujourdhui.slice(0, 4);
+    // Liste des comptes clients (payeurs) : aucune colonne propre au cavalier (naissance, galop, licence, certificat) et
+    // un compte ou un payeur nommé. Un parent qui paie n'est pas un cavalier : rôle « client ».
+    const champs = new Set(Object.values(r.colonnes));
+    const payeurs = !['naissance', 'galop', 'licence', 'certificat', 'licence_annee'].some(c => champs.has(c))
+      && (/client|payeur|compte|titulaire|tiers/.test(cle((r.fichier || '') + ' ' + (r.source?.feuille || ''))) || r.entetes.some(e => /^(code |numero |n )?(client|compte|payeur)s?$|^titulaire$/.test(cle(e))));
     for (const { l, n } of r.corps) {
       const e = enregistrement(r, l);
       let nom = V.texte(e.nom), prenom = V.texte(e.prenom);
@@ -1502,12 +1592,14 @@ class Paquet {
       const c = {
         _idSource: e.id_source ? r.fichier + '#' + e.id_source : null,
         nom: V.joliNom(nom), prenom: V.joliNom(prenom), naissance, sexe: V.sexePersonne(e.sexe),
-        email: mail, telephone: telBrut || tel2, telephone2: telBrut ? tel2 : null,
+        // Le portable d'abord (SMS, accès sur téléphone), le fixe en second.
+        ...(() => { const fixe = t => /^\+33[1-59]/.test(t || ''); const [a, b] = telBrut && tel2 && fixe(telBrut) && !fixe(tel2) ? [tel2, telBrut] : [telBrut || tel2, telBrut ? tel2 : null]; return { telephone: a, telephone2: b }; })(),
+        email: mail,
         adresse: (e.adresse || cp || ville) ? { ligne1: V.texte(e.adresse), ligne2: V.texte(e.adresse2), code_postal: cp, ville: ville ? V.joliNom(ville) : null } : null,
         licence: V.licence(e.licence) ? { numero: V.licence(e.licence), annee: licAnnee, type: V.texte(e.licence_type) } : null,
         galop: V.galop(e.galop), certificat_medical: V.date(e.certificat) || (V.ouiNon(e.certificat) ? 'fourni' : null),
         droit_image: V.ouiNon(e.droit_image), inscription: V.date(e.inscription), solde: V.montant(e.solde),
-        famille: V.texte(e.famille), notes: V.texte(e.notes), roles: ['cavalier'],
+        famille: payeurs ? null : V.texte(e.famille), notes: V.texte(e.notes), roles: [payeurs ? 'client' : 'cavalier'],
       };
       if (e.licence && !c.licence) this.avertir('info', 'licence_illisible', `${c.prenom} ${c.nom} : numéro de licence « ${e.licence} » au format inattendu, gardé en note.`, r.fichier, n);
       if (e.licence && !c.licence) c.notes = [c.notes, 'Licence : ' + e.licence].filter(Boolean).join(' · ');
@@ -1621,11 +1713,17 @@ class Paquet {
       const e = enregistrement(r, l);
       const numero = V.texte(e.numero) || `sans-numero-${n}`;
       let f = parNumero.get(numero);
+      const deja = !f && V.texte(e.numero) ? this.facturesParNumero.get(numero) : null;
+      if (deja) {   // déjà lue ailleurs : on complète seulement ce qui manquait
+        if (!deja.client) { const p = this.client(e, r.fichier, n); if (p) deja.client = p.ref; }
+        if (deja.reste === null && e.reste !== undefined) deja.reste = V.montant(e.reste);
+        deja.origine.push({ fichier: r.fichier, ligne: n }); continue;
+      }
       if (!f) {
         const p = this.client(e, r.fichier, n);
         f = { ref: 'fa' + String(this.factures.length + 1).padStart(5, '0'), numero, date: V.date(e.date), echeance: V.date(e.echeance), client: p?.ref || null,
           client_nom: V.texte(e.client_nom), lignes: [], total_ttc: 0, paye: null, reste: null, statut: null, moyen: V.moyen(e.moyen), origine: [] };
-        parNumero.set(numero, f); this.factures.push(f);
+        parNumero.set(numero, f); this.factures.push(f); if (V.texte(e.numero)) this.facturesParNumero.set(numero, f);
         if (!p) this.avertir('attention', 'facture_sans_client', `Facture ${numero} : client introuvable.`, r.fichier, n);
       }
       const q = V.montant(e.quantite) ?? 1, pu = V.montant(e.prix_unitaire), ttc = V.montant(e.total_ttc) ?? (pu !== null ? Math.round(pu * q * 100) / 100 : null);
@@ -1650,14 +1748,23 @@ class Paquet {
       const e = enregistrement(r, l);
       const montant = V.montant(e.montant); if (montant === null) continue;
       const p = this.client(e, r.fichier, n);
-      this.reglements.push({ ref: 'rg' + String(this.reglements.length + 1).padStart(5, '0'), date: V.date(e.date), client: p?.ref || null, montant, moyen: V.moyen(e.moyen),
-        facture: V.texte(e.facture), reference: V.texte(e.reference), remise: V.texte(e.remise), origine: [{ fichier: r.fichier, ligne: n }] });
+      const date = V.date(e.date), reference = V.texte(e.reference), facture = V.texte(e.facture);
+      // Le même règlement lu dans deux exports (liste des règlements et export comptable) ne compte qu'une fois :
+      // même référence et même montant, ou même jour, même montant et même client quand une référence manque.
+      const double = this.reglements.find(x => x.montant === montant && !x.origine.some(o => o.fichier === r.fichier) &&
+        ((reference && x.reference) ? x.reference === reference : (x.date === date && x.client && x.client === (p?.ref || null))));
+      if (double) {
+        for (const [k, v] of Object.entries({ date, client: p?.ref || null, moyen: V.moyen(e.moyen), facture, reference, remise: V.texte(e.remise) })) if (v && !double[k]) double[k] = v;
+        double.origine.push({ fichier: r.fichier, ligne: n }); continue;
+      }
+      this.reglements.push({ ref: 'rg' + String(this.reglements.length + 1).padStart(5, '0'), date, client: p?.ref || null, montant, moyen: V.moyen(e.moyen),
+        facture, reference, remise: V.texte(e.remise), origine: [{ fichier: r.fichier, ligne: n }] });
     }
   }
 
   // ---------- Planning ----------
   ajouter_reprises(r) {
-    const groupes = new Map();
+    const groupes = this.reprisesParCle;
     for (const { l, n } of r.corps) {
       const e = enregistrement(r, l);
       const date = V.date(e.date);
@@ -1740,7 +1847,7 @@ class Paquet {
         else if (!p.email && !p.telephone && !p.responsables.length) this.avertir('attention', 'sans_contact', `${p.prenom} ${p.nom} n’a ni e-mail ni téléphone.`, p.origine[0]?.fichier, p.origine[0]?.ligne);
         if (p.licence?.annee && p.licence.annee < +this.aujourdhui.slice(0, 4) + (this.aujourdhui.slice(5) >= '09' ? 1 : 0)) this.avertir('info', 'licence_ancienne', `${p.prenom} ${p.nom} : licence ${p.licence.annee}, à renouveler.`, p.origine[0]?.fichier, p.origine[0]?.ligne);
       }
-      p.ids_source = p._idSources; delete p._idSources;
+      p.ids_source = p._idSources; delete p._idSources; delete p._homonymeCompte;
     }
     for (const c of this.chevaux) if (!c.sire && !c.ueln) this.avertir('info', 'cheval_sans_sire', `${c.nom} n’a pas de numéro SIRE : Stabl ne pourra pas pré-remplir sa fiche IFCE.`, c.origine[0]?.fichier, c.origine[0]?.ligne);
     for (const f of this.prestations) if (f.deduite) this.avertir('info', 'tarif_manquant', `Forfait « ${f.libelle} » trouvé sur des fiches mais sans tarif : à compléter.`);
@@ -1760,7 +1867,7 @@ class Paquet {
         responsables: this.personnes.filter(p => p.roles.includes('responsable')).length,
         foyers: new Set(this.personnes.map(p => p.foyer).filter(Boolean)).size,
         fiches_fusionnees: this.fusions,
-        chevaux: this.chevaux.length, chevaux_proprietaires: this.chevaux.filter(c => c.type !== 'club').length,
+        chevaux: this.chevaux.length, chevaux_proprietaires: this.chevaux.filter(c => c.type === 'proprietaire' || (c.type === 'demi_pension' && c.proprietaire)).length,
         prestations: this.prestations.length, factures: this.factures.length,
         chiffre_factures_ttc: Math.round(this.factures.reduce((a, f) => a + f.total_ttc, 0) * 100) / 100,
         impayes_factures_ttc: Math.round(impayes * 100) / 100, soldes_negatifs_fiches: Math.round(soldes * 100) / 100,
@@ -1805,6 +1912,114 @@ function typeSoin(s) {
 }
 
 return { VERSION_FORMAT, VERSION_OUTIL, construirePaquet, analyserTable };
+})();
+__m["champs-ia.mjs"] = (() => {
+// Quand un intitulé de colonne n'est pas dans le dictionnaire (core/champs.mjs), on demande à l'IA de le ranger.
+// Ce module ne fait aucun appel lui-même : il prépare la question, vérifie la réponse et l'applique.
+// L'appel passe par l'hôte : l'API Stabl (POST /api/v1/migration/colonnes-ia) ou, dans l'artifact, claude.use('sample').
+// On n'envoie que les intitulés et au plus 5 valeurs d'exemple par colonne, jamais le fichier entier.
+const { TYPES, associer } = __m["champs.mjs"];
+const { vide } = __m["texte.mjs"];
+const { analyserTable } = __m["paquet.mjs"];
+
+const MAX_EXEMPLES = 5;
+
+/** Champs autorisés, par type : la seule liste dans laquelle l'IA peut choisir. */
+function champsAutorises() {
+  return Object.fromEntries(Object.entries(TYPES).map(([t, d]) => [t, Object.keys(d.champs)]));
+}
+
+/** Ce qui mérite une question : type introuvable, ou colonnes remplies sans champ. */
+function aDemander(t) {
+  const a = analyserTable(t);
+  if (!a) return null;
+  const colonnesVides = new Set(a.entetes.map((_, i) => i).filter(i => a.corps.every(({ l }) => vide(l[i]))));
+  const inconnues = a.entetes.map((e, i) => i).filter(i => a.entetes[i] && !(i in a.colonnes) && !colonnesVides.has(i));
+  if (a.source.type && inconnues.length === 0) return null;
+  const exemples = i => a.corps.map(({ l }) => l[i]).filter(v => !vide(v)).slice(0, MAX_EXEMPLES).map(v => String(v).slice(0, 60));
+  return {
+    type_actuel: a.source.type,
+    titre: [t.fichier, t.feuille, t.titre].filter(Boolean).join(' › ').slice(0, 120),
+    colonnes: a.entetes.map((e, i) => ({ i, entete: e || `Colonne ${i + 1}`, deja: a.colonnes[i] || null, exemples: (i in a.colonnes) ? exemples(i).slice(0, 2) : exemples(i) })),
+  };
+}
+
+const CONSIGNE_COLONNES = `Tu ranges les colonnes d'un export de logiciel de centre équestre français (cavaliers, chevaux, tarifs, factures, règlements, planning, équipe, soins, stocks, fournisseurs).
+On te donne le titre du tableau, ses intitulés et quelques valeurs. Réponds en JSON :
+- "type" : le type du tableau parmi la liste fournie, ou null si ce n'est aucun d'eux ;
+- "colonnes" : pour chaque colonne sans champ ("deja" vaut null), le champ exact de ce type qui lui correspond, ou null si aucun ne convient ;
+- "confiance" : de 0 à 1.
+Règles : un champ ne sert qu'une fois ; ne range une colonne que si les valeurs le confirment (une date pour une date, un montant pour un montant) ; dans le doute, null. Ne recopie aucune valeur.`;
+
+function schemaReponse() {
+  return {
+    type: 'object', additionalProperties: false, required: ['type', 'colonnes', 'confiance'],
+    properties: {
+      type: { anyOf: [{ type: 'string', enum: Object.keys(TYPES) }, { type: 'null' }] },
+      colonnes: { type: 'array', items: { type: 'object', additionalProperties: false, required: ['i', 'champ'], properties: { i: { type: 'integer' }, champ: { anyOf: [{ type: 'string' }, { type: 'null' }] } } } },
+      confiance: { type: 'number' },
+    },
+  };
+}
+
+/** Texte de la question envoyée au modèle. */
+function question(q) {
+  return JSON.stringify({ champs_par_type: champsAutorises(), tableau: q });
+}
+
+/** Vérifie la réponse (champ existant, une seule fois, colonne inconnue) et l'applique à la table. Renvoie le nombre de colonnes rangées. */
+function appliquer(t, q, rep) {
+  if (!rep || typeof rep !== 'object' || (rep.confiance ?? 0) < 0.5) return 0;
+  const type = q.type_actuel || (rep.type in TYPES ? rep.type : null);
+  if (!type) return 0;
+  const permis = new Set(Object.keys(TYPES[type].champs));
+  const a = analyserTable({ ...t, type });
+  const colonnes = { ...(t.colonnes || associer(type, a.entetes).colonnes) };
+  const pris = new Set(Object.values(colonnes));
+  const ia = {};
+  for (const { i, champ } of Array.isArray(rep.colonnes) ? rep.colonnes : []) {
+    if (!champ || !permis.has(champ) || pris.has(champ) || i in colonnes || !a.entetes[i]) continue;
+    colonnes[i] = champ; pris.add(champ); ia[a.entetes[i]] = champ;
+  }
+  if (!Object.keys(ia).length && type === q.type_actuel) return 0;
+  t.type = type; t.colonnes = colonnes; t.ia = { ...(t.ia || {}), ...ia };
+  return Object.keys(ia).length || 1;
+}
+
+/**
+ * Passe sur toutes les tables ; `demander(texteQuestion, schema, consigne)` renvoie la réponse JSON (ou null).
+ * Une table qui échoue reste comme elle était : l'IA n'est qu'un plus.
+ */
+async function rangerAvecIA(tables, demander, { max = 12 } = {}) {
+  let n = 0, faites = 0;
+  for (const t of tables) {
+    if (faites >= max || t.ignorer || t.erreur) continue;
+    const q = aDemander(t);
+    if (!q) continue;
+    faites++;
+    try { n += appliquer(t, q, await demander(question(q), schemaReponse(), CONSIGNE_COLONNES)); } catch { /* sans IA, on garde le dictionnaire */ }
+  }
+  return n;
+}
+
+/** Hôtes possibles pour `demander`. */
+function demanderParServeur(base = globalThis.location?.origin || '') {
+  return async (texte) => {
+    const r = await fetch(base.replace(/\/$/, '') + '/api/v1/migration/colonnes-ia', {
+      method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-requested-with': 'piaffe' }, body: JSON.stringify({ question: texte }),
+    });
+    if (!r.ok) return null;
+    return (await r.json()).reponse || null;
+  };
+}
+function demanderParSample(sample) {
+  return async (texte, schema, consigne) => {
+    const v = await sample.json([{ role: 'user', content: consigne + '\n\nSchéma JSON attendu : ' + JSON.stringify(schema) + '\n\n' + texte }], { modelTier: 'quick' });
+    return v && typeof v === 'object' ? v : null;
+  };
+}
+
+return { champsAutorises, aDemander, CONSIGNE_COLONNES, schemaReponse, question, appliquer, rangerAvecIA, demanderParServeur, demanderParSample };
 })();
 __m["rapport.mjs"] = (() => {
 // Rapport de migration lisible par le gérant : ce qui a été repris, ce qu'il faut vérifier.
@@ -1909,6 +2124,8 @@ function idPersonne(p) {
   if (p.ids_source?.length) return 'src:' + cle(p.ids_source[0]).replace(/ /g, '-');
   return 'np:' + cle([p.nom, p.prenom, p.naissance].filter(Boolean).join(' ')).replace(/ /g, '-');
 }
+// Code de la fiche dans l'ancien logiciel (« kavalog-clients.xlsx#C0001 » -> « C0001 ») : gardé pour lui rendre ses données.
+const codeSource = p => String((p.ids_source || [])[0] || '').split('#').pop() || null;
 function idCheval(c) { return c.sire ? 'sire:' + c.sire : c.ueln ? 'ueln:' + c.ueln : 'nom:' + cle(c.nom).replace(/ /g, '-'); }
 
 function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 10)) {
@@ -1927,7 +2144,7 @@ function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 10)) {
       email: p.email, phone: p.telephone, phone2: p.telephone2, address: p.adresse,
       galop: typeof p.galop === 'number' ? p.galop : null, lic: p.licence?.numero, licence: p.licence?.annee ? String(p.licence.annee) : (p.licence ? 'À renouveler' : null),
       licenceType: p.licence?.type, cert: p.certificat_medical ? true : null, certDate: /^\d{4}/.test(p.certificat_medical || '') ? p.certificat_medical : null,
-      photo: p.droit_image, fam: p.foyer, guardians: p.responsables.map(r => ext(P, r)).filter(Boolean),
+      sourceCode: codeSource(p), photo: p.droit_image, fam: p.foyer, guardians: p.responsables.map(r => ext(P, r)).filter(Boolean),
       roles: p.roles, forfait: ab ? ext(F, ab.prestation) : null, balance: p.solde ?? 0,
       since: p.inscription ? +p.inscription.slice(0, 4) : null, notes: p.notes,
     }) };
@@ -1939,6 +2156,19 @@ function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 10)) {
   }) }));
   const staff = paquet.equipe.map(e => { const p = paquet.personnes.find(x => x.ref === e.personne); return { external_id: P.get(e.personne), data: clean({
     first: p.prenom, last: p.nom, role: e.poste, contract: e.contrat, hours: e.heures_semaine, dip: e.diplomes, email: p.email, phone: p.telephone, since: e.entree }) }; });
+  // Moniteurs cités par le planning mais absents de l'équipe exportée : une fiche équipe chacun, pour que les
+  // reprises gardent leur moniteur (sinon : une alerte « moniteur introuvable » par reprise).
+  const nomEquipe = new Set(paquet.equipe.flatMap(e => { const p = paquet.personnes.find(x => x.ref === e.personne); return p ? [cle(p.prenom + ' ' + p.nom), cle(p.nom + ' ' + p.prenom), cle(p.prenom || '')] : []; }));
+  const joli = m => m.charAt(0) + m.slice(1).toLowerCase();
+  const moniteurs = new Map();
+  for (const r of paquet.reprises) {
+    const n = String(r.moniteur || '').trim(); if (!n || nomEquipe.has(cle(n)) || moniteurs.has(cle(n))) continue;
+    const mots = n.split(/\s+/), maj = mots.filter(m => m.length > 1 && m === m.toUpperCase() && /\p{L}/u.test(m));
+    const last = maj.length && maj.length < mots.length ? maj.join(' ') : mots.length > 1 ? mots[mots.length - 1] : n;
+    const first = mots.filter(m => !last.split(' ').includes(m)).join(' ');
+    moniteurs.set(cle(n), { external_id: 'moniteur:' + cle(n).replace(/ /g, '-'), data: clean({ first: first || null, last: last.split(/(\s|-)/).map(x => x === x.toUpperCase() && x.length > 1 ? joli(x) : x).join(''), role: 'Moniteur', fromPlanning: true }) });
+  }
+  staff.push(...moniteurs.values());
   const forfaits = paquet.prestations.map(f => ({ external_id: F.get(f.ref), data: clean({
     name: f.libelle, price: f.prix_ttc, vat: f.tva, kind: f.type === 'forfait' ? 'annuel' : f.type, sessions: f.seances, category: f.categorie, account: f.compte_comptable, toComplete: f.prix_ttc === null }) }));
   const lessons = paquet.reprises.filter(r => r.jour).map(r => ({ external_id: 'reprise:' + cle([r.libelle, r.jour, r.debut].join(' ')).replace(/ /g, '-'), data: clean({
@@ -1956,15 +2186,18 @@ function versLots(paquet, aujourdhui = new Date().toISOString().slice(0, 10)) {
     date: r.date, member: ext(P, r.client), amount: r.montant, method: MOYEN[r.moyen] || null, invoice: r.facture ? 'ext:facture:' + r.facture : null, ref: r.reference, deposit: r.remise }) }));
   const stock = (paquet.stocks || []).map(s => ({ external_id: 'stock:' + cle(s.libelle).replace(/ /g, '-'), data: clean({
     name: s.libelle, unit: s.unite, qty: s.quantite, min: s.seuil, daily: s.conso_jour, price: s.prix, supplier: s.fournisseur, category: s.categorie }) }));
-  // Ordre d'envoi : ce qui est référencé avant ce qui référence.
+  // Ordre d'envoi : ce qui est référencé avant ce qui référence. Un même external_id n'est envoyé qu'une fois
+  // (le serveur refuse un lot qui en contient deux : 422).
+  const unique = items => { const vus = new Set(); return items.filter(i => !vus.has(i.external_id) && vus.add(i.external_id)); };
   return [['staff', staff], ['forfaits', forfaits], ['members', members], ['horses', horses], ['lessons', lessons], ['care', care], ['invoices', invoices], ['payments', payments], ['stock', stock]]
-    .filter(([, items]) => items.length).map(([coll, items]) => ({ coll, items }));
+    .filter(([, items]) => items.length).map(([coll, items]) => ({ coll, items: unique(items) }));
 }
 
 function clean(o) {
   return Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined && !(Array.isArray(v) && !v.length) && !(typeof v === 'object' && !Array.isArray(v) && !Object.keys(v).length)));
 }
 
+const NOMS_LOTS = { staff: 'Équipe', forfaits: 'Tarifs et forfaits', members: 'Adhérents', horses: 'Chevaux', lessons: 'Reprises', care: 'Soins', invoices: 'Factures', payments: 'Règlements', stock: 'Stocks' };
 // Envoi vers le serveur : crée le job, pousse par paquets de 500, valide. `fetch` est celui de l'hôte.
 async function envoyer(paquet, { url = null, cle: cleApi = null, essai = true, source = 'passerelle', journal = () => {} }) {
   // Sans clé (page ouverte depuis l'appli, même origine) : la session du gérant sert d'authentification.
@@ -1979,11 +2212,11 @@ async function envoyer(paquet, { url = null, cle: cleApi = null, essai = true, s
   };
   const logiciel = paquet.sources.find(s => s.logiciel)?.logiciel || 'csv';
   const { job_id } = await appel('/api/v1/import/jobs', { source: source === 'passerelle' ? logiciel : source, dry_run: essai });
-  journal(`Import ${job_id} ouvert (${essai ? 'essai, rien ne sera enregistré' : 'réel'}).`);
+  journal(essai ? 'Essai à blanc : rien ne sera enregistré.' : 'Enregistrement dans Stabl :');
   for (const { coll, items } of versLots(paquet)) {
     for (let i = 0; i < items.length; i += 500) {
       await appel(`/api/v1/import/jobs/${job_id}/items`, { coll, items: items.slice(i, i + 500) });
-      journal(`  ${coll} : ${Math.min(i + 500, items.length)}/${items.length}`);
+      journal(`  ${NOMS_LOTS[coll] || coll} : ${Math.min(i + 500, items.length)} sur ${items.length}`);
     }
   }
   const res = await appel(`/api/v1/import/jobs/${job_id}/commit`);
@@ -2219,6 +2452,367 @@ function reponsesDepuisLien(params) {
 
 return { FAMILLES_OUTILS, QUESTIONS, questionsActives, decisionsPossibles, decisionRecommandee, decision, effetPour, planDeBascule, reponsesDepuisLien };
 })();
+__m["selection.mjs"] = (() => {
+// Choisir quels adhérents passent dans Stabl (étape « Et vos adhérents ? » de la passerelle).
+// Trois modes :
+//   tout   : on importe tout et chaque adhérent reçoit l'e-mail d'accueil ;
+//   choix  : seuls les adhérents cochés sont importés et prévenus (chevaux, tarifs, planning, soins, équipe passent quand même) ;
+//   essai  : tout est importé pour tester, personne n'est prévenu.
+// Tout est pur (aucun accès au navigateur) et testé dans test/tests.mjs.
+const { idPersonne } = __m["vers-api.mjs"];
+
+const MODES = ['tout', 'choix', 'essai'];
+
+// Saison équestre : de septembre à août. Le 24/11/2026 -> saison 2026-2027, licences 2027.
+function saison(aujourdhui = new Date().toISOString().slice(0, 10)) {
+  const an = +aujourdhui.slice(0, 4), debut = aujourdhui.slice(5) >= '09' ? an : an - 1;
+  return { debut: `${debut}-09-01`, fin: `${debut + 1}-08-31`, licence: debut + 1 };
+}
+
+const pureEquipe = p => p.roles.length > 0 && p.roles.every(r => r === 'equipe');
+
+// Les fiches que le gérant peut cocher : tout le monde sauf l'équipe seule (salariés sans fiche d'adhérent).
+function adherentsSelectionnables(paquet, aujourdhui) {
+  const s = saison(aujourdhui);
+  const parRef = new Map(paquet.personnes.map(p => [p.ref, p]));
+  const enfants = new Map();
+  for (const p of paquet.personnes) for (const r of p.responsables || []) { if (!enfants.has(r)) enfants.set(r, []); enfants.get(r).push(p.ref); }
+  const abo = new Map(); for (const a of paquet.abonnements || []) if (!abo.has(a.personne)) abo.set(a.personne, a.libelle);
+  const factureSaison = new Set((paquet.factures || []).filter(f => f.date && f.date >= s.debut && f.date <= s.fin).map(f => f.client));
+  const auPlanning = new Set((paquet.reprises || []).flatMap(r => r.inscrits.map(i => i.personne)));
+  const avecEmail = p => !!p.email || (p.responsables || []).some(r => parRef.get(r)?.email);
+  return paquet.personnes.filter(p => !pureEquipe(p)).map(p => {
+    const forfait = abo.get(p.ref) || null;
+    const kids = enfants.get(p.ref) || [];
+    const actif = (p.licence?.annee >= s.licence) || !!forfait || factureSaison.has(p.ref) || auPlanning.has(p.ref)
+      || kids.some(k => abo.has(k) || auPlanning.has(k) || parRef.get(k)?.licence?.annee >= s.licence);
+    return {
+      ref: p.ref, external_id: idPersonne(p), prenom: p.prenom || '', nom: p.nom || '', email: p.email || null,
+      foyer: p.foyer || null, mineur: p.mineur === true, roles: p.roles, responsables: p.responsables || [], enfants: kids,
+      galop: typeof p.galop === 'number' ? p.galop : null, forfait, actif, a_forfait: !!forfait, sans_email: !avecEmail(p),
+      responsable_seul: p.roles.length === 1 && p.roles[0] === 'responsable',
+    };
+  }).sort((a, b) => (a.nom || '').localeCompare(b.nom || '', 'fr') || (a.prenom || '').localeCompare(b.prenom || '', 'fr'));
+}
+
+const FILTRES = {
+  actifs: { libelle: 'Actifs cette saison', test: a => a.actif },
+  forfait: { libelle: 'Avec un forfait en cours', test: a => a.a_forfait },
+  familles: { libelle: 'Familles', test: a => !!a.foyer },
+  mineurs: { libelle: 'Mineurs', test: a => a.mineur },
+  sans_email: { libelle: 'Sans e-mail', test: a => a.sans_email },
+};
+
+// Ajoute à la sélection les responsables (et leurs propres responsables) : un enfant ne part jamais sans son parent.
+function fermerFamilles(paquet, refs) {
+  const parRef = new Map(paquet.personnes.map(p => [p.ref, p]));
+  const ok = new Set(), pile = [...refs];
+  while (pile.length) {
+    const r = pile.pop(); if (ok.has(r) || !parRef.has(r)) continue;
+    ok.add(r);
+    for (const x of parRef.get(r).responsables || []) pile.push(x);
+  }
+  return ok;
+}
+
+// Traduit une liste d'external_id (ou de refs du paquet) en refs.
+function versRefs(paquet, choisis) {
+  const parExt = new Map(paquet.personnes.map(p => [idPersonne(p), p.ref]));
+  const refs = new Set(paquet.personnes.map(p => p.ref));
+  return [...choisis].map(x => refs.has(x) ? x : parExt.get(x)).filter(Boolean);
+}
+
+// Un paquet qui ne garde que les adhérents choisis, en restant cohérent :
+// - les responsables des enfants choisis viennent avec eux ;
+// - l'équipe reste (sans son rôle de cavalier si elle n'est pas cochée) ;
+// - chevaux, tarifs, planning, soins, stocks restent ; un cheval dont le propriétaire n'est pas choisi perd ce lien (noté sur sa fiche) ;
+// - les reprises ne gardent que les cavaliers choisis ; seules les factures et règlements des personnes choisies restent.
+function filtrerPaquet(paquet, externalIdsChoisis, aujourdhui) {
+  const choisis = fermerFamilles(paquet, versRefs(paquet, externalIdsChoisis));
+  const equipe = new Set((paquet.equipe || []).map(e => e.personne));
+  const gardes = new Set([...choisis, ...paquet.personnes.filter(p => equipe.has(p.ref) && !choisis.has(p.ref)).map(p => p.ref)]);
+  const parRef = new Map(paquet.personnes.map(p => [p.ref, p]));
+  const personnes = paquet.personnes.filter(p => gardes.has(p.ref)).map(p => choisis.has(p.ref) ? p
+    : { ...p, roles: ['equipe'], responsables: [], foyer: null, solde: null });
+  const nomDe = ref => { const p = parRef.get(ref); return p ? [p.prenom, p.nom].filter(Boolean).join(' ') : null; };
+  const chevaux = paquet.chevaux.map(c => c.proprietaire && !choisis.has(c.proprietaire)
+    ? { ...c, proprietaire: null, notes: [c.notes, `Propriétaire : ${nomDe(c.proprietaire)} (fiche non transférée)`].filter(Boolean).join(' · ') } : c);
+  const factures = paquet.factures.filter(f => f.client && choisis.has(f.client));
+  const numeros = new Set(factures.map(f => f.numero));
+  const reglements = paquet.reglements.filter(r => (r.client && choisis.has(r.client)) || (!r.client && r.facture && numeros.has(r.facture)));
+  const reprises = paquet.reprises.map(r => ({ ...r, inscrits: r.inscrits.filter(i => choisis.has(i.personne)) }));
+  // Les remarques qui ne parlent que de personnes écartées disparaissent.
+  const lignesGardees = new Set(personnes.flatMap(p => (p.origine || []).map(o => o.fichier + '#' + o.ligne)));
+  const lignesEcartees = new Set(paquet.personnes.filter(p => !gardes.has(p.ref)).flatMap(p => (p.origine || []).map(o => o.fichier + '#' + o.ligne)));
+  const avertissements = paquet.avertissements.filter(a => !(a.fichier && a.ligne && lignesEcartees.has(a.fichier + '#' + a.ligne) && !lignesGardees.has(a.fichier + '#' + a.ligne)));
+  const total = adherentsSelectionnables(paquet, aujourdhui).length;
+  const q = {
+    ...paquet, personnes, chevaux, factures, reglements, reprises, avertissements,
+    abonnements: paquet.abonnements.filter(a => choisis.has(a.personne)),
+    selection: { mode: 'choix', choisis: [...choisis].map(r => idPersonne(parRef.get(r))), adherents: choisis.size, sur: total },
+  };
+  q.controle = recompterControle(q, aujourdhui);
+  return q;
+}
+
+// Mêmes chiffres que core/paquet.mjs, recalculés après un filtre ou une lecture de records Stabl.
+function recompterControle(p) {
+  const personnes = p.personnes || [], factures = p.factures || [], reglements = p.reglements || [], chevaux = p.chevaux || [];
+  const r2 = n => Math.round(n * 100) / 100;
+  return {
+    personnes: personnes.length, cavaliers: personnes.filter(x => x.roles.includes('cavalier')).length,
+    responsables: personnes.filter(x => x.roles.includes('responsable')).length,
+    foyers: new Set(personnes.map(x => x.foyer).filter(Boolean)).size,
+    fiches_fusionnees: p.controle?.fiches_fusionnees ?? 0,
+    chevaux: chevaux.length, chevaux_proprietaires: chevaux.filter(c => c.type === 'proprietaire' || (c.type === 'demi_pension' && c.proprietaire)).length,
+    prestations: (p.prestations || []).length, factures: factures.length,
+    chiffre_factures_ttc: r2(factures.reduce((a, f) => a + (f.total_ttc || 0), 0)),
+    impayes_factures_ttc: r2(factures.filter(f => f.reste > 0).reduce((a, f) => a + f.reste, 0)),
+    soldes_negatifs_fiches: r2(personnes.filter(x => x.solde < 0).reduce((a, x) => a + x.solde, 0)),
+    reglements: reglements.length, encaisse_ttc: r2(reglements.reduce((a, r) => a + (r.montant || 0), 0)),
+    reprises: (p.reprises || []).length, soins: (p.soins || []).length, stocks: (p.stocks || []).length, fournisseurs: (p.fournisseurs || []).length,
+    sans_email: personnes.filter(x => x.roles.includes('cavalier') && !x.email && !(x.responsables || []).length).length,
+  };
+}
+
+// Ce que le gérant doit savoir avant d'importer : qui passe, qui est prévenu, ce qui est écarté.
+// `choisis` : external_id ou refs ; ignoré pour les modes « tout » et « essai ».
+function resumeSelection(paquet, mode = 'tout', choisis = [], aujourdhui) {
+  const tous = adherentsSelectionnables(paquet, aujourdhui);
+  const q = mode === 'choix' ? filtrerPaquet(paquet, choisis, aujourdhui) : paquet;
+  const gardes = mode === 'choix' ? new Set(versRefs(paquet, q.selection.choisis)) : new Set(tous.map(a => a.ref));
+  const demandes = mode === 'choix' ? new Set(versRefs(paquet, choisis)) : gardes;
+  const liste = tous.filter(a => gardes.has(a.ref));
+  const prevenus = mode === 'essai' ? [] : liste.filter(a => a.email);
+  return {
+    mode, adherents: liste.length, sur: tous.length,
+    ajoutes_famille: liste.filter(a => !demandes.has(a.ref)).map(a => ({ ref: a.ref, prenom: a.prenom, nom: a.nom })),
+    prevenus: prevenus.map(a => ({ ref: a.ref, external_id: a.external_id, prenom: a.prenom, nom: a.nom, email: a.email })),
+    sans_email: mode === 'essai' ? 0 : liste.filter(a => !a.email).length,
+    chevaux: q.chevaux.length, prestations: q.prestations.length, reprises: q.reprises.length,
+    factures: q.factures.length, factures_ecartees: paquet.factures.length - q.factures.length,
+    inscrits_ecartes: paquet.reprises.reduce((n, r) => n + r.inscrits.length, 0) - q.reprises.reduce((n, r) => n + r.inscrits.length, 0),
+    controle: q.controle,
+  };
+}
+
+// Paquet à envoyer selon le mode choisi.
+function paquetPourMode(paquet, mode, choisis = [], aujourdhui) {
+  if (mode !== 'choix') return { ...paquet, selection: { mode, adherents: adherentsSelectionnables(paquet, aujourdhui).length } };
+  return filtrerPaquet(paquet, choisis, aujourdhui);
+}
+
+// Corps de POST /api/migration/campagne après un import réel. `ids` : report.ids renvoyé par /commit.
+// Renvoie null quand personne ne doit être prévenu (mode essai).
+function corpsCampagne({ mode, ids, date_envoi = null, logiciel_precedent = null }) {
+  if (mode === 'essai') return null;
+  const membres = Object.values(ids?.members || {});
+  if (!membres.length && mode === 'choix') return null;   // sans correspondance, on ne prévient pas au hasard
+  return Object.fromEntries(Object.entries({ cibles: membres.length ? membres : 'tous', date_envoi, logiciel_precedent }).filter(([, v]) => v !== null && v !== undefined && v !== ''));
+}
+
+return { MODES, saison, adherentsSelectionnables, FILTRES, fermerFamilles, filtrerPaquet, recompterControle, resumeSelection, paquetPourMode, corpsCampagne };
+})();
+__m["retour.mjs"] = (() => {
+// « Renvoyer mes données vers Kavalog » : à partir d'un paquet Stabl, des fichiers qu'un club peut réimporter
+// dans son ancien logiciel (ou ouvrir dans un tableur). CSV point-virgule, Windows-1252, fin de ligne Windows,
+// dates JJ/MM/AAAA, montants « 12,50 », comme les exports Kavalog.
+// depuisRecords() fait l'inverse de core/vers-api.mjs : records Stabl (members, horses, invoices…) -> paquet minimal,
+// pour que l'appli rende ses données en fin d'essai.
+const { recompterControle } = __m["selection.mjs"];
+
+// En-têtes imitant les exports Kavalog (fixtures/kavalog-cavaliers.csv et kavalog-factures.csv).
+// À CONFIRMER AVEC UN VRAI EXPORT KAVALOG : ces intitulés sont déduits, pas relevés chez un club.
+// Chaque intitulé doit rester reconnu par core/champs.mjs (le test d'aller-retour le vérifie).
+const ENTETES_KAVALOG = {
+  cavaliers: ['Code cavalier', 'NOM', 'Prénom', 'Né(e) le', 'Adresse', 'CP', 'Ville', 'Tél portable', 'E-mail', 'N° licence', 'Galop', 'Responsable légal', 'Tél responsable', 'Forfait', 'Solde'],
+  chevaux: ['Nom du cheval', 'N° SIRE', 'UELN', 'N° transpondeur', 'Année de naissance', 'Sexe', 'Race', 'Robe', 'Taille', 'Type', 'Propriétaire', 'Box', 'Date entrée', 'Pension', 'Observations'],
+  factures: ['N° facture', 'Date', 'Code client', 'Client', 'Désignation', 'Qté', 'PU TTC', 'Taux TVA', 'Total TTC', 'Réglé', 'Mode de règlement'],
+  reglements: ['Date règlement', 'Code client', 'Client', 'Montant', 'Mode de règlement', 'N° facture', 'N° chèque', 'Bordereau'],
+  // Payeurs et responsables qui ne montent pas (comme l'export « Clients » de Kavalog) : sans ce fichier, leurs
+  // coordonnées (adresse, e-mail, téléphone) et leur solde seraient perdus au retour.
+  clients: ['Code client', 'Civilité', 'Nom', 'Prénom', 'Adresse', 'CP', 'Ville', 'Téléphone', 'Portable', 'E-mail', 'Solde'],
+};
+
+const MOYEN = { carte: 'Carte bancaire', prelevement: 'Prélèvement', virement: 'Virement', cheque: 'Chèque', especes: 'Espèces', cheque_vacances: 'Chèques vacances', coupon_sport: 'Coupon sport', pass_sport: "Pass'Sport", en_ligne: 'Paiement en ligne', autre: 'Autre' };
+const SEXE = { hongre: 'Hongre', jument: 'Jument', etalon: 'Étalon' };
+const TYPE = { club: 'Club', proprietaire: 'Propriétaire', demi_pension: 'Demi-pension' };
+
+const dateFr = d => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
+const montantFr = n => typeof n === 'number' && isFinite(n) ? n.toFixed(2).replace('.', ',') : '';
+const tauxFr = n => typeof n === 'number' ? String(n).replace('.', ',') + '%' : '';
+const telFr = t => /^\+33\d{9}$/.test(t || '') ? '0' + t.slice(3).replace(/(\d)(\d{2})(\d{2})(\d{2})(\d{2})/, '$1 $2 $3 $4 $5') : (t || '');
+const nomClient = p => p ? [String(p.nom || '').toUpperCase(), p.prenom].filter(Boolean).join(' ') : '';
+
+function champ(v) {
+  const s = String(v ?? '').replace(/\r?\n/g, ' ');
+  return /[;"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function versCSV(entetes, lignes) {
+  return [entetes, ...lignes].map(l => l.map(champ).join(';')).join('\r\n') + '\r\n';
+}
+
+// Windows-1252 : Latin-1 plus les signes de 0x80 à 0x9F ; un caractère sans équivalent devient « ? ».
+const CP1252 = { '€': 0x80, '‚': 0x82, 'ƒ': 0x83, '„': 0x84, '…': 0x85, '†': 0x86, '‡': 0x87, 'ˆ': 0x88, '‰': 0x89, 'Š': 0x8a, '‹': 0x8b, 'Œ': 0x8c, 'Ž': 0x8e,
+  '‘': 0x91, '’': 0x92, '“': 0x93, '”': 0x94, '•': 0x95, '–': 0x96, '—': 0x97, '˜': 0x98, '™': 0x99, 'š': 0x9a, '›': 0x9b, 'œ': 0x9c, 'ž': 0x9e, 'Ÿ': 0x9f };
+function encoderWindows1252(texte) {
+  const s = String(texte).normalize('NFC'), out = new Uint8Array(s.length);
+  let n = 0;
+  for (const c of s) {
+    const k = c.codePointAt(0);
+    out[n++] = CP1252[c] ?? ((k < 0x80 || (k >= 0xa0 && k <= 0xff)) ? k : 0x3f);
+  }
+  return out.subarray(0, n);
+}
+
+// Codes cavalier : ceux de l'ancien logiciel quand on les a (« fichier#C0001 »), sinon S0001, S0002…
+function codes(paquet) {
+  const m = new Map(), pris = new Set(); let n = 0;
+  for (const p of paquet.personnes) {
+    const c = (p.ids_source || []).map(s => String(s).split('#').pop()).find(x => x && !pris.has(x));
+    if (c) { m.set(p.ref, c); pris.add(c); }
+  }
+  for (const p of paquet.personnes) if (!m.has(p.ref)) { let c; do c = 'S' + String(++n).padStart(4, '0'); while (pris.has(c)); m.set(p.ref, c); pris.add(c); }
+  return m;
+}
+
+// Une ligne par cavalier, propriétaire ou client ; les responsables apparaissent dans la colonne « Responsable légal »
+// de leurs enfants, comme dans Kavalog ; l'équipe seule n'y figure pas.
+function tablesRetour(paquet) {
+  const parRef = new Map(paquet.personnes.map(p => [p.ref, p]));
+  const code = codes(paquet);
+  const estResponsable = new Set(paquet.personnes.flatMap(p => p.responsables || []));
+  const abo = new Map(); for (const a of paquet.abonnements || []) if (!abo.has(a.personne)) abo.set(a.personne, a.libelle);
+  const lignesPersonnes = paquet.personnes.filter(p => p.roles.includes('cavalier') || (!estResponsable.has(p.ref) && p.roles.some(r => r === 'proprietaire' || r === 'client')));
+  const cavaliers = lignesPersonnes.map(p => {
+    const r = parRef.get((p.responsables || [])[0]);
+    return [code.get(p.ref), String(p.nom || '').toUpperCase(), p.prenom || '', dateFr(p.naissance), p.adresse?.ligne1 || '', p.adresse?.code_postal || '', p.adresse?.ville || '',
+      telFr(p.telephone), p.email || '', p.licence?.numero || '', typeof p.galop === 'number' ? p.galop : '', nomClient(r), telFr(r?.telephone), abo.get(p.ref) || '', montantFr(p.solde ?? 0)];
+  });
+  const chevaux = paquet.chevaux.map(c => [c.nom || '', c.sire || '', c.ueln || '', c.puce || '', c.naissance || '', SEXE[c.sexe] || '', c.race || '', c.robe || '', c.taille_cm || '',
+    TYPE[c.type] || '', nomClient(parRef.get(c.proprietaire)), c.box || '', dateFr(c.arrivee), c.pension || '', c.notes || '']);
+  // Code client : celui du client, ou pour un parent celui de son premier enfant (c'est ainsi que Kavalog relie le payeur).
+  const enfantDe = new Map(); for (const p of paquet.personnes) for (const r of p.responsables || []) if (!enfantDe.has(r)) enfantDe.set(r, p.ref);
+  // Un payeur qui avait son propre code dans l'ancien logiciel (« C0001 ») le retrouve.
+  const codePropre = p => !!(p && (p.ids_source || []).length);
+  const codeClient = ref => { if (!ref) return ''; const p = parRef.get(ref); if (lignesPersonnes.includes(p) || codePropre(p)) return code.get(ref); return enfantDe.has(ref) ? code.get(enfantDe.get(ref)) : ''; };
+  const dansCavaliers = new Set(lignesPersonnes.map(p => p.ref));
+  const payeurs = new Set([...estResponsable, ...paquet.factures.map(f => f.client), ...(paquet.reglements || []).map(r => r.client)].filter(Boolean));
+  const fixe = t => /^(\+33|0)[1-59]/.test(String(t || '').replace(/[\s.]/g, ''));   // « +33478… » (passerelle) ou « 04 78 … » (Stabl)
+  const civilite = p => p.sexe === 'F' ? 'Mme' : p.sexe === 'M' ? 'M.' : '';
+  const clients = paquet.personnes.filter(p => !dansCavaliers.has(p.ref) && payeurs.has(p.ref)).map(p => [codeClient(p.ref), civilite(p), String(p.nom || '').toUpperCase(), p.prenom || '',
+    p.adresse?.ligne1 || '', p.adresse?.code_postal || '', p.adresse?.ville || '', telFr(fixe(p.telephone) ? p.telephone : fixe(p.telephone2) ? p.telephone2 : ''),
+    telFr(!fixe(p.telephone) ? p.telephone : !fixe(p.telephone2) ? p.telephone2 : ''), p.email || '', typeof p.solde === 'number' ? montantFr(p.solde) : '']);
+  const factures = [];
+  for (const f of paquet.factures) {
+    const lignes = f.lignes.length ? f.lignes : [{ libelle: 'Prestation', quantite: 1, prix_unitaire_ttc: f.total_ttc, tva: null, total_ttc: f.total_ttc }];
+    // Le montant réglé est réparti ligne par ligne (le total réglé de la facture est conservé).
+    let reste = f.avoir ? 0 : (f.paye ?? (f.reste !== null && f.reste !== undefined ? f.total_ttc - f.reste : 0));
+    lignes.forEach((l, i) => {
+      const t = l.total_ttc ?? 0, part = i === lignes.length - 1 ? reste : Math.max(0, Math.min(reste, t));
+      reste = Math.round((reste - part) * 100) / 100;
+      factures.push([f.numero, dateFr(f.date), codeClient(f.client), nomClient(parRef.get(f.client)) || f.client_nom || '', l.libelle || '', l.quantite ?? 1,
+        montantFr(l.prix_unitaire_ttc ?? t), tauxFr(l.tva), montantFr(t), montantFr(part), MOYEN[f.moyen] || '']);
+    });
+  }
+  const reglements = (paquet.reglements || []).map(r => [dateFr(r.date), codeClient(r.client), nomClient(parRef.get(r.client)), montantFr(r.montant), MOYEN[r.moyen] || '', r.facture || '', r.reference || '', r.remise || '']);
+  return { cavaliers, chevaux, factures, reglements, clients };
+}
+
+// Les fichiers, prêts à télécharger : [{ nom, texte, octets }] (clients.csv seulement s'il y a des payeurs à part).
+function retour(paquet) {
+  const t = tablesRetour(paquet);
+  return ['cavaliers', 'chevaux', 'factures', 'reglements', 'clients'].filter(k => k !== 'clients' || t.clients.length).map(k => {
+    const texte = versCSV(ENTETES_KAVALOG[k], t[k]);
+    return { nom: k + '.csv', texte, octets: encoderWindows1252(texte), lignes: t[k].length };
+  });
+}
+
+// ---------- Archive .zip (sans compression, sans bibliothèque) ----------
+const TABLE_CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = TABLE_CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function zip(fichiers, quand = new Date()) {
+  const enc = new TextEncoder(), parts = [], centre = [];
+  const dosT = (quand.getHours() << 11) | (quand.getMinutes() << 5) | (quand.getSeconds() >> 1);
+  const dosD = ((quand.getFullYear() - 1980) << 9) | ((quand.getMonth() + 1) << 5) | quand.getDate();
+  let pos = 0;
+  for (const f of fichiers) {
+    const nom = enc.encode(f.nom), data = f.octets, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, dosT, true); h.setUint16(12, dosD, true); h.setUint32(14, crc, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true);
+    h.setUint16(26, nom.length, true); h.setUint16(28, 0, true);
+    parts.push(new Uint8Array(h.buffer), nom, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, dosT, true); c.setUint16(14, dosD, true); c.setUint32(16, crc, true); c.setUint32(20, data.length, true); c.setUint32(24, data.length, true);
+    c.setUint16(28, nom.length, true); c.setUint32(42, pos, true);
+    centre.push(new Uint8Array(c.buffer), nom);
+    pos += 30 + nom.length + data.length;
+  }
+  const tailleCentre = centre.reduce((a, b) => a + b.length, 0);
+  const fin = new DataView(new ArrayBuffer(22));
+  fin.setUint32(0, 0x06054b50, true); fin.setUint16(8, fichiers.length, true); fin.setUint16(10, fichiers.length, true);
+  fin.setUint32(12, tailleCentre, true); fin.setUint32(16, pos, true);
+  const tout = [...parts, ...centre, new Uint8Array(fin.buffer)];
+  const out = new Uint8Array(tout.reduce((a, b) => a + b.length, 0)); let o = 0;
+  for (const b of tout) { out.set(b, o); o += b.length; }
+  return out;
+}
+
+// ---------- Records Stabl -> paquet minimal ----------
+const INV_SEXE = { Hongre: 'hongre', Jument: 'jument', 'Étalon': 'etalon' };
+const INV_KIND = { club: 'club', proprietaire: 'proprietaire', demi: 'demi_pension' };
+const INV_MOYEN = { 'Carte bancaire': 'carte', 'Prélèvement SEPA': 'prelevement', Virement: 'virement', 'Chèque': 'cheque', 'Espèces': 'especes', 'Chèques-vacances ANCV': 'cheque_vacances', 'Coupon sport': 'coupon_sport', "Pass'Sport": 'pass_sport', 'Paiement en ligne': 'en_ligne', Autre: 'autre' };
+const STATUT = { 'payée': 'payee', 'annulée': 'annulee', avoir: 'avoir', 'en retard': 'due', 'envoyée': 'due' };
+
+// records : tableaux de { id, data } (forme des collections de l'API) ou directement les objets data avec un id.
+// forfaits et payments sont facultatifs (sans eux, le forfait d'un adhérent n'a pas de libellé).
+function depuisRecords({ members = [], horses = [], invoices = [], payments = [], forfaits = [] } = {}) {
+  const lire = r => ({ id: r.id ?? r.data?.id ?? null, d: r.data && typeof r.data === 'object' ? r.data : r });
+  const sansExt = v => typeof v === 'string' ? v.replace(/^ext:/, '') : v;
+  const M = members.map(lire), refDe = new Map();
+  M.forEach((m, i) => refDe.set(String(m.id), 'p' + String(i + 1).padStart(4, '0')));
+  const forfaitNom = new Map(forfaits.map(lire).map(f => [String(f.id), f.d.name]));
+  const personnes = M.map(({ id, d }) => ({
+    ref: refDe.get(String(id)), prenom: d.first || null, nom: d.last || null, naissance: d.birth || null, sexe: d.sex || null,
+    email: d.email || null, telephone: d.phone || null, telephone2: d.phone2 || null, adresse: d.address || null,
+    roles: Array.isArray(d.roles) && d.roles.length ? d.roles : ['cavalier'],
+    licence: d.lic ? { numero: d.lic, annee: /^\d{4}$/.test(String(d.licence || '')) ? +d.licence : null, type: d.licenceType || null } : null,
+    galop: typeof d.galop === 'number' ? d.galop : null, certificat_medical: d.certDate || (d.cert ? 'fourni' : null), droit_image: d.photo ?? null,
+    responsables: (d.guardians || []).map(g => refDe.get(String(sansExt(g)))).filter(Boolean), foyer: d.fam || null, mineur: d.minor ?? null,
+    solde: typeof d.balance === 'number' ? d.balance : null, inscription: d.since ? d.since + '-09-01' : null, notes: d.notes || null,
+    ids_source: (d.sourceCode || d.code) ? ['stabl#' + (d.sourceCode || d.code)] : [], origine: [], _forfait: d.forfait ? (forfaitNom.get(String(sansExt(d.forfait))) || null) : null,
+  }));
+  const abonnements = personnes.filter(p => p._forfait).map(p => ({ personne: p.ref, libelle: p._forfait, prestation: null }));
+  for (const p of personnes) delete p._forfait;
+  const chevaux = horses.map(lire).map(({ d }, i) => {
+    const num = String(d.sire || '').toUpperCase();
+    return { ref: 'c' + String(i + 1).padStart(4, '0'), nom: d.name || '', sire: /^\d{8}[A-Z]$/.test(num) ? num : null, ueln: /^\d{3}[0-9A-Z]{12}$/.test(num) ? num : null,
+      puce: d.chip || null, naissance: d.born || null, sexe: INV_SEXE[d.sex] || null, race: d.breed || null, robe: d.coat || null, taille_cm: d.height || null,
+      type: INV_KIND[d.kind] || 'club', proprietaire: refDe.get(String(sansExt(d.owner))) || null, box: d.box || null, arrivee: d.since || null, pension: d.pension || null, notes: d.notes || null, origine: [] };
+  });
+  const factures = invoices.map(lire).map(({ id, d }, i) => {
+    const total = typeof d.amount === 'number' ? d.amount : (d.lines || []).reduce((a, l) => a + (l.total_ttc || 0), 0);
+    const avoir = d.status === 'avoir' || total < 0;
+    const reste = avoir ? 0 : (typeof d.rest === 'number' ? d.rest : d.status === 'payée' ? 0 : null);
+    const paye = typeof d.paid === 'number' ? d.paid : reste !== null ? Math.round((total - reste) * 100) / 100 : null;
+    // Le numéro d'origine (« FA2026-00121 ») plutôt que l'identifiant interne de Stabl (« F-IMP-0001 »).
+    return { ref: 'fa' + String(i + 1).padStart(5, '0'), numero: String(d.number || d.id || id || 'F' + (i + 1)), date: d.date || null, echeance: d.due || null,
+      client: refDe.get(String(sansExt(d.member))) || null, client_nom: null,
+      lignes: d.lines?.length ? d.lines : [{ libelle: d.label || 'Prestation', quantite: 1, prix_unitaire_ttc: total, tva: d.vat ?? null, total_ttc: total }],
+      total_ttc: total, paye, reste, statut: avoir ? 'avoir' : STATUT[d.status] || 'inconnu', moyen: INV_MOYEN[d.method] || null, avoir, origine: [] };
+  });
+  const reglements = payments.map(lire).map(({ d }, i) => ({ ref: 'rg' + String(i + 1).padStart(5, '0'), date: d.date || null, client: refDe.get(String(sansExt(d.member))) || null,
+    montant: d.amount, moyen: INV_MOYEN[d.method] || null, facture: d.invoice ? String(d.invoice).replace(/^ext:facture:/, '') : null, reference: d.ref || null, remise: d.deposit || null, origine: [] }));
+  const p = { format: 'piaffe-import', version: '1.0', genere_le: new Date().toISOString(), outil: { nom: 'Stabl (fin d’essai)', version: '0.1.0' }, sources: [],
+    personnes, chevaux, prestations: [], abonnements, factures, reglements, reprises: [], equipe: [], soins: [], stocks: [], fournisseurs: [], avertissements: [] };
+  p.controle = recompterControle(p);
+  return p;
+}
+
+return { ENTETES_KAVALOG, versCSV, encoderWindows1252, tablesRetour, retour, zip, depuisRecords };
+})();
 __m["robot-distant.mjs"] = (() => {
 // Connexion assistée : le navigateur Stabl (côté serveur) ouvre l'ancien logiciel, le gérant voit son écran
 // dans la page et s'y connecte lui-même (double authentification comprise). Rien à installer.
@@ -2405,6 +2999,9 @@ const { lettreResiliation } = __m["resiliation.mjs"];
 const { QUESTIONS, FAMILLES_OUTILS, questionsActives, decisionsPossibles, decision, planDeBascule, reponsesDepuisLien } = __m["parcours.mjs"];
 const { rapportHTML } = __m["rapport.mjs"];
 const { envoyer } = __m["vers-api.mjs"];
+const { adherentsSelectionnables, FILTRES, fermerFamilles, resumeSelection, paquetPourMode, corpsCampagne } = __m["selection.mjs"];
+const { retour, zip } = __m["retour.mjs"];
+const { rangerAvecIA, aDemander, demanderParServeur, demanderParSample } = __m["champs-ia.mjs"];
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -2413,7 +3010,7 @@ const inflate = async b => new Uint8Array(await new Response(new Blob([b]).strea
 const cleRecherche = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-const etat = { tables: [], paquet: null };
+const etat = { tables: [], paquet: null, mode: null, choisis: new Set(), filtres: new Set(), cherche: '', quand: 'date', dateEnvoi: null, termine: false };
 const rep = { depart: null, principal: null, adresse: null, outils: [], choix: {} };
 const SERVEUR_MIGRATION = globalThis.PIAFFE_SERVEUR || '';   // ancien envoi chiffré (core/acces.mjs), si le robot en ligne n'est pas là
 const robotEnLigne = () => !!globalThis.PiaffeRobot?.disponible?.();
@@ -2651,6 +3248,7 @@ window.addEventListener('piaffe:capture', async e => {
   // Job déjà ouvert en simulation par le robot : réutilisable tant qu'aucun autre fichier n'a été ajouté.
   etat.jobRobot = e.detail.job?.job_id && e.detail.job.confirmer ? { ...e.detail.job, tables: etat.tables.length, seul: avant === 0 } : null;
 });
+const robotReutilisable = () => etat.mode !== 'choix' && jobRobotUtilisable();
 const jobRobotUtilisable = () => etat.jobRobot?.seul && etat.jobRobot.tables === etat.tables.length;
 async function confirmerJobRobot() {
   const { chemin, corps } = etat.jobRobot.confirmer;
@@ -2695,9 +3293,9 @@ $('#copier-lettre').addEventListener('click', async () => {
 $('#dl-lettre').addEventListener('click', () => telecharger('lettre-resiliation-' + cleRecherche($('#r-logiciel').value || 'logiciel').replace(/[^a-z0-9]+/g, '-') + '.txt', $('#lettre').value, 'text/plain'));
 
 // Fin du parcours intégré : on prévient l'appli (iframe) ou on y retourne.
-function signaler(etatFin, job_id = null, controle = null) {
+function signaler(etatFin, job_id = null, controle = null, extra = {}) {
   if (window.parent !== window) {
-    try { window.parent.postMessage({ type: 'piaffe-migration', etat: etatFin, job_id, controle }, location.origin); } catch {}
+    try { window.parent.postMessage({ type: 'piaffe-migration', etat: etatFin, job_id, controle, mode: extra.mode || null, campagne_id: extra.campagne_id || null }, location.origin); } catch {}
     return;
   }
   const retour = params.get('retour'); if (!retour) return;
@@ -2705,14 +3303,16 @@ function signaler(etatFin, job_id = null, controle = null) {
     const u = new URL(retour, location.href);
     if (u.origin !== location.origin) return;           // pas de redirection vers un autre site
     u.searchParams.set('migration', etatFin); if (job_id) u.searchParams.set('job', job_id);
+    if (extra.mode) u.searchParams.set('mode', extra.mode); if (extra.campagne_id) u.searchParams.set('campagne', extra.campagne_id);
     location.href = u.href;
   } catch {}
 }
 $('#importer').addEventListener('click', async () => {
   const s = $('#importer-sortie'), b = $('#importer'); b.disabled = true; s.textContent = 'Essai en cours…';
   try {
-    const r = jobRobotUtilisable() ? (s.textContent += '\nLe robot a déjà fait l’essai (' + etat.jobRobot.job_id + ').', etat.jobRobot)
-      : await envoyer(etat.paquet, { essai: true, journal: m => { s.textContent += '\n' + m; } });
+    if (!pretAImporter()) throw new Error('Cochez au moins un adhérent, ou choisissez une autre option.');
+    const r = robotReutilisable() ? (s.textContent += '\nLe robot a déjà fait l’essai (' + etat.jobRobot.job_id + ').', etat.jobRobot)
+      : await envoyer(paquetEnvoye(), { essai: true, journal: m => { s.textContent += '\n' + m; } });
     s.textContent += '\nEssai réussi : rien n’a encore été enregistré. Vérifiez les chiffres, puis confirmez.';
     $('#confirmer').hidden = false; b.hidden = true; etat.essai = r;
   } catch (err) { s.textContent += '\nÉchec : ' + err.message; b.disabled = false; }
@@ -2720,10 +3320,14 @@ $('#importer').addEventListener('click', async () => {
 $('#confirmer').addEventListener('click', async () => {
   const s = $('#importer-sortie'), b = $('#confirmer'); b.disabled = true; s.textContent = 'Import en cours…';
   try {
-    const r = jobRobotUtilisable() ? await confirmerJobRobot()
-      : await envoyer(etat.paquet, { essai: false, journal: m => { s.textContent += '\n' + m; } });
+    const q = paquetEnvoye();
+    const r = robotReutilisable() ? await confirmerJobRobot()
+      : await envoyer(q, { essai: false, journal: m => { s.textContent += '\n' + m; } });
     s.textContent += '\nC’est fait : vos données sont dans Stabl.';
-    signaler('termine', r.job_id, etat.paquet.controle);
+    etat.termine = true; b.hidden = true; dessinerModes();
+    $('#importer-quoi').textContent = 'Import terminé : vos données sont dans Stabl.';
+    const campagne_id = await lancerCampagne(r);
+    signaler('termine', r.job_id, q.controle, { mode: etat.mode, campagne_id });
   } catch (err) { s.textContent += '\nÉchec : ' + err.message; b.disabled = false; }
 });
 
@@ -2754,14 +3358,55 @@ async function ajouter(fichiers) {
     } catch (err) { toast(`${f.name} : fichier illisible (${err.message}).`); }
   }
   recalculer();
+  await rangerParIA();
+}
+
+// Colonnes inconnues : l'IA propose, le code vérifie (core/champs-ia.mjs). Dans l'appli, par le serveur Stabl ;
+// dans la page publiée, par claude.use('sample'). Sans IA disponible, le dictionnaire suffit et rien ne change.
+async function hoteIA() {
+  if (integre && /^https?:$/.test(location.protocol)) {
+    // Sans clé IA sur le serveur, on ne l'appelle pas : la correction à la main suffit, sans message ni erreur.
+    try { const r = await fetch(location.origin + '/api/v1/migration/colonnes-ia', { credentials: 'include', headers: { 'x-requested-with': 'piaffe' } }); if (!r.ok || !(await r.json()).disponible) return null; } catch { return null; }
+    return demanderParServeur(location.origin);
+  }
+  try { const s = await Promise.race([globalThis.claude?.use?.('sample'), new Promise(r => setTimeout(() => r(null), 4000))]); return s ? demanderParSample(s) : null; } catch { return null; }
+}
+async function rangerParIA() {
+  const aVoir = etat.tables.filter(t => !t.ignorer && !t.erreur && !t.iaFaite && aDemander(t));
+  if (!aVoir.length) return;
+  const demander = await hoteIA();
+  if (!demander) return;
+  aVoir.forEach(t => { t.iaFaite = true; });
+  toast('L’IA range les colonnes qu’on ne connaît pas…');
+  const n = await rangerAvecIA(aVoir, demander).catch(() => 0);
+  if (n) { recalculer(); toast(`L’IA a rangé ${n} colonne${n > 1 ? 's' : ''} : vérifiez-les, elles sont marquées « IA ».`); }
 }
 
 function recalculer() {
   etat.paquet = construirePaquet(etat.tables.filter(t => !t.ignorer));
   dessinerFichiers(); dessinerResultat();
   $('#etape-fichiers').hidden = !etat.tables.length; $('#etape-resultat').hidden = !etat.tables.length;
+  // Les fiches ont pu changer : on oublie les coches qui ne correspondent plus à personne.
+  const refs = new Set(etat.paquet.personnes.map(p => p.ref));
+  etat.choisis = new Set([...etat.choisis].filter(r => refs.has(r)));
+  $('#etape-adherents').hidden = !etat.tables.length; $('#etape-retour').hidden = !etat.tables.length;
+  dessinerModes(); dessinerRetour();
 }
 
+// Noms des champs en français pour le gérant (la valeur envoyée reste la clé technique).
+const NOMS_CHAMPS = { id_source: 'Code ou n° de fiche', nom_complet: 'Nom et prénom', nom: 'Nom', prenom: 'Prénom', naissance: 'Date de naissance', sexe: 'Sexe ou civilité',
+  email: 'E-mail', telephone: 'Téléphone (portable)', telephone2: 'Autre téléphone', adresse: 'Adresse', adresse2: 'Complément d’adresse', code_postal: 'Code postal', ville: 'Ville',
+  licence: 'N° de licence FFE', licence_annee: 'Année de licence', licence_type: 'Type de licence', galop: 'Galop', certificat: 'Certificat médical', droit_image: 'Droit à l’image',
+  responsable_nom: 'Responsable ou payeur', responsable_email: 'E-mail du responsable', responsable_telephone: 'Téléphone du responsable', famille: 'Famille ou compte client',
+  forfait: 'Forfait', solde: 'Solde (négatif = doit)', inscription: 'Date d’inscription', notes: 'Notes', sire: 'N° SIRE', ueln: 'UELN', puce: 'N° de puce (transpondeur)', race: 'Race',
+  robe: 'Robe', taille: 'Taille', type: 'Type', proprietaire: 'Propriétaire', box: 'Box ou pré', arrivee: 'Date d’arrivée', pension: 'Pension', libelle: 'Libellé', categorie: 'Catégorie',
+  prix_ttc: 'Prix TTC', prix_ht: 'Prix HT', tva: 'TVA', seances: 'Nombre de séances', duree_validite: 'Durée de validité', compte: 'Compte comptable', numero: 'Numéro', date: 'Date',
+  echeance: 'Échéance', client_id: 'Code client', client_nom: 'Client', quantite: 'Quantité', prix_unitaire: 'Prix unitaire', total_ht: 'Total HT', total_ttc: 'Total TTC', paye: 'Réglé',
+  reste: 'Reste dû', statut: 'État', moyen: 'Mode de règlement', montant: 'Montant', facture: 'N° de facture', reference: 'Référence ou n° de chèque', remise: 'Remise en banque',
+  jour: 'Jour', debut: 'Début', fin: 'Fin', duree: 'Durée', moniteur: 'Moniteur', niveau: 'Niveau', lieu: 'Lieu ou carrière', places: 'Places', inscrits: 'Inscrits', cavalier: 'Cavalier',
+  cheval: 'Cheval', poste: 'Poste', contrat: 'Contrat', heures: 'Heures par semaine', diplome: 'Diplômes', entree: 'Date d’entrée', detail: 'Détail', intervenant: 'Intervenant',
+  prochain: 'Prochain rendez-vous', cout: 'Coût', unite: 'Unité', seuil: 'Seuil d’alerte', conso: 'Consommation', prix: 'Prix', fournisseur: 'Fournisseur', contact: 'Contact', siret: 'SIRET' };
+const nomChamp = k => NOMS_CHAMPS[k] || (k.charAt(0).toUpperCase() + k.slice(1).replace(/_/g, ' '));
 function dessinerFichiers() {
   $('#fichiers').innerHTML = etat.tables.map((t, i) => {
     const a = analyserTable(t);
@@ -2772,7 +3417,8 @@ function dessinerFichiers() {
       if (!h) return '';
       const c = a.colonnes[j] || '';
       const ex = a.corps.slice(0, 2).map(r => r.l[j]).filter(Boolean).join(' · ');
-      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b><small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option ${ch === c ? 'selected' : ''}>${ch}</option>`).join('')}</select>` : ''}</td></tr>`;
+      const parIA = t.ia && t.ia[h] && t.ia[h] === c;
+      return `<tr class="${c ? '' : 'nonpris'}"><td><b>${esc(h)}</b>${parIA ? ' <span class="ia" title="Rangée par l’IA, à vérifier">IA</span>' : ''}<small>${esc(String(ex).slice(0, 60))}</small></td><td>${a.source.type ? `<select data-t="${i}" data-c="${j}"><option value="">Ignorer</option>${champs.map(ch => `<option value="${ch}" ${ch === c ? 'selected' : ''}>${esc(nomChamp(ch))}</option>`).join('')}</select>` : ''}</td></tr>`;
     }).join('');
     const ok = a.source.type ? Object.keys(a.colonnes).length : 0;
     return `<article class="fichier ${a.source.type ? 'ok' : 'ko'}" style="--i:${i}">
@@ -2798,7 +3444,7 @@ function dessinerResultat() {
   const p = etat.paquet, c = p.controle;
   const tuiles = [['Cavaliers', c.cavaliers, `${c.foyers} familles`, 'rd'], ['Chevaux', c.chevaux, `${c.chevaux_proprietaires} de propriétaires`, 'hz'],
     ['Factures', c.factures, eur(c.chiffre_factures_ttc), 'mo'], ['Reste dû', eur(c.impayes_factures_ttc), 'à comparer', 'cr'], ['Planning', c.reprises, 'reprises', 'tm']];
-  $('#tuiles').innerHTML = tuiles.map(([t, v, s, k], i) => `<div class="t ${k}" style="--i:${i}"><div>${t}</div><div class="big" data-n="${typeof v === 'number' ? v : ''}">${v}</div><small>${s}</small></div>`).join('');
+  $('#tuiles').innerHTML = tuiles.map(([t, v, s, k], i) => `<div class="t ${k}" style="--i:${i}"><div>${t}</div><div class="big${String(v).length > 7 ? ' long' : ''}" data-n="${typeof v === 'number' ? v : ''}">${typeof v === 'number' ? v.toLocaleString('fr-FR') : v}</div><small>${s}</small></div>`).join('');
   document.querySelectorAll('.big[data-n]').forEach(compter);
   const att = p.avertissements.filter(a => a.niveau === 'attention'), inf = p.avertissements.filter(a => a.niveau !== 'attention');
   $('#avert').innerHTML = (att.length ? `<h3>À vérifier (${att.length})</h3><ul>${att.map(a => `<li>${esc(a.message)}</li>`).join('')}</ul>` : '<p class="bravo">Rien de bloquant : vous pouvez importer.</p>') +
@@ -2807,7 +3453,7 @@ function dessinerResultat() {
 function compter(el) {
   const n = +el.dataset.n; if (!n || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const t0 = performance.now();
-  const pas = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(pas); };
+  const pas = t => { const k = Math.min(1, (t - t0) / 700); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))).toLocaleString('fr-FR'); if (k < 1) requestAnimationFrame(pas); };
   requestAnimationFrame(pas);
 }
 
@@ -2822,15 +3468,17 @@ async function telecharger(nom, contenu, type) {
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 }
-$('#dl-paquet').addEventListener('click', () => telecharger('paquet-piaffe.json', JSON.stringify(etat.paquet, null, 2), 'application/json'));
+$('#dl-paquet').addEventListener('click', () => telecharger('paquet-piaffe.json', JSON.stringify(etat.mode ? paquetEnvoye() : etat.paquet, null, 2), 'application/json'));
 $('#dl-rapport').addEventListener('click', () => telecharger('rapport-migration.html', rapportHTML(etat.paquet), 'text/html'));
 $('#envoi').addEventListener('submit', async e => {
   e.preventDefault();
   const f = new FormData(e.target), sortie = $('#envoi-sortie');
   sortie.textContent = 'Envoi…';
   try {
-    const r = await envoyer(etat.paquet, { url: f.get('url'), cle: f.get('cle'), essai: !f.get('reel'), journal: m => { sortie.textContent += '\n' + m; } });
+    if (!pretAImporter()) throw new Error('Cochez au moins un adhérent, ou choisissez une autre option.');
+    const r = await envoyer(paquetEnvoye(), { url: f.get('url'), cle: f.get('cle'), essai: !f.get('reel'), journal: m => { sortie.textContent += '\n' + m; } });
     sortie.textContent += '\n' + JSON.stringify(r, null, 2);
+    $('#apercu-envoi').innerHTML = apercuCampagne(true);
   } catch (err) { sortie.textContent += '\nÉchec : ' + err.message; }
 });
 
@@ -2838,6 +3486,188 @@ function toast(m) {
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.append(t);
   setTimeout(() => t.classList.add('part'), 4200); setTimeout(() => t.remove(), 4700);
 }
+
+// ---------- Et vos adhérents ? (tout transférer, choisir, ou juste récupérer) ----------
+const surServeur = () => integre && /^https?:$/.test(location.protocol);   // hors serveur (fichier, page publiée) : on montre, on n'appelle pas
+const nomAncien = () => (rep.principal && LOGICIELS[rep.principal]?.nom) || 'votre ancien logiciel';
+const jour = d => d ? d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4) : '';
+const isoJour = (decalage = 0) => { const d = new Date(Date.now() + decalage * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const pluriel = (n, un, plusieurs = un + 's') => `${n} ${n > 1 ? plusieurs : un}`;
+const ICONES_MODES = {
+  tout: ['hz', '<path d="M4 6h16v12H4z"/><path d="m4 7 8 6 8-6"/>'],
+  choix: ['tm', '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="m8 12 3 3 5-6"/>'],
+  essai: ['mo', '<path d="M12 4v10m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/>'],
+};
+function textesModes() {
+  return {
+    tout: ['Tout transférer', 'Tous vos adhérents passent dans Stabl et reçoivent l’e-mail d’accueil pour activer leur espace.'],
+    choix: ['Choisir les adhérents', 'Vous cochez qui passe. Seuls eux sont importés et prévenus ; chevaux, tarifs et planning passent quand même.'],
+    essai: ['Juste récupérer, sans rien transférer', `Tout arrive dans Stabl pour que vous testiez. Personne n’est prévenu, ${nomAncien()} continue de tourner.`],
+  };
+}
+function paquetEnvoye() { return paquetPourMode(etat.paquet, etat.mode || 'essai', [...etat.choisis]); }
+function pretAImporter() { return !!etat.mode && (etat.mode !== 'choix' || etat.choisis.size > 0); }
+function dateEnvoi() { return etat.quand === 'date' ? (etat.dateEnvoi || isoJour(1)) : null; }
+
+function dessinerModes() {
+  if (!etat.paquet) return;
+  const t = textesModes();
+  $('#modes-adherents').innerHTML = Object.entries(t).map(([m, [titre, sous]], i) => { const [c, svg] = ICONES_MODES[m];
+    return `<button class="option ${etat.mode === m ? 'on' : ''}" type="button" role="radio" aria-checked="${etat.mode === m}" data-mode="${m}" style="--i:${i}" ${etat.termine ? 'disabled' : ''}><span class="oi ${c}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${svg}</svg></span><b>${esc(titre)}</b><small>${esc(sous)}</small></button>`; }).join('');
+  dessinerDetailMode();
+  $('#etape-import').hidden = !etat.mode;
+  majImport();
+}
+$('#modes-adherents').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b || etat.termine) return;
+  etat.mode = b.dataset.mode;
+  // Un essai fait avec un autre choix ne vaut plus : on repart de l'essai.
+  $('#confirmer').hidden = true; $('#importer').hidden = false; $('#importer').disabled = false; $('#importer-sortie').textContent = ''; etat.essai = null;
+  $('#envoi-sortie').textContent = ''; $('#apercu-envoi').innerHTML = '';
+  dessinerModes();
+  if (!calme()) $('#mode-detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+});
+
+function blocQuand() {
+  const d = etat.dateEnvoi || isoJour(1);
+  return `<div class="quand" role="radiogroup" aria-label="Quand envoyer l’e-mail d’accueil"><span>E-mail d’accueil :</span>
+    <label><input type="radio" name="quand" value="maintenant" ${etat.quand === 'maintenant' ? 'checked' : ''}> dès l’import</label>
+    <span class="quand-date"><label><input type="radio" name="quand" value="date" ${etat.quand === 'date' ? 'checked' : ''}> le</label>
+    <input type="date" id="date-envoi" value="${d}" min="${isoJour(0)}" aria-label="Date d’envoi" ${etat.quand === 'date' ? '' : 'disabled'}></span></div>`;
+}
+function phraseEnvoi(r) {
+  if (!r.prevenus.length) return 'Aucun de ces adhérents n’a d’adresse e-mail : personne ne sera prévenu.';
+  const quand = etat.quand === 'date' ? `le ${jour(dateEnvoi())}` : 'dès l’import';
+  return `${pluriel(r.prevenus.length, 'adhérent recevra', 'adhérents recevront')} l’e-mail d’accueil ${quand}` + (r.sans_email ? ` ; ${pluriel(r.sans_email, 'fiche', 'fiches')} sans adresse e-mail ne ${r.sans_email > 1 ? 'recevront' : 'recevra'} rien (vous pourrez les inviter à la main).` : '.');
+}
+function listePrevenus(r) {
+  if (!r.prevenus.length) return '';
+  return `<details><summary>Voir qui recevra l’e-mail (${r.prevenus.length})</summary><ul>${r.prevenus.map(a => `<li>${esc(a.prenom)} ${esc(a.nom)} · ${esc(a.email)}</li>`).join('')}</ul></details>`;
+}
+function dessinerDetailMode() {
+  const z = $('#mode-detail');
+  if (!etat.mode) { z.innerHTML = ''; return; }
+  if (etat.mode === 'essai') {
+    const r = resumeSelection(etat.paquet, 'essai');
+    z.innerHTML = `<div class="detail-mode"><p class="rassure">Vos adhérents ne voient rien : aucun e-mail ne part, et ${esc(nomAncien())} continue de tourner comme avant.</p>
+      <p style="margin-top:10px">Tout est importé dans Stabl : ${pluriel(r.adherents, 'fiche')}, ${pluriel(r.chevaux, 'cheval', 'chevaux')}, ${pluriel(r.factures, 'facture')} et le planning. Testez une semaine avec vos vraies données ; quand vous êtes prêt, vous prévenez vos adhérents depuis Stabl, en un clic.</p></div>`;
+    return;
+  }
+  if (etat.mode === 'tout') {
+    const r = resumeSelection(etat.paquet, 'tout');
+    z.innerHTML = `<div class="detail-mode"><h4>${pluriel(r.adherents, 'fiche passe', 'fiches passent')} dans Stabl.</h4>${blocQuand()}<p class="resume-sel">${esc(phraseEnvoi(r))}</p>${apercuCampagne(false, r)}</div>`;
+    return;
+  }
+  z.innerHTML = `<div class="detail-mode"><div class="sel-outils"><input type="search" id="cherche-adh" placeholder="Rechercher un adhérent" aria-label="Rechercher un adhérent" value="${esc(etat.cherche)}">
+    <div class="puces" role="group" aria-label="Filtres">${Object.entries(FILTRES).map(([k, f]) => `<button type="button" class="puce ${etat.filtres.has(k) ? 'on' : ''}" data-filtre="${k}" aria-pressed="${etat.filtres.has(k)}">${esc(f.libelle)}</button>`).join('')}</div></div>
+    <div class="sel-barre"><span id="compte-adh"></span><span><button type="button" class="lien" id="tout-cocher">Tout cocher</button> · <button type="button" class="lien" id="tout-decocher">Tout décocher</button></span></div>
+    <ul class="liste-adh" id="liste-adh"></ul><p class="fine">Cocher un enfant coche aussi son responsable : les familles restent ensemble.</p>
+    ${blocQuand()}<div id="resume-choix"></div></div>`;
+  dessinerListe();
+}
+function adherentsVisibles() {
+  const q = cleRecherche(etat.cherche);
+  return adherentsSelectionnables(etat.paquet).filter(a => [...etat.filtres].every(k => FILTRES[k].test(a)) && (!q || cleRecherche(a.prenom + ' ' + a.nom + ' ' + (a.email || '')).includes(q)));
+}
+function dessinerListe() {
+  const tous = adherentsSelectionnables(etat.paquet), vis = adherentsVisibles();
+  const nom = new Map(tous.map(a => [a.ref, a.prenom + ' ' + a.nom]));
+  $('#liste-adh').innerHTML = vis.map(a => {
+    const det = [a.galop !== null ? 'Galop ' + a.galop : null, a.forfait, a.responsable_seul && a.enfants.length ? 'Responsable de ' + a.enfants.map(r => nom.get(r)).filter(Boolean).join(', ') : null,
+      a.responsables.length ? 'Responsable : ' + a.responsables.map(r => nom.get(r)).filter(Boolean).join(', ') : null].filter(Boolean).join(' · ');
+    const etq = (a.mineur ? '<span class="etq tm">mineur</span>' : '') + (a.foyer ? '<span class="etq mo">famille</span>' : '') + (a.sans_email ? '<span class="etq cr">sans e-mail</span>' : '');
+    return `<li><label><input type="checkbox" data-ref="${esc(a.ref)}" ${etat.choisis.has(a.ref) ? 'checked' : ''}><span class="qui">${esc(a.prenom)} ${esc(a.nom)}${etq}</span><span class="quoi">${esc(det || a.email || 'Fiche sans détail')}</span></label></li>`;
+  }).join('') || '<li><p class="vide">Aucun adhérent ne correspond à ces filtres.</p></li>';
+  $('#compte-adh').textContent = `${etat.choisis.size} coché${etat.choisis.size > 1 ? 's' : ''} sur ${tous.length}` + (vis.length < tous.length ? ` · ${vis.length} affiché${vis.length > 1 ? 's' : ''}` : '');
+  dessinerResumeChoix();
+}
+function dessinerResumeChoix() {
+  const z = $('#resume-choix'); if (!z) return;
+  if (!etat.choisis.size) { z.innerHTML = '<p class="resume-sel">Cochez les adhérents à transférer. Chevaux, tarifs et planning passent dans tous les cas.</p>'; majImport(); return; }
+  const r = resumeSelection(etat.paquet, 'choix', [...etat.choisis]);
+  z.innerHTML = `<p class="resume-sel"><b>${pluriel(r.adherents, 'fiche passe', 'fiches passent')}</b> dans Stabl, avec ${pluriel(r.chevaux, 'cheval', 'chevaux')}, ${pluriel(r.prestations, 'tarif')} et ${pluriel(r.reprises, 'reprise')}.`
+    + (r.factures_ecartees ? ` ${pluriel(r.factures_ecartees, 'facture reste', 'factures restent')} dans ${esc(nomAncien())} (clients non cochés).` : '')
+    + (r.inscrits_ecartes ? ` Les reprises ne gardent que les cavaliers cochés.` : '') + `</p><p class="resume-sel">${esc(phraseEnvoi(r))}</p>${apercuCampagne(false, r)}`;
+  majImport();
+}
+document.addEventListener('input', e => {
+  if (e.target.id === 'cherche-adh') { etat.cherche = e.target.value; dessinerListe(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('#liste-adh input[data-ref]')) {
+    const ref = t.dataset.ref, p = etat.paquet.personnes;
+    if (t.checked) for (const r of fermerFamilles(etat.paquet, [ref])) etat.choisis.add(r);
+    else {
+      // Décocher un responsable décoche aussi ses enfants : un enfant ne part pas sans lui.
+      const aRetirer = new Set([ref]); let encore = true;
+      while (encore) { encore = false; for (const x of p) if (!aRetirer.has(x.ref) && etat.choisis.has(x.ref) && (x.responsables || []).some(r => aRetirer.has(r))) { aRetirer.add(x.ref); encore = true; } }
+      for (const r of aRetirer) etat.choisis.delete(r);
+    }
+    dessinerListe();
+  }
+  if (t.name === 'quand') { etat.quand = t.value; $('#date-envoi').disabled = t.value !== 'date'; rafraichirEnvoi(); }
+  if (t.id === 'date-envoi') { etat.dateEnvoi = t.value || null; rafraichirEnvoi(); }
+});
+function rafraichirEnvoi() { if (etat.mode === 'choix') dessinerResumeChoix(); else if (etat.mode === 'tout') { const d = $('#mode-detail .resume-sel'); const r = resumeSelection(etat.paquet, 'tout'); d.textContent = phraseEnvoi(r); } majImport(); }
+document.addEventListener('click', e => {
+  const f = e.target.closest('[data-filtre]');
+  if (f) { const k = f.dataset.filtre; etat.filtres.has(k) ? etat.filtres.delete(k) : etat.filtres.add(k); f.classList.toggle('on'); f.setAttribute('aria-pressed', etat.filtres.has(k)); dessinerListe(); return; }
+  if (e.target.id === 'tout-cocher') { for (const r of fermerFamilles(etat.paquet, adherentsVisibles().map(a => a.ref))) etat.choisis.add(r); dessinerListe(); }
+  if (e.target.id === 'tout-decocher') { const vis = new Set(adherentsVisibles().map(a => a.ref)); for (const r of [...etat.choisis]) if (vis.has(r)) etat.choisis.delete(r); dessinerListe(); }
+});
+
+// Ce qui partirait (hors de l'appli, on montre sans rien envoyer).
+function apercuCampagne(apresEnvoi, r = etat.mode ? resumeSelection(etat.paquet, etat.mode, [...etat.choisis]) : null) {
+  if (!r || etat.mode === 'essai') return apresEnvoi && etat.mode === 'essai' ? '<p class="apercu">Aucun adhérent n’est prévenu.</p>' : '';
+  if (!apresEnvoi) return `<div class="apercu">${surServeur() ? 'Les e-mails partiront de votre espace Stabl après l’import.' : '<b>Aperçu :</b> rien n’est envoyé depuis cette page.'}${listePrevenus(r)}</div>`;
+  const intro = apresEnvoi ? 'Depuis cette page, aucun e-mail ne part vers vos adhérents.' : 'Aperçu : rien n’est envoyé depuis cette page.';
+  return `<div class="apercu"><b>${intro}</b> Dans votre espace Stabl, ${esc(phraseEnvoi(r).replace(/^./, c => c.toLowerCase()))}${listePrevenus(r)}</div>`;
+}
+function majImport() {
+  if (!etat.mode || etat.termine) return;
+  const r = resumeSelection(etat.paquet, etat.mode, [...etat.choisis]);
+  $('#importer-quoi').textContent = (etat.mode === 'essai' ? 'Tout est importé, personne n’est prévenu. '
+    : (etat.mode === 'choix' ? (etat.choisis.size ? pluriel(r.adherents, 'fiche choisie', 'fiches choisies') : 'Aucune fiche cochée pour l’instant') : 'Toutes vos fiches')
+      + (!etat.choisis.size && etat.mode === 'choix' ? '. ' : r.prevenus.length ? `, ${pluriel(r.prevenus.length, 'adhérent prévenu', 'adhérents prévenus')} ${etat.quand === 'date' ? 'le ' + jour(dateEnvoi()) : 'dès l’import'}. ` : ', personne n’est prévenu (aucune adresse e-mail). '))
+    + 'On fait d’abord un essai : rien n’est enregistré tant que vous ne confirmez pas.';
+  const ok = pretAImporter();
+  if (!etat.termine) { $('#importer').disabled = !ok; }
+}
+
+// Après l'import réel : la campagne d'accueil, avec les ids Stabl renvoyés par le serveur.
+async function lancerCampagne(r) {
+  const z = $('#campagne-sortie');
+  const corps = corpsCampagne({ mode: etat.mode, ids: r.ids || r.report?.ids, date_envoi: dateEnvoi(), logiciel_precedent: rep.principal || null });
+  if (etat.mode === 'essai') { z.innerHTML = `<p class="rassure">Aucun adhérent n’a été prévenu. ${esc(nomAncien())} continue de tourner : testez tranquillement.</p>`; return null; }
+  if (!corps) { z.innerHTML = '<p class="apercu">Le serveur n’a pas renvoyé la liste des fiches créées : prévenez vos adhérents depuis Stabl, écran « Prévenir mes adhérents ».</p>'; return null; }
+  if (!surServeur()) { z.innerHTML = apercuCampagne(true); return null; }
+  try {
+    const rep2 = await fetch(location.origin + '/api/migration/campagne', { method: 'POST', credentials: 'include', headers: { 'content-type': 'application/json', 'x-requested-with': 'piaffe' }, body: JSON.stringify(corps) });
+    const j = await rep2.json().catch(() => ({}));
+    if (!rep2.ok) throw new Error(j.error?.code === 'no_targets' ? 'aucun des adhérents transférés n’a d’adresse e-mail' : (j.error?.message || `le serveur a répondu ${rep2.status}`));
+    const c = j.campagne || {};
+    const quand = corps.date_envoi ? 'le ' + jour(corps.date_envoi) : 'dans quelques minutes';
+    z.innerHTML = `<p class="rassure">${pluriel(c.cibles || 0, 'adhérent recevra', 'adhérents recevront')} l’e-mail d’accueil ${quand}.${c.sans_email ? ` ${pluriel(c.sans_email, 'fiche', 'fiches')} sans adresse e-mail.` : ''}</p>`;
+    return c.id || null;
+  } catch (err) {
+    z.innerHTML = `<p class="apercu">Vos données sont bien dans Stabl, mais l’e-mail d’accueil n’a pas pu être programmé : ${esc(err.message)}. Vous pourrez prévenir vos adhérents depuis Stabl.</p>`;
+    return null;
+  }
+}
+
+// ---------- Renvoyer vers Kavalog ----------
+function dessinerRetour() {
+  const l = rep.principal && LOGICIELS[rep.principal];
+  const kavalog = !l || l.id === 'kavalog', equestre = !l || l.famille === 'equestre';
+  $('#dl-retour').textContent = kavalog ? 'Renvoyer vers Kavalog' : equestre ? `Renvoyer vers ${l.nom}` : 'Récupérer mes données en CSV';
+  $('#retour-info').textContent = 'Une archive .zip : cavaliers, clients (payeurs), chevaux, factures et règlements. CSV au format des exports Kavalog'
+    + (kavalog ? '' : equestre ? `, que ${l.nom} ou un tableur sait relire` : '') + ' ; ils s’ouvrent aussi dans Excel.';
+}
+$('#dl-retour').addEventListener('click', () => {
+  const fichiers = retour(etat.mode ? paquetEnvoye() : etat.paquet);
+  telecharger('retour-' + cleRecherche(nomAncien()).replace(/[^a-z0-9]+/g, '-') + '.zip', zip(fichiers), 'application/zip');
+});
 
 return {  };
 })();

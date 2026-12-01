@@ -18,9 +18,9 @@
 <section class="hero hx" aria-labelledby="h-hero">
   <div class="hx-fond" aria-hidden="true"><i class="hx-a a1"></i><i class="hx-a a2"></i><i class="hx-a a3"></i><i class="hx-grille"></i></div>
   <div class="w hx-t">
-    <a class="hx-pill" href="{{r}}fonctionnalites/stabl-ai/"><span class="hx-pill-n">Nouveau</span><span class="hx-pill-t">Stabl AI prépare vos relances et votre planning</span>{{i:arrow}}</a>
+    <a class="hx-pill" href="{{r}}fonctionnalites/stabl-ai/"><span class="hx-pill-n">Nouveau</span><span class="hx-pill-t">Stabl AI répond avec les chiffres de votre écurie</span>{{i:arrow}}</a>
     <h1 id="h-hero"><span class="hx-l"><span>Tout votre centre équestre</span></span> <span class="hx-l"><span class="hl">au même endroit.<svg class="hx-trait" viewBox="0 0 400 18" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M3 12C80 4 170 3 230 6s120 6 167 1"/></svg></span></span></h1>
-    <p class="chapo hx-c">Planning, chevaux, adhérents, facturation et équipe. Stabl réunit tout, pour le gérant, les salariés, les cavaliers et les coachs, sur ordinateur, tablette et téléphone.</p>
+    <p class="chapo hx-c">Planning, chevaux, adhérents, facturation et équipe. Stabl réunit tout, pour le gérant, les salariés, les cavaliers et les coachs, sur ordinateur, tablette et téléphone. Vous gardez seulement ce qui sert à votre club.</p>
     <div class="hero-cta hx-cta">
       <a class="btn pri lg" href="{{app}}">Créer un compte{{i:arrow}}</a>
       <a class="btn sec lg" {{demo:cockpit}}>{{i:play}}Essayer la démo</a>
@@ -44,7 +44,7 @@
       </div>
       <div data-ip="p-adh-accueil" data-duo="1" data-vite="1" data-k="sc-ip"></div>
       <div class="vif v1 d-mo"><span class="vf-i">{{i:send}}</span><div><b><span data-c="7">7</span> relances prêtes</b><small><span data-c="2073" data-u=" €">2 073 €</span> à encaisser</small></div></div>
-      <div class="vif v2 d-cr"><span class="vf-i pouls">{{i:drop}}</span><div><b>Xanthos, box B23</b><small>Boit 40 % de moins depuis hier</small></div></div>
+      <div class="vif v2 d-cr"><span class="vf-i">{{i:paddock}}</span><div><b>Rentrer Caramel au box</b><small>16 h 30, dans la journée d’Antoine</small></div></div>
       <div class="vif v3"><span class="vf-i">{{i:planning}}</span><div><b>Samedi, 14 h</b><small>Reprise Galop 3 complète</small></div></div>
     </div>
   </div>
@@ -75,6 +75,35 @@
     <div class="rec" id="rec">
       <nav class="rec-rail" id="recRail" aria-label="Les six blocs de Stabl"></nav>
       <div class="rec-ch" id="recCh"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VOTRE CLUB : une démo par type de club, tout se règle ================= -->
+<section class="sec" id="votreclub" aria-labelledby="h-club">
+  <div class="w">
+    <div class="tete" data-r>
+      <p class="sur2">{{i:sliders}}À la mesure de votre club</p>
+      <h2 id="h-club">Un poney-club n’est pas une écurie de propriétaires. <span class="hl">Stabl le sait.</span></h2>
+      <p>Ouvrez la démo qui ressemble à votre club : chacune n’affiche que les fonctions de ce type de structure.</p>
+    </div>
+    <div class="vc-g">
+      <a class="vc d-acc" data-r style="--i:0" {{democlub:simple}}><span class="vc-i">{{i:stable}}</span><b>Petit centre équestre</b><small>Reprises, quelques pensions, l’essentiel sans le superflu.</small><span class="vc-l">Voir cette démo{{i:arrow}}</span></a>
+      <a class="vc d-rd" data-r style="--i:1" {{democlub:poney}}><span class="vc-i">{{i:helmet}}</span><b>Poney-club</b><small>Enfants et parents, poneys de club, stages pendant les vacances.</small><span class="vc-l">Voir cette démo{{i:arrow}}</span></a>
+      <a class="vc d-cr" data-r style="--i:2" {{democlub:pension}}><span class="vc-i">{{i:owner}}</span><b>Écurie de propriétaires</b><small>Pensions, soins, sorties au pré et factures aux propriétaires.</small><span class="vc-l">Voir cette démo{{i:arrow}}</span></a>
+      <a class="vc d-mo" data-r style="--i:3" {{democlub:domaine}}><span class="vc-i">{{i:layers}}</span><b>Grand centre équipé</b><small>Plusieurs activités, une grande équipe, des concours et de l’élevage.</small><span class="vc-l">Voir cette démo{{i:arrow}}</span></a>
+    </div>
+    <div class="vc-r" data-r>
+      <div class="vc-rt">
+        <h3>Tout se règle.</h3>
+        <p>À l’inscription, vous choisissez vos fonctions écran par écran. Tout se change ensuite dans les Réglages, sans perdre de données.</p>
+      </div>
+      <ul class="vc-l2">
+        <li>{{i:sliders}}<span><b>Vos fonctions</b>Reprises, pensions, poneys, concours, élevage : vous gardez ce que vous faites, le reste disparaît des menus.</span></li>
+        <li>{{i:paddock}}<span><b>Vos installations</b>Pistes, manèges, boxes et prés à vos noms, avec vos capacités.</span></li>
+        <li>{{i:bell}}<span><b>Vos rappels</b>Chacun choisit ce qu’il reçoit : par e‑mail, ou en notification sur le téléphone avec l’appli installée.</span></li>
+        <li>{{i:doc}}<span><b>Vos documents</b>Tarifs, contrats, règlement intérieur et mentions à votre nom.</span></li>
+      </ul>
     </div>
   </div>
 </section>
@@ -121,7 +150,7 @@
     <div class="mig">
       <div class="mig-t" data-r>
         <p class="sur2">{{i:robot}}Changer de logiciel</p>
-        <h2 id="h-mig">Changez de logiciel <span class="hl">en 1 clic.</span></h2>
+        <h2 id="h-mig">Changez de logiciel <span class="hl">sans rien ressaisir.</span></h2>
         <p>Choisissez votre ancien outil, connectez-vous comme d’habitude : notre robot copie tout, en lecture seule. Cavaliers, familles, chevaux, forfaits, factures, planning et soins.</p>
         <p class="mig-chip">{{i:checkc}}<span><b>En lecture seule</b> : rien ne change dans votre ancien logiciel, et l’import s’annule en un geste.</span></p>
         <ol class="mig-e">
@@ -137,7 +166,7 @@
       </div>
       <div class="flux" id="flux" data-r aria-hidden="true">
         <div class="fx-src">
-          <span class="fx-s on">Kavalog</span><span class="fx-s">Equimondo</span><span class="fx-s">Excel</span><span class="fx-s">Logiciel de compta</span><span class="fx-s">FFE Club SIF</span><span class="fx-s">Autre logiciel</span>
+          <span class="fx-s on">Kavalog</span><span class="fx-s">Equimondo</span><span class="fx-s">Excel</span><span class="fx-s">Logiciel de compta</span><span class="fx-s">Export FFE (CSV)</span><span class="fx-s">Autre logiciel</span>
         </div>
         <div class="fx-tube"><i></i><i></i><i></i><b>{{i:robot}}</b></div>
         <div class="fx-dst">

@@ -174,8 +174,11 @@ PL.afterModules=function(){var data=PL.server||{};
     if(data[k]!==undefined&&k!=='club'){PL.setColl(k,data[k]);return}
     if(PL.demoKeys.indexOf(k)<0&&PL.KEEP.indexOf(k)<0)wipe(D[k]);
   });
-  /* catalogue des connecteurs : aucun n'est branché tant que le club ne l'a pas fait */
-  (D.connectors||[]).forEach(function(c){if(c&&c.st)c.st='off'});
+  /* catalogue des connecteurs : aucun n'est branché tant que le club ne l'a pas fait. Ce qui passe par un fichier le reste ;
+     ce qui n'existe pas encore garde son statut figé (av : Bientôt, Sur demande, agrément en préparation) */
+  (D.connectors||[]).forEach(function(c){if(c&&c.st)c.st=c.av?c.av:c.st==='assist'?'assist':'off'});
+  /* matériel connecté : jamais supposé. Caméras et capteurs restent coupés tant que le club ne les a pas demandés */
+  try{['cameras','capteurs'].forEach(function(k){if(P.store.get('feat:'+k,null)===null)P.setFeat(k,0)})}catch(e){}
   ['weather','facts','bank'].forEach(function(k){if(k==='weather'&&(!D.weather||!D.weather.length))D.weather=PL.neutralWeather()});
   PL.derive();
 };

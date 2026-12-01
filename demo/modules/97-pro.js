@@ -119,6 +119,8 @@ P.css(`
 .pr-day b{font:700 15px var(--f-display)}
 .pr-row{display:flex;gap:14px;align-items:center;padding:13px 18px;border-top:1px solid var(--line)}
 .pr-row:first-child{border-top:0}
+.pr-auto .grow{min-width:0}
+@container main (max-width:560px){.pr-auto{flex-wrap:wrap}.pr-auto .grow{flex:1 1 calc(100% - 60px)}.pr-auto>.btn{margin-left:auto}}
 .pr-row .grow{min-width:0}
 .pr-tm{font:600 14px var(--f-mono,monospace);min-width:48px;color:var(--ink)}
 .pr-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
@@ -173,7 +175,7 @@ function renderChevaux(el){seed();var p=me(),soon={};D.care.forEach(function(c){
   var L=(D.horses||[]).filter(function(h){return !Q||String(h.name).toLowerCase().indexOf(Q)>=0}).sort(function(a,b){var x=soon[a.id]||'9',y=soon[b.id]||'9';return x.localeCompare(y)||String(a.name).localeCompare(b.name)});
   var h=U.ph('Chevaux suivis',(D.horses||[]).length+' chevaux à '+E(D.club.name)+' · santé et contact du propriétaire, sans les données financières du club','');
   h+='<div style="margin-bottom:14px;max-width:420px"><input class="in" data-q placeholder="Chercher un cheval" value="'+E(Q)+'"></div><div class="card">'+(L.length?L.slice(0,80).map(function(x){var o=owner(x);
-    return '<div class="pr-row" data-h="'+E(x.id)+'" style="cursor:pointer">'+U.hav(x)+'<div class="grow"><b>'+E(x.name)+'</b> <span class="mut s">'+(x.box?'box '+E(x.box):'')+'</span><div class="s mut ellip">'+E(x.breed||'')+(o?' · '+E(o.first+' '+o.last):'')+'</div></div>'+(soon[x.id]?U.chip('Visite '+F.date(soon[x.id]),'acc',true):'')+ICON('right','sm')+'</div>'}).join(''):U.empty('horse','Aucun cheval','Le club n’a pas encore saisi ses chevaux.'))+'</div>';
+    return '<div class="pr-row" data-h="'+E(x.id)+'" style="cursor:pointer">'+U.hav(x)+'<div class="grow"><b>'+E(x.name)+'</b> <span class="mut s">'+(x.box?'box '+E(x.box):'')+'</span><div class="s mut ellip">'+E(x.breed||'')+(o?' · '+E(o.first+' '+o.last):'')+'</div>'+(soon[x.id]?'<div style="margin-top:6px">'+U.chip('Visite '+F.date(soon[x.id]),'acc',true)+'</div>':'')+'</div>'+ICON('right','sm')+'</div>'}).join(''):U.empty('horse','Aucun cheval','Le club n’a pas encore saisi ses chevaux.'))+'</div>';
   el.innerHTML=h;var q=$('[data-q]',el);q.oninput=function(){Q=q.value.trim().toLowerCase();var pos=q.selectionStart;renderChevaux(el);var n=$('[data-q]',el);n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}};
   el.onclick=function(e){var r=e.target.closest('[data-h]');if(r)horseSheet(D.horse(r.getAttribute('data-h')))}}
 
@@ -236,7 +238,7 @@ function renderFactures(el){seed();var pf=profile(),X=data();
   var h=U.ph('Mes factures',(X.clubs.length>1?X.clubs.length+' écuries · ':'')+(todo.length?todo.length+' acte'+(todo.length>1?'s':'')+' à facturer ('+F.eur(tt)+' HT)':'Tout est facturé')+(due?' · '+F.eur(due/100)+' TTC en attente de paiement':''),
     todo.length?'<button class="btn pri" data-mk'+(nsel&&!X.missing.length?'':' disabled')+'>'+ICON('send','sm')+'Facturer et envoyer'+(nsel?' ('+nsel+')':'')+'</button>':'');
   if(X.missing.length)h+='<div class="card pad" style="margin-bottom:16px;border-color:var(--warn)"><b>Complétez votre profil pour facturer</b><p class="s mut" style="margin:4px 0 10px">Il manque '+E(X.missing.join(', '))+'. Ces mentions sont obligatoires sur une facture.</p><button class="btn sm pri" data-go="pro-profil">'+ICON('user','sm')+'Mon profil</button></div>';
-  h+='<div class="card pad soft" style="margin-bottom:16px;display:flex;gap:12px;align-items:center"><span class="ico">'+ICON(pf.auto==='off'?'invoice':'clock')+'</span><div class="grow"><b>'+(pf.auto==='off'?'Facturation à la main':'Vos factures partent toutes seules')+'</b><div class="s mut">'+
+  h+='<div class="card pad soft pr-auto" style="margin-bottom:16px;display:flex;gap:12px;align-items:center"><span class="ico">'+ICON(pf.auto==='off'?'invoice':'clock')+'</span><div class="grow"><b>'+(pf.auto==='off'?'Facturation à la main':'Vos factures partent toutes seules')+'</b><div class="s mut">'+
     (pf.auto==='off'?'Cochez vos actes puis « Facturer et envoyer ».':AUTO_L[pf.auto]+' : une facture par client (le propriétaire du cheval, ou le club), envoyée par e-mail avec le PDF, copie pour vous. Une facture au club arrive aussi dans sa comptabilité.')+
     '</div></div><button class="btn ghost sm" data-go="pro-profil">Régler</button></div>';
   h+='<div class="card" style="margin-bottom:16px"><div class="ch"><h3>À facturer</h3>'+(todo.length?'<button class="btn ghost sm" data-all>Tout cocher</button>':'')+'</div>'+(todo.length?todo.map(function(a){

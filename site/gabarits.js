@@ -4,7 +4,8 @@
 const C = require('./contenu');
 
 module.exports = function (h) {
-const { I, r, demo, app, pass, marque, F, ILLU, COCHE } = h;
+const { I, r, demo, democlub, app, pass, marque, F, ILLU, COCHE } = h;
+const CLUBS = [['simple', 'acc', 'stable', 'Petit centre équestre', 'Reprises et quelques pensions'], ['poney', 'rd', 'helmet', 'Poney-club', 'Enfants, parents, stages'], ['pension', 'cr', 'owner', 'Écurie de propriétaires', 'Pensions, soins, propriétaires'], ['domaine', 'mo', 'layers', 'Grand centre équipé', 'Plusieurs activités, grande équipe']];
 
 /* ---------- Méga menu ---------- */
 const item = (href, d, ic, nom, sous) => `<li><a class="mm-i d-${d}" href="${href}"><span class="mm-ic">${I(ic)}</span><span><b>${nom}</b><small>${sous}</small></span></a></li>`;
@@ -18,7 +19,7 @@ const mmPour = `<div class="mm-g"><button class="mm-b" type="button" aria-expand
 <div class="mm" id="mm-pour"><div class="mm-in">
 <div class="mm-c"><p class="mm-t">Chacun son espace</p><ul class="mm-l">${C.PROFILS.map(p => item(r + 'pour/' + p.slug + '/', p.d, p.ic, p.nom, p.sous)).join('')}</ul></div>
 <div class="mm-c"><p class="mm-t">Votre structure</p><ul class="mm-l">${C.STRUCTURES.map(s => item(r + s.slug + '/', s.d, s.ic, s.nom, s.sous)).join('')}</ul></div>
-<aside class="mm-pro"><p class="mm-pro-k">${I('play')}Démo ouverte</p><p class="mm-pro-t">Une écurie déjà remplie, sans inscription.</p><p class="mm-pro-p">44 chevaux, 148 cavaliers : passez de l’espace gérant à celui du cavalier en un geste.</p><a class="btn blanc sm" ${demo('cockpit')}>Ouvrir la démo${I('arrow')}</a><i class="mm-st" aria-hidden="true"></i><i class="mm-st s2" aria-hidden="true"></i></aside>
+<aside class="mm-pro mm-clubs"><p class="mm-pro-k">${I('sliders')}Votre club</p><p class="mm-pro-t">La démo qui ressemble à votre club.</p><ul>${CLUBS.map(c => `<li><a ${democlub(c[0])}>${I(c[2])}<span>${c[3]}</span>${I('arrow')}</a></li>`).join('')}</ul><a class="mm-pro-l" href="${r}#votreclub">Tout se règle, club par club${I('arrow')}</a><i class="mm-st" aria-hidden="true"></i><i class="mm-st s2" aria-hidden="true"></i></aside>
 </div></div></div>`;
 const mmRes = `<div class="mm-g mm-petit"><button class="mm-b" type="button" aria-expanded="false" aria-controls="mm-res">Ressources${I('down')}</button>
 <div class="mm" id="mm-res"><div class="mm-in"><div class="mm-c"><ul class="mm-l">
@@ -87,7 +88,6 @@ const pied = `<footer class="pied" id="pied">
   <div class="pd-fond" aria-hidden="true"><i class="pd-halo"></i><i class="pd-grille"></i></div>
   <div class="w pd-haut">
     <div class="pd-acc" data-r>
-      <p class="pd-sur"><span class="pd-pouls" aria-hidden="true"></span>Démo ouverte, sans inscription</p>
       <p class="pd-titre">Tout votre centre équestre,<br><span>au même endroit.</span></p>
     </div>
     <div class="pd-act" data-r style="--i:1">
@@ -98,12 +98,23 @@ const pied = `<footer class="pied" id="pied">
   <div class="w pied-in">
     <div class="pd-m" data-r>
       <a class="marque" href="${r}" aria-label="Stabl, accueil">${marque}</a>
-      <p>Le logiciel de gestion des centres équestres, poney-clubs et écuries. Planning, chevaux, adhérents, finances et équipe, enfin au même endroit.</p>
+      <p>Le logiciel de gestion des centres équestres, poney-clubs et écuries. Planning, chevaux, adhérents, finances et équipe, au même endroit, réglé selon votre club.</p>
       <a class="pd-mail" href="mailto:contact@stablapp.fr">${I('mail')}<span>contact@stablapp.fr</span></a>
+      <span class="pd-lieu">${I('pin')}Conçu et développé à Lyon</span>
     </div>
-    ${lst('Logiciel', C.FONCTIONS.slice(0, 8).map(f => `<a href="${r}fonctionnalites/${f.slug}/">${f.nom}</a>`))}
-    ${lst('Pour qui', C.STRUCTURES.map(s => `<a href="${r}${s.slug}/">${s.nom}</a>`).concat(C.PROFILS.slice(0, 3).map(p => `<a href="${r}pour/${p.slug}/">${p.nom}</a>`)))}
-    ${lst('Stabl', [`<a href="${r}tarifs/">Tarifs</a>`, `<a href="${r}changer-de-logiciel/">Changer de logiciel</a>`, `<a href="${r}questions-frequentes/">Questions fréquentes</a>`, `<a ${demo('cockpit')}>La démo</a>`, `<a href="${pass}">La passerelle</a>`, `<a href="${r}contact/">Contact</a>`, `<span class="pd-lieu">${I('pin')}Conçu à Lyon</span>`])}
+    ${lst('Logiciel', C.FONCTIONS.map(f => `<a href="${r}fonctionnalites/${f.slug}/">${f.nom}</a>`))}
+    ${lst('Pour qui', C.STRUCTURES.map(s => `<a href="${r}${s.slug}/">${s.nom}</a>`).concat(C.PROFILS.map(p => `<a href="${r}pour/${p.slug}/">${p.nom}</a>`)))}
+    ${lst('Essayer', [`<a ${demo('cockpit')}>La démo complète</a>`].concat(CLUBS.map(c => `<a ${democlub(c[0])}>Démo ${c[3].toLowerCase().replace('poney-club', 'poney-club')}</a>`), [`<a href="${pass}">La passerelle de reprise</a>`, `<a href="${r}changer-de-logiciel/">Changer de logiciel</a>`, `<a href="${r}tarifs/">Tarifs</a>`, `<a href="${r}tarifs/#fondateurs">Offre fondateurs</a>`]))}
+    ${lst('Aide et légal', [`<a href="${r}questions-frequentes/">Questions fréquentes</a>`, `<a href="${r}contact/">Être rappelé</a>`, `<a href="mailto:contact@stablapp.fr">Nous écrire</a>`, `<a href="${r}mentions-legales/">Mentions légales</a>`, `<a href="${r}cgu/">Conditions d’utilisation</a>`, `<a href="${r}cgv/">Conditions de vente</a>`, `<a href="${r}essai/">Conditions de l’essai</a>`, `<a href="${r}confidentialite/">Confidentialité</a>`, `<a href="${r}sous-traitance/">Sous-traitance RGPD</a>`])}
+  </div>
+  <div class="w pd-faits" data-r>
+    <span>${I('invoice')}Factures électroniques au format Factur‑X</span>
+    <span>${I('accounting')}Export FEC pour votre comptable</span>
+    <span>${I('lock')}Paiement en ligne et prélèvement SEPA par Stripe</span>
+    <span>${I('bell')}Rappels par e-mail et sur le téléphone</span>
+    <span>${I('download')}Export complet de vos données à tout moment</span>
+    <span>${I('shield')}Données stockées dans l’Union européenne</span>
+    <span>${I('check')}Sans engagement, résiliable en un clic</span>
   </div>
   <div class="w">
     <details class="ml" id="mentions">
@@ -113,7 +124,7 @@ const pied = `<footer class="pied" id="pied">
         <p><b>Publication</b>Directeur de la publication : Marceau Ruis<br>TVA non applicable, article 293 B du CGI</p>
         <p><b>Hébergement</b>Site : GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis<br>Application : Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis (données stockées dans l’Union européenne)</p>
         <p><b>Données personnelles</b>Ce site ne dépose aucun cookie et ne mesure pas l’audience. Le formulaire de rappel transmet votre demande à Stabl, sans autre usage. Les polices sont chargées depuis Google Fonts. Détails dans la <a href="${r}confidentialite/">politique de confidentialité</a>.</p>
-        <p><b>Documents</b><a href="${r}cgu/">Conditions d’utilisation</a><br><a href="${r}cgv/">Conditions de vente (clubs)</a><br><a href="${r}sous-traitance/">Accord de sous-traitance RGPD</a><br><a href="${r}mentions-legales/">Mentions légales complètes</a></p>
+        <p><b>Documents</b><a href="${r}cgu/">Conditions d’utilisation</a><br><a href="${r}cgv/">Conditions de vente (clubs)</a><br><a href="${r}essai/">Conditions de l’essai gratuit</a><br><a href="${r}sous-traitance/">Accord de sous-traitance RGPD</a><br><a href="${r}mentions-legales/">Mentions légales complètes</a></p>
       </div>
     </details>
   </div>
@@ -122,6 +133,7 @@ const pied = `<footer class="pied" id="pied">
     <a href="#mentions" id="mlLien">Mentions légales</a>
     <a href="${r}cgu/">CGU</a>
     <a href="${r}cgv/">CGV</a>
+    <a href="${r}essai/">Essai</a>
     <a href="${r}confidentialite/">Confidentialité</a>
     <a href="${r}sous-traitance/">Contrat RGPD</a>
     <a class="pd-haut-l" href="#top">Revenir en haut<span aria-hidden="true">${I('up')}</span></a>
@@ -135,7 +147,7 @@ const pied = `<footer class="pied" id="pied">
 const fr = n => n.toLocaleString('fr-FR');
 const virg = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const icF = { Essentiel: 'fer', Club: 'flot', Domaine: 'laurier' };
-const offres = C.OFFRES.map((o, i) => `<article class="of${o.v ? ' vedette' : ''}" data-r style="--i:${i}">${o.v ? '<span class="of-tag"><span>La plus choisie</span></span>' : ''}
+const offres = C.OFFRES.map((o, i) => `<article class="of${o.v ? ' vedette' : ''}" data-r style="--i:${i}">${o.v ? '<span class="of-tag"><span>Recommandée</span></span>' : ''}
 <div class="of-h"><span class="of-ic">${ILLU(icF[o.n])}</span><div><p class="of-pour">${o.pour}</p><h3>${o.n}</h3></div></div><p class="of-p">${o.qui}</p>
 <div class="of-prix"><b><span class="pm">${fr(o.p)}</span><span class="pa">${fr(o.p * 10)}</span></b><span class="of-u">€ HT<br><span class="pm">par mois</span><span class="pa">par an</span></span></div>
 <p class="of-an"><span class="pm">Sans engagement, résiliable en un clic</span><span class="pa">Soit ${virg(o.p * 10 / 12)} € HT par mois, 2 mois offerts</span></p>

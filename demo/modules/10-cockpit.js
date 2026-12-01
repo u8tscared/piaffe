@@ -23,9 +23,28 @@ function de(name){return /^[AEIOUYÉÈHaeiouyéèh]/.test(name)?'d’'+name:'de 
 function pl(n,s,p){return n+NB+(n>1?(p||s+'s'):s)}
 function arena(id){return D.club.arenas.find(function(a){return a.id===id})||{name:''}}
 function pending(){return (D.declarations||[]).filter(function(x){return x.status==='en attente'})}
+/* fonctions utiles à ce club (type de club choisi ou réglages) et écrans ouverts */
+function ft(k){return !P.feat||P.feat(k)}
+function canGo(id){return !!P.mods[id]&&P.prefs.off('gerant').indexOf(id)<0}
+function num(v){return String(v).replace('.',',')}
+function hayItem(){return D.stock.find(function(s){return /^Foin/.test(s.name)})||D.stock[0]}
+function pensH(){return D.horses.filter(function(h){return h.kind==='proprietaire'||h.kind==='demi'})}
+P.how.def('stock-jours',{title:'Jours de stock : comment c’est calculé',
+ intro:'Stabl divise la quantité en réserve par ce que l’écurie consomme chaque jour. Ces deux chiffres sont ceux de votre écran Alimentation : vous les mettez à jour à chaque livraison et quand les rations changent.',
+ params:[{k:'alerte',l:'Me prévenir sous',unit:'jours',v:10,min:1,max:90,help:'Votre règle : délai de livraison du fournisseur et marge de sécurité'}],
+ steps:function(v){var h=hayItem();if(!h||!h.daily)return ['Ajoutez votre stock de foin et sa consommation par jour dans Alimentation.'];var d=Math.floor(h.qty/h.daily);
+  return [E(h.name)+' : '+num(h.qty)+' '+E(h.unit)+' en réserve.','Consommation saisie : '+num(h.daily)+' par jour.','Jours de stock = '+num(h.qty)+' ÷ '+num(h.daily)+' = <b>'+d+' jours</b>.','Votre seuil : '+v.alerte+' jours. '+(d<v.alerte?'Le stock est sous le seuil : préparez la commande.':'Le stock est au-dessus du seuil.')]},
+ legal:'Calcul indicatif : il suppose que la consommation reste celle saisie. Une ration qui change ou des balles abîmées le font varier.'});
+/* e-mail de commande préparé pour le fournisseur (Stabl n'est relié à aucun fournisseur : il part par e-mail) */
+function orderSheet(s,done){var sup=s.supplier||'votre fournisseur',txt='Bonjour,\n\nPouvez-vous nous livrer '+s.min+' '+s.unit+' ('+s.name.toLowerCase()+') ?\nLivraison souhaitée avant le '+F.dateL(D.iso(D.day(3)))+'.\n\nMerci et bonne journée,\n'+(gFirst()?gFirst()+', ':'')+D.club.name;
+  var sh=P.sheet({title:'Commander : '+s.name,icon:'bag',body:'<div class="stack" style="--g:14px"><p class="s mut" style="margin:0;line-height:1.5">Stabl prépare l’e-mail de commande. Relisez-le, puis envoyez-le : il part de l’adresse du club, et la réponse arrive dans votre boîte.</p><label class="field"><span>Destinataire</span><input class="in" data-to value="'+E(sup)+'"></label><label class="field"><span>Message</span><textarea class="in" data-tx rows="9" style="height:auto;padding:12px;line-height:1.5">'+E(txt)+'</textarea></label></div>',
+   foot:'<button class="btn ghost" data-x>Annuler</button><span class="grow"></span><button class="btn pri" data-ok>'+ICON('send','sm')+'Envoyer l’e-mail</button>'});
+  sh.querySelector('[data-x]').onclick=function(){sh.close()};sh.querySelector('[data-ok]').onclick=function(){sh.close();done(sh.querySelector('[data-to]').value||sup)};return sh}
 function nowMin(){return D.today.getHours()*60+D.today.getMinutes()}
 function todayIso(){return D.iso(D.today)}
 function where(h){return typeof D.horseWhere==='function'?D.horseWhere(h.id):'box'}
+/* reste dû : la facture de Léa a reçu un acompte (D.facts.leaInvoice), comme dans Facturation et Adhérents */
+function dueLeft(i){var L=D.facts&&D.facts.leaInvoice;return L&&i.id===L.id?L.left:i.amount}
 function lateInv(){return D.invoices.filter(function(i){return i.status==='en retard'})}
 /* discipline d'une reprise : même règle que le planning */
 function disc(t){if(/Baby|Poney/i.test(t))return 'po';if(/CSO|concours|Équipe/i.test(t))return 'mo';if(/Dressage|plat/i.test(t))return 'rd';if(/cross|Balade/i.test(t))return 'ex';if(/Horse-ball/i.test(t))return 'hb';
@@ -194,6 +213,8 @@ button.ck-pt:hover{background:color-mix(in srgb,var(--surface) 70%,transparent)}
 .ck-hay .ck-lbl{max-width:56%}
 .ck-hay .ck-big{font-size:52px}
 .ck-hay .btn{margin-top:12px;align-self:flex-start;max-width:100%}
+.ck-hw{position:relative;z-index:1;margin-top:auto;padding-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.ck-hw .howb{height:38px}
+.ck-hay .ck-hw .btn,.ck-hay .ck-hw .ck-done{margin-top:0}
 .ck-hay .ck-done{display:inline-flex;align-items:center;gap:6px;margin-top:12px;font:700 14px var(--f-text)}
 .ck-wxh{display:flex;align-items:center;gap:12px}
 .ck-wxh .ck-big{font-size:40px;margin:0}
@@ -306,6 +327,8 @@ var TILES=[
  ['valid','À valider','rd',[6,2,6,2]],
  ['rev','Recettes et dépenses','mo',[6,2,6,2]]];
 var TK=TILES.map(function(t){return t[0]});
+var TLP={kRiders:'Chevaux en pension',kFill:'Boxes occupés',kHorses:'Soins de la semaine',today:'Pistes du jour'};
+function TL(k){var t=TILES[TK.indexOf(k)];return !ft('reprises')&&TLP[k]||t[1]}
 var TD={};TILES.forEach(function(t){TD[t[0]]=t[2]});
 var MOB=['hero','kRiders','kFill','kHorses','kMoney','todo','today','stable','valid','hay','wx','team','rev'];
 var FOC=[['all','Tout'],['hz','Chevaux'],['rd','Cavaliers'],['mo','Finances'],['tm','Équipe'],['cr','Soins']];
@@ -316,7 +339,7 @@ var S={focus:'all',hero:{},seen:false,fin:12};
 
 /* ---------- Événements de la journée sur les pistes ---------- */
 function dayEvents(){var ev=[],t=todayIso(),dow=D.today.getDay();
-  D.lessons.filter(function(l){return l.dow===dow}).forEach(function(l){var s=mins(l.start);ev.push({k:'les',a:l.arena,s:s,e:s+l.dur,t:l.title,at:l.start})});
+  if(ft('reprises'))D.lessons.filter(function(l){return l.dow===dow}).forEach(function(l){var s=mins(l.start);ev.push({k:'les',a:l.arena,s:s,e:s+l.dur,t:l.title,at:l.start})});
   var pc=D.coaches.find(function(c){return c.id==='c01'});
   ((D.facts&&D.facts.paulineToday)||[]).forEach(function(x){if(!x.arena)return;var s=mins(x.at);ev.push({k:'coach',a:x.arena,s:s,e:s+60,t:x.what+(pc?' ('+pc.first+' '+pc.last+')':''),at:x.at})});
   (D.trackBookings||[]).filter(function(b){return b.date===t}).forEach(function(b){var h=D.horse(b.horse);ev.push({k:'own',a:b.arena,s:mins(b.from),e:mins(b.to),t:'Piste réservée par '+D.name(b.who)+(h?' pour '+h.name:''),at:b.from,b:b})});
@@ -352,17 +375,18 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
  render:function(el,ctx){
   var on=P.prefs.get('cockpit:tiles',TK);on=on.filter(function(k){return TK.indexOf(k)>=0});
   var mob=ctx.mobile,dow=D.today.getDay(),tIso=todayIso(),nm=nowMin();
-  var today=D.lessons.filter(function(l){return l.dow===dow}).sort(function(a,b){return mins(a.start)-mins(b.start)}),late=lateInv(),lateSum=late.reduce(function(a,i){return a+i.amount},0);
+  var today=D.lessons.filter(function(l){return l.dow===dow}).sort(function(a,b){return mins(a.start)-mins(b.start)}),late=lateInv(),lateSum=late.reduce(function(a,i){return a+dueLeft(i)},0);
   var capW=D.lessons.reduce(function(a,l){return a+l.cap},0),ridW=D.lessons.reduce(function(a,l){return a+l.riders.length},0),waitW=D.lessons.reduce(function(a,l){return a+(l.wait||0)},0),fill=Math.round(ridW/capW*100);
   var riders=today.reduce(function(a,l){return a+l.riders.length},0),alerts=D.horses.filter(function(h){return h.status!=='ok'}),bad=D.horses.filter(function(h){return h.status==='bad'});
   var paul=((D.facts&&D.facts.paulineToday)||[]).filter(function(x){return x.arena});
+  riders+=paul.reduce(function(a,x){return a+(/particulier/i.test(x.what)?1:4)},0); /* même compte que la liste « Reprises du jour » */
   var careToday=D.care.filter(function(c){return c.date===tIso&&c.status!=='en cours'&&c.status!=='fait'});
-  var decl=pending(),toSign=D.contracts.filter(function(c){return c.status==='à signer'});
+  var decl=ft('pensions')?pending():[],toSign=D.contracts.filter(function(c){return c.status==='à signer'});
   /* écurie */
   var nBox=D.club.boxes,used={};D.horses.forEach(function(h){if(h.box)used[h.box]=h});
   var free=[];for(var i=1;i<=nBox;i++){var bid='B'+(i<10?'0':'')+i;if(!used[bid])free.push(bid)}
   var occN=nBox-free.length,wh={box:0,pad:0,work:0,soin:0};D.horses.forEach(function(h){if(h.status==='bad')wh.soin++;else{var w=where(h);wh[w]=(wh[w]||0)+1}});
-  var req=(D.boxRequests||[]).filter(function(r){return !r.done}).length;
+  var req=ft('pensions')?(D.boxRequests||[]).filter(function(r){return !r.done}).length:0,rep=ft('reprises'),pens=ft('pensions');
   /* argent du jour */
   var inToday=D.bank.filter(function(b){return b.d===tIso&&b.amount>0}),inSum=inToday.reduce(function(a,b){return a+b.amount},0),
       inN=inToday.reduce(function(a,b){var m=/(\d+)\s+(mandats|opérations|paiements)/.exec(b.label);return a+(m?+m[1]:1)},0);
@@ -373,9 +397,16 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
   /* météo : jours de pluie et reprises en extérieur concernées */
   var rainy=D.weather.filter(function(w){return w.r>50&&DAYN[w.d]}),rainDow=rainy.map(function(w){return DAYN[w.d][1]});
   var outdoor=D.club.arenas.filter(function(a){return !/Couvert/.test(a.kind)}).map(function(a){return a.id});
-  var moved=D.lessons.filter(function(l){return rainDow.indexOf(l.dow)>=0&&outdoor.indexOf(l.arena)>=0});
+  var moved=ft('reprises')?D.lessons.filter(function(l){return rainDow.indexOf(l.dow)>=0&&outdoor.indexOf(l.arena)>=0}):[];
   var indoor=D.club.arenas.find(function(a){return /Couvert/.test(a.kind)})||{name:'manège'};
   var rd=rainy.map(function(w){return DAYN[w.d][0]}),rdTxt=rd.length>1?rd.slice(0,-1).join(', ')+' et '+rd[rd.length-1]:rd[0]||'';
+  var wxHead=cap(rdTxt)+', pluie.',WK=D.weather,wxNow=D.weather[0];
+  /* Même source que l’écran Météo quand il est là : mêmes reprises à déplacer (D.weather est recopié par l’écran Météo) */
+  if(P.wxSuggestions&&P.wx&&P.wx.data&&P.mods.meteo){var t0=D.iso(D.today);
+      var sgm=ft('reprises')?P.wxSuggestions().filter(function(s){return s.kind==='move'&&s.to}):[];
+      moved=sgm.map(function(s){return D.lessons.find(function(l){return l.id===s.lesson})}).filter(Boolean);
+      var why=[];sgm.forEach(function(s){var w=(/pluie/.test(s.text)?'pluie':/rafales/.test(s.text)?'vent':/orage/.test(s.text)?'orage':'sol gelé')+' '+(s.day===t0?'aujourd’hui':'demain');if(why.indexOf(w)<0)why.push(w)});
+      rdTxt=why.length>1?why.slice(0,-1).join(', ')+' et '+why[why.length-1]:why[0]||'';wxHead=cap(rdTxt)+'.'}
   /* club : chevaux disponibles */
   var clubH=D.horses.filter(function(h){return h.kind==='club'}),offH=clubH.filter(function(h){return h.status==='bad'||(h.alerts||[]).some(function(a){return /repos/i.test(a)})});
   /* tâches à cocher : soins et entretien du jour encore ouverts */
@@ -387,30 +418,35 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
     var vet=careToday.filter(function(c){return c.kind==='Vétérinaire'}).sort(function(a,b){return (mins(a.time)||0)-(mins(b.time)||0)})[0];
     if(vet){var vh=D.horse(vet.horse),prep=D.tasks.find(function(t){return t.title.indexOf(vh.name)>=0&&/^Préparer/.test(t.title)});
       pts.push(['cr','care','<b>'+E(vh.name)+'</b> '+(/Boiterie/i.test(vet.note)?'boite. ':'')+'Le '+E(vet.who)+' passe à '+hm(vet.time)+(prep?', '+E(D.staffer(prep.who).first)+' le prépare à '+hm(prep.time):'')+'.',null,'cheval',vh.id])}
-    D.sensors.filter(function(s){return s.state!=='ok'&&/Abreuvoir B\d+/.test(s.name)}).forEach(function(s){var bx=/B\d+/.exec(s.name)[0],hx=D.horses.find(function(x){return x.box===bx});if(!hx)return;
-      var pct=/(\d+)\s*%/.exec(s.note),watch=D.care.find(function(c){return c.horse===hx.id&&c.kind==='Surveillance'});
-      pts.push(['cr','alert','<b>'+E(hx.name)+'</b> boit '+(pct?pct[1]+NB+'%':'nettement')+' de moins depuis hier soir.'+(watch?' '+E(watch.who)+' le surveille '+(/2 h/.test(watch.time)?'toutes les deux heures':E(watch.time.toLowerCase()))+'.':''),null,'cheval',hx.id])});
-    if(moved.length)pts.push(['tm','rain','<b>'+cap(rdTxt)+', pluie.</b> '+(moved.length>1?moved.length+' reprises en carrière peuvent':'Une reprise en carrière peut')+' passer au '+low(indoor.name)+'.','wx']);
+    D.care.filter(function(c){return c.kind==='Surveillance'&&c.date===tIso}).forEach(function(c){var hx=D.horse(c.horse);if(!hx)return;
+      pts.push(['cr','alert','<b>'+E(hx.name)+'</b> : '+E(low((c.note||'surveillance').split(',')[0]))+'. '+(c.who?E(c.who)+' le surveille ':'Surveillance ')+(/2 h/.test(c.time||'')?'toutes les deux heures':E((c.time||'').toLowerCase()))+'.',null,'cheval',hx.id])});
+    if(moved.length)pts.push(['tm','rain','<b>'+wxHead+'</b> '+(moved.length>1?moved.length+' reprises en carrière peuvent':'Une reprise en carrière peut')+' passer au '+low(indoor.name)+'.','wx']);
     if(late.length)pts.push(['mo','invoice','<b>'+pl(late.length,'facture')+' en retard</b> pour '+F.eur(lateSum)+'. Les relances sont prêtes.','rel']);
     if(shav)pts.push(['hz','stock','<b>'+E(shav.name.split(' ')[0])+'</b> : '+Math.floor(shav.qty/shav.daily)+' jours de stock. La commande de '+shav.min+' '+E(shav.unit)+' est prête.','cmd']);
-    var DONE={wx:(moved.length>1?'<b>'+moved.length+' reprises basculées</b>':'<b>Reprise basculée</b>')+' au '+low(indoor.name)+'. Cavaliers prévenus.',rel:'<b>'+pl(late.length,'relance')+' envoyée'+(late.length>1?'s':'')+'</b> par e-mail et SMS, pour '+F.eur(lateSum)+'.',cmd:shav?'<b>Commande de '+shav.min+' '+E(shav.unit)+'</b> envoyée à '+E(shav.supplier)+', livraison jeudi.':''};
+    var DONE={wx:(moved.length>1?'<b>'+moved.length+' reprises basculées</b>':'<b>Reprise basculée</b>')+' au '+low(indoor.name)+'. Cavaliers prévenus.',rel:'<b>'+pl(late.length,'relance')+' envoyée'+(late.length>1?'s':'')+'</b> par e-mail, pour '+F.eur(lateSum)+'.',cmd:shav?'<b>E-mail de commande envoyé</b> à '+E(shav.supplier||'votre fournisseur')+' pour '+shav.min+' '+E(shav.unit)+'.':''};
     var n=pts.filter(function(p){return !(p[3]&&S.hero[p[3]])}).length;
     var head=n?(bad.length>3?'Journée tendue. ':'Belle journée en vue. ')+(n>1?word(n)+' points méritent':'Un point mérite')+' votre œil.':'Tout est réglé. Belle journée au club.';
     var BT={wx:['swap',P.mods.meteo?'Voir les suggestions météo':'Basculer au '+low(indoor.name),'pri'],rel:['send','Envoyer les relances',''],cmd:['bag','Commander les '+(shav?low(shav.name.split(' ')[0]):''),'']};
+    if(!pts.length&&!rep)pts.push(['hz','horse','<b>'+pl(pensH().length,'cheval','chevaux')+' en pension</b>, '+(D.horses.filter(function(h){return h.status!=='ok'}).length||'aucun')+' à surveiller.',null,'chevaux','']);
     return ILLU.cheval({size:null})+'<span class="ck-ast">'+ICON('today','sm')+'Résumé du matin</span><h2>'+head+'</h2>'+
      '<div class="ck-pts">'+pts.slice(0,5).map(function(p,j){var ok=p[3]&&S.hero[p[3]];var tag=p[4]?'button':'div';
        return '<'+tag+' style="--j:'+j+'" class="ck-pt d-'+p[0]+(ok?' ok':'')+'"'+(p[4]?' data-go="'+p[4]+'" data-id="'+p[5]+'"':'')+'><span class="ico">'+ICON(ok?'check':p[1],'sm')+'</span><span>'+(ok?DONE[p[3]]:p[2])+'</span></'+tag+'>'}).join('')+'</div>'+
      '<div class="ck-hacts">'+['wx','rel','cmd'].filter(function(k){return pts.some(function(p){return p[3]===k})}).slice(0,2).map(function(k,i){var b=BT[k];return S.hero[k]?'<button class="btn sm done" disabled>'+ICON('check','sm')+(k==='wx'?'Reprises basculées':k==='rel'?'Relances envoyées':'Commande envoyée')+'</button>':'<button class="btn '+(i===0?'pri':'')+'" data-hero="'+k+'">'+ICON(b[0],'sm')+b[1]+'</button>'}).join('')+'</div>'};
-  T.kRiders=function(){return ILLU.selle({size:null})+'<div class="ck-lbl">Cavaliers en selle aujourd’hui</div><div class="ck-big"><span data-count="'+riders+'">'+riders+'</span></div><div class="ck-sub">'+(today.length?pl(today.length,'reprise'):'Aucune reprise aujourd’hui')+(paul.length?' et '+pl(paul.length,'cours','cours')+' de Pauline':'')+' · '+D.members.length+' adhérents</div>'};
-  T.kFill=function(){return ring(fill/100,'acc')+'<div class="ck-lbl">Remplissage de la semaine</div><div class="ck-big"><span data-count="'+fill+'">'+fill+'</span><small>%</small></div><div class="ck-sub">'+ridW+' cavaliers, '+waitW+' en liste d’attente</div>'};
-  T.kHorses=function(){var av=clubH.length-offH.length;return ILLU.fer({size:null})+'<div class="ck-lbl">Chevaux de club disponibles</div><div class="ck-big"><span data-count="'+av+'">'+av+'</span>'+(clubH.length?'<small>sur '+clubH.length+'</small>':'')+'</div><div class="ck-sub">'+(offH.length?offH.slice(0,2).map(function(h){return E(h.name)}).join(' et ')+(offH.length>2?' et '+(offH.length-2)+' autres':'')+' au repos':clubH.length?'Toute la cavalerie est au travail':'Ajoutez vos chevaux de club')+'</div>'};
+  T.kRiders=function(){if(!rep){var ph=pensH(),dm=ph.filter(function(h){return h.kind==='demi'}).length,own={};ph.forEach(function(h){if(h.owner)own[h.owner]=1});return ILLU.selle({size:null})+'<div class="ck-lbl">Chevaux en pension</div><div class="ck-big"><span data-count="'+ph.length+'">'+ph.length+'</span></div><div class="ck-sub">'+pl(Object.keys(own).length,'propriétaire')+(dm?', '+pl(dm,'demi-pension','demi-pensions'):'')+'</div>'}
+    return ILLU.selle({size:null})+'<div class="ck-lbl">Cavaliers en selle aujourd’hui</div><div class="ck-big"><span data-count="'+riders+'">'+riders+'</span></div><div class="ck-sub">'+(today.length?pl(today.length,'reprise'):'Aucune reprise aujourd’hui')+(paul.length?' et '+pl(paul.length,'cours','cours')+' de Pauline':'')+' · '+D.members.length+' adhérents</div>'};
+  T.kFill=function(){if(!rep){var oc=nBox?Math.round(occN/nBox*100):0;return ring(oc/100,'acc')+'<div class="ck-lbl">Boxes occupés</div><div class="ck-big"><span data-count="'+occN+'">'+occN+'</span><small>sur '+nBox+'</small></div><div class="ck-sub">'+(free.length?pl(free.length,'libre','libres'):'Complet')+(req?', '+pl(req,'demande'):'')+'</div>'}
+    return ring(fill/100,'acc')+'<div class="ck-lbl">Remplissage de la semaine</div><div class="ck-big"><span data-count="'+fill+'">'+fill+'</span><small>%</small></div><div class="ck-sub">'+ridW+' cavaliers, '+waitW+' en liste d’attente</div>'};
+  T.kHorses=function(){if(!rep){var wk=D.care.filter(function(c){var n=F.days(c.date);return n>=0&&n<=7&&c.status!=='fait'}),td=wk.filter(function(c){return c.date===tIso}).length;return ILLU.fer({size:null})+'<div class="ck-lbl">Soins de la semaine</div><div class="ck-big"><span data-count="'+wk.length+'">'+wk.length+'</span></div><div class="ck-sub">'+(td?pl(td,'soin')+' aujourd’hui':'Aucun soin aujourd’hui')+', à refacturer selon vos tarifs</div>'}
+    var av=clubH.length-offH.length;return ILLU.fer({size:null})+'<div class="ck-lbl">Chevaux de club disponibles</div><div class="ck-big"><span data-count="'+av+'">'+av+'</span>'+(clubH.length?'<small>sur '+clubH.length+'</small>':'')+'</div><div class="ck-sub">'+(offH.length?offH.slice(0,2).map(function(h){return E(h.name)}).join(' et ')+(offH.length>2?' et '+(offH.length-2)+' autres':'')+' au repos':clubH.length?'Toute la cavalerie est au travail':'Ajoutez vos chevaux de club')+'</div>'};
   T.kMoney=function(){return ILLU.pieces({size:null})+'<div class="ck-lbl">À encaisser</div><div class="ck-big"><span data-count="'+lateSum+'" data-fmt="eur">'+F.eur(lateSum)+'</span></div><div class="ck-sub">'+pl(late.length,'facture')+' en retard'+(oldest>0?', la plus ancienne de '+oldest+' jours':'')+'</div>'};
-  T.hay=function(){if(!hay)return ILLU.foin({size:null})+'<div class="ck-lbl">Foin</div><div class="ck-sub">Ajoutez votre stock de foin pour suivre ses jours d’autonomie.</div>';var d=Math.floor(hay.qty/hay.daily),sd=shav?Math.floor(shav.qty/shav.daily):0;return ILLU.foin({size:null})+'<div class="ck-lbl">'+E(hay.name)+'</div><div class="ck-big"><span data-count="'+d+'">'+d+'</span><small>jours</small></div><div class="ck-sub">'+hay.qty+' '+E(hay.unit)+', '+String(hay.daily).replace('.',',')+' par jour</div>'+
-    (shav?(S.hero.cmd?'<span class="ck-done">'+ICON('check','sm')+'Copeaux commandés</span>':'<button class="btn sm tint" data-hero="cmd" title="'+E(shav.name)+' : '+sd+' jours de stock, commande de '+shav.min+' '+E(shav.unit)+'">'+ICON('bag','sm')+E(shav.name.split(' ')[0])+' : '+sd+NB+'j, commander</button>'):'')};
-  T.wx=function(){var w0=D.weather[0];return '<div class="ck-wxh">'+ICON(w0.i)+'<div class="ck-big"><span data-count="'+w0.t+'">'+w0.t+'</span><small>°C</small></div><div class="ck-sub" style="margin:0;line-height:1.3">'+(w0.i==='sun'?'Ensoleillé':w0.i==='rain'?'Pluie':'Nuageux')+'<br>Pluie '+w0.r+NB+'%</div></div>'+
+  T.hay=function(){if(!hay)return ILLU.foin({size:null})+'<div class="ck-lbl">Foin</div><div class="ck-sub">Ajoutez votre stock de foin pour suivre ses jours d’autonomie.</div>';var d=Math.floor(hay.qty/hay.daily),sd=shav?Math.floor(shav.qty/shav.daily):0,al=P.how.v('stock-jours','alerte');return ILLU.foin({size:null})+'<div class="ck-lbl">'+E(hay.name)+'</div><div class="ck-big"><span data-count="'+d+'">'+d+'</span><small>jours</small></div><div class="ck-sub">'+num(hay.qty)+' '+E(hay.unit)+', '+num(hay.daily)+' par jour'+(d<al?', sous votre seuil de '+al+' jours':'')+'</div><div class="ck-hw">'+P.how.btn('stock-jours','Calcul')+
+    (shav?(S.hero.cmd?'<span class="ck-done">'+ICON('check','sm')+'Commande envoyée par e-mail</span>':'<button class="btn sm tint" data-hero="cmd" title="'+E(shav.name)+' : '+sd+' jours de stock, commande de '+shav.min+' '+E(shav.unit)+'">'+ICON('bag','sm')+E(shav.name.split(' ')[0])+' : '+sd+NB+'j, commander</button>'):'')+'</div>'};
+  T.wx=function(){var w0=wxNow;return '<div class="ck-wxh">'+ICON(w0.i)+'<div class="ck-big"><span data-count="'+w0.t+'">'+w0.t+'</span><small>°C</small></div><div class="ck-sub" style="margin:0;line-height:1.3">'+(w0.txt||(w0.i==='sun'?'Ensoleillé':w0.i==='rain'?'Pluie':'Nuageux'))+'<br>Pluie '+w0.r+NB+'%</div></div>'+
     '<div class="ck-wxn">'+(moved.length&&S.hero.wx?ICON('checkc','sm')+'<span><b>'+cap(rdTxt)+'</b> : reprises au '+low(indoor.name)+'</span>':moved.length?ICON('rain','sm')+'<span><b>'+cap(rdTxt)+'</b> : '+pl(moved.length,'reprise')+' en carrière</span>':ICON('checkc','sm')+'<span>Carrières praticables toute la semaine</span>')+'</div>'+
-    '<div class="ck-wx">'+D.weather.slice(1,7).map(function(w){var hl=w.r>=60;return '<div class="'+(hl?'hl':'')+'" title="'+(DAYN[w.d]?cap(DAYN[w.d][0]):w.d)+' : '+w.t+'°, pluie '+w.r+NB+'%"><span>'+w.d+'</span>'+ICON(w.i)+'<b>'+w.t+'°</b>'+'</div>'}).join('')+'</div>'};
-  T.today=function(){var also=alsoTxt(),nowDone=false,next=null;
+    '<div class="ck-wx">'+WK.slice(1,7).map(function(w){var hl=w.r>=60;return '<div class="'+(hl?'hl':'')+'" title="'+(DAYN[w.d]?cap(DAYN[w.d][0]):w.d)+' : '+w.t+'°, '+(w.mm!=null?String(w.mm).replace('.',',')+NB+'mm de pluie':'pluie '+w.r+NB+'%')+'"><span>'+w.d+'</span>'+ICON(w.i)+'<b>'+w.t+'°</b>'+'</div>'}).join('')+'</div>'};
+  T.today=function(){if(!rep){var ev=dayEvents().filter(function(e){return e.k!=='les'});
+      return '<div class="ck-th"><h3>Pistes du jour</h3></div><div class="ck-tl">'+(ev.length?ev.map(function(e){return '<div class="ck-tr d-'+(e.k==='own'?'hb':e.k==='coach'?'acc':'wk')+(e.e<=nm?' past':'')+'"><span class="tm">'+hmm(e.s)+'<small>'+(e.e-e.s)+' min</small></span><span class="bar"></span><span style="min-width:0"><span class="tt">'+E(e.t)+'</span><span class="tm2">'+E(arena(e.a).name)+'</span></span><span></span></div>'}).join(''):'<p class="s mut" style="padding:8px 12px">Aucune piste réservée aujourd’hui.</p>')+'</div><div class="ck-occ"><h4><span>Occupation des pistes</span></h4>'+dayStrip(mob)+'</div>'}
+    var also=alsoTxt(),nowDone=false,next=null;
     var rows=today.map(function(l){return {s:mins(l.start),dur:l.dur,t:l.title,who:D.staffer(l.coach),a:l.arena,n:l.riders.length,cap:l.cap,w:l.wait||0,id:l.id,d:disc(l.title)}});
     paul.forEach(function(x){var pc=D.coaches.find(function(c){return c.id==='c01'});rows.push({s:mins(x.at),dur:60,t:x.what.replace(/ et .*$/,''),who:pc,a:x.arena,n:/particulier/i.test(x.what)?1:4,cap:/particulier/i.test(x.what)?1:6,w:0,id:null,d:'acc',coach:true})});
     rows.sort(function(a,b){return a.s-b.s});
@@ -422,7 +458,7 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
   T.stable=function(){var K={pad:'var(--hz)',work:'var(--tm)',box:'color-mix(in srgb,var(--ink) 16%,transparent)',soin:'var(--cr)'};
     var bx='';for(var i=1;i<=nBox;i++){var id='B'+(i<10?'0':'')+i,h=used[id],w=h?(h.status==='bad'?'soin':where(h)):'';
       bx+='<span class="ck-bx'+(h?(w==='soin'?' soin':''):' free')+'" style="--k:'+(h?K[w]:'transparent')+';--i:'+i+'" data-box="'+id+'"'+(h?' data-h="'+h.id+'"':'')+'></span>'}
-    return '<div class="ck-th"><h3 style="white-space:nowrap">Écurie en direct</h3><span class="ck-live"><i></i>'+hmm(nm)+'</span></div>'+
+    return '<div class="ck-th"><h3 style="white-space:nowrap">L’écurie</h3><span class="ck-live"><i></i>'+hmm(nm)+'</span></div>'+
      '<div class="ck-est">'+[['pad','Paddock'],['work','Travail'],['box','Box'],['soin','Soins']].map(function(x){return '<div><b data-count="'+wh[x[0]]+'">'+wh[x[0]]+'</b><span><i style="--k:'+K[x[0]]+'"></i>'+x[1]+'</span></div>'}).join('')+'</div>'+
      '<div class="ck-boxes">'+bx+'</div>'+
      (function(){var sick=D.horses.filter(function(h){return h.status==='bad'&&h.box});return sick.length?'<div class="ck-sk"><span class="xs mut">En soins</span>'+sick.slice(0,3).map(function(h){return '<button data-go="cheval" data-id="'+h.id+'">'+U.hav(h)+'<b>'+E(h.name)+'</b><span class="mut">'+h.box+'</span></button>'}).join('')+'</div>':''})()+
@@ -449,14 +485,15 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
     else{rv=D.revenue.slice(-n);co=D.costs.slice(-n);lb=D.months.slice(-n);per=n===12?['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'][D.today.getMonth()]+', au '+D.today.getDate():'Septembre à novembre'}
     var tot=rv.reduce(function(a,b){return a+b},0),res=tot-co.reduce(function(a,b){return a+b},0),mx=Math.max.apply(null,rv.concat(co));
     return '<div class="ck-rev"><div><div class="ck-lbl" style="color:var(--mut)">'+per+'</div><div class="ck-big"><span data-count="'+(n===12?cur:tot)+'" data-fmt="eur">'+F.eur(n===12?cur:tot)+'</span></div></div>'+
-      '<span class="ck-dl2'+(res<0?' neg':'')+'">'+(n===12&&(D.me&&D.me.gerant==='s01'||!!(window.PL&&PL.sandbox))?'+8,4'+NB+'% sur un an':'Marge '+(res<0?'−':'')+F.eur(Math.abs(res)))+'</span><span class="ck-dl2 mo" title="Encaissé aujourd’hui">'+ICON('card','sm')+F.eur(inSum)+' encaissés aujourd’hui</span></div>'+
+      '<span class="ck-dl2'+(res<0?' neg':'')+'">'+'Marge '+(res<0?'−':'')+F.eur(Math.abs(res))+'</span><span class="ck-dl2 mo" title="Encaissé aujourd’hui">'+ICON('card','sm')+F.eur(inSum)+' encaissés aujourd’hui</span></div>'+
       '<div class="ck-bars'+(rv.length>8?' many':'')+'" style="--n:'+rv.length+'">'+rv.map(function(v,i){return '<div class="'+(i===rv.length-1?'cur':'')+'"><em>'+F.eur(v)+' · dépenses '+F.eur(co[i])+'</em><i style="--h:'+(v/mx*100).toFixed(1)+'%;--c:'+(co[i]/v*100).toFixed(1)+'%;--i:'+i+'"></i><span>'+lb[i]+'</span></div>'}).join('')+'</div>'+
       '<div class="ck-lg" style="margin-top:12px"><span><i></i>Recettes</span><span><i class="c"></i>Dépenses</span><span class="grow"></span><span>'+(res<0?'−':'+')+F.eur(Math.abs(res))+' de résultat '+(n===12?'sur 12 mois':n===3?'sur le trimestre':'en novembre')+'</span></div>'}
 
-  var GO={kRiders:'planning',kFill:'rapports',kHorses:'chevaux',kMoney:'facturation',hay:'alimentation',team:'equipe'};
+  var GO={kRiders:rep?'planning':canGo('pensions')?'pensions':'chevaux',kFill:rep?(canGo('rapports')?'rapports':'planning'):'chevaux',kHorses:rep?'chevaux':'soins',kMoney:'facturation',hay:'alimentation',team:'equipe'};
+  Object.keys(GO).forEach(function(k){if(!canGo(GO[k]))delete GO[k]});
   var CLS={hero:'ck-hero',kRiders:'pa ck-kpi',kFill:'pa ck-kpi',kHorses:'pa ck-kpi',kMoney:'pa ck-kpi mo',hay:'pa ck-hay',wx:'pa',team:'pa'};
   function tile(k,i){var t=TILES[TK.indexOf(k)],s=t[3],dom=t[2],dim=S.focus!=='all'&&dom!==S.focus;
-    return '<section class="ck-t d-'+dom+' '+(CLS[k]||'')+(GO[k]?' go':'')+(dim?' dim':'')+'" data-flip="'+k+'" data-w="'+k+'"'+(GO[k]?' data-go="'+GO[k]+'"'+(k==='kFill'?' data-p-tab="creneaux"':''):'')+' style="--c:'+s[0]+';--r:'+s[1]+';--tc:'+s[2]+';--mc:'+s[3]+';--i:'+i+'">'+T[k]()+'</section>'}
+    return '<section class="ck-t d-'+dom+' '+(CLS[k]||'')+(GO[k]?' go':'')+(dim?' dim':'')+'" data-flip="'+k+'" data-w="'+k+'"'+(GO[k]?' data-go="'+GO[k]+'"'+(k==='kFill'&&GO[k]==='rapports'?' data-p-tab="creneaux"':''):'')+' style="--c:'+s[0]+';--r:'+s[1]+';--tc:'+s[2]+';--mc:'+s[3]+';--i:'+i+'">'+T[k]()+'</section>'}
   function order(){var o=(mob?MOB:TK).filter(function(k){return on.indexOf(k)>=0});if(S.focus!=='all'){var a=o.filter(function(k){return TD[k]===S.focus}),b=o.filter(function(k){return TD[k]!==S.focus});o=a.concat(b)}return o}
 
   var dateTxt=cap(F.dateL(D.today));
@@ -487,9 +524,10 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
     var fb=e.target.closest('[data-fin]');if(fb){S.fin=+fb.getAttribute('data-fin');P.$$('[data-fin]',el).forEach(function(b){b.setAttribute('aria-selected',b===fb)});var bd=P.$('[data-finbody]',el);bd.innerHTML=fin(S.fin);P.animate(bd);return}
   });
   function heroAct(k){if(k==='wx'&&P.mods.meteo){P.go('meteo');return}var lbl={wx:moved.length>1?moved.length+' reprises déplacées au '+low(indoor.name)+', cavaliers prévenus':'Reprise déplacée au '+low(indoor.name)+', cavaliers prévenus',
-      rel:pl(late.length,'relance')+' envoyée'+(late.length>1?'s':'')+' par e-mail et SMS',cmd:shav?'Commande de '+shav.min+' '+shav.unit+' envoyée à '+shav.supplier+', livraison jeudi':''};
+      rel:pl(late.length,'relance')+' envoyée'+(late.length>1?'s':'')+' par e-mail',cmd:shav?'E-mail de commande envoyé à '+(shav.supplier||'votre fournisseur'):''};
     if(P.real()&&(k==='rel'||k==='cmd')){if(k==='cmd'){S.hero[k]=1;retile('hero');retile('hay');P.toast(shav?'Commande de '+shav.min+' '+shav.unit+' notée. Passez-la auprès de '+(shav.supplier||'votre fournisseur')+' : Stabl ne l’envoie pas encore.':'Commande notée',{icon:'truck'});return}
       P.relancer(late).then(function(r){if(r.sent){S.hero.rel=1;retile('hero')}P.toast(P.relancerMsg(r),{icon:'send'})});return}
+    if(k==='cmd'&&shav&&!S.hero.cmd){orderSheet(shav,function(to){var m=flipFirst(bento);S.hero.cmd=1;retile('hero');retile('hay');flipPlay(bento,m);P.toast('E-mail de commande envoyé à '+to,{icon:'send',undo:function(){delete S.hero.cmd;retile('hero');retile('hay');P.toast('Commande annulée',{icon:'refresh'})}})});return}
     var m=flipFirst(bento);S.hero[k]=1;retile('hero');retile('hay');retile('wx');flipPlay(bento,m);
     P.toast(lbl[k],{undo:function(){delete S.hero[k];retile('hero');retile('hay');retile('wx');P.toast(k==='rel'?'Relances annulées':k==='cmd'?'Commande annulée':'Reprises remises en carrière',{icon:'refresh'})}})}
   function validate(b){var k=b.getAttribute('data-val'),id=b.getAttribute('data-vid'),row=b.closest('.ck-vr');
@@ -502,21 +540,21 @@ P.mod({id:'cockpit',role:'gerant',group:'Pilotage',n:1,title:'Aujourd’hui',ico
   /* info-bulle des boxes */
   var tip=P.$('.ck-tip',el),W={pad:'Au paddock',work:'Au travail',box:'Au box',soin:'Au box, en soins'};
   bento.addEventListener('mouseover',function(e){var b=e.target.closest('.ck-bx');if(!b){tip.classList.remove('on');return}var hid=b.getAttribute('data-h'),h=hid&&D.horse(hid);
-    tip.innerHTML=h?E(h.name)+'<small>Box '+h.box+' · '+W[h.status==='bad'?'soin':where(h)]+(h.alerts&&h.alerts[0]?' · '+E(h.alerts[0]):'')+'</small>':'Box '+b.getAttribute('data-box')+'<small>Libre, réservable pour une pension</small>';
+    tip.innerHTML=h?E(h.name)+'<small>Box '+h.box+' · '+W[h.status==='bad'?'soin':where(h)]+(h.alerts&&h.alerts[0]?' · '+E(h.alerts[0]):'')+'</small>':'Box '+b.getAttribute('data-box')+'<small>'+(pens?'Libre, réservable pour une pension':'Libre')+'</small>';
     var zk=P.zk(),br=bento.getBoundingClientRect(),r=b.getBoundingClientRect();tip.style.left=((r.left+r.width/2-br.left)/zk)+'px';tip.style.top=((r.top-br.top)/zk)+'px';tip.classList.add('on');
     var tr=tip.getBoundingClientRect();if(tr.right>br.right)tip.style.left=(parseFloat(tip.style.left)-(tr.right-br.right)/zk)+'px';if(tr.left<br.left)tip.style.left=(parseFloat(tip.style.left)+(br.left-tr.left)/zk)+'px'});
   bento.addEventListener('mouseleave',function(){tip.classList.remove('on')});
-  bento.addEventListener('click',function(e){var b=e.target.closest('.ck-bx');if(!b)return;e.stopPropagation();var hid=b.getAttribute('data-h');if(hid)P.go('cheval',{id:hid});else P.go('pensions')},true);
+  bento.addEventListener('click',function(e){var b=e.target.closest('.ck-bx');if(!b)return;e.stopPropagation();var hid=b.getAttribute('data-h');if(hid)P.go('cheval',{id:hid});else if(pens&&canGo('pensions'))P.go('pensions')},true);
 
-  el.querySelector('[data-new]').onclick=function(){P.sheet({title:'Créer',icon:'plus',body:'<div class="g2 rise" style="--g:10px">'+[['planning','Une reprise ou un stage','planning','rd'],['members','Un adhérent','adherents','rd'],['horse','Un cheval','chevaux','hz'],['invoice','Une facture','facturation','mo'],['contract','Un contrat à signer','contrats','mo'],['care','Un soin','soins','cr'],['upkeep','Une tâche','entretien','tm'],['compet','Un concours','competitions','rd']].map(function(x){return '<button class="card pad hover hrow" style="padding:14px;--g:12px" data-go="'+x[2]+'"><span class="ico d-'+x[3]+'">'+ICON(x[0])+'</span><b class="s">'+x[1]+'</b></button>'}).join('')+'</div>'})};
-  el.querySelector('[data-edit]').onclick=function(){var sh=P.sheet({title:'Personnaliser l’accueil',icon:'sliders',body:'<p class="s mut" style="margin-bottom:14px">Choisissez les tuiles de votre page d’accueil. Chaque membre de l’équipe a la sienne.</p><div class="card list">'+TILES.map(function(w){return '<div class="li"><span class="ico sm d-'+w[2]+'">'+ICON({acc:'assistant',rd:'members',hz:'horse',mo:'euro',tm:'team',cr:'care'}[w[2]],'sm')+'</span><div class="grow b s">'+w[1]+'</div>'+U.tog(on.indexOf(w[0])>=0,'w-'+w[0])+'</div>'}).join('')+'</div>',
+  el.querySelector('[data-new]').onclick=function(){P.sheet({title:'Créer',icon:'plus',body:'<div class="g2 rise" style="--g:10px">'+[['planning','Une reprise ou un stage','planning','rd','reprises'],['members','Un adhérent','adherents','rd'],['horse','Un cheval','chevaux','hz'],['owner','Une pension','pensions','rd','pensions'],['invoice','Une facture','facturation','mo'],['contract','Un contrat à signer','contrats','mo'],['care','Un soin','soins','cr'],['upkeep','Une tâche','entretien','tm'],['compet','Un concours','competitions','rd','compet']].filter(function(x){return canGo(x[2])&&(!x[4]||ft(x[4]))}).map(function(x){return '<button class="card pad hover hrow" style="padding:14px;--g:12px" data-go="'+x[2]+'"><span class="ico d-'+x[3]+'">'+ICON(x[0])+'</span><b class="s">'+x[1]+'</b></button>'}).join('')+'</div>'})};
+  el.querySelector('[data-edit]').onclick=function(){var sh=P.sheet({title:'Personnaliser l’accueil',icon:'sliders',body:'<p class="s mut" style="margin-bottom:14px">Choisissez les tuiles de votre page d’accueil. Chaque membre de l’équipe a la sienne.</p><div class="card list">'+TILES.map(function(w){return '<div class="li"><span class="ico sm d-'+w[2]+'">'+ICON({acc:'assistant',rd:'members',hz:'horse',mo:'euro',tm:'team',cr:'care'}[w[2]],'sm')+'</span><div class="grow b s">'+TL(w[0])+'</div>'+U.tog(on.indexOf(w[0])>=0,'w-'+w[0])+'</div>'}).join('')+'</div>',
     foot:'<button class="btn" data-reset>Tout afficher</button><button class="btn pri" data-save>Enregistrer</button>'});
     P.$$('.tog',sh).forEach(function(t){t.onclick=function(){t.setAttribute('aria-checked',t.getAttribute('aria-checked')==='true'?'false':'true')}});
     sh.querySelector('[data-reset]').onclick=function(){P.$$('.tog',sh).forEach(function(t){t.setAttribute('aria-checked','true')})};
     sh.querySelector('[data-save]').onclick=function(){var l=TILES.filter(function(w){return sh.querySelector('#w-'+w[0]).getAttribute('aria-checked')==='true'}).map(function(w){return w[0]});P.prefs.set('cockpit:tiles',l);sh.close();P.rerender();P.toast('Accueil mis à jour')}};
  }});
 
-P.actions.push({role:'gerant',label:'Envoyer les relances d’impayés',icon:'send',run:function(){var n=lateInv().length;if(P.real()){P.relancer(lateInv()).then(function(r){if(r.sent)S.hero.rel=1;P.toast(P.relancerMsg(r),{icon:'send'});if(P.state&&P.state.route==='cockpit')P.rerender()});return}S.hero.rel=1;P.toast(n+' relances envoyées par e-mail et SMS');if(P.state&&P.state.route==='cockpit')P.rerender()}},{role:'gerant',label:'Personnaliser mon accueil',icon:'sliders',run:function(){P.go('cockpit');setTimeout(function(){var b=P.$('[data-edit]',P.app());if(b)b.click()},380)}});
-P.brain.push({role:'gerant',re:/pay|impay|relan|retard/i,reply:function(){var l=lateInv();return {text:l.length+' factures sont en retard pour '+F.eur(l.reduce(function(a,i){return a+i.amount},0))+'. Les trois plus anciennes :',card:l.slice().sort(function(a,b){return a.due<b.due?-1:1}).slice(0,3).map(function(i){return '<div class="hrow sp"><span class="s">'+D.name(i.member)+'</span><b class="s num">'+F.eur(i.amount)+'</b></div>'}).join(''),actions:[{label:'Relancer les '+l.length,run:function(){S.hero.rel=1;P.toast(l.length+' relances envoyées');return l.length+' relances envoyées'}},{label:'Voir les factures',run:function(){P.go('facturation');return 'Ouvert'}}]}}});
+P.actions.push({role:'gerant',label:'Envoyer les relances d’impayés',icon:'send',run:function(){var n=lateInv().length;if(P.real()){P.relancer(lateInv()).then(function(r){if(r.sent)S.hero.rel=1;P.toast(P.relancerMsg(r),{icon:'send'});if(P.state&&P.state.route==='cockpit')P.rerender()});return}S.hero.rel=1;P.toast(n+' relances envoyées par e-mail');if(P.state&&P.state.route==='cockpit')P.rerender()}},{role:'gerant',label:'Personnaliser mon accueil',icon:'sliders',run:function(){P.go('cockpit');setTimeout(function(){var b=P.$('[data-edit]',P.app());if(b)b.click()},380)}});
+P.brain.push({role:'gerant',re:/pay|impay|relan|retard/i,reply:function(){var l=lateInv();return {text:l.length+' factures sont en retard pour '+F.eur(l.reduce(function(a,i){return a+dueLeft(i)},0))+'. Les trois plus anciennes :',card:l.slice().sort(function(a,b){return a.due<b.due?-1:1}).slice(0,3).map(function(i){return '<div class="hrow sp"><span class="s">'+D.name(i.member)+'</span><b class="s num">'+F.eur(i.amount)+'</b></div>'}).join(''),actions:[{label:'Relancer les '+l.length,run:function(){S.hero.rel=1;P.toast(l.length+' relances envoyées');return l.length+' relances envoyées'}},{label:'Voir les factures',run:function(){P.go('facturation');return 'Ouvert'}}]}}});
 P.tourSteps.push({route:'cockpit',title:'Le matin, tout tient sur un écran',text:'Le gérant ouvre Stabl et voit ce qui compte : chevaux à surveiller, chevaux déclarés à valider, reprises et pistes de la journée, argent à encaisser. Les puces de domaine remontent les tuiles utiles, et les actions les plus probables sont déjà prêtes : il suffit de valider.'});
 })();

@@ -24,11 +24,12 @@ window.fetch=function(u,init){var url=new URL(String(u),location.href),p=url.pat
   if(!/^\/(api|auth)\//.test(p)||url.origin!==location.origin)return realFetch(u,init);
   var r=route(m,p,url,b);return wait(r.ms==null?380:r.ms).then(function(){return json(r.b,r.st)})};
 function route(m,p,url,b){
+  try{(window.__dmLog=window.__dmLog||[]).push({m:m,p:p,b:b})}catch(e){}
   if(p==='/api/me')return S.user?{b:{user:S.user,clubs:S.club?[{id:'c1',name:S.club,role:S.member?'member':'owner'}]:[],current_club_id:S.club?'c1':null,role:S.member?'member':'owner',features:{google:false,mail:true,payments:true}},ms:120}:{b:{user:null},ms:120};
   if(p==='/auth/signup'){S.user={id:'u1',first:b.first,last:b.last,email:b.email,email_verified:false};return {b:{user:S.user},ms:650}}
   if(p==='/auth/login'){S.user=S.user||{id:'u1',first:'Claire',last:'Martin',email:b.email,email_verified:true};return {b:{user:S.user}}}
   if(/^\/auth\/(magic|password\/forgot|verify\/resend|logout)$/.test(p))return {b:{ok:true}};
-  if(p==='/api/onboarding/siret'){var q=(url.searchParams.get('q')||'').trim(),nm=/\d{9}/.test(q.replace(/\s/g,''))?CLUB:q.replace(/(^|\s)\S/g,function(x){return x.toUpperCase()});
+  if(p==='/api/onboarding/siret'){var q=(url.searchParams.get('q')||'').trim(),nm=/\d{9}/.test(q.replace(/\s/g,''))?CLUB:q.replace(/^\S/,function(x){return x.toUpperCase()});
     return {b:{results:[{name:nm,siret:'12345678900012',siren:'123456789',legal_form:'sas',naf:'93.12Z',active:true,address:{line1:'12 chemin des Prés',zip:'69380',city:'Lozanne',country:'FR'}},
       {name:nm+' (ancien établissement)',siret:'12345678900020',siren:'123456789',legal_form:'sas',naf:'93.12Z',active:false,address:{line1:'4 route de Lyon',zip:'69380',city:'Lozanne',country:'FR'}}]},ms:700}}
   if(p==='/api/clubs'&&m==='POST'){S.club=b.name||CLUB;return {b:{club:{id:'c1',name:S.club}}}}
@@ -52,6 +53,9 @@ PL.mig.open=function(o){return new Promise(function(res){var ov=document.createE
     (function count(t){var x=Math.min(1,(t-t0)/650);b.textContent=Math.round(n*(1-Math.pow(1-x,3))).toLocaleString('fr-FR');if(x<1)requestAnimationFrame(count);else{r.classList.add('done');k++;setTimeout(step,120)}})(t0)})()})};
 PL.mig.job=function(){return Promise.resolve({demo:true})};
 PL.mig.bilanHTML=function(){return '<div class="dm-bilan">'+BILAN.map(function(x){return '<div><b>'+x[2].toLocaleString('fr-FR')+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div><p class="lv-note">Démo : chiffres d’exemple. Dans le vrai logiciel, le bilan détaille chaque fiche reprise.</p>'};
+/* Rappels sur le téléphone : le vrai module (live/18-push.js) a besoin d'un serveur et du HTTPS ; la démo montre l'étape sans rien activer */
+if(!PL.push)PL.push={status:function(){return Promise.resolve({supported:true,needsInstall:false,permission:'default',subscribed:false,server:false})},
+  sheet:function(){try{P.toast('Démo : ici, le téléphone demande l’autorisation d’afficher les rappels. Rien n’est activé.',{icon:'bell',real:true,ms:4200})}catch(e){}return null}};
 PL.createSandbox=function(){location.href='../demo/';return new Promise(function(){})};
 
 /* ---------- Données de l'adhérente de démo (pour l'accueil adhérent) ---------- */
