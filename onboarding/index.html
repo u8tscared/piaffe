@@ -516,7 +516,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @media (prefers-reduced-motion:reduce){.side .grp .gl,.side .nv .pl svg.i{animation:none!important}}
 
 /* ---------- Zone principale ---------- */
-.main{display:grid;grid-template-rows:auto auto minmax(0,1fr);min-width:0;min-height:0;container:main/inline-size;position:relative}
+.main{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);min-width:0;min-height:0;container:main/inline-size;position:relative}
 .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,580px) minmax(max-content,1fr);align-items:center;gap:20px;height:76px;padding:0 28px 0 32px;position:relative;z-index:5;min-width:0;background:var(--bg)}
 .top .lft{display:flex;align-items:center;gap:10px;min-width:0}
 .top .crumb{display:flex;align-items:center;gap:9px;color:var(--mut);font:600 15px/1 var(--f-text);min-width:0;white-space:nowrap}
@@ -1128,6 +1128,8 @@ body.lv-booting #demo{display:none}
   .lv-opts.two .lv-opt,.lv-opts.one .lv-opt{grid-column:span 2}
   .lv-ob-foot{padding-left:16px;padding-right:16px}
   .lv-ob-foot .btn.pri{min-width:0;flex:1}
+  .lv-ob-foot .grow{display:none}
+  .lv-ob-foot .btn.pri .lv-bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .lv-kbd{display:none}
 }
 
@@ -1225,6 +1227,7 @@ html.lv-noscroll,html.lv-noscroll body{overflow:hidden}
 .lv-migframe{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg);animation:lvIn .3s var(--e-out) both}
 .lv-migframe.out{opacity:0;transition:opacity .25s}
 .lv-migbar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.lv-migbar .lv-brand{color:var(--ink);font-size:19px;gap:8px;flex:none}.lv-migbar .lv-brand svg,.lv-migbar .lv-brand img{width:24px;height:24px}
 .lv-migbar .grow{display:flex;flex-direction:column;min-width:0}
 .lv-migbar small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv-migframe iframe{flex:1;border:0;width:100%;background:var(--bg)}
@@ -1556,6 +1559,24 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 .lv-tools .lv-opt .ico .lv-logo,.lv-tp .ico .lv-logo{width:28px;height:28px}
 .ob-move .src span .lv-logo{width:26px;height:26px}
 
+/* Notifications sur le téléphone (live/18-push.js) : fenêtre « Notifications sur ce téléphone » */
+.lv-push{display:flex;gap:14px;align-items:flex-start;animation:lvPushIn var(--t-4) var(--e-out) both}
+.lv-push-txt b{display:block;font-size:16px;color:var(--ink);margin-bottom:4px}
+.lv-push-txt p{margin:0;color:var(--mut);line-height:1.5}
+.lv-push-bell{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:var(--r-md);background:var(--acc-pale);color:var(--acc);
+  box-shadow:0 0 0 0 var(--acc-line);animation:lvPushPulse 2.4s var(--e-out) .4s 2}
+.lv-push-bell .i{width:24px;height:24px;transform-origin:50% 8%;animation:lvPushRing 1.1s var(--e-spring) .25s 1}
+.lv-push-go{width:100%;margin-top:18px;animation:lvPushIn var(--t-4) var(--e-out) .08s both}
+.lv-push-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;animation:lvPushIn var(--t-4) var(--e-out) .08s both}
+.lv-push-row .btn{flex:1 1 160px}
+.lv-push-note{margin:14px 0 0;font-size:13px;color:var(--mut-2)}
+.lv-push-load{display:grid;place-items:center;padding:24px 0}
+.lv-push-load .lv-push-bell{animation:lvPushPulse 1.2s var(--e-in-out) infinite}
+@keyframes lvPushIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes lvPushRing{0%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(7deg)}80%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
+@keyframes lvPushPulse{0%{box-shadow:0 0 0 0 var(--acc-line)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.lv-push,.lv-push-go,.lv-push-row,.lv-push-bell,.lv-push-bell .i,.lv-push-load .lv-push-bell{animation:none}}
+
 /* Démo des parcours d'inscription : écrans propres à la démo (choix du parcours, boîte e-mail, fin) */
 .dm-hub{position:fixed;inset:0;overflow:auto;background:#0a1636;color:#fff}
 .dm-hub::before{content:"";position:fixed;inset:-20%;background:radial-gradient(34% 30% at 15% 15%,rgba(109,139,255,.4),transparent 70%),radial-gradient(30% 30% at 90% 85%,rgba(36,72,216,.55),transparent 70%);animation:lvDrift 18s var(--e-in-out) infinite alternate;pointer-events:none}
@@ -1614,6 +1635,14 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 .dm-bilan span{font-size:13.5px;color:var(--mut)}
 @media (min-width:1360px){.dm-ribbon{left:auto;right:24px;bottom:22px;transform:none}.dm-ribbon span{display:none}}
 @media (max-width:600px){.dm-mh .chip{display:none}.dm-inbox{padding:12px 8px 140px}}
+/* téléphone : le ruban de la démo ne recouvre jamais une question ni un bouton (le bouton « Retour » et l'écran de fin suffisent pour changer de parcours) */
+/* tablette et téléphone : centré en bas, il cacherait une question ou un bouton */
+@media (max-width:1359px){body:has(.lv-ob) .dm-ribbon,body:has(.ob-build) .dm-ribbon{display:none}}
+body:has(.dm-end) .dm-ribbon{display:none}
+/* ordinateur : au-dessus du pied de page de l'onboarding, jamais dessus */
+@media (min-width:1360px){body:has(.lv-ob-foot) .dm-ribbon{bottom:96px}}
+/* téléphone, écrans de connexion : le ruban passe en haut, sur le bandeau sombre, pour ne pas cacher les choix */
+@media (max-width:700px){body:has(.lv-auth) .dm-ribbon{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto;left:auto;right:12px;transform:none;padding:6px}}
 </style></head>
 <body class="lv-booting"><div id="lv-root" aria-live="polite"></div>
 <script>window.PIAFFE_LIVE={version:"demo-onboarding",probe:false};
@@ -2113,11 +2142,11 @@ D.competitions=[
  {id:'k4',name:'CCE Poney',place:'Lamotte-Beuvron, Parc fédéral',km:162,date:iso(day(26)),disc:'CCE',level:'Poney 2 à Poney Élite',entries:5,closes:iso(day(16)),vans:2,status:'Préparation'},
  {id:'k5',name:'CSO Amateur',place:'Chantilly, Grand Parquet',km:88,date:iso(day(-4)),disc:'CSO',level:'Club Élite et Amateur 3',entries:6,closes:iso(day(-10)),vans:1,status:'Terminé',results:'2 sans-faute, 1 classement (3e)'}];
 D.entries=[
- {comp:'k1',rider:'m003',horse:'h12',class:'Club 2 · 95 cm',fee:22,transport:'v1',coach:'c06'},{comp:'k1',rider:'m008',horse:'h05',class:'Club 1 · 105 cm',fee:24,transport:'v1',coach:'c06'},
- {comp:'k1',rider:'m011',horse:'h18',class:'Poney 2 · 85 cm',fee:18,transport:'v1',coach:'c06'},{comp:'k1',rider:'m016',horse:'h09',class:'Club 3 · 85 cm',fee:22,transport:'v1',coach:'c06'},
- {comp:'k1',rider:'m001',horse:'h01',class:'Club Élite · 115 cm',fee:26,transport:'v2',coach:'c01'},{comp:'k1',rider:'m022',horse:'h14',class:'Club 2 · 95 cm',fee:22,transport:'v2',coach:'c06'},
- {comp:'k1',rider:'m029',horse:'h20',class:'Poney 1 · 95 cm',fee:18,transport:'proprio',coach:'c06'},{comp:'k1',rider:'m034',horse:'h07',class:'Club 3 · 85 cm',fee:22,transport:'car',coach:'c06'},
- {comp:'k1',rider:'m040',horse:'h16',class:'Club 2 · 95 cm',fee:22,transport:'proprio',coach:'c06'}];
+ {comp:'k1',rider:'m003',horse:'h12',class:'Club 2 · 85 cm',fee:22,transport:'v1',coach:'c06'},{comp:'k1',rider:'m008',horse:'h05',class:'Club 1 · 95 cm',fee:24,transport:'v1',coach:'c06'},
+ {comp:'k1',rider:'m011',horse:'h18',class:'Poney 2 · 80 cm',fee:18,transport:'v1',coach:'c06'},{comp:'k1',rider:'m016',horse:'h09',class:'Club 3 · 75 cm',fee:22,transport:'v1',coach:'c06'},
+ {comp:'k1',rider:'m001',horse:'h01',class:'Club Élite · 105 cm',fee:26,transport:'v2',coach:'c01'},{comp:'k1',rider:'m022',horse:'h14',class:'Club 2 · 85 cm',fee:22,transport:'v2',coach:'c06'},
+ {comp:'k1',rider:'m029',horse:'h20',class:'Poney 1 · 90 cm',fee:18,transport:'proprio',coach:'c06'},{comp:'k1',rider:'m034',horse:'h07',class:'Club 3 · 75 cm',fee:22,transport:'car',coach:'c06'},
+ {comp:'k1',rider:'m040',horse:'h16',class:'Club 2 · 85 cm',fee:22,transport:'proprio',coach:'c06'}];
 /* engagés : âge et galop cohérents avec l'épreuve (Club 1 ≥ Galop 5, Club 2 / Poney 1 ≥ Galop 4, Club 3 / Poney 2 ≥ Galop 3) */
 (function(){var need={'Club Élite':7,'Club 1':5,'Club 2':4,'Club 3':3,'Poney 1':4,'Poney 2':3};
  D.entries.forEach(function(e){var m=D.members.find(function(x){return x.id===e.rider});if(!m)return;var k=e.class.split(' · ')[0],g=need[k]||3,pony=/^Poney/.test(k);
@@ -2216,8 +2245,15 @@ D.trackBookings=[
  {id:'tb2',who:'m052',horse:'h06',arena:'a2',date:iso(day(0)),from:'15:00',to:'16:00'},
  {id:'tb3',who:'m001',horse:'h01',arena:'a2',date:iso(day(1)),from:'09:00',to:'10:00'}];
 /* faits de référence partagés : un seul chiffre partout */
-D.facts={leaRambouillet:{passage:'11:42',order:'14e sur 32',bib:214,recon:'11:10',warmup:'11:20',paddock:'B',classe:'Club Élite · 115 cm'},
- leaBalance:410,leaInvoice:{id:'F-2026-1173',total:520,left:410},
+D.facts={leaRambouillet:{passage:'11:42',order:'14e sur 32',bib:214,recon:'11:10',warmup:'11:20',paddock:'B',classe:'Club Élite · 105 cm'},
+ leaBalance:410,
+ /* résultats de Léa et Ulysse : source unique (écrans adhérent, coach, compétitions). Hauteurs : repères du tableau « Hauteurs des épreuves » (70-coach-compet.js) */
+ leaResults:[
+  {comp:'CSO Amateur, Chantilly',k:'k5',date:iso(day(-4)),level:'Club Élite',epreuve:'Grand Prix',rank:3,of:52,pen:0,time:'61,84 s',clear:true,classed:true,note:'Sans-faute, classée'},
+  {comp:'CSO Club, Le Pin',date:'2026-10-25',level:'Club Élite',rank:9,of:31,pen:4,time:'68,10 s',note:'Une barre à l’oxer 7'},
+  {comp:'CSO Club, Rambouillet',date:'2026-10-04',level:'Club Élite',rank:2,of:26,pen:0,time:'59,87 s',clear:true,classed:true,note:'Sans-faute, classée'},
+  {comp:'CSO Club, Les Bréviaires',date:'2026-09-13',level:'Club 1',rank:1,of:22,pen:0,time:'57,02 s',clear:true,classed:true,note:'Sans-faute, victoire'},
+  {comp:'CSO Club, Jardy',date:'2026-06-21',level:'Club 1',rank:14,of:35,pen:8,time:'71,55 s',note:'Deux barres'}],leaInvoice:{id:'F-2026-1173',total:520,left:410},
  paulineToday:[{at:'11:15',what:'Cours particulier Léa Martin et Ulysse',arena:'a2'},{at:'12:15',what:'Cours collectif CSO',arena:'a2'},{at:'14:00',what:'Créneau libre'}],
  hersage:{at:'13:30',arena:'a2'},staff:'8 salariés et la gérante',bcsScale:'sur 5',ulysseBcs:3,
  emmaContract:'Avenant de renouvellement de la demi-pension (en place depuis le 1er septembre)'};
@@ -2548,7 +2584,7 @@ P.closeAll=function(){P.closeSheets();$$('[data-transient]',app).forEach(functio
 /* ---------- Notifications éphémères ---------- */
 P.toast=function(msg,o){o=o||{};
   /* vrai club : aucun SMS, aucune notification ni WhatsApp ne part encore. Un écran de démonstration qui l'annonce est corrigé ici. */
-  if(P.real()&&!o.real&&/SMS|notification|WhatsApp|appel (et|lancé)|appelé|\bprévenue?s?\b/i.test(String(msg))&&!/envoyez|collez|copiez|copié|seront prévenus/i.test(String(msg))){msg='C’est noté dans Stabl. Rien n’est parti : les SMS et les notifications ne sont pas encore disponibles, prévenez la personne vous-même.';o=Object.assign({},o,{icon:'info',undo:null,ms:6000})}var t=document.createElement('div');t.className='toast';t.innerHTML=ICON(o.icon||'checkc')+'<span>'+msg+'</span>'+(o.undo?'<button>Annuler</button>':'');
+  if(P.real()&&!o.real&&/SMS|notification|WhatsApp|appel (et|lancé)|appelé|\bprévenue?s?\b/i.test(String(msg))&&!/envoyez|collez|copiez|copié|seront prévenus/i.test(String(msg))){msg='C’est noté dans Stabl. Rien n’est parti : les SMS arrivent bientôt. Pour prévenir quelqu’un sur son téléphone, programmez un rappel sur la tâche, ou prévenez-le vous-même.';o=Object.assign({},o,{icon:'info',undo:null,ms:6000})}var t=document.createElement('div');t.className='toast';t.innerHTML=ICON(o.icon||'checkc')+'<span>'+msg+'</span>'+(o.undo?'<button>Annuler</button>':'');
   var box=$('.toasts',app);if(!box)return;box.appendChild(t);if(o.undo)$('button',t).onclick=function(){o.undo();t.remove()};
   setTimeout(function(){t.classList.add('out');setTimeout(function(){t.remove()},320)},o.ms||3200)};
 
@@ -3590,8 +3626,11 @@ PL.afterModules=function(){var data=PL.server||{};
     if(data[k]!==undefined&&k!=='club'){PL.setColl(k,data[k]);return}
     if(PL.demoKeys.indexOf(k)<0&&PL.KEEP.indexOf(k)<0)wipe(D[k]);
   });
-  /* catalogue des connecteurs : aucun n'est branché tant que le club ne l'a pas fait */
-  (D.connectors||[]).forEach(function(c){if(c&&c.st)c.st='off'});
+  /* catalogue des connecteurs : aucun n'est branché tant que le club ne l'a pas fait. Ce qui passe par un fichier le reste ;
+     ce qui n'existe pas encore garde son statut figé (av : Bientôt, Sur demande, agrément en préparation) */
+  (D.connectors||[]).forEach(function(c){if(c&&c.st)c.st=c.av?c.av:c.st==='assist'?'assist':'off'});
+  /* matériel connecté : jamais supposé. Caméras et capteurs restent coupés tant que le club ne les a pas demandés */
+  try{['cameras','capteurs'].forEach(function(k){if(P.store.get('feat:'+k,null)===null)P.setFeat(k,0)})}catch(e){}
   ['weather','facts','bank'].forEach(function(k){if(k==='weather'&&(!D.weather||!D.weather.length))D.weather=PL.neutralWeather()});
   PL.derive();
 };
@@ -3648,7 +3687,7 @@ function msg(el,text,kind){var m=el.querySelector('.lv-msgs');if(!m)return;m.inn
 function busy(btn,on){if(!btn)return;btn.classList.toggle('busy',on);btn.disabled=on}
 function mainBtn(label){return '<button class="btn pri lv-btn-main" type="submit"><span class="lv-spin"></span><span class="lv-bt">'+label+'</span></button>'}
 /* textes légaux : publiés sur stablapp.fr (legal/), version acceptée envoyée au serveur */
-PL.LEGAL={version:'2026-11-28',base:'https://stablapp.fr',url:function(k){return PL.LEGAL.base+'/'+k+'/'}};
+PL.LEGAL={version:'2026-12-01',base:'https://stablapp.fr',url:function(k){return PL.LEGAL.base+'/'+k+'/'}};
 function legalA(k,t){return '<a href="'+PL.LEGAL.url(k)+'" target="_blank" rel="noopener" class="lv-a">'+t+'</a>'}
 function cguBox(){return '<label class="lv-cgu"><input type="checkbox" id="lv-cgu" required><span>J’accepte les '+legalA('cgu','conditions d’utilisation')+' et j’ai lu la '+legalA('confidentialite','politique de confidentialité')+'.</span></label>'}
 function cguOk(el){var c=el.querySelector('#lv-cgu');if(!c||c.checked)return true;msg(el,'Cochez la case pour accepter les conditions d’utilisation.');var l=c.closest('.lv-cgu');if(l){l.classList.add('lv-cgu-err');setTimeout(function(){l.classList.remove('lv-cgu-err')},1600)}c.focus();return false}
@@ -3863,12 +3902,12 @@ function open(o){o=o||{};return available().then(function(ok){
     var done=false;function end(v){if(done)return;done=true;window.removeEventListener('message',onMsg);document.removeEventListener('keydown',onKey);w.classList.add('out');setTimeout(function(){w.remove();document.documentElement.classList.remove('lv-noscroll')},260);res(v)}
     function onMsg(ev){if(ev.origin!==location.origin)return;var d=ev.data;if(!d||d.type!=='piaffe-migration')return;
       /* contrat : etat « fini » (valeur actuelle) ou « termine » (première version), ou « abandon » */
-      if(d.etat==='fini'||d.etat==='termine')end({etat:'termine',job_id:d.job_id||null,controle:d.controle||null});else if(d.etat==='abandon')end({etat:'abandon',job_id:d.job_id||null})}
+      if(d.etat==='fini'||d.etat==='termine')end({etat:'termine',job_id:d.job_id||null,controle:d.controle||null,mode:d.mode||null,campagne_id:d.campagne_id||null});else if(d.etat==='abandon')end({etat:'abandon',job_id:d.job_id||null})}
     function onKey(ev){if(ev.key==='Escape')end({etat:'abandon'})}
     window.addEventListener('message',onMsg);document.addEventListener('keydown',onKey);
     w.querySelector('[data-close]').onclick=function(){end({etat:'abandon'})};
     /* la passerelle peut aussi revenir par redirection dans l'iframe : on la repère */
-    var f=w.querySelector('iframe');f.addEventListener('load',function(){try{var l=f.contentWindow.location;if(l.origin===location.origin&&/[?&]migration=/.test(l.search)){var p=new URLSearchParams(l.search);end({etat:/^(termine|fini)$/.test(p.get('migration'))?'termine':'abandon',job_id:p.get('job')})}}catch(x){}});
+    var f=w.querySelector('iframe');f.addEventListener('load',function(){try{var l=f.contentWindow.location;if(l.origin===location.origin&&/[?&]migration=/.test(l.search)){var p=new URLSearchParams(l.search);end({etat:/^(termine|fini)$/.test(p.get('migration'))?'termine':'abandon',job_id:p.get('job'),mode:p.get('mode'),campagne_id:p.get('campagne')})}}catch(x){}});
   })})}
 
 function job(id){return PL.get('/api/v1/import/jobs/'+encodeURIComponent(id))}
@@ -3879,16 +3918,21 @@ function bilanHTML(j){var r=j&&(j.report||j)||{},c=r.counts||{},t=r.totals||{};
   var w=(r.warnings||[]).length;
   return '<div class="lv-msg ok">'+ICON('checkc','sm')+'<span>'+(j.status==='committed'?'Vos données sont dans '+esc(PL.brandName())+'.':j.status==='simulated'?'Essai à blanc terminé : rien n’est encore enregistré.':'Récupération en cours de traitement.')+'</span></div>'+
     (rows.length?'<ul class="lv-bilan">'+rows.join('')+'</ul>':'<p class="mut">Aucune donnée reprise pour le moment.</p>')+
-    (w?'<p class="mut" style="margin-top:8px">'+w+' point'+(w>1?'s':'')+' à vérifier, listé'+(w>1?'s':'')+' dans votre liste de démarrage.</p>':'')+(t.errors?'<p class="mut">'+t.errors+' ligne'+(t.errors>1?'s':'')+' non reprise'+(t.errors>1?'s':'')+'.</p>':'')}
+    (w?'<details class="lv-bilan-w" style="margin-top:10px"><summary class="mut" style="cursor:pointer">'+w+' point'+(w>1?'s':'')+' à vérifier</summary><ul class="mut" style="margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.5">'+
+      (r.warnings||[]).slice(0,60).map(function(x){return '<li>'+esc(x&&(x.message||x.msg)||String(x))+'</li>'}).join('')+(w>60?'<li>…</li>':'')+'</ul></details>':'')+(t.errors?'<p class="mut">'+t.errors+' ligne'+(t.errors>1?'s':'')+' non reprise'+(t.errors>1?'s':'')+'.</p>':'')}
 
 /* lancement depuis l'application (liste de démarrage, palette, écran Import) */
 function launch(o){o=o||{};var M=(PL.onbData&&PL.onbData.answers&&PL.onbData.answers.migration)||{};
   var rec=(M.tools||[]).filter(function(t){return t.action==='replace'});var src=o.source||(rec[0]&&rec[0].id)||'autre';
   return open({source:src,adresse:o.adresse||M.adresse,outils:o.outils||rec.map(function(t){return t.id}),retour:location.origin+'/donnees-reprises',title:'Depuis '+nameOf(src,'votre ancien logiciel')}).then(function(v){
-    if(v.etat==='termine'){if(PL.doneTask)try{PL.doneTask('migration')}catch(e){}return showBilan(v.job_id)}},
+    if(v.etat==='termine'){if(PL.doneTask)try{PL.doneTask('migration')}catch(e){}return showBilan(v.job_id,v)}},
     function(e){if(e&&e.unavailable){try{P.toast('La récupération guidée arrive très bientôt : en attendant, déposez votre fichier d’export.',{icon:'info',ms:5200})}catch(x){}P.go('import');return}PL.fail(e,'Migration')})}
-function showBilan(id){if(!id){if(PL.reloadData)PL.reloadData();return}
-  return job(id).then(function(j){var sh=P.sheet({title:'Bilan de la récupération',icon:'import',body:bilanHTML(j),foot:(j&&j.status==='committed'&&PL.campaignSheet?'<button class="btn ghost" data-cp>Prévenir mes adhérents</button>':'')+'<button class="btn pri" data-ok>Voir mes données</button>'});var b=sh.querySelector('[data-ok]');if(b)b.onclick=function(){sh.close()};var cp=sh.querySelector('[data-cp]');if(cp)cp.onclick=function(){PL.campaignSheet({source:j.source})};if(PL.reloadData)PL.reloadData()},function(){if(PL.reloadData)PL.reloadData()})}
+/* mode choisi dans la passerelle : 'tout' (adhérents prévenus), 'choix' (adhérents cochés prévenus), 'essai' (juste récupérer, personne n'est prévenu) */
+var MODE_TXT={tout:'Vos adhérents recevront l’e-mail d’accueil à la date choisie.',choix:'Les adhérents choisis recevront l’e-mail d’accueil à la date choisie.',
+  essai:'Personne n’a été prévenu : vos adhérents ne voient rien et votre ancien logiciel continue de tourner. Testez tranquillement ; vous pourrez prévenir vos adhérents plus tard, ou récupérer vos données au format Kavalog dans Plateforme › Importer.'};
+function showBilan(id,v){v=v||{};if(!id){if(PL.reloadData)PL.reloadData();return}
+  var note=MODE_TXT[v.mode]?'<p class="mut" style="margin-top:8px">'+esc(MODE_TXT[v.mode])+'</p>':'';
+  return job(id).then(function(j){var sh=P.sheet({title:'Bilan de la récupération',icon:'import',body:bilanHTML(j)+note,foot:(j&&j.status==='committed'&&!v.campagne_id&&PL.campaignSheet?'<button class="btn ghost" data-cp>Prévenir mes adhérents</button>':'')+'<button class="btn pri" data-ok>Voir mes données</button>'});var b=sh.querySelector('[data-ok]');if(b)b.onclick=function(){sh.close();try{if(P.mods&&P.mods.adherents)P.go('adherents')}catch(e){}};var cp=sh.querySelector('[data-cp]');if(cp)cp.onclick=function(){PL.campaignSheet({source:j.source})};if(PL.reloadData)PL.reloadData()},function(){if(PL.reloadData)PL.reloadData()})}
 
 PL.mig={PICK:PICK,fam:fam,nameOf:nameOf,recommend:recommend,possible:possible,effect:effect,reponses:reponses,icon:icon,search:search,plan:plan,available:available,url:url,open:open,job:job,bilanHTML:bilanHTML,launch:launch,showBilan:showBilan,
   hasCatalogue:function(){return !!MIG().LOGICIELS}};
@@ -3922,6 +3966,277 @@ try{
    arenas_indoor, arenas_outdoor, paddocks, round_pen, activities, migration, accountant, accountant_email,
    accountant_einvoice, online_payments, pay_methods, vat_regime) : le serveur n'a pas changé.
    ===================================================================== */
+/* ===== Choix des écrans d'un club (P.setup) =====
+   Même code dans demo/modules/95-plateforme.js (Arrivée d'un nouveau club) et dans
+   app/web/live/60-onboarding.js (création réelle d'un club, avant le chargement des modules).
+   Le premier chargé l'emporte. Catalogue statique : il marche même sans les modules. */
+(function(){
+if(window.P&&P.setup)return;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+/* [id, titre, icône, groupe du menu, description, 1 = toujours actif, 1 = pas encore disponible, vue] */
+var S=[
+ ['cockpit','Aujourd’hui','today','Pilotage','Le résumé du matin et les actions prêtes',1],
+ ['rapports','Rapports','report','Pilotage','Chiffre d’affaires, remplissage des reprises, tendances'],
+ ['rapporte','Gains du mois','gains','Pilotage','Le temps et l’argent gagnés, avec le calcul détaillé'],
+ ['meteo','Météo','sun','Pilotage','La météo du club et ce qu’elle change pour la journée'],
+ ['assistant','Stabl AI','assistant','Plateforme','Questions sur vos données, réponses avec leurs sources'],
+ ['chevaux','Chevaux','horse','Écurie','Fiches, propriétaires, SIRE et puce, charge de travail',1],
+ ['ecurie3d','Plan de l’écurie','cube','Écurie','Les boxes et les chevaux sur un plan'],
+ ['cameras','Caméras et capteurs','camera','Écurie','Vidéo des boxes, abreuvoirs, sondes',0,1],
+ ['soins','Soins','care','Écurie','Vaccins, vermifuges, maréchal, registre de soins'],
+ ['pres','Prés et paddocks','paddock','Écurie','Qui est dans quel pré, rotation et repos des parcelles'],
+ ['alimentation','Alimentation','feed','Écurie','Rations et stocks de foin, de paille et d’aliments'],
+ ['entretien','Entretien et stocks','upkeep','Écurie','Tâches, matériel, installations'],
+ ['praticiens','Véto et maréchal','care','Écurie','Vétérinaires, maréchaux, dentistes et leurs visites'],
+ ['ventes','Vente de chevaux','tag','Écurie','Chevaux à vendre, annonces et acheteurs'],
+ ['certificats','Certificats d’engagement','doc','Écurie','Documents des chevaux engagés en concours'],
+ ['elevage','Élevage','heart','Écurie','Juments, saillies, poulinage : onglet Reproduction des fiches'],
+ ['planning','Planning','planning','Club','Reprises, stages, réservations en ligne'],
+ ['cours','Cours en direct','live','Club','L’appel et le suivi de la reprise en cours'],
+ ['adherents','Adhérents','members','Club','Familles, forfaits, licences FFE et galops',1],
+ ['pensions','Pensions','owner','Club','Pensions, demi-pensions, soins facturés aux propriétaires'],
+ ['coachs','Coachs','coach','Club','Coachs extérieurs réservables par les cavaliers'],
+ ['competitions','Compétitions','compet','Club','Engagements, transport, résultats'],
+ ['boutique','Boutique et stages','shop','Club','Stages de vacances, anniversaires, vente au club'],
+ ['communication','Communication','chat','Club','Messages et e-mails aux familles'],
+ ['facturation','Facturation','invoice','Finances','Factures, paiements en ligne, relances',1],
+ ['aides','Aides','percent','Finances','Pass’Sport, ANCV, CAF, CSE déduits des factures'],
+ ['compta','Comptabilité','accounting','Finances','Exports pour le comptable, TVA, trésorerie'],
+ ['contrats','Contrats','contract','Finances','Contrats signés en ligne, avec date et empreinte'],
+ ['tva','TVA claire','accounting','Finances','Le bon taux pour chaque prestation, expliqué'],
+ ['equipe','Équipe','team','Équipe','Plannings, pointages, congés'],
+ ['site','Site du club','globe','Croissance','Page du club, horaires, demandes d’inscription'],
+ ['avis','Avis Google','star','Croissance','Demander un avis aux familles contentes'],
+ ['cadeaux','Cadeaux','gift','Croissance','Cartes cadeaux et parrainage'],
+ ['sondages','Satisfaction','checkc','Croissance','Avis après un stage, note par moniteur'],
+ ['connecteurs','Connecteurs','plug','Plateforme','Claude, ChatGPT, Stripe, agendas, comptable'],
+ ['import','Import et arrivée','import','Plateforme','Reprise de vos données'],
+ ['reglages','Réglages','settings','Plateforme','Tout se change ici, à tout moment',1],
+ ['emp-jour','Aujourd’hui','today','Ma journée','Ce que je dois faire maintenant',1,0,'employe'],
+ ['emp-tournee','Tournée des boxes','stable','Ma journée','La tournée des boxes, dans l’ordre',0,0,'employe'],
+ ['emp-planning','Mon planning','planning','Ma journée','Mes reprises et mes horaires',0,0,'employe'],
+ ['emp-cours','Cours en direct','live','Ma journée','L’appel de la reprise depuis le téléphone',0,0,'employe'],
+ ['emp-chevaux','Chevaux','horse','Écurie','Les fiches, en lecture rapide',0,0,'employe'],
+ ['emp-soins','Soins du jour','care','Écurie','Soins à faire et à noter',0,0,'employe'],
+ ['emp-pres','Sorties au pré','paddock','Écurie','Qui sort, où et jusqu’à quand',0,0,'employe'],
+ ['emp-signaler','Signaler','alert','Écurie','Un problème, avec photo',0,0,'employe'],
+ ['emp-pointage','Pointage','clockin','Moi','Arrivée, départ, pauses',0,0,'employe'],
+ ['emp-messages','Messages','chat','Moi','L’équipe et les familles',0,0,'employe'],
+ ['emp-conges','Congés et documents','holiday','Moi','Demandes de congés, fiches de paie déposées',0,0,'employe'],
+ ['adh-accueil','Accueil','today','Moi','Mes prochaines reprises',1,0,'adherent'],
+ ['adh-reserver','Réserver','calendar_add','Équitation','Reprises, stages, rattrapages',0,0,'adherent'],
+ ['adh-coachs','Coachs','coach','Équitation','Réserver un coach',0,0,'adherent'],
+ ['adh-concours','Concours','trophy','Équitation','Engagements et covoiturage',0,0,'adherent'],
+ ['adh-progression','Progression','trend','Équitation','Galops et objectifs',0,0,'adherent'],
+ ['adh-cheval','Mon cheval','horse','Cheval','Soins et journal du cheval, pour les propriétaires',0,0,'adherent'],
+ ['adh-demipension','Demi-pension','swap','Cheval','Offres et planning partagé',0,0,'adherent'],
+ ['adh-pre','Au pré','paddock','Cheval','Où est mon cheval aujourd’hui',0,0,'adherent'],
+ ['adh-paiements','Paiements','wallet','Compte','Factures et moyens de paiement',0,0,'adherent'],
+ ['adh-contrats','Contrats','contract','Compte','Documents à signer',0,0,'adherent'],
+ ['adh-messages','Messages','chat','Compte','Le club et mon moniteur',0,0,'adherent'],
+ ['adh-boutique','Boutique','shop','Compte','Stages et articles du club',0,0,'adherent'],
+ ['adh-avantages','Avantages','gift','Compte','Parrainage et cartes cadeaux',0,0,'adherent'],
+ ['adh-profil','Profil','user','Compte','Mes informations',0,0,'adherent'],
+ ['coach-agenda','Agenda','planning','Coaching','Mes cours et réservations',1,0,'coach'],
+ ['coach-eleves','Élèves','members','Coaching','Suivi et notes de séance',0,0,'coach'],
+ ['coach-dispo','Disponibilités','calendar_add','Coaching','Mes créneaux réservables',0,0,'coach'],
+ ['coach-concours','Concours','compet','Coaching','Mes élèves engagés',0,0,'coach'],
+ ['coach-revenus','Revenus','wallet','Compte','Encaissements et factures',0,0,'coach'],
+ ['coach-profil','Profil','user','Compte','Ma page publique',0,0,'coach']];
+var BY={};S.forEach(function(s){BY[s[0]]=s});
+function roleOf(id){return BY[id][7]||'gerant'}
+/* ce qui n'existe pas encore : le club peut demander à être prévenu */
+var SOON=[['sms','SMS et WhatsApp','chat','Rappels et urgences par SMS. Aujourd’hui : notification sur le téléphone et e-mail.'],
+ ['ffe','Liaison directe avec la FFE','flag','Licences et galops envoyés à la FFE. Demande d’agrément en préparation. Aujourd’hui : liste prête à saisir sur FFE Club SIF.'],
+ ['ifce','Liaison IFCE et SIRE','horse','Identité vérifiée, lieu de détention. Aujourd’hui : n° SIRE saisi et lien vers la fiche publique.'],
+ ['banque','Banque reliée','bank','Opérations lues et pointées seules. Aujourd’hui : pointage des factures payées.'],
+ ['paie','Envoi des heures à la paie','team','Vers PayFit ou votre cabinet. Aujourd’hui : export des heures en tableur.'],
+ ['signature','Signature avancée par un prestataire','sign','Yousign ou équivalent. Aujourd’hui : signature en ligne avec date, heure et empreinte.'],
+ ['capteurs','Capteurs et ceintures cardio','sensor','Abreuvoirs, silos, sondes, capteurs de séance.']];
+/* domaines proposés au club */
+var DOMS=[
+ ['Cours et reprises','planning',['planning','cours','coachs']],
+ ['Cavaliers et familles','members',['adherents','communication','aides','sondages']],
+ ['Poney-club et stages','helmet',['boutique','cadeaux']],
+ ['Pensions et propriétaires','owner',['pensions','contrats']],
+ ['Concours','trophy',['competitions','certificats']],
+ ['Élevage et vente','heart',['elevage','ventes']],
+ ['Chevaux et soins','horse',['chevaux','soins','praticiens','alimentation','pres','entretien']],
+ ['Écurie équipée','cube',['ecurie3d','cameras']],
+ ['Équipe','team',['equipe']],
+ ['Finances','invoice',['facturation','compta','tva']],
+ ['Pilotage','today',['cockpit','rapports','rapporte','meteo','assistant']],
+ ['Visibilité','globe',['site','avis']],
+ ['Plateforme','plug',['connecteurs','import','reglages']]];
+var GORD={gerant:['Pilotage','Écurie','Club','Finances','Équipe','Croissance','Plateforme'],employe:['Ma journée','Écurie','Moi'],adherent:['Moi','Équitation','Cheval','Compte'],coach:['Coaching','Compte']};
+var RL={gerant:['Gérant','Vous et vos associés'],employe:['Équipe','Moniteurs, palefreniers, accueil'],adherent:['Cavaliers','Cavaliers, parents, propriétaires'],coach:['Coachs','Coachs extérieurs réservables']};
+/* écrans des autres vues qui suivent un écran du gérant */
+var LINK={planning:{employe:['emp-planning'],adherent:['adh-reserver','adh-progression']},cours:{employe:['emp-cours']},coachs:{adherent:['adh-coachs']},
+ pensions:{adherent:['adh-demipension','adh-cheval']},competitions:{adherent:['adh-concours'],coach:['coach-concours']},boutique:{adherent:['adh-boutique']},cadeaux:{adherent:['adh-avantages']},pres:{employe:['emp-pres'],adherent:['adh-pre']}};
+var ROLES=['gerant','employe','adherent','coach'];
+function hasMods(){return !!(P.mods&&Object.keys(P.mods).length)}
+function has(id){return !hasMods()||id==='elevage'||!!P.mods[id]}
+function title(id){var m=P.mods&&P.mods[id];return m&&!m.hidden?m.title:BY[id][1]}
+function isOff(st,id){return (st.off[roleOf(id)]||[]).indexOf(id)>=0}
+function inMenu(st,r){return S.filter(function(s){return roleOf(s[0])===r&&has(s[0])&&s[0]!=='elevage'&&!isOff(st,s[0])&&(r==='gerant'||st.roles[r]!==false)})}
+function count(st,r){return inMenu(st,r||'gerant').length}
+function setOn(st,id,on){var r=roleOf(id),g=st.off[r]=st.off[r]||[],i=g.indexOf(id);if(on&&i>=0)g.splice(i,1);if(!on&&i<0)g.push(id);
+  var l=LINK[id]||{};Object.keys(l).forEach(function(rr){l[rr].forEach(function(x){setOn(st,x,on)})})}
+function blank(){return {pf:'',hw:false,off:{gerant:[],employe:[],adherent:[],coach:[]},feats:{},roles:{employe:true,adherent:true,coach:true},notify:[],ans:{}}}
+/* départ : un type de club de P.profiles */
+function fromProfile(id,hw){var p=(P.profiles||[]).filter(function(x){return x.id===id})[0],st=blank();st.pf=id;
+  if(p){ROLES.forEach(function(r){st.off[r]=((p.off||{})[r]||[]).slice()});Object.keys(p.feats||{}).forEach(function(k){st.feats[k]=p.feats[k]});
+    if(p.feats.elevage===0&&st.off.gerant.indexOf('elevage')<0)st.off.gerant.push('elevage');
+    if(p.feats.pensions===0)setOn(st,'pensions',false);if(p.feats.compet===0)setOn(st,'competitions',false);if(p.feats.reprises===0){setOn(st,'planning',false);setOn(st,'cours',false)}
+    st.ans={pensions:p.feats.pensions?1:0,shop:st.off.gerant.indexOf('boutique')<0?1:0,staff:p.id==='pension'?2:p.id==='domaine'?12:4,horses:p.id==='domaine'?80:p.id==='poney'?30:p.id==='pension'?35:25,mount:p.id==='poney'?'poneys':p.id==='pension'?'chevaux':'les deux',coach:st.off.gerant.indexOf('coachs')<0?1:0}}
+  hardware(st,!!hw);return st}
+function hardware(st,hw){st.hw=hw;setOn(st,'cameras',hw);st.feats.cameras=hw?1:0;st.feats.capteurs=hw?1:0;var i=st.notify.indexOf('capteurs');if(hw&&i<0)st.notify.push('capteurs')}
+function role(st,r,on){st.roles[r]=on;S.forEach(function(s){if(roleOf(s[0])===r&&!s[5]){var o=st.off[r],i=o.indexOf(s[0]);if(!on&&i<0)o.push(s[0]);if(on&&i>=0)o.splice(i,1)}})}
+/* questions pratiques : chaque réponse règle des écrans précis */
+function answer(st,k,v){st.ans[k]=v;
+  if(k==='pensions'){setOn(st,'pensions',!!v);setOn(st,'contrats',true);st.feats.pensions=v?1:0}
+  if(k==='shop'){setOn(st,'boutique',!!v)}
+  if(k==='staff'){var on=+v>0;setOn(st,'equipe',on);role(st,'employe',on)}
+  if(k==='coach'){setOn(st,'coachs',!!v);role(st,'coach',!!v)}
+  if(k==='mount'){st.feats.poneys=v!=='chevaux'?1:0}}
+/* fonctions déduites des écrans gardés */
+function feats(st){var f={};Object.keys(st.feats).forEach(function(k){f[k]=st.feats[k]});
+  f.reprises=isOff(st,'planning')&&isOff(st,'cours')?0:1;f.pensions=isOff(st,'pensions')?0:1;f.compet=isOff(st,'competitions')?0:1;f.elevage=isOff(st,'elevage')?0:1;
+  if(f.poneys==null)f.poneys=isOff(st,'boutique')&&isOff(st,'cadeaux')?0:1;f.cameras=st.hw?1:0;f.capteurs=st.hw?1:0;return f}
+/* applique au club : fonctions, écrans masqués de chaque vue (o.save=false : seulement en mémoire locale) */
+function apply(st,o){o=o||{};var f=feats(st);
+  if(st.pf&&P.store)P.store.set('profil',st.pf);
+  if(P.setFeat)Object.keys(f).forEach(function(k){P.setFeat(k,f[k])});
+  if(P.prefs&&P.prefs.set)P.prefs.set('elevage',!!f.elevage);
+  if(P.store)P.store.set('notify',st.notify.slice());
+  ROLES.forEach(function(r){var l=(st.off[r]||[]).slice();if(o.save===false||!P.prefs||!P.prefs.setOff)P.store.set('off:'+r,l);else P.prefs.setOff(r,l)})}
+function modulesOff(st){var o={};ROLES.forEach(function(r){o[r]=(st.off[r]||[]).slice()});return o}
+var CK='<svg class="pks-ck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function soonChip(){return P.soon?P.soon('Pas encore disponible'):'<span class="chip">Bientôt</span>'}
+function itemHTML(st,id,i){var s=BY[id],on=!isOff(st,id),lk=!!s[5],sn=!!s[6];
+  return '<button type="button" class="pks-it'+(on?' on':'')+(lk?' lk':'')+'" data-pk="'+id+'" aria-pressed="'+on+'" style="--i:'+i+'"><span class="pks-ic">'+ICON(s[2])+'</span><span class="pks-tx"><b>'+esc(title(id))+(sn?' '+soonChip():'')+'</b><small>'+esc(s[4])+'</small></span>'+(lk?'<span class="pks-lk" title="Toujours actif">'+ICON('lock','sm')+'</span>':'<span class="pks-bx">'+CK+'</span>')+'</button>'}
+function menuHTML(st,r){var on=inMenu(st,r),h='';
+  (GORD[r]||[]).forEach(function(g){var l=on.filter(function(s){return s[3]===g});if(!l.length)return;h+='<div class="pks-mg" data-mg="'+esc(g)+'">'+esc(g)+'</div>'+l.map(function(s){return '<div class="pks-mi" data-mi="'+s[0]+'">'+ICON(s[2])+'<span>'+esc(title(s[0]))+'</span></div>'}).join('')});
+  return h||'<div class="pks-mt">Cette vue n’est pas utilisée.</div>'}
+function picker(box,st,opt){opt=opt||{};var R=opt.role||'gerant';
+  function domHTML(d,di){var ids=d[2].filter(has);if(!ids.length)return '';var n=ids.filter(function(id){return !isOff(st,id)}).length;
+    return '<section class="pks-d" style="--i:'+di+'"><header><span class="pks-di">'+ICON(d[1])+'</span><b>'+esc(d[0])+'</b><span class="pks-dn" data-dn="'+di+'">'+n+' sur '+ids.length+'</span>'+(ids.some(function(id){return !BY[id][5]})?'<button type="button" class="pks-all" data-pall="'+di+'">'+(n?'Tout retirer':'Tout ajouter')+'</button>':'')+'</header><div class="pks-g">'+ids.map(function(id,i){return itemHTML(st,id,i)}).join('')+'</div></section>'}
+  function roleHTML(){var ids=S.filter(function(s){return roleOf(s[0])===R&&has(s[0])}).map(function(s){return s[0]}),used=st.roles[R]!==false;
+    return '<section class="pks-d"><div class="pks-ru"><div class="grow"><b>Vos '+esc(RL[R][1].toLowerCase())+' utilisent l’application</b><small>Chacun reçoit son accès par e-mail, sur son téléphone.</small></div><button type="button" class="tog" role="switch" aria-checked="'+used+'" data-manual data-prole title="Vue utilisée ou non"></button></div>'+
+      (used?'<div class="pks-g">'+ids.map(function(id,i){return itemHTML(st,id,i)}).join('')+'</div>':'<div class="pks-mt">Cette vue est coupée : ses écrans n’apparaissent nulle part. Vous pourrez l’ouvrir plus tard.</div>')+'</section>'}
+  function soonHTML(){return '<section class="pks-d pks-soon"><header><span class="pks-di">'+ICON('clock')+'</span><b>Bientôt dans Stabl</b><span class="pks-dn">Pas encore disponible</span></header><p class="pks-sp">Cochez ce qui vous intéresse : nous vous prévenons quand c’est prêt. Ce qui marche déjà est écrit dessous.</p><div class="pks-g">'+
+    SOON.map(function(x,i){var on=st.notify.indexOf(x[0])>=0;return '<button type="button" class="pks-it'+(on?' on':'')+'" data-pn="'+x[0]+'" aria-pressed="'+on+'" style="--i:'+i+'"><span class="pks-ic">'+ICON(x[2])+'</span><span class="pks-tx"><b>'+esc(x[1])+' '+soonChip()+'</b><small>'+esc(x[3])+'</small></span><span class="pks-bx">'+CK+'</span></button>'}).join('')+'</div></section>'}
+  function tabs(){return '<div class="pks-tabs" role="tablist">'+ROLES.map(function(r){return '<button type="button" role="tab" data-prt="'+r+'" aria-selected="'+(r===R)+'"><b>'+RL[r][0]+'</b><span data-prc="'+r+'">'+(r==='gerant'||st.roles[r]!==false?count(st,r):'Coupée')+'</span></button>'}).join('')+'</div>'}
+  function left(){return R==='gerant'?DOMS.map(domHTML).join('')+soonHTML():roleHTML()}
+  box.innerHTML='<div class="pks'+(P.RM?' rm':'')+'">'+(opt.roles===false?'':tabs())+'<div class="pks-b"><div class="pks-l" data-pkl>'+left()+'</div><aside class="pks-p"><div class="pks-ph"><span class="pks-dots"><i></i><i></i><i></i></span><span data-pkt>Menu : '+RL[R][0].toLowerCase()+'</span></div><div class="pks-cnt"><b class="num" data-pkn>'+count(st,R)+'</b><span>écrans dans le menu</span></div><div class="pks-m" data-pkm>'+menuHTML(st,R)+'</div><div class="pks-note">'+ICON('info','sm')+'<span>Rien n’est perdu : un écran retiré revient d’un geste dans Réglages.</span></div></aside></div></div>';
+  var nEl=box.querySelector('[data-pkn]'),mEl=box.querySelector('[data-pkm]'),cur=count(st,R),raf=0;
+  function roll(to){var from=cur;cur=to;if(P.RM||from===to){nEl.textContent=to;return}cancelAnimationFrame(raf);var t0=0;nEl.classList.remove('bump');void nEl.offsetWidth;nEl.classList.add('bump');
+    (function step(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/380),e=1-Math.pow(1-k,3);nEl.textContent=Math.round(from+(to-from)*e);if(k<1)raf=requestAnimationFrame(step)})(performance.now())}
+  function menu(){var before={};Array.prototype.forEach.call(mEl.querySelectorAll('[data-mi]'),function(x){before[x.getAttribute('data-mi')]=1});
+    var now={};inMenu(st,R).forEach(function(s){now[s[0]]=1});var gone=Object.keys(before).filter(function(id){return !now[id]});
+    mEl.innerHTML=menuHTML(st,R);
+    if(!P.RM){Array.prototype.forEach.call(mEl.querySelectorAll('[data-mi]'),function(x){if(!before[x.getAttribute('data-mi')])x.classList.add('in')});
+      gone.forEach(function(id){var s=BY[id],g=null;Array.prototype.forEach.call(mEl.querySelectorAll('[data-mg]'),function(h){if(h.getAttribute('data-mg')===s[3])g=h});
+        var d=document.createElement('div');d.className='pks-mi out';d.innerHTML=ICON(s[2])+'<span>'+esc(title(id))+'</span>';
+        if(g)mEl.insertBefore(d,g.nextSibling);else mEl.appendChild(d);setTimeout(function(){if(d.parentNode)d.parentNode.removeChild(d)},420)})}
+    roll(count(st,R))}
+  function sync(){DOMS.forEach(function(d,di){var ids=d[2].filter(has),n=ids.filter(function(id){return !isOff(st,id)}).length,e=box.querySelector('[data-dn="'+di+'"]'),a=box.querySelector('[data-pall="'+di+'"]');if(e)e.textContent=n+' sur '+ids.length;if(a)a.textContent=n?'Tout retirer':'Tout ajouter'});
+    Array.prototype.forEach.call(box.querySelectorAll('[data-pk]'),function(b){var on=!isOff(st,b.getAttribute('data-pk'));b.setAttribute('aria-pressed',on);b.classList.toggle('on',on)});
+    ROLES.forEach(function(r){var c=box.querySelector('[data-prc="'+r+'"]');if(c)c.textContent=r==='gerant'||st.roles[r]!==false?count(st,r):'Coupée'});
+    menu();if(opt.onChange)opt.onChange(st)}
+  function swap(){var l=box.querySelector('[data-pkl]');l.innerHTML=left();box.querySelector('[data-pkt]').textContent='Menu : '+RL[R][0].toLowerCase();mEl.innerHTML=menuHTML(st,R);cur=count(st,R);nEl.textContent=cur;
+    Array.prototype.forEach.call(box.querySelectorAll('[data-prt]'),function(t){t.setAttribute('aria-selected',t.getAttribute('data-prt')===R)});if(!P.RM){l.classList.remove('pks-sw');void l.offsetWidth;l.classList.add('pks-sw')}}
+  box.addEventListener('click',function(e){var b=e.target.closest('[data-pk],[data-pall],[data-pn],[data-prt],[data-prole]');if(!b||!box.contains(b))return;
+    if(b.hasAttribute('data-prt')){R=b.getAttribute('data-prt');swap();return}
+    if(b.hasAttribute('data-prole')){role(st,R,st.roles[R]===false);swap();sync();return}
+    if(b.hasAttribute('data-pn')){var k=b.getAttribute('data-pn'),i=st.notify.indexOf(k);if(i<0)st.notify.push(k);else st.notify.splice(i,1);b.setAttribute('aria-pressed',i<0);b.classList.toggle('on',i<0);if(opt.onChange)opt.onChange(st);return}
+    if(b.hasAttribute('data-pk')){var id=b.getAttribute('data-pk');if(BY[id][5]){if(P.toast)P.toast('« '+title(id)+' » reste toujours dans le menu',{icon:'lock'});return}
+      var on=isOff(st,id);setOn(st,id,on);if(id==='cameras'&&on!==st.hw){st.hw=on;st.feats.cameras=st.feats.capteurs=on?1:0}sync();return}
+    var d=DOMS[+b.getAttribute('data-pall')],ids=d[2].filter(function(id){return has(id)&&!BY[id][5]}),any=ids.some(function(id){return !isOff(st,id)});
+    ids.forEach(function(id){setOn(st,id,!any)});if(ids.indexOf('cameras')>=0){st.hw=!any;st.feats.cameras=st.feats.capteurs=st.hw?1:0}sync()});
+  return {count:function(){return count(st,'gerant')}}}
+/* questions pratiques (rendu commun) */
+var QS=[['horses','Combien de chevaux et de poneys ?','num'],['mount','Vous accueillez surtout','opt',[['chevaux','Des chevaux'],['poneys','Des poneys'],['les deux','Les deux']]],
+ ['pensions','Avez-vous des chevaux de propriétaires en pension ?','yn'],['shop','Proposez-vous des stages, anniversaires ou une boutique ?','yn'],
+ ['staff','Combien de salariés ou de moniteurs ?','num'],['coach','Des coachs extérieurs donnent-ils des cours chez vous ?','yn']];
+function questions(box,st,opt){opt=opt||{};
+  function seg(k,list){return '<div class="pks-seg">'+list.map(function(o){return '<button type="button" data-qk="'+k+'" data-qv="'+esc(o[0])+'" aria-pressed="'+(String(st.ans[k])===String(o[0]))+'">'+esc(o[1])+'</button>'}).join('')+'</div>'}
+  box.innerHTML='<div class="pks-qs">'+QS.map(function(q,i){var c=q[2]==='num'?'<div class="pks-num"><button type="button" data-qn="'+q[0]+'" data-d="-1" title="Moins">'+ICON('minus','sm')+'</button><b class="num" data-qv-of="'+q[0]+'">'+(st.ans[q[0]]||0)+'</b><button type="button" data-qn="'+q[0]+'" data-d="1" title="Plus">'+ICON('plus','sm')+'</button></div>':q[2]==='yn'?seg(q[0],[[1,'Oui'],[0,'Non']]):seg(q[0],q[3]);
+    return '<div class="pks-q" style="--i:'+i+'"><span>'+esc(q[1])+'</span>'+c+'</div>'}).join('')+'</div>';
+  box.addEventListener('click',function(e){var b=e.target.closest('[data-qk],[data-qn]');if(!b)return;
+    if(b.hasAttribute('data-qn')){var k=b.getAttribute('data-qn'),stp=k==='horses'?5:1,v=Math.max(0,(+st.ans[k]||0)+stp*(+b.getAttribute('data-d')));answer(st,k,v);box.querySelector('[data-qv-of="'+k+'"]').textContent=v}
+    else{var k2=b.getAttribute('data-qk'),raw=b.getAttribute('data-qv'),v2=/^\d+$/.test(raw)?+raw:raw;answer(st,k2,v2);Array.prototype.forEach.call(box.querySelectorAll('[data-qk="'+k2+'"]'),function(x){x.setAttribute('aria-pressed',x===b)})}
+    if(opt.onChange)opt.onChange(st)})}
+var CSS=`
+.pks{container-type:inline-size;min-width:0}
+.pks-b{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:18px;align-items:start}
+.pks-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;padding:5px;border-radius:var(--r-md);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:16px}
+.pks-tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px;border-radius:calc(var(--r-md) - 4px);font-size:14px;min-width:0;transition:background var(--t-2),box-shadow var(--t-2)}
+.pks-tabs button b{font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}.pks-tabs button span{font-size:13px;color:var(--mut)}
+.pks-tabs button[aria-selected="true"]{background:var(--surface);box-shadow:0 1px 3px color-mix(in srgb,var(--ink) 12%,transparent),inset 0 0 0 1px var(--line)}
+.pks-tabs button[aria-selected="true"] span{color:var(--acc)}
+.pks-l{display:flex;flex-direction:column;gap:16px;min-width:0}
+.pks-sw{animation:pksIn .4s var(--e-out) both}
+.pks-d{min-width:0;animation:pksIn .5s var(--e-out) both;animation-delay:calc(var(--i,0)*45ms)}
+.pks-d header{display:flex;align-items:center;gap:10px;margin-bottom:8px;min-width:0;flex-wrap:wrap}
+.pks-d header b{font:750 15.5px var(--f-display);letter-spacing:-.01em}
+.pks-di{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:var(--acc-pale);color:var(--acc);flex:none}.pks-di svg.i{width:17px;height:17px}
+.pks-dn{font-size:13px;color:var(--mut);white-space:nowrap}
+.pks-all{margin-left:auto;font-size:13px;font-weight:600;color:var(--acc-deep,var(--acc));padding:6px 8px;border-radius:8px;white-space:nowrap}.pks-all:hover{background:var(--acc-pale)}
+.pks-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.pks-it{display:flex;align-items:center;gap:11px;text-align:left;padding:11px 12px;border-radius:var(--r-md);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);min-width:0;min-height:64px;transition:transform .35s var(--e-spring),box-shadow var(--t-2) var(--e-out),background var(--t-2) var(--e-out)}
+.pks-it:hover{box-shadow:inset 0 0 0 1px var(--line-2)}
+.pks-it.on{background:var(--surface);box-shadow:inset 0 0 0 2px var(--acc),0 8px 20px -14px color-mix(in srgb,var(--acc) 70%,transparent);transform:translateY(-2px)}
+.pks-it.lk{cursor:default}.pks-it.lk.on{box-shadow:inset 0 0 0 1px var(--line-2);transform:none;background:var(--surface)}
+.pks-ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;flex:none;background:var(--surface);color:var(--mut);box-shadow:inset 0 0 0 1px var(--line);transition:background var(--t-2),color var(--t-2)}
+.pks-it.on .pks-ic{background:var(--acc-pale);color:var(--acc);box-shadow:none}
+.pks-tx{flex:1;min-width:0}.pks-tx b{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14.5px;line-height:1.25}
+.pks-tx small{display:block;font-size:13px;color:var(--mut);line-height:1.35;margin-top:2px}
+.pks-bx{width:24px;height:24px;border-radius:8px;flex:none;box-shadow:inset 0 0 0 1.5px var(--line-2);display:grid;place-items:center;transition:background var(--t-2),box-shadow var(--t-2)}
+.pks-it.on .pks-bx{background:var(--acc);box-shadow:none}
+.pks-ck{width:16px;height:16px;fill:none;stroke:var(--on-acc,#fff);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:22;stroke-dashoffset:22;transition:stroke-dashoffset .32s var(--e-out) .06s}
+.pks-it.on .pks-ck{stroke-dashoffset:0}
+.pks-lk{color:var(--mut);flex:none}
+.pks-soon .pks-it.on{box-shadow:inset 0 0 0 2px var(--warn),0 8px 20px -14px color-mix(in srgb,var(--warn) 70%,transparent)}
+.pks-soon .pks-it.on .pks-bx{background:var(--warn)}.pks-soon .pks-it.on .pks-ic{background:var(--warn-pale);color:var(--warn)}
+.pks-sp{font-size:13.5px;color:var(--mut);margin:-2px 0 10px;line-height:1.45}
+.pks-ru{display:flex;align-items:center;gap:14px;padding:14px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.pks-ru b{display:block;font-size:15px}.pks-ru small{display:block;font-size:13px;color:var(--mut);margin-top:2px}.pks-ru .grow{min-width:0;flex:1}
+.pks-mt{font-size:13.5px;color:var(--mut);padding:10px 8px;line-height:1.45}
+.pks-p{position:sticky;top:0;border-radius:var(--r-lg);background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);padding:12px;min-width:0}
+.pks-ph{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:650;color:var(--mut);margin-bottom:10px}
+.pks-dots{display:flex;gap:4px}.pks-dots i{width:7px;height:7px;border-radius:50%;background:var(--line-2)}
+.pks-cnt{display:flex;align-items:baseline;gap:8px;padding:10px 12px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.pks-cnt b{font:800 30px var(--f-display);letter-spacing:-.03em;color:var(--acc);min-width:1.4em;display:inline-block}
+.pks-cnt b.bump{animation:pksBump .45s var(--e-spring)}
+.pks-cnt span{font-size:13.5px;color:var(--ink-2)}
+.pks-m{display:flex;flex-direction:column;gap:2px;max-height:430px;overflow:auto}
+.pks-mg{font-size:13px;font-weight:700;color:var(--mut);margin:8px 6px 2px}
+.pks-mi{flex:none;display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:9px;font-size:13.5px;color:var(--ink);overflow:hidden;white-space:nowrap}
+.pks-mi svg.i{width:16px;height:16px;color:var(--acc);flex:none}.pks-mi span{overflow:hidden;text-overflow:ellipsis}
+.pks-mi.in{animation:pksAdd .55s var(--e-spring) both;background:var(--acc-pale)}
+.pks-mi.out{animation:pksOut .4s var(--e-out) both;color:var(--mut)}
+.pks-note{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--mut);line-height:1.4;margin-top:10px}.pks-note svg.i{flex:none;width:16px;height:16px;margin-top:1px}
+.pks-qs{display:grid;gap:8px}
+.pks-q{display:flex;align-items:center;gap:10px 16px;justify-content:space-between;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);animation:pksIn .45s var(--e-out) both;animation-delay:calc(var(--i)*40ms)}
+.pks-q>span{font-size:14.5px;font-weight:550;flex:1 1 240px;min-width:0}
+.pks-seg{display:flex;gap:4px;padding:3px;border-radius:12px;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line);flex-wrap:wrap}
+.pks-seg button{height:34px;padding:0 12px;border-radius:9px;font-size:14px;font-weight:600;color:var(--ink-2);transition:background var(--t-2),color var(--t-2)}
+.pks-seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink)}
+.pks-num{display:flex;align-items:center;gap:4px}.pks-num b{min-width:44px;text-align:center;font:800 18px var(--f-display)}
+.pks-num button{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--surface-2);box-shadow:inset 0 0 0 1px var(--line)}
+@keyframes pksIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pksAdd{0%{opacity:0;max-height:0;padding-top:0;padding-bottom:0;transform:translateX(-8px)}60%{opacity:1;max-height:40px}100%{max-height:40px;transform:none}}
+@keyframes pksOut{0%{opacity:1;max-height:40px}100%{opacity:0;max-height:0;padding-top:0;padding-bottom:0;transform:translateX(10px)}}
+@keyframes pksBump{0%{transform:scale(1)}45%{transform:scale(1.25)}100%{transform:scale(1)}}
+@container (max-width:720px){.pks-b{grid-template-columns:minmax(0,1fr)}.pks-p{order:-1;position:sticky;top:0;z-index:2;padding:6px 10px;display:flex;align-items:center;gap:10px;box-shadow:inset 0 0 0 1px var(--line),0 6px 14px -10px color-mix(in srgb,var(--ink) 30%,transparent);background:var(--surface)}.pks-p .pks-ph,.pks-p .pks-m,.pks-p .pks-note{display:none}.pks-cnt{margin:0;flex:1;padding:4px 8px;box-shadow:none}.pks-cnt b{font-size:24px}.pks-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pks.rm *,.pks.rm{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){.pks *,.pks{animation:none!important;transition:none!important}}
+`;
+if(P.css)P.css(CSS);else{var st0=document.createElement('style');st0.textContent=CSS;document.head.appendChild(st0)}
+P.setup={screens:S,domains:DOMS,soon:SOON,blank:blank,fromProfile:fromProfile,hardware:hardware,role:role,answer:answer,setOn:setOn,feats:feats,apply:apply,modulesOff:modulesOff,picker:picker,questions:questions,count:count};
+})();
+
 (function(){
 var P=window.P,PL=window.PL,esc=P.fmt.esc;
 var LS='piaffe:live:onb';
@@ -3990,11 +4305,19 @@ var STEPS=[
    '<div class="ob-sec"><h3>'+ICON('arena','sm')+'Installations <span class="lv-hint">réservables au planning</span></h3><div class="lv-nums">'+[['arenas_indoor','Manèges couverts','arena'],['arenas_outdoor','Carrières','sun'],['paddocks','Prés et paddocks','paddock']].map(function(f,i){return num(f,i+4,{arenas_indoor:1,arenas_outdoor:1,paddocks:2})}).join('')+
    '<div class="lv-num" style="--i:7"><label>'+ICON('rotate','sm')+'Rond de longe</label><div class="hrow" style="justify-content:space-between;height:52px"><span class="mut">J’en ai un</span>'+P.ui.tog(!!A.round_pen,'ob-round')+'</div></div></div></div>'},
    bind:function(q){bindNums(q,coach()?{}:{arenas_indoor:1,arenas_outdoor:1,paddocks:2});var t=q.querySelector('#ob-round');if(t){t.setAttribute('data-manual','');t.onclick=function(){A.round_pen=t.getAttribute('aria-checked')!=='true';t.setAttribute('aria-checked',A.round_pen);saveLocal()}}},ok:function(){return true}},
- {id:'activities',cap:'Seuls les écrans utiles apparaissent dans votre menu. Le reste attend dans les réglages.',render:function(){var sel=A.activities||null;if(!sel){sel=defAct();A.activities=sel}var ds=A.disciplines||[];
+ {id:'activities',cap:'Vos activités préparent votre menu. À l’étape suivante, vous choisissez chaque écran.',render:function(){var sel=A.activities||null;if(!sel){sel=defAct();A.activities=sel}var ds=A.disciplines||[];
    return '<div class="eyebrow">Activités</div><h1>Que proposez-vous ?</h1><p class="lv-sub">Nous avons présélectionné le plus courant pour '+(A.kind?'un '+esc((KINDS.filter(function(k){return k[0]===A.kind})[0]||[0,'club'])[1].toLowerCase()):'votre structure')+'. Touchez pour ajouter ou retirer.</p>'+
    '<div class="lv-opts">'+ACTS.map(function(a,i){return '<button class="lv-opt row" data-v="'+a[0]+'" aria-pressed="'+(sel.indexOf(a[0])>=0)+'" style="--i:'+i+'"><span class="ico">'+ICON(a[2])+'</span><b>'+a[1]+'</b>'+tick()+'</button>'}).join('')+'</div>'+
    '<div class="ob-sec" style="margin-top:28px"><h3>'+ICON('jump','sm')+'Disciplines <span class="lv-hint">facultatif, pour le planning et la progression</span></h3><div class="hrow wrap" style="--g:8px">'+DISC.map(function(d,i){return '<button class="ob-pill sm lv-tg" data-manual data-d="'+esc(d)+'" aria-pressed="'+(ds.indexOf(d)>=0)+'" style="animation:lvIn .45s var(--e-out) both;animation-delay:'+(200+i*25)+'ms">'+esc(d)+'</button>'}).join('')+'</div></div>'},
    bind:function(q){multi(q,'activities','.lv-opt');q.querySelectorAll('[data-d]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-d'),l=(A.disciplines||[]).slice(),i=l.indexOf(v);if(i<0)l.push(v);else l.splice(i,1);A.disciplines=l;b.setAttribute('aria-pressed',i<0);saveLocal()}})},ok:function(){return true}},
+ {id:'ecrans',cap:'Chaque écran se retire ou revient d’un geste, ici ou plus tard dans Réglages.',render:function(){var st=SCR();
+   return '<div class="eyebrow">Vos écrans</div><h1>Choisissez ce que chacun voit.</h1><p class="lv-sub">Préparé d’après vos réponses. Touchez un écran pour le retirer ou l’ajouter, pour vous, votre équipe, vos cavaliers et vos coachs.</p>'+
+   '<div class="ob-sec" style="margin-bottom:18px"><h3>'+ICON('camera','sm')+'Avez-vous du matériel connecté (caméras, capteurs) ?</h3><div class="ob-pills">'+[[0,'Non'],[1,'Oui']].map(function(o){return '<button type="button" class="ob-pill" data-manual data-hw="'+o[0]+'" aria-pressed="'+(st.hw===!!o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'+
+   '<p class="lv-hint" style="margin-top:8px">La liaison avec le matériel arrive bientôt : rien d’inventé ne s’affiche en attendant.</p></div><div data-pks></div>'},
+   bind:function(q){var st=SCR();q.style.maxWidth='1080px';
+     function mount(){P.setup.picker(q.querySelector('[data-pks]'),st,{onChange:function(){saveScr(st)}})}mount();
+     q.querySelectorAll('[data-hw]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-hw')==='1';P.setup.hardware(st,v);q.querySelectorAll('[data-hw]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});saveScr(st);mount()}})},
+   ok:function(){return true}},
  {id:'tools',cap:'On récupère vos données, ou on se branche sur ce que vous gardez (compta, banque, FFE).',render:function(){var M=MG(),sel=M.tools.map(function(t){return t.id});
    return '<div class="eyebrow">Vos outils</div><h1>Qu’utilisez-vous aujourd’hui ?</h1><p class="lv-sub">Gestion du club, tableur, compta, banque, encaissement, fédération : on reprend vos données ou on s’y connecte. Plusieurs choix possibles.</p>'+
    '<div class="lv-opts lv-tools"><button class="lv-opt row ob-zero" data-zero aria-pressed="'+(M.uses===false)+'" style="--i:0"><span class="ico d-acc">'+ICON('spark')+'</span><span><b>Rien, je pars de zéro</b><br><small>Parfait : la saisie guidée vous attend.</small></span>'+tick()+'</button>'+
@@ -4059,10 +4382,19 @@ var STEPS=[
      grp('data-acc','accountant',bool,function(){var r=q.querySelector('.lv-acc');r.classList.toggle('on',!!A.accountant);if(A.accountant)setTimeout(function(){q.querySelector('#ob-acc').focus()},120)});
      multi(q,'pay_methods','.lv-pm');var i=q.querySelector('#ob-acc');i.oninput=function(){A.accountant_email=i.value.trim();saveLocal();foot()}},
    ok:function(){return A.online_payments!==undefined&&A.vat_regime!==undefined&&A.accountant!==undefined&&(!A.accountant||!A.accountant_email||/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(A.accountant_email))}},
+ {id:'push',cap:'Facultatif. Vous pourrez l’activer plus tard sur chaque appareil, dans Réglages, Notifications.',skip:function(){return !(window.PL&&PL.push)},render:function(){
+   return '<div class="eyebrow">Sur ce téléphone</div><h1>Recevoir les rappels sur ce téléphone</h1><p class="lv-sub">« Rentrer Caramel au box à 16 h 30 », les soins à faire, les reprises du lendemain : le rappel s’affiche sur l’écran, même quand Stabl est fermé. Gratuit.</p>'+
+   '<div class="lv-opts two">'+[['on','Activer sur ce téléphone','Le téléphone vous demandera l’autorisation. Sur iPhone, ajoutez d’abord Stabl à l’écran d’accueil.','bell'],['later','Plus tard','Rien ne change, vous recevez vos rappels par e-mail.','clock']].map(function(o,i){return '<button class="lv-opt row" data-pu="'+o[0]+'" aria-pressed="'+(A.push_choice===o[0])+'" style="--i:'+i+'"><span class="ico">'+ICON(o[3])+'</span><span><b>'+o[1]+'</b><br><small>'+o[2]+'</small></span>'+tick()+'</button>'}).join('')+'</div><p class="lv-hint" data-pust style="margin-top:12px"></p>'},
+   bind:function(q){var st=q.querySelector('[data-pust]');
+     function show(){try{PL.push.status().then(function(s){if(!st)return;st.textContent=s.subscribed?'Activées sur cet appareil.':s.needsInstall?'Sur cet iPhone, ajoutez d’abord Stabl à l’écran d’accueil, puis ouvrez-le depuis son icône.':!s.supported?'Ce navigateur ne reçoit pas de notifications : vous recevrez vos rappels par e-mail.':s.permission==='denied'?'Notifications bloquées dans les réglages du téléphone.':''}).catch(function(){})}catch(e){}}show();
+     q.querySelectorAll('[data-pu]').forEach(function(b){b.onclick=function(){A.push_choice=b.getAttribute('data-pu');q.querySelectorAll('[data-pu]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});saveLocal();foot();
+       if(A.push_choice==='later'){setTimeout(next,280);return}
+       var sh=PL.push.sheet(),t=setInterval(function(){if(!sh||!sh.isConnected){clearInterval(t);show()}},700)}})},
+   ok:function(){return true}},
  {id:'recap',cap:'Tout est prêt. Un clic et votre espace est créé.',render:function(){var acts=(A.activities||[]).map(function(a){return (ACTS.filter(function(x){return x[0]===a})[0]||[0,a])[1]});
    var k=(KINDS.filter(function(x){return x[0]===A.kind})[0]||[0,'Structure'])[1];
    var items=[['stable','Votre espace',[esc(A.name||''),k,A.address&&A.address.city?esc(A.address.city):null].filter(Boolean)],
-     ['grid','Écrans activés',acts.length?acts.slice(0,6):['Les essentiels']],
+     ['grid','Écrans activés',(function(){var st=SCR(),n=P.setup.count(st,'gerant');return [n+' écrans dans votre menu'].concat(st.notify.length?['Prévenu pour : '+esc(st.notify.map(function(k){return (P.setup.soon.filter(function(x){return x[0]===k})[0]||[0,k])[1]}).join(', '))]:[])})()],
      ['tag','Forfaits préparés',forfaitsPreview()],
      ['import','Vos outils',(function(){var M=MG(),R=replacing(),I=M.tools.filter(function(t){return t.action==='integrate'}),out=[];
        if(!M.uses||!M.tools.length)return ['Saisie guidée, chevaux et adhérents'];
@@ -4072,6 +4404,20 @@ var STEPS=[
    '<div class="lv-recap">'+items.map(function(it,i){return '<div class="card" style="--i:'+i+'"><span class="ico">'+ICON(it[0])+'</span><h3>'+it[1]+'</h3><ul>'+it[2].map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'},
    bind:function(){},ok:function(){return true},cta:'Créer mon espace'}
 ];
+/* ---------- Écrans du club : préparés d'après les réponses, réglables écran par écran (P.setup) ---------- */
+function scrSig(){return JSON.stringify([A.kind,(A.activities||[]).slice().sort(),A.staff,A.horses])}
+function SCR(){var c=A.screens;if(c&&c.sig===scrSig()&&c.off)return c;
+  var pf={poney_club:'poney',ecurie_pension:'pension',ecurie_proprietaires:'pension'}[A.kind]||'simple',st=P.setup.fromProfile(pf,c?!!c.hw:false),act=A.activities||defAct(),has=function(x){return act.indexOf(x)>=0};
+  var lessons=has('cours')||has('particuliers')||has('baby')||coach(),pension=has('pensions')||has('demi_pensions')||has('location_box')||A.kind==='ecurie_pension'||A.kind==='ecurie_proprietaires';
+  P.setup.setOn(st,'planning',lessons);P.setup.setOn(st,'cours',lessons);P.setup.answer(st,'pensions',pension?1:0);P.setup.setOn(st,'adh-demipension',has('demi_pensions'));
+  P.setup.setOn(st,'competitions',has('concours'));P.setup.answer(st,'shop',has('stages')||has('anniversaires')||has('vente')?1:0);P.setup.answer(st,'coach',has('particuliers')||coach()?1:0);
+  P.setup.setOn(st,'elevage',has('elevage'));P.setup.setOn(st,'ventes',has('vente')||has('elevage'));
+  if(A.staff!=null)P.setup.answer(st,'staff',+A.staff||0);if(A.horses!=null)st.ans.horses=+A.horses;
+  if(coach())['ecurie3d','alimentation','entretien','pensions','equipe'].forEach(function(x){P.setup.setOn(st,x,false)});
+  if(A.kind==='poney_club'||has('baby'))st.feats.poneys=1;
+  if(c&&c.notify)st.notify=c.notify.slice();
+  st.sig=scrSig();A.screens=st;return st}
+function saveScr(st){A.screens=st;saveLocal()}
 function defAct(){var m={ecurie_pension:['pensions','demi_pensions','location_box'],ecurie_proprietaires:['pensions','location_box','particuliers'],coach_independant:['particuliers','concours'],poney_club:['cours','baby','stages','anniversaires'],association:['cours','stages','concours']};return (m[A.kind]||['cours','particuliers','pensions','stages','concours']).slice()}
 function forfaitsPreview(){var a=A.activities||[],out=[];if(a.indexOf('cours')>=0||coach())out.push('Carte 10 séances');if(a.indexOf('cours')>=0)out.push('Forfait annuel 1 h par semaine');if(a.indexOf('pensions')>=0||/ecurie/.test(A.kind||''))out.push('Pension box et pension pré');if(a.indexOf('demi_pensions')>=0)out.push('Demi-pension');if(a.indexOf('stages')>=0)out.push('Stage à la journée');return out.length?out:['Vos tarifs, à saisir']}
 function picked(){var a=A.address||{};return '<div class="lv-msg ok" style="margin-top:4px">'+ICON('checkc','sm')+'<span><b>'+esc(A.name||'')+'</b>, '+esc([a.line1,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', '))+(A.legal_form?' · '+esc(LF[A.legal_form]||A.legal_form):'')+'</span></div>'}
@@ -4150,6 +4496,8 @@ function finish(){var L=[['Création de votre espace'],['Activation des écrans 
   var iv=setInterval(function(){if(k<rows.length){rows[k].classList.add('on');if(k){rows[k-1].classList.remove('on');rows[k-1].classList.add('done')}k++;setRing(Math.min(.92,k/rows.length*.92))}
     else if(doneReq){clearInterval(iv);rows[rows.length-1].classList.remove('on');rows[rows.length-1].classList.add('done');setRing(1);setTimeout(end,500)}},P.RM?40:430);
   var p=(PL.clubId?Promise.resolve():ensureClub()).then(function(){return PL.post('/api/onboarding/complete',{answers:A})}).then(function(r){PL.onbResult=r;
+    var st=SCR();try{P.setup.apply(st,{save:false})}catch(e){}
+    return PL.put('/api/onboarding/modules',{modulesOff:P.setup.modulesOff(st)}).catch(function(){}).then(function(){return r})}).then(function(r){
     var inv=A.accountant&&A.accountant_email?PL.post('/api/invitations',{email:A.accountant_email,role:'accountant'}).then(function(){PL.accountantInvited=true},function(){}):Promise.resolve();
     return inv}).then(function(){doneReq=true},function(e){failed=e;doneReq=true});
   function end(){if(failed){ov.remove();var body=el.querySelector('.lv-ob-body');el.querySelector('.lv-ob-foot').style.display='none';body.innerHTML='<div class="lv-q fwd"><div class="lv-big-ico" style="background:var(--bad-pale);color:var(--bad)">'+ICON('alert')+'</div><h1>La configuration n’a pas abouti.</h1><p class="lv-sub">'+esc(PL.msg(failed))+'</p><button class="btn pri lg" data-retry>'+ICON('refresh','sm')+'Réessayer</button></div>';body.querySelector('[data-retry]').onclick=function(){el.querySelector('.lv-ob-foot').style.display='';finish()};return}
@@ -4307,11 +4655,12 @@ window.fetch=function(u,init){var url=new URL(String(u),location.href),p=url.pat
   if(!/^\/(api|auth)\//.test(p)||url.origin!==location.origin)return realFetch(u,init);
   var r=route(m,p,url,b);return wait(r.ms==null?380:r.ms).then(function(){return json(r.b,r.st)})};
 function route(m,p,url,b){
+  try{(window.__dmLog=window.__dmLog||[]).push({m:m,p:p,b:b})}catch(e){}
   if(p==='/api/me')return S.user?{b:{user:S.user,clubs:S.club?[{id:'c1',name:S.club,role:S.member?'member':'owner'}]:[],current_club_id:S.club?'c1':null,role:S.member?'member':'owner',features:{google:false,mail:true,payments:true}},ms:120}:{b:{user:null},ms:120};
   if(p==='/auth/signup'){S.user={id:'u1',first:b.first,last:b.last,email:b.email,email_verified:false};return {b:{user:S.user},ms:650}}
   if(p==='/auth/login'){S.user=S.user||{id:'u1',first:'Claire',last:'Martin',email:b.email,email_verified:true};return {b:{user:S.user}}}
   if(/^\/auth\/(magic|password\/forgot|verify\/resend|logout)$/.test(p))return {b:{ok:true}};
-  if(p==='/api/onboarding/siret'){var q=(url.searchParams.get('q')||'').trim(),nm=/\d{9}/.test(q.replace(/\s/g,''))?CLUB:q.replace(/(^|\s)\S/g,function(x){return x.toUpperCase()});
+  if(p==='/api/onboarding/siret'){var q=(url.searchParams.get('q')||'').trim(),nm=/\d{9}/.test(q.replace(/\s/g,''))?CLUB:q.replace(/^\S/,function(x){return x.toUpperCase()});
     return {b:{results:[{name:nm,siret:'12345678900012',siren:'123456789',legal_form:'sas',naf:'93.12Z',active:true,address:{line1:'12 chemin des Prés',zip:'69380',city:'Lozanne',country:'FR'}},
       {name:nm+' (ancien établissement)',siret:'12345678900020',siren:'123456789',legal_form:'sas',naf:'93.12Z',active:false,address:{line1:'4 route de Lyon',zip:'69380',city:'Lozanne',country:'FR'}}]},ms:700}}
   if(p==='/api/clubs'&&m==='POST'){S.club=b.name||CLUB;return {b:{club:{id:'c1',name:S.club}}}}
@@ -4335,6 +4684,9 @@ PL.mig.open=function(o){return new Promise(function(res){var ov=document.createE
     (function count(t){var x=Math.min(1,(t-t0)/650);b.textContent=Math.round(n*(1-Math.pow(1-x,3))).toLocaleString('fr-FR');if(x<1)requestAnimationFrame(count);else{r.classList.add('done');k++;setTimeout(step,120)}})(t0)})()})};
 PL.mig.job=function(){return Promise.resolve({demo:true})};
 PL.mig.bilanHTML=function(){return '<div class="dm-bilan">'+BILAN.map(function(x){return '<div><b>'+x[2].toLocaleString('fr-FR')+'</b><span>'+x[1]+'</span></div>'}).join('')+'</div><p class="lv-note">Démo : chiffres d’exemple. Dans le vrai logiciel, le bilan détaille chaque fiche reprise.</p>'};
+/* Rappels sur le téléphone : le vrai module (live/18-push.js) a besoin d'un serveur et du HTTPS ; la démo montre l'étape sans rien activer */
+if(!PL.push)PL.push={status:function(){return Promise.resolve({supported:true,needsInstall:false,permission:'default',subscribed:false,server:false})},
+  sheet:function(){try{P.toast('Démo : ici, le téléphone demande l’autorisation d’afficher les rappels. Rien n’est activé.',{icon:'bell',real:true,ms:4200})}catch(e){}return null}};
 PL.createSandbox=function(){location.href='../demo/';return new Promise(function(){})};
 
 /* ---------- Données de l'adhérente de démo (pour l'accueil adhérent) ---------- */
