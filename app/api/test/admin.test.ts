@@ -293,18 +293,51 @@ describe("prospection", () => {
     expect(ok).toMatchObject({ created: 2, skipped: 0 });
     const again = await jsonOf(await post("/admin/api/prospects/import", admin.token, { csv, confirm: true }));
     expect(again).toMatchObject({ created: 0, skipped: 2 });
-    const l = await jsonOf(await get("/admin/api/prospects?q=galop", admin.token));
+    const l = await jsonOf(await get("/admin/api/prospects?q=annecy", admin.token));
     expect(l.prospects[0].name).toBe('Centre "Le Galop"');
     const id = l.prospects[0].id;
-    await call("/admin/api/prospects/" + id, { method: "PATCH", token: admin.token, json: { status: "demo", notes: "Démo jeudi" } });
-    const d = await jsonOf(await get("/admin/api/prospects?statut=demo", admin.token));
-    expect(d.prospects[0]).toMatchObject({ id, status: "demo", notes: "Démo jeudi" });
+    await call("/admin/api/prospects/" + id, { method: "PATCH", token: admin.token, json: { status: "interesse", notes: "Démo jeudi" } });
+    const d = await jsonOf(await get("/admin/api/prospects?statut=interesse", admin.token));
+    expect(d.prospects[0]).toMatchObject({ id, status: "interesse", notes: "Démo jeudi" });
     expect(d.prospects[0].last_contact_at).not.toBeNull();
     expect((await call("/admin/api/prospects/" + id, { method: "DELETE", token: admin.token, json: {} })).status).toBe(409);
     expect((await call("/admin/api/prospects/" + id, { method: "DELETE", token: admin.token, json: { confirm: true } })).status).toBe(200);
     // Une adresse sans origine est refusée
     expect((await post("/admin/api/prospects", admin.token, { name: "Sans source", email: "a@centre.fr" })).status).toBe(400);
     expect((await post("/admin/api/prospects/import", admin.token, { csv: "nom;email\nX;x@centre.fr\n", confirm: true })).status).toBe(400);
+  });
+});
+
+describe("prospection : tournée de Lyon", () => {
+  it("la tournée est chargée depuis l'annuaire FFE, avec secteur, distance et statut « à appeler »", async () => {
+    const l = await jsonOf(await get("/admin/api/prospects", admin.token));
+    const ffe = l.prospects.filter((p: any) => p.ffe_number);
+    expect(ffe.length).toBe(174);
+    expect(ffe.every((p: any) => p.status === "a_appeler" && p.km <= 35 && p.sector && p.lat && p.phone)).toBe(true);
+    expect(new Set(ffe.map((p: any) => p.sector)).size).toBe(7);
+    const v = ffe.find((p: any) => p.ffe_number === "6957002");
+    expect(v).toMatchObject({ name: "Poney Club de Villedieu", city: "Dardilly", phone: "04 78 48 01 78", kind: "club", ffe_status: "CLAG" });
+  });
+
+  it("noter un appel : journal, rappel obligatoire, compteur, puis visite", async () => {
+    const id = "prs_ffe6957002";
+    expect((await post(`/admin/api/prospects/${id}/events`, admin.token, { kind: "appel", status: "rappeler" })).status).toBe(400);
+    const r = await jsonOf(await post(`/admin/api/prospects/${id}/events`, admin.token, { kind: "appel", status: "rappeler", text: "Pas de réponse", callback_at: "2026-12-02T10:00" }));
+    expect(r).toMatchObject({ status: "rappeler", callback_at: "2026-12-02T10:00" });
+    await post(`/admin/api/prospects/${id}/events`, admin.token, { kind: "appel", status: "visite_prevue", text: "Gérante intéressée, passer jeudi", visit_at: "2026-12-03T14:00" });
+    const f = await jsonOf(await get(`/admin/api/prospects/${id}`, admin.token));
+    expect(f.prospect).toMatchObject({ status: "visite_prevue", calls: 2, callback_at: null, visit_at: "2026-12-03T14:00" });
+    expect(f.prospect.last_contact_at).not.toBeNull();
+    expect(f.events).toHaveLength(2);
+    expect(f.events[0]).toMatchObject({ kind: "appel", status: "visite_prevue", text: "Gérante intéressée, passer jeudi" });
+    await post(`/admin/api/prospects/${id}/events`, admin.token, { kind: "visite", status: "interesse", text: "Démo faite" });
+    const g = await jsonOf(await get(`/admin/api/prospects/${id}`, admin.token));
+    expect(g.prospect).toMatchObject({ status: "interesse", visit_at: null, calls: 2 });
+    expect((await post(`/admin/api/prospects/${id}/events`, admin.token, { kind: "appel", status: "inconnu" })).status).toBe(400);
+    expect((await post(`/admin/api/prospects/${id}/events`, admin.token, { kind: "note" })).status).toBe(400);
+    expect((await post(`/admin/api/prospects/${id}/events`, admin.token, { kind: "appel", status: "rappeler", callback_at: "pas une date" })).status).toBe(400);
+    await call(`/admin/api/prospects/${id}`, { method: "PATCH", token: admin.token, json: { contact_name: "Claire (gérante)" } });
+    expect((await jsonOf(await get(`/admin/api/prospects?q=claire`, admin.token))).prospects[0].id).toBe(id);
   });
 });
 
