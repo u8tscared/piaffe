@@ -106,7 +106,7 @@ export function senderName(clubName?: string | null): string {
   return clubName ? `${clean(clubName)} via ${BRAND.name}` : BRAND.name;
 }
 
-/** Adresse d'envoi extraite de MAIL_FROM (« Stabl <bonjour@stablapp.fr> » ou « bonjour@stablapp.fr »). */
+/** Adresse d'envoi extraite de MAIL_FROM (« Stabl <contact@stablapp.fr> » ou « contact@stablapp.fr »). */
 export function senderAddress(mailFrom: string | undefined): string {
   const m = /<([^>]+)>/.exec(mailFrom || "");
   return (m ? m[1] : (mailFrom || "")).trim() || BRAND.supportEmail;

@@ -57,7 +57,7 @@ Grille validée le 28/11/2026 (Essentiel 59 € : 25 chevaux et 2 comptes ; Club
    Ne pas toucher aux MX, SPF, DKIM et DMARC de Google Workspace posés sur `stablapp.fr` lui-même. Le DMARC de stablapp.fr (`p=none`, rapports vers contact@) couvre aussi le sous-domaine. Contrôle du 02/12 sur un vrai mail reçu dans Gmail : SPF, DKIM (mail.stablapp.fr) et DMARC « PASS », arrivé en boîte de réception.
    Délivrabilité : ne jamais activer le suivi des ouvertures et des clics dans Resend ; Reply-To toujours vers une vraie boîte (contact@stablapp.fr ou l'e-mail du club) ; passer le DMARC en `p=quarantine` mi-décembre si les rapports sont propres ; inscrire mail.stablapp.fr dans Google Postmaster Tools.
 3. Webhook (fait) : `https://app.stablapp.fr/webhooks/mail`, événements email.bounced, email.complained, email.delivered, email.delivery_delayed. Son secret `whsec_…` se lit à tout moment dans Resend › Webhooks (« Signing secret »).
-4. Réglages : `MAIL_FROM="Stabl <bonjour@mail.stablapp.fr>"` dans wrangler.jsonc (les réponses vont à bonjour@stablapp.fr par le reply-to). `MAIL_PROVIDER` reste `log` en local ; `deployer.sh` publie avec `resend`.
+4. Réglages : `MAIL_FROM="Stabl <bonjour@mail.stablapp.fr>"` dans wrangler.jsonc (les réponses vont à contact@stablapp.fr par le reply-to). `MAIL_PROVIDER` reste `log` en local ; `deployer.sh` publie avec `resend`.
 5. Secrets, au moment du déploiement : créer la clé dans Resend › API keys (droit « Sending access », domaine mail.stablapp.fr ; elle ne s'affiche qu'une fois), puis `export MAIL_API_KEY=re_… MAIL_WEBHOOK_SECRET=whsec_…` avant `bash app/api/scripts/deployer.sh`, qui les enregistre sans les afficher.
 6. Logo des e-mails : `BRAND.logoUrl` dans `app/api/src/mail/brand.ts` (PNG de 56 px de haut).
 
@@ -80,7 +80,7 @@ cd app/api
 node scripts/vapid-keys.mjs          # affiche les 3 valeurs (à garder dans un gestionnaire de mots de passe)
 node scripts/vapid-keys.mjs --put    # ou : crée les clés et les enregistre directement comme secrets du Worker
 ```
-Secrets : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:bonjour@stablapp.fr`, adresse que Google, Mozilla ou Apple peuvent contacter en cas de problème). Pour `wrangler dev`, copier les trois lignes dans `app/api/.dev.vars`.
+Secrets : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:contact@stablapp.fr`, adresse que Google, Mozilla ou Apple peuvent contacter en cas de problème). Pour `wrangler dev`, copier les trois lignes dans `app/api/.dev.vars`.
 - La migration `0030_push.sql` (tables `push_subscriptions` et `reminders`) part avec le déploiement habituel.
 - `wrangler.jsonc` ajoute une tâche planifiée **chaque minute** (`* * * * *`) qui n'envoie que les rappels (les autres tâches restent toutes les 10 minutes). Coût : 1 440 réveils par jour, gratuits (tâches planifiées incluses, 3 sur 5 permises). Au plus 25 notifications par minute (variable `PUSH_MAX_PER_RUN`, à monter sur Workers Paid) ; le surplus part la minute suivante. Un rappel en retard de plus de 2 heures n'est plus envoyé.
 - Sans ces secrets, rien ne casse : l'appli affiche « bientôt disponible » et les rappels attendent.

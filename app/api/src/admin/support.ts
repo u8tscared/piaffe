@@ -50,7 +50,7 @@ publicSupport.post("/api/contact", async (c) => {
   const hasPhone = /\d{2}.*\d{2}.*\d{2}/.test(phone);
   if (!isEmail(email) && !(hasPhone && !email)) throw bad("invalid_email", "Indiquez une adresse e-mail valide pour qu'on puisse vous répondre.", { field: "email" });
   if (message.length < 5) throw bad("missing_field", "Écrivez votre message.", { field: "message" });
-  if (!(await rateLimit(c.env.DB, "contact:" + clientIp(c), 5, 3600))) throw new ApiError(429, "rate_limited", "Vous avez déjà envoyé plusieurs messages. Réessayez dans une heure ou écrivez à bonjour@stablapp.fr.");
+  if (!(await rateLimit(c.env.DB, "contact:" + clientIp(c), 5, 3600))) throw new ApiError(429, "rate_limited", "Vous avez déjà envoyé plusieurs messages. Réessayez dans une heure ou écrivez à contact@stablapp.fr.");
   const user = c.get("user"), club = c.get("club");
   const source = b.source === "app" || user ? "app" : "site";
   const id = newId("sup");

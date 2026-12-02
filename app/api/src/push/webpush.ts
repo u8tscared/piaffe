@@ -114,7 +114,7 @@ export function vapidFromEnv(env: { VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_KEY
   const pub = (env.VAPID_PUBLIC_KEY || "").trim(), priv = (env.VAPID_PRIVATE_KEY || "").trim();
   if (!pub || !priv) return null;
   let subject = (env.VAPID_SUBJECT || "").trim();
-  if (!subject) subject = /^https:/.test(env.APP_URL || "") ? env.APP_URL! : "mailto:bonjour@stablapp.fr";
+  if (!subject) subject = /^https:/.test(env.APP_URL || "") ? env.APP_URL! : "mailto:contact@stablapp.fr";
   return { publicKey: pub, privateKey: priv, subject };
 }
 

@@ -133,7 +133,7 @@ C.PROFILS.forEach(p => detail(p, { path: '/pour/' + p.slug + '/', crumbs: [['Acc
 C.STRUCTURES.forEach(s => {
   const fo = C.FORMULES.find(f => f.k === s.fk);
   const blocs = `<section class="sec sec-alt"><div class="w"><div class="tete" data-r><p class="sur2">Le logiciel</p><h2>Tout votre centre équestre au même endroit.</h2><p>Chaque bloc partage les mêmes données : rien ne se saisit deux fois.</p></div><div class="pcs">${C.FONCTIONS.map(f => carteLien(urlF(f), f.d, f.ic, f.nom, f.sous)).join('')}</div></div></section>
-<section class="sec"><div class="w"><div class="reco" data-r><span class="reco-i">${I(fo.ic)}</span><div><p class="reco-k">La formule conseillée</p><p class="reco-t">${fo.n}, ${fo.p} € HT par mois</p><p class="reco-s">14 jours d’essai gratuit avec toutes les fonctions, sans carte bancaire. Offre fondateurs : 99 € HT par mois à vie pour les 30 premiers clubs.</p></div><a class="btn pri" href="${R}tarifs/">Voir les tarifs${I('arrow')}</a></div></div></section>`;
+<section class="sec"><div class="w"><div class="reco" data-r><span class="reco-i">${I(fo.ic)}</span><div><p class="reco-k">La formule conseillée</p><p class="reco-t">${fo.n}, ${fo.p} € HT par mois</p><p class="reco-s">14 jours d’essai gratuit avec toutes les fonctions, sans carte bancaire.</p></div><a class="btn pri" href="${R}tarifs/">Voir les tarifs${I('arrow')}</a></div></div></section>`;
   detail(s, { path: '/' + s.slug + '/', crumbs: [['Accueil', '/'], [s.nom, '/' + s.slug + '/']], kicker: 'Logiciel · ' + s.nom, titleFull: s.title, blocs, prio: 0.9, app: true });
 });
 
@@ -147,7 +147,7 @@ page({ path: '/fonctionnalites/', title: 'Fonctionnalités du logiciel de gestio
 ${ctaBande()}`);
 
 /* tarifs */
-page({ path: '/tarifs/', cur: 'tarifs', title: 'Tarifs du logiciel de centre équestre', desc: 'Les tarifs de Stabl : Essentiel 59 € HT, Club 149 € HT, Domaine 289 € HT par mois. 14 jours d’essai gratuit, sans engagement, sans frais d’entrée. Offre fondateurs 99 € HT à vie.', prio: 0.9,
+page({ path: '/tarifs/', cur: 'tarifs', title: 'Tarifs du logiciel de centre équestre', desc: 'Les tarifs de Stabl : Essentiel 59 € HT, Club 149 € HT, Domaine 289 € HT par mois. 14 jours d’essai gratuit, sans engagement, sans frais d’entrée.', prio: 0.9,
   ld: [crumbLD([['Accueil', '/'], ['Tarifs', '/tarifs/']]), APPLD, faqLD(C.FAQ.slice(2, 5))] },
   `<section class="sec ph-tarifs" id="tarifs" aria-labelledby="h-tarifs"><div class="w">${fil([['Accueil', '/'], ['Tarifs', '/tarifs/']])}${G.tarifs('h1')}</div></section>${faqSec(C.FAQ.slice(2, 5).concat([C.FAQ[0], C.FAQ[1]]), 'ft')}${ctaBande()}`);
 

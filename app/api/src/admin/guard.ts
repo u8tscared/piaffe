@@ -47,7 +47,7 @@ export const adminGuard: MiddlewareHandler<AppEnv> = async (c, next) => {
   const key = c.get("apiKey");
   if (key) {
     const f = await one(db, "SELECT 1 AS x FROM admin_club_flags WHERE club_id = ? AND suspended_at IS NOT NULL", key.club_id);
-    if (f) throw new ApiError(403, "club_suspended", "Ce club est suspendu. Contactez l'équipe Stabl à bonjour@stablapp.fr.");
+    if (f) throw new ApiError(403, "club_suspended", "Ce club est suspendu. Contactez l'équipe Stabl à contact@stablapp.fr.");
   }
 
   await next();
