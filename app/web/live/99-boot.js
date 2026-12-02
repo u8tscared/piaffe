@@ -116,6 +116,8 @@ PL.saveClubLegal=function(c){c=c||D.club||{};if(!PL.isManager||!PL.isManager())r
 
 /* lancement de l'application */
 function launch(b,role){if(b.features)PL.setFeatures(b.features);
+  /* abonnement Stabl : lecture seule annoncée d'emblée (pas seulement au premier refus d'enregistrement) */
+  PL.planAccess=b.plan_access||null;if(PL.planAccess&&PL.planAccess.write===false)PL.planInactive=true;
   var st=(b.club&&b.club.settings)||{};PL.sandbox=!!st.sandbox;
   PL.applyBoot(b);
   if(PL.sandbox&&PL.demoToday){try{D.today=new Date(PL.demoToday)}catch(e){}}
@@ -128,6 +130,8 @@ function launch(b,role){if(b.features)PL.setFeatures(b.features);
   PL.setView(role);
   /* chemin d'arrivée → écran */
   var path=location.pathname.replace(/\/+$/,'')||'/',go=PL.PATHS&&PL.PATHS[path];
+  /* anciens liens des e-mails (/payer/<facture>, /factures/<facture>) : l'écran des factures du rôle */
+  if(!go&&/^\/(payer|factures)\/[A-Za-z0-9_-]+$/.test(path))go={adherent:'adh-paiements',gerant:'facturation',comptable:'cpt-factures'}[PL.view];
   var SPEC={'/reglages/import':{gerant:'import'},'/reservations':{adherent:'adh-reserver',coach:'coach-agenda',gerant:'planning',employe:'emp-planning'},'/bienvenue':{adherent:'adh-bienvenue',employe:'emp-bienvenue'},'/reglages':{gerant:'reglages'}};
   if(!go&&SPEC[path])go=SPEC[path][PL.view];
   if(go&&P.mods[go]&&P.mods[go].role===PL.view){P.state.route=go;try{history.replaceState(null,'','/#'+go)}catch(e){}}
@@ -141,7 +145,7 @@ function launch(b,role){if(b.features)PL.setFeatures(b.features);
     try{PL.sync.start()}catch(e){console.error('sync',e)}
     PL.pwa&&PL.pwa.afterLaunch();
     if(PL.sandbox&&PL.sandboxBanner)PL.sandboxBanner();
-    if(PL.planInactive&&PL.planBanner)PL.planBanner();
+    if(PL.planInactive&&PL.planBanner)PL.planBanner(PL.planMessage&&PL.planMessage());else if(PL.planWarn)PL.planWarn();
     if(PL.offlineBoot)try{P.toast('Hors ligne : vous consultez la dernière version enregistrée.',{icon:'wifi',ms:5200})}catch(e){}
     if(!PL.sandbox)setTimeout(function(){try{PL.loadWeather()}catch(e){}},1200);
     inv.then(function(){try{P.rerender()}catch(e){}});

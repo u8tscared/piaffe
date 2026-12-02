@@ -24,12 +24,23 @@ const handlers: Record<string, Handler[]> = {};
 
 export function on(type: string, h: Handler) { (handlers[type] ||= []).push(h); }
 
-export function emit(env: Env, ctx: { waitUntil(p: Promise<unknown>): void } | null, e: PiaffeEvent): Promise<void> {
+/**
+ * strict : pour l'argent reçu par webhook (invoice.paid, payment.refunded). Tous les gestionnaires tournent, puis la
+ * première erreur technique (pas un refus métier 4xx) est relancée : le webhook répond 500 et Stripe renvoie
+ * l'événement, au lieu de perdre en silence l'encaissement en comptabilité.
+ */
+export function emit(env: Env, ctx: { waitUntil(p: Promise<unknown>): void } | null, e: PiaffeEvent, opts: { strict?: boolean } = {}): Promise<void> {
   const p = (async () => {
+    let first: unknown = null;
     for (const h of handlers[e.type] || []) {
-      try { await h(env, e); } catch (err) { console.error("Gestionnaire " + e.type, err); }
+      try { await h(env, e); } catch (err) {
+        console.error("Gestionnaire " + e.type, err);
+        const st = (err as { status?: number })?.status;
+        if (opts.strict && first === null && !(typeof st === "number" && st >= 400 && st < 500)) first = err;
+      }
     }
+    if (first !== null) throw first;
   })();
-  if (ctx) ctx.waitUntil(p);
+  if (ctx && !opts.strict) ctx.waitUntil(p);
   return p;
 }

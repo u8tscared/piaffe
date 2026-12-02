@@ -32,6 +32,8 @@ Rien n'a été créé à ton nom. Voici, dans l'ordre, les comptes à ouvrir et 
 4. Secrets : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 
 ## 3. Stripe (abonnements des clubs et paiements des adhérents)
+Version pas à pas, la plus courte : `app/STRIPE-MISE-EN-ROUTE.md`.
+
 1. Créer le compte sur dashboard.stripe.com au nom de l'entreprise individuelle (entrepreneur individuel, SIREN 934 733 122, IBAN professionnel, nom affiché « Stabl »).
 2. Paramètres > Moyens de paiement : activer Carte et Prélèvement SEPA.
 3. Facturation > Portail client : activer (changer d'offre, moyen de paiement, résiliation en fin de période, factures).
@@ -39,7 +41,7 @@ Rien n'a été créé à ton nom. Voici, dans l'ordre, les comptes à ouvrir et 
 5. Développeurs > Clés d'API : de préférence une clé restreinte (Customers, Checkout, Prices, Products, Coupons, Promotion codes, Subscriptions, Billing portal, Accounts, Account links, Payment intents, Setup intents, Payment methods, Refunds, Tax rates). Secret : `STRIPE_SECRET_KEY`.
 6. Workbench > Webhooks, version d'API `2026-11-18.endive`, deux destinations :
    - « Votre compte » → `https://app.stablapp.fr/webhooks/stripe` : `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.trial_will_end`, `invoice.paid`, `invoice.payment_failed`. Secret : `STRIPE_WEBHOOK_SECRET`.
-   - « Comptes connectés » → `https://app.stablapp.fr/webhooks/stripe-connect` : `account.updated`, `checkout.session.completed`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.processing`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `setup_intent.succeeded`, `mandate.updated`. Secret : `STRIPE_CONNECT_WEBHOOK_SECRET`.
+   - « Comptes connectés » → `https://app.stablapp.fr/webhooks/stripe-connect` : `account.updated`, `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.processing`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `setup_intent.succeeded`, `mandate.updated`. Secret : `STRIPE_CONNECT_WEBHOOK_SECRET`.
 7. Créer le catalogue (d'abord avec la clé de test) : `cd app/api && STRIPE_SECRET_KEY=sk_test_… node scripts/setup-stripe.mjs`.
 8. Codes promo : Produits > Coupons > Codes promo, sur `piaffe_lancement` ou `piaffe_parrainage`.
 9. **Ne pas activer Stripe Tax** tant que la franchise de TVA s'applique. Le jour où elle cesse : `PLATFORM_VAT_REGIME=normal` dans wrangler.jsonc et relancer le script.

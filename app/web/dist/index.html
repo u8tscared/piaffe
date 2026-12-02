@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Stabl">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
-<meta name="piaffe-version" content="202612021424">
+<meta name="piaffe-version" content="202612021431">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -1620,7 +1620,7 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 <body class="lv-booting">
 <div id="lv-root" aria-live="polite"></div>
 <noscript><p style="padding:24px;font:16px system-ui">Stabl a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur puis rechargez la page.</p></noscript>
-<script>window.PIAFFE_LIVE={version:"202612021424",probe:false};
+<script>window.PIAFFE_LIVE={version:"202612021431",probe:false};
 /* ===== demo/core/brand.js ===== */
 /* =====================================================================
    STABL · Marque (logo officiel du 26/11/2026 : silhouette marine, sans œil)
@@ -26868,10 +26868,18 @@ function renderAbo(el){var interval=P.prefs.get('lv:interval','year');
     var plans=d[0],sub=d[1].__err?null:d[1];
     if(q('checkout')==='success'){P.toast('Merci, votre abonnement est en place.');PL.post('/api/billing/sync',{}).catch(function(){});cleanQuery()}else if(q('checkout')==='cancel'){P.toast('Paiement annulé : rien n’a été débité.',{icon:'info'});cleanQuery()}
     var left=sub&&sub.trial_ends_at?Math.max(0,Math.ceil((Date.parse(sub.trial_ends_at)-Date.now())/864e5)):null,owner=sub?sub.can_manage:PL.role==='owner';
-    var st=sub?(sub.plan_status==='trialing'?U.chip('Essai · '+left+' jour'+(left>1?'s':'')+' restant'+(left>1?'s':''),'acc',true):sub.plan_status==='active'?U.chip('Actif','ok',true):sub.plan_status==='past_due'||sub.plan_status==='unpaid'?U.chip('Paiement en retard','bad',true):U.chip(sub.plan_status,'warn',true)):'';
+    var ac=(sub&&sub.access)||{},rs=ac.reason||'',until=ac.write_blocked_at?F.dateL(String(ac.write_blocked_at).slice(0,10)):'',nopay=PL.features&&PL.features.payments===false;
+    var st=sub?(rs==='trial'||(!rs&&sub.plan_status==='trialing')?U.chip('Essai · '+left+' jour'+(left>1?'s':'')+' restant'+(left>1?'s':''),'acc',true):rs==='trial_grace'?U.chip('Essai terminé','warn',true):rs==='past_due_grace'?U.chip('Paiement en retard','bad',true):/^blocked/.test(rs)?U.chip('Lecture seule','bad',true):sub.plan_status==='active'?U.chip('Actif','ok',true):sub.plan_status==='canceled'?U.chip('Résilié','warn',true):U.chip(sub.plan_status,'warn',true)):'';
+    var warn=rs==='trial_grace'?'Votre essai est terminé. Choisissez une offre avant le '+until+' : après cette date, vos données restent consultables mais ne peuvent plus être modifiées.'
+      :rs==='past_due_grace'?'Le dernier paiement de votre abonnement n’a pas abouti. Mettez à jour votre moyen de paiement (bouton « Factures et moyen de paiement ») avant le '+until+' pour ne rien interrompre.'
+      :rs==='blocked_trial'?'Votre essai est terminé : vos données sont en lecture seule. Choisissez une offre ci-dessous pour tout retrouver immédiatement.'
+      :rs==='blocked_unpaid'?'Le paiement de votre abonnement n’a pas abouti : vos données sont en lecture seule. Mettez à jour votre moyen de paiement pour tout retrouver immédiatement.'
+      :rs==='blocked_canceled'?'Votre abonnement est résilié : vos données sont en lecture seule. Choisissez une offre pour tout retrouver.':'';
     var h='<div class="card pad tint d-mo" style="margin-bottom:18px"><div class="hrow wrap sp"><div><div class="eyebrow">Offre actuelle</div><div class="big" style="margin:8px 0 6px">'+esc(sub?sub.plan_name:'Essai')+'</div>'+st+'</div>'+
       '<div class="hrow wrap">'+(owner&&sub&&sub.has_customer?'<button class="btn" data-portal>'+ICON('ext','sm')+'Factures et moyen de paiement</button>':'')+'</div></div>'+
-      (sub&&sub.plan_status==='trialing'?'<p class="lv-note" style="margin-top:12px">Votre essai complet se termine le '+F.dateL(sub.trial_ends_at.slice(0,10))+'. Choisissez une offre avant cette date pour ne rien interrompre ; le paiement ne commence qu’à la fin de l’essai.</p>':'')+
+      (sub&&(rs==='trial'||!rs&&sub.plan_status==='trialing')&&sub.trial_ends_at?'<p class="lv-note" style="margin-top:12px">Votre essai complet, sans carte bancaire, se termine le '+F.dateL(sub.trial_ends_at.slice(0,10))+'. Choisissez une offre avant cette date pour ne rien interrompre ; le premier paiement n’a lieu qu’à la fin de l’essai.</p>':'')+
+      (warn?'<div class="lv-msg" style="margin-top:12px" data-plan-warn>'+ICON('alert','sm')+'<span>'+esc(warn)+'</span></div>':'')+
+      (nopay&&owner?'<div class="lv-msg info" style="margin-top:12px">'+ICON('info','sm')+'<span>Le paiement de l’abonnement en ligne ouvre très bientôt. Votre essai continue en attendant : rien n’est bloqué.</span></div>':'')+
       (sub&&sub.cancel_at_period_end?'<p class="lv-note" style="margin-top:12px">Votre abonnement s’arrête le '+F.dateL(String(sub.current_period_end).slice(0,10))+'.</p>':'')+'</div>';
     h+='<div class="hrow wrap sp" style="margin-bottom:14px"><h2 style="font-size:20px">Les offres</h2>'+U.seg([['month','Mensuel'],['year','Annuel · 2 mois offerts']],interval,'data-int')+'</div>';
     var list=plans.plans||[];if(plans.founder)list=list.map(function(p){return p.key===plans.founder.plan?Object.assign({},p,{name:plans.founder.name,month_cents:plans.founder.month_cents,year_cents:plans.founder.year_cents,founder:true}):p});
@@ -26889,19 +26897,34 @@ function renderAbo(el){var interval=P.prefs.get('lv:interval','year');
 PL.vendor='Marceau Ruis, entreprise individuelle (SIREN 934 733 122)';
 
 /* ---------- Paiements en ligne (Stripe Connect) ---------- */
-function renderPay(el){screen(el,ph('Paiements en ligne','Carte bancaire et prélèvement SEPA : l’argent arrive directement sur le compte de votre structure.'),function(){return PL.get('/api/connect/status'+(q('stripe')?'?refresh=1':''))},function(b,s){
-    if(q('stripe')==='retour'){P.toast(s.charges_enabled?'Paiements en ligne activés.':'Merci : Stripe vérifie vos informations.');cleanQuery()}else if(q('stripe')==='relancer'){P.toast('Le lien a expiré : reprenez l’activation.',{icon:'info'});cleanQuery()}
-    var on=s.charges_enabled;
-    var steps=[['Créer votre compte Stripe',s.connected],['Renseigner votre structure et votre IBAN',s.details_submitted],['Encaisser par carte',s.card||on],['Prélèvement SEPA',s.sepa],['Recevoir les virements',s.payouts_enabled]];
-    b.innerHTML='<div class="g2" style="gap:16px"><div class="card pad '+(on?'tint d-hz':'')+'"><span class="ico">'+ICON(on?'checkc':'card')+'</span><h2 style="font-size:22px;margin:12px 0 6px">'+(on?'Les paiements en ligne sont actifs':s.connected?'Activation en cours':'Activez les paiements en ligne')+'</h2>'+
-      '<p class="lv-note">'+(on?'Vos adhérents paient leurs factures en ligne, les relances incluent un lien de paiement.':'Comptez cinq minutes : Stripe vous demande l’identité du représentant, le SIRET et l’IBAN du compte qui reçoit les paiements.')+'</p>'+
-      (s.requirements&&s.requirements.length?'<p class="lv-note" style="color:var(--warn);margin-top:8px">Stripe attend encore '+s.requirements.length+' information'+(s.requirements.length>1?'s':'')+'.</p>':'')+
-      '<div class="hrow wrap" style="margin-top:16px">'+(PL.isManager()?'<button class="btn '+(on?'':'pri')+'" data-onb>'+ICON(on?'settings':'bolt','sm')+(on?'Mettre à jour mes informations':s.connected?'Reprendre l’activation':'Activer avec Stripe')+'</button>':'')+(on&&s.dashboard_url?'<a class="btn ghost" href="'+esc(s.dashboard_url)+'" target="_blank" rel="noopener">'+ICON('ext','sm')+'Tableau de bord Stripe</a>':'')+'</div></div>'+
-      '<div class="card pad"><div class="eyebrow">Étapes</div><div class="lv-steps" style="margin-top:12px">'+steps.map(function(x){return '<div class="lv-stp'+(x[1]?' done':'')+'"><span class="ico">'+ICON(x[1]?'check':'dot')+'</span><span class="grow"><b>'+x[0]+'</b></span></div>'}).join('')+'</div></div></div>'+
+/* L'écran guide le gérant pas à pas et dit honnêtement où il en est : pas encore disponible sur la plateforme,
+   à commencer, formulaire à finir, informations demandées, vérification par Stripe, actif, suspendu. */
+var PAYSTATE={
+  unavailable:['hourglass','Bientôt disponible','Le paiement en ligne des adhérents arrive très prochainement. En attendant, enregistrez les règlements par chèque, espèces ou virement depuis chaque facture (bouton « Encaisser »).'],
+  not_started:['card','Activez les paiements en ligne','Comptez dix minutes : Stripe, notre partenaire de paiement, vous demande l’identité du représentant légal, le SIRET et l’IBAN du compte qui recevra l’argent. Vos adhérents pourront ensuite payer leurs factures par carte ou par prélèvement.'],
+  in_progress:['card','Activation à terminer','Votre compte Stripe est créé mais le formulaire n’est pas terminé. Reprenez là où vous vous étiez arrêté.'],
+  action_required:['alert','Stripe attend des informations','Il manque quelques informations pour activer les paiements. Reprenez le formulaire Stripe pour les compléter.'],
+  pending_verification:['hourglass','En attente de vérification par Stripe','Merci, vos informations sont envoyées. Stripe les vérifie, en général en quelques minutes, parfois jusqu’à deux jours ouvrés. Cet écran se met à jour tout seul ; Stripe vous écrit aussi par e-mail.'],
+  active:['checkc','Les paiements en ligne sont actifs','Vos adhérents paient leurs factures en ligne depuis leur espace ou depuis le bouton de l’e-mail. L’argent arrive sur votre compte bancaire, la facture passe en « Payée » et l’encaissement est enregistré en comptabilité.'],
+  restricted:['alert','Paiements suspendus par Stripe','Stripe a suspendu les paiements de votre compte. Ouvrez votre tableau de bord Stripe pour voir ce qui est demandé, ou reprenez le formulaire.']};
+function renderPay(el){var tries=0;var run=screen(el,ph('Paiements en ligne','Carte bancaire et prélèvement SEPA : l’argent arrive directement sur le compte de votre structure.'),function(){return PL.get('/api/connect/status'+(q('stripe')||tries?'?refresh=1':''))},function(b,s){
+    var st=s.state||(s.charges_enabled?'active':s.connected?'in_progress':'not_started'),on=st==='active',S=PAYSTATE[st]||PAYSTATE.in_progress,mgr=PL.isManager();
+    if(q('stripe')==='retour'){P.toast(on?'Paiements en ligne activés.':st==='pending_verification'?'Merci : Stripe vérifie vos informations.':'Activation pas encore terminée : reprenez le formulaire Stripe.',{icon:on?'check':'info'});cleanQuery()}else if(q('stripe')==='relancer'){P.toast('Le lien a expiré : reprenez l’activation.',{icon:'info'});cleanQuery()}
+    var steps=[['Créer votre compte Stripe','Depuis le bouton ci-contre',s.connected],['Renseigner votre structure et votre IBAN','Identité, SIRET, compte bancaire',s.details_submitted],['Vérification par Stripe','Quelques minutes à deux jours ouvrés',s.charges_enabled],['Paiement par carte','Factures payées depuis l’espace adhérent ou l’e-mail',s.card||on],['Prélèvement SEPA','Prélèvement automatique et paiement en plusieurs fois',s.sepa],['Virements vers votre banque','Automatiques, selon le calendrier Stripe',s.payouts_enabled]];
+    var btn='';if(mgr&&st!=='unavailable'){var lbl=on?'Mettre à jour mes informations':st==='not_started'?'Activer avec Stripe':st==='pending_verification'?'Revoir mes informations':'Reprendre l’activation';btn='<button class="btn '+(on||st==='pending_verification'?'':'pri')+'" data-onb data-needs-net>'+ICON(on?'settings':'bolt','sm')+lbl+'</button>'}
+    var req=s.requirements&&s.requirements.length?'<p class="lv-note" style="color:var(--warn);margin-top:8px">Stripe demande encore '+s.requirements.length+' information'+(s.requirements.length>1?'s':'')+(on?' : complétez-les pour éviter une suspension des paiements.':'.')+'</p>':'';
+    b.innerHTML='<div class="g2" style="gap:16px"><div class="card pad '+(on?'tint d-hz':'')+'" data-paystate="'+esc(st)+'"><span class="ico">'+ICON(S[0])+'</span><h2 style="font-size:22px;margin:12px 0 6px">'+esc(S[1])+'</h2>'+
+      '<p class="lv-note">'+esc(S[2])+'</p>'+req+
+      '<div class="hrow wrap" style="margin-top:16px">'+btn+(st==='pending_verification'?'<button class="btn ghost" data-ref>'+ICON('refresh','sm')+'Vérifier maintenant</button>':'')+(s.connected&&s.dashboard_url?'<a class="btn ghost" href="'+esc(s.dashboard_url)+'" target="_blank" rel="noopener">'+ICON('ext','sm')+'Tableau de bord Stripe</a>':'')+'</div>'+
+      (!mgr?'<p class="lv-note" style="margin-top:12px">Seul un gérant peut activer les paiements en ligne.</p>':'')+'</div>'+
+      '<div class="card pad"><div class="eyebrow">Étapes</div><div class="lv-steps" style="margin-top:12px">'+steps.map(function(x){return '<div class="lv-stp'+(x[2]?' done':'')+'"><span class="ico">'+ICON(x[2]?'check':'dot')+'</span><span class="grow"><b>'+x[0]+'</b><small>'+x[1]+'</small></span></div>'}).join('')+'</div></div></div>'+
+      '<div class="card pad" style="margin-top:16px"><div class="eyebrow">Ce que vos adhérents pourront faire</div><ul class="lv-note" style="margin:8px 0 0 18px;line-height:1.7"><li>Payer une facture par carte depuis leur espace ou depuis le bouton de l’e-mail, sans se connecter.</li><li>Mettre en place le prélèvement SEPA : chaque nouvelle facture est prélevée automatiquement, avec un avis 3 jours avant.</li><li>Payer une grosse facture en plusieurs fois par prélèvement (pension, forfait annuel, stage).</li><li>De votre côté, depuis une facture : envoyer un lien de paiement, voir les paiements reçus, rembourser.</li></ul></div>'+
       '<div class="card pad" style="margin-top:16px"><div class="eyebrow">Combien ça coûte</div><p class="lv-note" style="margin-top:8px">Aucun abonnement supplémentaire. Stripe prélève ses frais sur chaque paiement (environ 1,5 % + 0,25 € par carte européenne, 0,35 € par prélèvement SEPA)'+(s.application_fee_percent?', plus '+String(s.application_fee_percent).replace('.',',')+' % de frais de service':'')+'. Les tarifs à jour sont sur stripe.com/fr/pricing.</p></div>';
-    var o=b.querySelector('[data-onb]');if(o)o.onclick=function(){btnBusy(o,true);PL.post('/api/connect/onboard',{}).then(function(r){PL.openUrl(r.url)},function(e){btnBusy(o,false);PL.fail(e,'Stripe')})}})}
+    var o=b.querySelector('[data-onb]');if(o)o.onclick=function(){btnBusy(o,true);PL.post('/api/connect/onboard',{}).then(function(r){if(r&&r.url)PL.openUrl(r.url);else{btnBusy(o,false);P.toast('Stripe n’a pas répondu. Réessayez dans un instant.',{icon:'alert'})}},function(e){btnBusy(o,false);PL.fail(e,'Stripe')})};
+    var rf=b.querySelector('[data-ref]');if(rf)rf.onclick=function(){tries++;run()};
+    /* vérification par Stripe : on relit l'état toutes les 20 s, 15 fois au plus, tant que l'écran est ouvert */
+    if(st==='pending_verification'&&tries<15)setTimeout(function(){if(b.isConnected&&!document.hidden){tries++;run()}},20000)})}
 
-/* ---------- Accès et invitations ---------- */
 var INV_ROLES=[['member','Adhérent','members','Réserve, paie, signe, suit son cheval.'],['staff','Employé','upkeep','Sa journée, les soins, les chevaux.'],['coach','Coach','coach','Son agenda et ses élèves.'],['manager','Gérant','shield','Tout le club, sauf l’abonnement.'],['accountant','Comptable','accounting','Factures et exports, en lecture.']];
 PL.inviteSheet=function(role,o){o=o||{};role=role||'member';var sh=P.sheet({title:'Inviter une personne',icon:'mail',body:function(b){
     b.innerHTML='<div class="lv-f"><div class="lv-fl"><span>Son accès</span><div class="lv-role">'+INV_ROLES.map(function(r){return '<button class="lv-opt" data-r="'+r[0]+'" aria-pressed="'+(r[0]===role)+'" style="min-height:0;padding:12px"><span class="ico sm">'+ICON(r[2],'sm')+'</span><b style="font-size:15px">'+r[1]+'</b><small>'+r[3]+'</small></button>'}).join('')+'</div></div>'+
@@ -27135,9 +27158,31 @@ PL.invoiceSheet=function(x,done){if(x&&x.imported)return PL.importedInvoiceSheet
       '<div class="lv-inv-act">'+(x.has_pdf?'<button class="btn" data-pdf data-needs-net>'+ICON('download','sm')+'PDF Factur-X</button>':'')+
       (manager&&x.status==='draft'?'<button class="btn pri" data-iss data-needs-net>'+ICON('send','sm')+'Émettre et envoyer</button><button class="btn ghost" data-deld data-needs-net style="color:var(--bad)">'+ICON('trash','sm')+'Supprimer</button>':'')+
       (manager&&x.status!=='draft'&&x.amount_due>0?'<button class="btn pri" data-cash data-needs-net>'+ICON('wallet','sm')+'Encaisser</button><button class="btn" data-link data-needs-net>'+ICON('link','sm')+'Lien de paiement</button>':'')+
-      (manager&&x.status!=='draft'&&x.kind!=='credit_note'&&x.status!=='cancelled'?'<button class="btn ghost" data-cn data-needs-net>'+ICON('swap','sm')+'Établir un avoir</button>':'')+'</div><div class="lv-x"></div></div>'},
+      (manager&&x.status!=='draft'&&x.kind!=='credit_note'&&x.status!=='cancelled'?'<button class="btn ghost" data-cn data-needs-net>'+ICON('swap','sm')+'Établir un avoir</button>':'')+'</div><div class="lv-x"></div><div class="lv-onl"></div></div>'},
     foot:''});
   var X=sh.querySelector('.lv-x');function bad(e){X.innerHTML='<div class="lv-msg">'+ICON('alert','sm')+'<span>'+esc(e.unavailable?'Cette action arrive très bientôt.':PL.msg(e))+'</span></div>'}
+  /* paiements en ligne de la facture (gérant) : état, remboursement, paiement en plusieurs fois au guichet */
+  var O=sh.querySelector('.lv-onl');
+  function online(){if(!O||!manager||x.status==='draft'||x.kind==='credit_note')return;
+    Promise.all([opt(PL.get('/api/pay/payments?invoice_id='+encodeURIComponent(x.id))),opt(PL.get('/api/pay/schedules?invoice_id='+encodeURIComponent(x.id))),opt(PL.get('/api/pay/options'))]).then(function(r){if(!O.isConnected)return;
+      var pays=r[0].__err?[]:(r[0].payments||[]),scs=r[1].__err?[]:(r[1].schedules||[]).filter(function(s){return s.status==='active'||s.status==='pending_mandate'}),po=r[2].__err?{}:r[2];
+      var ST={pending:['Commencé','warn'],processing:['Prélèvement en cours','acc'],succeeded:['Payé','ok'],failed:['Refusé','bad'],refunded:['Remboursé',''],partially_refunded:['Remboursé en partie','warn']};
+      var h='';
+      if(pays.length)h+='<div class="eyebrow" style="margin-top:16px">Paiements en ligne</div>'+pays.map(function(p){var s=ST[p.status]||[p.status,''],left=p.amount_cents-(p.refunded_cents||0);
+        return '<div class="hrow sp wrap" style="padding:8px 0;border-bottom:1px solid var(--line)"><span>'+(p.paid_at?F.date(String(p.paid_at).slice(0,10)):F.date(String(p.created_at).slice(0,10)))+' · '+esc(p.method==='sepa_debit'?'Prélèvement':p.method==='card'?'Carte':'En ligne')+(p.failure_reason?' · '+esc(p.failure_reason):'')+'</span><span class="hrow"><b class="num">'+eur(p.amount_cents)+'</b> '+U.chip(s[0],s[1],true)+
+          ((p.status==='succeeded'||p.status==='partially_refunded')&&left>0?' <button class="btn ghost sm" data-refund="'+esc(p.id)+'" data-left="'+left+'" data-needs-net>Rembourser</button>':'')+'</span></div>'}).join('');
+      if(scs.length)h+='<div class="eyebrow" style="margin-top:16px">Paiement en plusieurs fois</div>'+scs.map(function(s){return '<p class="lv-note" style="margin-top:6px">'+(s.status==='pending_mandate'?'En attente de la signature du mandat SEPA par l’adhérent.':s.count+' prélèvements : '+(s.installments||[]).map(function(i){return eur(i.amount_cents)+' le '+F.date(i.due_date)+(i.status==='paid'?' (payé)':i.status==='failed'?' (refusé)':'')}).join(', ')+'.')+' <button class="lv-a" data-unsched="'+esc(s.id)+'" type="button">Annuler l’échéancier</button></p>'}).join('');
+      else if(po.installments&&x.amount_due>=2*(po.min_installment_cents||1000)&&x.status!=='cancelled')h+='<div style="margin-top:12px"><button class="btn ghost sm" data-split data-needs-net>'+ICON('calendar_add','sm')+'Proposer un paiement en plusieurs fois</button></div>';
+      O.innerHTML=h;
+      O.querySelectorAll('[data-refund]').forEach(function(bt){bt.onclick=function(){var left=+bt.getAttribute('data-left');
+        X.innerHTML='<div class="lv-f" style="margin-top:6px"><label class="lv-fl"><span>Montant à rembourser (€)</span><input class="in num" id="rf-a" inputmode="decimal" value="'+(left/100).toFixed(2).replace('.',',')+'"></label><p class="lv-note">L’argent repart sur la carte ou le compte de l’adhérent sous 5 à 10 jours. La facture et la comptabilité sont mises à jour automatiquement : le montant remboursé redevient dû. Si la prestation est annulée, établissez aussi un avoir.</p><button class="btn pri" data-rfgo data-needs-net>Confirmer le remboursement</button></div>';
+        var go=X.querySelector('[data-rfgo]');go.onclick=function(){var a=Math.round(parseFloat(X.querySelector('#rf-a').value.replace(',','.'))*100);if(!(a>0)||a>left)return bad({message:'Indiquez un montant entre 0,01 € et '+eur(left)+'.'});btnBusy(go,true);
+          PL.post('/api/pay/payments/'+encodeURIComponent(bt.getAttribute('data-refund'))+'/refund',{amount_cents:a}).then(function(){after('Remboursement de '+eur(a)+' demandé à Stripe')},function(e){btnBusy(go,false);bad(e)})}}});
+      O.querySelectorAll('[data-unsched]').forEach(function(bt){bt.onclick=function(){PL.del('/api/pay/schedules/'+encodeURIComponent(bt.getAttribute('data-unsched'))).then(function(){P.toast('Échéancier annulé');online()},bad)}});
+      var sp=O.querySelector('[data-split]');if(sp)sp.onclick=function(){
+        X.innerHTML='<div class="lv-f" style="margin-top:6px"><label class="lv-fl"><span>Nombre de prélèvements mensuels</span><select class="in" id="sp-n">'+[2,3,4,6,10,12].filter(function(n){return x.amount_due>=n*(po.min_installment_cents||1000)}).map(function(n){return '<option value="'+n+'"'+(n===3?' selected':'')+'>'+n+' fois</option>'}).join('')+'</select></label><p class="lv-note">Si l’adhérent n’a pas encore de prélèvement en place, la page Stripe s’ouvre sur cet appareil : il y saisit son IBAN au guichet. Le premier prélèvement a lieu dans 3 jours.</p><button class="btn pri" data-spgo data-needs-net>Mettre en place</button></div>';
+        var go=X.querySelector('[data-spgo]');go.onclick=function(){btnBusy(go,true);PL.post('/api/pay/schedule',{invoice_id:x.id,count:+X.querySelector('#sp-n').value}).then(function(r){if(r.url)return PL.openUrl(r.url);after('Paiement en plusieurs fois mis en place')},function(e){btnBusy(go,false);bad(e)})}}})}
+  online();
   function after(msg){sh.close();P.toast(msg);(done||P.rerender)()}
   var on=function(s,f){var e=sh.querySelector(s);if(e)e.onclick=function(){f(e)}};
   on('[data-pdf]',function(e){btnBusy(e,true);PL.download('/api/invoices/'+x.id+'/pdf',(x.number||'facture')+'.pdf').catch(bad).then(function(){btnBusy(e,false)})});
@@ -27150,23 +27195,53 @@ PL.invoiceSheet=function(x,done){if(x&&x.imported)return PL.importedInvoiceSheet
       PL.post('/api/invoices/'+x.id+'/payments',{amount:a,amount_cents:a,method:me,paid_at:X.querySelector('#cs-d').value}).then(function(){after('Paiement de '+eur(a)+' enregistré')},bad)}})};
 
 /* ---------- Côté adhérent : Mes factures, bouton Payer ---------- */
-function renderMyInvoices(el){var run=screen(el,ph('Mes factures','Payez en ligne par carte ou prélèvement, téléchargez vos factures.'),function(){return Promise.all([PL.get('/api/invoices'),opt(PL.get('/api/pay/options'))])},function(b,d){
+/* message clair selon le refus du serveur (jamais « pas activé » quand le vrai motif est autre) */
+PL.payRefusal=function(e){var c=e&&e.code;
+  if(c==='connect_not_ready'||c==='payments_not_enabled'||c==='sepa_not_enabled'||(e&&e.unavailable))return ['Paiement en ligne pas encore activé','Votre club n’a pas encore activé le paiement en ligne. Vous pouvez régler cette facture à l’accueil (chèque, espèces, carte ou virement) : elle passera en « Payée » dès que le club aura enregistré votre règlement.'];
+  if(c==='nothing_due')return ['Facture déjà réglée','Cette facture est déjà réglée. Rechargez la page pour voir l’état à jour.'];
+  if(c==='schedule_active')return ['Paiement en plusieurs fois en cours',PL.msg(e)];
+  if(e&&(e.status===409||e.status===402))return ['Paiement impossible pour le moment',PL.msg(e)];
+  return null};
+function renderMyInvoices(el){var run=screen(el,ph('Mes factures','Payez en ligne par carte ou prélèvement, téléchargez vos factures.'),function(){return Promise.all([PL.get('/api/invoices'),opt(PL.get('/api/pay/options')),opt(PL.get('/api/pay/mandates')),opt(PL.get('/api/pay/schedules'))])},function(b,d){
     var list=(d[0].invoices||d[0].items||d[0]||[]).filter(function(x){return x.status!=='draft'}),po=d[1].__err?{}:d[1],off=!d[1].__err&&po.enabled===false;
-    if(q('paiement')==='succes'){P.toast('Merci, votre paiement est enregistré.');cleanQuery()}else if(q('paiement')==='annule'){P.toast('Paiement annulé : rien n’a été débité.',{icon:'info'});cleanQuery()}else if(q('prelevement')==='succes'){P.toast('Prélèvement SEPA mis en place.');cleanQuery()}
-    var due=list.filter(function(x){return x.amount_due>0&&x.kind!=='credit_note'}),total=due.reduce(function(s,x){return s+x.amount_due},0);
+    var mandates=d[2].__err?[]:(d[2].mandates||[]).filter(function(m){return m.status==='active'}),scheds=d[3].__err?[]:(d[3].schedules||[]).filter(function(s){return s.status==='active'||s.status==='pending_mandate'});
+    var schedOf=function(id){return scheds.filter(function(s){return s.invoice_id===id&&s.status==='active'})[0]};
+    if(q('paiement')==='succes'){P.toast('Merci, votre paiement est enregistré.');cleanQuery()}else if(q('paiement')==='annule'){P.toast('Paiement annulé : rien n’a été débité.',{icon:'info'});cleanQuery()}else if(q('prelevement')==='succes'){P.toast('Prélèvement SEPA mis en place.');cleanQuery()}else if(q('prelevement')==='annule'){P.toast('Prélèvement non mis en place : rien n’a changé.',{icon:'info'});cleanQuery()}
+    else if(q('echeancier')==='succes'){P.toast('Paiement en plusieurs fois mis en place.');cleanQuery()}else if(q('echeancier')==='annule'){P.toast('Paiement en plusieurs fois abandonné : rien n’a été débité.',{icon:'info'});cleanQuery()}
+    var due=list.filter(function(x){return x.amount_due>0&&x.kind!=='credit_note'&&!schedOf(x.id)}),total=due.reduce(function(s,x){return s+x.amount_due},0);
     var h='<div class="card pad '+(total?'tint d-mo':'tint d-hz')+'" style="margin-bottom:16px"><div class="eyebrow">'+(total?'À régler':'Tout est réglé')+'</div><div class="big num" style="margin:8px 0">'+eur(total)+'</div>'+
-      (total?(off?'<p class="lv-note" style="margin-top:4px">Le paiement en ligne n’est pas encore activé par votre club : vous pouvez régler à l’accueil (chèque, espèces, carte ou virement).</p>':'<button class="btn pri lg" data-payall>'+ICON('card','sm')+'Payer '+(due.length>1?'la plus ancienne':'maintenant')+'</button>'):'<p class="lv-note">Merci, aucune facture en attente.</p>')+
-      (po.mandate?'<button class="btn ghost" data-sepa style="margin-left:8px">'+ICON('bank','sm')+'Mettre en place le prélèvement</button>':'')+'</div>';
-    h+=list.length?'<div class="list card">'+list.map(function(x){return '<div class="li lv-inv"><span class="ico sm">'+ICON('invoice','sm')+'</span><div class="grow"><b>'+esc(x.label||x.number)+'</b><div class="xs mut">'+esc(x.number||'')+(x.issue_date?' · '+F.date(x.issue_date):'')+'</div><div class="lv-inv-st">'+invChip(x)+'</div></div><div class="lv-inv-r"><span class="num b">'+eur(x.total_ttc)+'</span><span class="lv-inv-b">'+
-      (x.amount_due>0&&x.kind!=='credit_note'&&!off?'<button class="btn pri sm" data-pay="'+esc(x.id)+'">Payer</button>':'')+(x.has_pdf?'<button class="btn ghost icon sm" data-pdf="'+esc(x.id)+'" title="Télécharger le PDF">'+ICON('download','sm')+'</button>':'')+'</span></div></div>'}).join('')+'</div>':U.empty('invoice','Aucune facture','Vos factures apparaîtront ici dès leur émission.');
+      (total?(off?'<p class="lv-note" style="margin-top:4px" data-pay-off>Le paiement en ligne n’est pas encore activé par votre club : vous pouvez régler à l’accueil (chèque, espèces, carte ou virement).</p>':'<button class="btn pri lg" data-payall data-needs-net>'+ICON('card','sm')+'Payer '+(due.length>1?'la plus ancienne':'maintenant')+'</button>'):'<p class="lv-note">Merci, aucune facture en attente.</p>')+'</div>';
+    /* prélèvement automatique : état, mise en place, arrêt */
+    /* un mandat signé pour un paiement en plusieurs fois n'est pas un prélèvement automatique « en pause » */
+    mandates.sort(function(x,y){return (y.autopay?1:0)-(x.autopay?1:0)});
+    if(mandates.length){var md=mandates[0],forSched=!md.autopay&&md.schedule_id;
+      h+='<div class="card pad" style="margin-bottom:16px"><div class="hrow wrap sp"><div><div class="eyebrow">Prélèvement automatique</div><div style="margin-top:6px"><b>'+esc(md.label||'Prélèvement SEPA')+'</b> '+U.chip(md.autopay?'Actif':forSched?'Paiement en plusieurs fois':'En pause',md.autopay?'ok':forSched?'acc':'warn',true)+'</div><p class="lv-note" style="margin-top:6px">'+(md.autopay?'Chaque nouvelle facture est prélevée automatiquement. Vous êtes prévenu par e-mail 3 jours avant.':forSched?'Ce compte sert à vos paiements en plusieurs fois. Vos autres factures ne sont pas prélevées automatiquement.':'Vos factures ne sont plus prélevées automatiquement.')+'</p></div>'+
+      '<div class="hrow wrap"><button class="btn ghost sm" data-autopay="'+esc(md.id)+'" data-on="'+(md.autopay?0:1)+'" data-needs-net>'+(md.autopay?'Mettre en pause':forSched?'Prélever aussi mes prochaines factures':'Réactiver')+'</button><button class="btn ghost sm" data-revoke="'+esc(md.id)+'" style="color:var(--bad)" data-needs-net>Arrêter le prélèvement</button></div></div></div>'}
+    else if(po.mandate)h+='<div class="card pad" style="margin-bottom:16px"><div class="eyebrow">Prélèvement automatique</div><p class="lv-note" style="margin:6px 0 12px">Ne pensez plus à vos factures : elles sont prélevées sur votre compte à leur échéance, avec un e-mail 3 jours avant. Vous pouvez arrêter à tout moment.</p><button class="btn" data-sepa data-needs-net>'+ICON('bank','sm')+'Mettre en place le prélèvement</button></div>';
+    var minSplit=2*(po.min_installment_cents||1000);
+    h+=list.length?'<div class="list card">'+list.map(function(x){var sc=schedOf(x.id),next=sc&&(sc.installments||[]).filter(function(i){return i.status==='scheduled'})[0];
+      return '<div class="li lv-inv"><span class="ico sm">'+ICON('invoice','sm')+'</span><div class="grow"><b>'+esc(x.label||x.number)+'</b><div class="xs mut">'+esc(x.number||'')+(x.issue_date?' · '+F.date(x.issue_date):'')+'</div><div class="lv-inv-st">'+invChip(x)+(sc?' '+U.chip('En '+sc.count+' fois','acc',true):'')+'</div>'+
+        (sc&&next?'<div class="xs mut" style="margin-top:4px">Prochain prélèvement : '+eur(next.amount_cents)+' le '+F.date(next.due_date)+'</div>':'')+'</div><div class="lv-inv-r"><span class="num b">'+eur(x.total_ttc)+'</span><span class="lv-inv-b">'+
+      (x.amount_due>0&&x.kind!=='credit_note'&&!off&&!sc?'<button class="btn pri sm" data-pay="'+esc(x.id)+'" data-needs-net>Payer</button>'+(po.installments&&x.amount_due>=minSplit?'<button class="btn ghost sm" data-split="'+esc(x.id)+'" data-needs-net>En plusieurs fois</button>':''):'')+(x.has_pdf?'<button class="btn ghost icon sm" data-pdf="'+esc(x.id)+'" title="Télécharger le PDF">'+ICON('download','sm')+'</button>':'')+'</span></div></div>'}).join('')+'</div>':U.empty('invoice','Aucune facture','Vos factures apparaîtront ici dès leur émission.');
     b.innerHTML=h;
-    function pay(id,btn){btnBusy(btn,true);PL.post('/api/pay/invoice/'+encodeURIComponent(id),{}).then(function(r){if(r&&r.url)PL.openUrl(r.url);else{btnBusy(btn,false);P.toast('Le paiement n’a pas pu démarrer. Réessayez dans un instant.',{icon:'alert'})}},function(e){btnBusy(btn,false);
-      /* paiement en ligne non activé (Stripe Connect absent ou incomplet) : message clair et solution */
-      if(e&&(e.code==='connect_not_ready'||e.code==='stripe_not_configured'||e.status===409||e.status===503||e.unavailable)){var sh=P.sheet({title:'Paiement en ligne',icon:'card',body:'<p>'+esc(e.code==='nothing_due'?e.message:'Votre club n’a pas encore activé le paiement en ligne.')+'</p><p class="lv-note" style="margin-top:12px">'+esc(e.code==='nothing_due'?'Rechargez la page pour voir l’état à jour.':'Vous pouvez régler cette facture à l’accueil (chèque, espèces, carte ou virement). Elle passera en « Payée » dès que le club aura enregistré votre règlement.')+'</p>',foot:'<button class="btn pri" data-x2>J’ai compris</button>'});sh.querySelector('[data-x2]').onclick=function(){sh.close()};return}
-      PL.fail(e,'Paiement')})}
+    function refusal(e){var r=PL.payRefusal(e);if(!r)return PL.fail(e,'Paiement');var sh=P.sheet({title:r[0],icon:'card',body:'<p>'+esc(r[1])+'</p>',foot:'<button class="btn pri" data-x2>J’ai compris</button>'});sh.querySelector('[data-x2]').onclick=function(){sh.close()}}
+    function pay(id,btn){btnBusy(btn,true);PL.post('/api/pay/invoice/'+encodeURIComponent(id),{}).then(function(r){if(r&&r.url)PL.openUrl(r.url);else{btnBusy(btn,false);P.toast('Le paiement n’a pas pu démarrer. Réessayez dans un instant.',{icon:'alert'})}},function(e){btnBusy(btn,false);refusal(e)})}
+    function split(x){var max=Math.min(po.max_installments||12,Math.floor(x.amount_due/(po.min_installment_cents||1000))),opts=[2,3,4,6,10,12].filter(function(n){return n<=max}),n=opts.indexOf(3)>=0?3:opts[0];
+      var sh=P.sheet({title:'Payer en plusieurs fois',icon:'calendar_add',body:function(bb){function draw(){var per=Math.floor(x.amount_due/n),first=x.amount_due-per*(n-1);
+          bb.innerHTML='<p class="lv-note">'+esc(x.label||x.number||'Facture')+' · reste à payer <b>'+eur(x.amount_due)+'</b>. Prélèvement SEPA chaque mois, le premier dans 3 jours. Sans frais pour vous.</p><div style="margin:14px 0">'+U.seg(opts.map(function(k){return [String(k),k+' fois']}),String(n),'data-n')+'</div>'+
+            '<div class="card flat" style="padding:4px 14px">'+(first!==per?'<div class="hrow sp" style="padding:8px 0"><span>1<sup>re</sup> échéance</span><b class="num">'+eur(first)+'</b></div><div class="hrow sp" style="padding:8px 0"><span>puis '+(n-1)+' fois</span><b class="num">'+eur(per)+'</b></div>':'<div class="hrow sp" style="padding:8px 0"><span>'+n+' échéances de</span><b class="num">'+eur(per)+'</b></div>')+'</div>'+
+            '<p class="lv-note" style="margin-top:10px">'+(mandates.length?'Votre prélèvement déjà en place ('+esc(mandates[0].label||'IBAN enregistré')+') sera utilisé.':'Stripe, notre partenaire de paiement, vous demandera votre IBAN pour signer le mandat de prélèvement.')+'</p><div class="lv-fmsg"></div>';
+          bb.querySelectorAll('[data-n]').forEach(function(k){k.onclick=function(){n=+k.getAttribute('data-n');draw()}})}draw()},
+        foot:'<button class="btn ghost" data-x>Annuler</button><button class="btn pri" data-go2 data-needs-net>Valider</button>'});
+      sh.querySelector('[data-x]').onclick=function(){sh.close()};
+      var go=sh.querySelector('[data-go2]');go.onclick=function(){btnBusy(go,true);PL.post('/api/pay/schedule',{invoice_id:x.id,count:n}).then(function(r){if(r.url)return PL.openUrl(r.url);sh.close();P.toast('Paiement en '+n+' fois mis en place.');run()},function(e){btnBusy(go,false);var r=PL.payRefusal(e);sh.querySelector('.lv-fmsg').innerHTML='<div class="lv-msg">'+ICON('alert','sm')+'<span>'+esc(r?r[1]:PL.msg(e))+'</span></div>'})}}
     b.querySelectorAll('[data-pay]').forEach(function(x){x.onclick=function(){pay(x.getAttribute('data-pay'),x)}});
+    b.querySelectorAll('[data-split]').forEach(function(x){x.onclick=function(){var inv=list.filter(function(y){return y.id===x.getAttribute('data-split')})[0];if(inv)split(inv)}});
     var pa=b.querySelector('[data-payall]');if(pa)pa.onclick=function(){var o=due.sort(function(a,c){return String(a.due_date).localeCompare(String(c.due_date))})[0];pay(o.id,pa)};
-    var sp=b.querySelector('[data-sepa]');if(sp)sp.onclick=function(){btnBusy(sp,true);PL.post('/api/pay/mandate',{}).then(function(r){PL.openUrl(r.url)},function(e){btnBusy(sp,false);PL.fail(e,'Prélèvement')})};
+    var sp=b.querySelector('[data-sepa]');if(sp)sp.onclick=function(){btnBusy(sp,true);PL.post('/api/pay/mandate',{}).then(function(r){PL.openUrl(r.url)},function(e){btnBusy(sp,false);refusal(e)})};
+    var ap=b.querySelector('[data-autopay]');if(ap)ap.onclick=function(){btnBusy(ap,true);PL.api('PATCH','/api/pay/mandates/'+encodeURIComponent(ap.getAttribute('data-autopay')),{autopay:ap.getAttribute('data-on')==='1'}).then(function(){P.toast(ap.getAttribute('data-on')==='1'?'Prélèvement automatique réactivé':'Prélèvement automatique en pause');run()},function(e){btnBusy(ap,false);PL.fail(e,'Prélèvement')})};
+    var rv=b.querySelector('[data-revoke]');if(rv)rv.onclick=function(){var sh=P.sheet({title:'Arrêter le prélèvement ?',icon:'bank',body:'<p>Vos prochaines factures ne seront plus prélevées et les paiements en plusieurs fois en cours s’arrêtent : il faudra régler le reste autrement.</p>',foot:'<button class="btn ghost" data-x>Garder</button><button class="btn pri" data-ok style="background:var(--bad)">Arrêter</button>'});
+      sh.querySelector('[data-x]').onclick=function(){sh.close()};sh.querySelector('[data-ok]').onclick=function(){PL.del('/api/pay/mandates/'+encodeURIComponent(rv.getAttribute('data-revoke'))).then(function(){sh.close();P.toast('Prélèvement arrêté');run()},function(e){sh.close();PL.fail(e,'Prélèvement')})}};
     b.querySelectorAll('[data-pdf]').forEach(function(x){x.onclick=function(){PL.download('/api/invoices/'+x.getAttribute('data-pdf')+'/pdf').catch(function(e){PL.fail(e,'PDF')})}})})}
 
 /* ---------- Espace comptable ---------- */
@@ -27199,6 +27274,13 @@ function renderCompta(el,ctx){el.innerHTML='<div class="lv-msg info" style="marg
 PL.replaced=[{id:'compta',render:renderCompta},{id:'facturation',render:renderInvoices},{id:'import',render:renderImport,title:'Importer'},{id:'adh-paiements',render:renderMyInvoices},{id:'connecteurs',render:renderConnectors}];
 /* chemins de retour de Stripe et liens directs */
 PL.PATHS={'/abonnement':'lv-abonnement','/paiements-en-ligne':'lv-paiements','/mes-factures':'adh-paiements','/factures':'facturation','/calendriers':'lv-calendriers','/reglages/connecteurs':'connecteurs','/connecteurs':'connecteurs'};
+/* message de la lecture seule selon le rôle et le motif (bootstrap plan_access) */
+PL.planMessage=function(){var a=PL.planAccess||{},r=a.reason||'';if(!PL.isManager())return 'Les modifications sont en pause : l’abonnement de votre club est à régulariser. Vous pouvez toujours consulter vos informations et payer vos factures.';
+  return r==='blocked_trial'?'Votre essai est terminé : vos données sont en lecture seule. Choisissez une offre pour tout retrouver.':r==='blocked_canceled'?'Votre abonnement est résilié : vos données sont en lecture seule.':'Le paiement de votre abonnement n’a pas abouti : vos données sont en lecture seule.'};
+/* délai de grâce (essai fini ou paiement refusé) : avertissement orange pour les gérants, avec la date */
+PL.planWarn=function(){var a=PL.planAccess;if(!a||!PL.isManager()||(a.reason!=='trial_grace'&&a.reason!=='past_due_grace')||document.querySelector('.lv-planbar'))return;var v=P.app()&&P.app().querySelector('.main .view');if(!v)return;
+  var d=a.write_blocked_at?F.dateL(String(a.write_blocked_at).slice(0,10)):'';var b=document.createElement('div');b.className='lv-banner lv-planbar';b.style.margin='10px 16px 0';b.style.background='var(--warn-pale, #fff4e0)';b.style.color='var(--warn, #9a5b00)';
+  b.innerHTML=ICON('alert','sm')+'<span class="grow">'+esc(a.reason==='trial_grace'?'Votre essai est terminé. Choisissez une offre avant le '+d+' pour continuer à modifier vos données.':'Le paiement de votre abonnement n’a pas abouti. Régularisez avant le '+d+' pour ne rien interrompre.')+'</span><button class="btn sm" data-go="lv-abonnement">'+(a.reason==='trial_grace'?'Choisir une offre':'Régulariser')+'</button>';v.parentNode.insertBefore(b,v)};
 PL.planBanner=function(m){if(document.querySelector('.lv-planbar'))return;var v=P.app()&&P.app().querySelector('.main .view');if(!v)return;var b=document.createElement('div');b.className='lv-banner lv-planbar';b.style.margin='10px 16px 0';b.style.background='var(--bad-pale)';b.style.color='var(--bad)';
   b.innerHTML=ICON('alert','sm')+'<span class="grow">'+esc(m||'Votre abonnement est en attente de paiement : les modifications sont suspendues.')+'</span>'+(PL.isManager()?'<button class="btn sm" data-go="lv-abonnement">Régulariser</button>':'');v.parentNode.insertBefore(b,v)};
 })();
@@ -27571,6 +27653,8 @@ PL.saveClubLegal=function(c){c=c||D.club||{};if(!PL.isManager||!PL.isManager())r
 
 /* lancement de l'application */
 function launch(b,role){if(b.features)PL.setFeatures(b.features);
+  /* abonnement Stabl : lecture seule annoncée d'emblée (pas seulement au premier refus d'enregistrement) */
+  PL.planAccess=b.plan_access||null;if(PL.planAccess&&PL.planAccess.write===false)PL.planInactive=true;
   var st=(b.club&&b.club.settings)||{};PL.sandbox=!!st.sandbox;
   PL.applyBoot(b);
   if(PL.sandbox&&PL.demoToday){try{D.today=new Date(PL.demoToday)}catch(e){}}
@@ -27583,6 +27667,8 @@ function launch(b,role){if(b.features)PL.setFeatures(b.features);
   PL.setView(role);
   /* chemin d'arrivée → écran */
   var path=location.pathname.replace(/\/+$/,'')||'/',go=PL.PATHS&&PL.PATHS[path];
+  /* anciens liens des e-mails (/payer/<facture>, /factures/<facture>) : l'écran des factures du rôle */
+  if(!go&&/^\/(payer|factures)\/[A-Za-z0-9_-]+$/.test(path))go={adherent:'adh-paiements',gerant:'facturation',comptable:'cpt-factures'}[PL.view];
   var SPEC={'/reglages/import':{gerant:'import'},'/reservations':{adherent:'adh-reserver',coach:'coach-agenda',gerant:'planning',employe:'emp-planning'},'/bienvenue':{adherent:'adh-bienvenue',employe:'emp-bienvenue'},'/reglages':{gerant:'reglages'}};
   if(!go&&SPEC[path])go=SPEC[path][PL.view];
   if(go&&P.mods[go]&&P.mods[go].role===PL.view){P.state.route=go;try{history.replaceState(null,'','/#'+go)}catch(e){}}
@@ -27596,7 +27682,7 @@ function launch(b,role){if(b.features)PL.setFeatures(b.features);
     try{PL.sync.start()}catch(e){console.error('sync',e)}
     PL.pwa&&PL.pwa.afterLaunch();
     if(PL.sandbox&&PL.sandboxBanner)PL.sandboxBanner();
-    if(PL.planInactive&&PL.planBanner)PL.planBanner();
+    if(PL.planInactive&&PL.planBanner)PL.planBanner(PL.planMessage&&PL.planMessage());else if(PL.planWarn)PL.planWarn();
     if(PL.offlineBoot)try{P.toast('Hors ligne : vous consultez la dernière version enregistrée.',{icon:'wifi',ms:5200})}catch(e){}
     if(!PL.sandbox)setTimeout(function(){try{PL.loadWeather()}catch(e){}},1200);
     inv.then(function(){try{P.rerender()}catch(e){}});

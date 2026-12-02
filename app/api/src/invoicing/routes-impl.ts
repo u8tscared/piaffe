@@ -5,6 +5,7 @@ import { all, audit, json, one, rateLimit, run } from "../lib/db";
 import { ApiError, bad, body, forbidden, notFound } from "../lib/http";
 import { nowIso } from "../lib/ids";
 import { sendMail } from "../mail/send";
+import { invoicePayUrl } from "../billing/connect";
 import { ACCOUNTS, CATEGORIES, LIFECYCLE, PAY_METHODS, STATUS_FR, normMethod } from "./catalog";
 import {
   addPayment, balance, createCreditNote, createDraft, daysBetween, deleteDraft, ensureDocuments, familyRefs, getInvoice, getLines, getPayments,
@@ -380,7 +381,7 @@ export async function remind(env: Env, inv: InvoiceRow, manual: boolean) {
   const first = inv.customer_ref ? json<any>((await one<{ data: string }>(env.DB, "SELECT data FROM records WHERE club_id = ? AND coll = 'members' AND id = ?", inv.club_id, inv.customer_ref))?.data, {})?.first : null;
   await sendMail(env, { to: inv.customer_email!, template: "payment_reminder", club_id: inv.club_id, data: {
     level, first: first || undefined, number: inv.number, amount_cents: Math.max(0, balance(inv)), due_date: inv.due_date,
-    days_late: inv.due_date ? Math.max(0, daysBetween(inv.due_date, parisToday())) : 0, pay_url: `${env.APP_URL}/payer/${inv.id}`,
+    days_late: inv.due_date ? Math.max(0, daysBetween(inv.due_date, parisToday())) : 0, pay_url: await invoicePayUrl(env, inv.club_id, inv.id).catch(() => undefined),
   } });
   const now = nowIso();
   await run(env.DB, "INSERT INTO invoice_reminders (id, club_id, invoice_id, level, to_email, manual, sent_at) VALUES (?,?,?,?,?,?,?)", "rem_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16), inv.club_id, inv.id, level, inv.customer_email, manual ? 1 : 0, now);
