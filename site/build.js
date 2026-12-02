@@ -238,6 +238,9 @@ pages.unshift({ path: '/', html: index, prio: 1, freq: 'weekly' });
   const doc = head({ path: '/apercu-accueil-v2/', titleFull: 'Stabl · aperçu de la nouvelle page d’accueil', desc: DESC, noindex: true, preload: 'hd-cockpit' }).replace('noindex,follow', 'noindex,nofollow') + '\n' + mm[1] + '\n</head>\n<body>\n' + corps.slice(mm[0].length) + '\n</body>\n</html>\n';
   /* la page vit dans un sous-dossier : les captures se chargent depuis la racine du site */
   pages.push({ path: '/apercu-accueil-v2/', html: doc.replace(/(["'(])shots\//g, '$1' + SH), prio: 0, freq: 'never', noindex: true });
+  /* depuis le 02/12, cette version EST la page d’accueil : même corps, en-tête indexable de l’accueil. L’aperçu reste en place pour les liens déjà partagés. */
+  const accueil = head({ path: '/', titleFull: TITLE, desc: DESC, ld: ldHome, preload: 'hd-cockpit' }) + '\n' + mm[1] + '\n</head>\n<body>\n' + corps.slice(mm[0].length) + '\n</body>\n</html>\n';
+  pages[0].html = accueil; fs.writeFileSync(path.join(D, 'index.html'), accueil);
 })();
 
 /* ---------- Site complet : dist/www ---------- */
