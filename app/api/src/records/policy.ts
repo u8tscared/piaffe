@@ -388,6 +388,11 @@ export function prepareWrite(ctx: PolicyCtx, coll: string, prev: Row | null, nex
     if (coll === "coaches" && prev && ctx.coachIds.has(prev.id) && !del) {
       return protect(next!, prev, ["id", "ext", "staff", "rating", "reviews", "rate"]);
     }
+    // Moniteur salarié sans fiche « coaches » : il peut créer la sienne (créneaux, bio), liée à sa fiche staff.
+    if (coll === "coaches" && !prev && !del && next && next.staff && ctx.personIds.has(String(next.staff))
+      && ![...ctx.coachIds].some((id) => !ctx.personIds.has(id))) {
+      return { ...next, ext: false, rating: 0, reviews: 0, rate: 0 };
+    }
     throw deny();
   }
 

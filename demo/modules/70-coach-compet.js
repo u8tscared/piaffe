@@ -1854,6 +1854,9 @@ P.tourSteps.push(
    ===================================================================== */
 var LC={},LCB={},lcDayO=0,lcSel=null;
 function lcMe(){var id=D.me&&D.me.coach;return D.coach(id)||D.person(id)||{id:id||'me',first:'',last:''}}
+/* Fiche « coaches » du moniteur connecté : celle du club, ou celle liée à sa fiche salarié ; créée à la première écriture (créneaux, présentation) pour un salarié qui n'en a pas encore. */
+function lcCoachRec(){var me=lcMe(),id=D.me&&D.me.coach;if((D.coaches||[]).indexOf(me)>=0)return {c:me,keep:function(){}};var l=(D.coaches||[]).filter(function(x){return x.staff&&x.staff===id})[0];if(l)return {c:l,keep:function(){}};
+  var c={id:lcUid('c'),staff:me.id,first:me.first||'',last:me.last||'',spec:'',level:'',rate:0,rating:0,reviews:0,ext:false,bio:'',slots:[],color:me.color||''};return {c:c,keep:function(){D.coaches=D.coaches||[];if(D.coaches.indexOf(c)<0)D.coaches.push(c)}}}
 function lcIds(){var me=lcMe(),ids=[me.id];if(me.staff)ids.push(me.staff);((window.PL&&PL.personIds)||[]).forEach(function(i){if(ids.indexOf(i)<0)ids.push(i)});
   (D.coaches||[]).forEach(function(c){if(c.staff&&ids.indexOf(c.staff)>=0&&ids.indexOf(c.id)<0)ids.push(c.id)});return ids}
 function lcFirst(){var m=lcMe();return m.first||((window.PL&&PL.user&&PL.user.first)||'')}
@@ -1950,14 +1953,14 @@ LC['coach-eleves']=function(el,ctx){var S=lcStudents();if(ctx.params.id){lcSel=c
 };
 
 /* ---------- Disponibilités : créneaux de la fiche coach, réservables par les adhérents ---------- */
-LC['coach-dispo']=function(el){var c=lcMe(),sl=(c.slots||[]).slice(),ord=function(s){var p=String(s).split(' ');return ((DWS.indexOf(p[0])+6)%7)*1440+hm(p[1]||'0:0')};
+LC['coach-dispo']=function(el){var CR=lcCoachRec(),c=CR.c,sl=(c.slots||[]).slice(),ord=function(s){var p=String(s).split(' ');return ((DWS.indexOf(p[0])+6)%7)*1440+hm(p[1]||'0:0')};
   sl.sort(function(a,b){return ord(a)-ord(b)});var req=lcReq().length,cf=lcBook().filter(function(b){return b.status==='confirmée'}).length;
   el.innerHTML=ph('Disponibilités',sl.length?sl.length+' créneau'+(sl.length>1?'x':'')+' ouvert'+(sl.length>1?'s':'')+' aux adhérents du club':'Ouvrez des créneaux pour recevoir des demandes de cours','<button class="btn pri" data-a="add">'+I('plus','sm')+'Ouvrir un créneau</button>')+
    '<div class="fx-stats rise">'+tile({dom:'acc',icon:'calendar_add',label:'Créneaux ouverts',value:sl.length,sub:'chaque semaine'})+tile({dom:'rd',icon:'planning',label:'Demandes en attente',value:req,sub:'dans votre agenda'})+tile({dom:'hz',icon:'checkc',label:'Cours acceptés',value:cf,sub:'cours particuliers'})+(c.rate?tile({dom:'mo',icon:'euro',label:'Tarif',value:F.eur(+c.rate),sub:'fixé avec le club'}):'')+'</div>'+
    '<div class="card" style="margin-top:14px"><div class="ch" style="padding-bottom:8px"><div><h3>Créneaux de la semaine</h3><div class="xs mut">Visibles par les adhérents sur la page Coachs de leur espace</div></div></div>'+
     (sl.length?'<div class="list">'+sl.map(function(s){var p=String(s).split(' ');return '<div class="li">'+sq('calendar_add','acc')+'<div class="grow"><div class="t">'+lcEsc(({Dim:'Dimanche',Lun:'Lundi',Mar:'Mardi',Mer:'Mercredi',Jeu:'Jeudi',Ven:'Vendredi',Sam:'Samedi'})[p[0]]||p[0])+' à '+lcEsc(String(p[1]||'').replace(':',' h '))+'</div><div class="s">Cours particulier, '+dur(60)+'</div></div><button class="btn sm ghost" data-a="del" data-s="'+lcEsc(s)+'">'+I('close','sm')+'Fermer</button></div>'}).join('')+'</div>':
      U.empty('calendar_add','Aucun créneau ouvert','Ajoutez les heures où vous pouvez donner un cours particulier : les adhérents pourront vous le demander.'))+'</div>';
-  function save(){c.slots=sl;lcSave();P.rerender()}
+  function save(){c.slots=sl;CR.keep();lcSave();P.rerender()}
   act(el,{del:function(b){var s=b.getAttribute('data-s');sl=sl.filter(function(x){return x!==s});save();P.toast('Créneau fermé',{undo:function(){sl.push(s);save()}})},
    add:function(){var sh=P.sheet({title:'Ouvrir un créneau',icon:'calendar_add',body:'<div class="g2" style="--g:12px;grid-template-columns:1fr 1fr"><label class="field"><span>Jour</span><select class="in" data-d>'+[1,2,3,4,5,6,0].map(function(w){return '<option value="'+DWS[w]+'">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][w]+'</option>'}).join('')+'</select></label><label class="field"><span>Heure</span><input class="in" type="time" value="14:00" step="900" data-t></label></div>',foot:'<button class="btn pri" data-ok>Ouvrir</button>'});
     sh.querySelector('[data-ok]').onclick=function(){var t=sh.querySelector('[data-t]').value;if(!/^\d{2}:\d{2}$/.test(t)){P.toast('Choisissez une heure',{icon:'info'});return}var s=sh.querySelector('[data-d]').value+' '+t;if(sl.indexOf(s)<0)sl.push(s);sh.close();save();P.toast('Créneau ouvert aux adhérents',{icon:'checkc'})}}});
@@ -1984,16 +1987,16 @@ LC['coach-concours']=function(el){var t=iso(day(0)),ids=lcIds(),st=lcStudents().
 };
 
 /* ---------- Profil : la fiche coach, éditable (le tarif reste fixé avec le club) ---------- */
-LC['coach-profil']=function(el){var c=lcMe(),SPEC=['CSO','Dressage','Cross','Hunter','Éthologie','Travail sur le plat','Coaching de concours','Jeunes chevaux','Enfants'],my=String(c.spec||'').split(/\s*,\s*/).filter(Boolean);
+LC['coach-profil']=function(el){var CR=lcCoachRec(),c=CR.c,SPEC=['CSO','Dressage','Cross','Hunter','Éthologie','Travail sur le plat','Coaching de concours','Jeunes chevaux','Enfants'],my=String(c.spec||'').split(/\s*,\s*/).filter(Boolean);
   el.innerHTML=ph('Profil','Ce que voient les adhérents du club sur la page Coachs','<button class="btn" data-a="bio">'+I('edit','sm')+'Modifier ma présentation</button>')+
    '<div class="g2 rise" style="--g:14px"><div class="card pad"><div class="hrow" style="--g:16px">'+U.av(c,'xl')+'<div class="grow"><b class="l disp" style="font-size:22px">'+lcEsc((c.first||'')+' '+(c.last||''))+'</b><div class="s mut">'+lcEsc(c.level||'Coach')+'</div></div></div>'+
     '<p class="s" style="margin-top:14px;color:var(--ink-2)">'+(c.bio?lcEsc(c.bio):'<span class="mut">Pas encore de présentation.</span>')+'</p>'+
     '<div class="eyebrow" style="margin:16px 0 8px">Spécialités</div><div class="hrow wrap" style="--g:6px">'+SPEC.concat(my.filter(function(s){return SPEC.indexOf(s)<0})).map(function(k){return '<button class="tag" style="height:34px" data-a="spec" data-k="'+lcEsc(k)+'" aria-pressed="'+(my.indexOf(k)>=0)+'">'+lcEsc(k)+'</button>'}).join('')+'</div></div>'+
    '<div class="card"><div class="ch" style="padding-bottom:8px"><h3>Ma fiche au club</h3></div><div class="cb" style="padding-top:0">'+row('Niveau, diplôme',lcEsc(c.level||'non renseigné'))+row('Tarif d’un cours particulier',c.rate?F.eur(+c.rate):'non renseigné')+row('Créneaux ouverts',(c.slots||[]).length+'')+(c.reviews?row('Avis',lcEsc(String(c.rating||'').replace('.',','))+' sur 5 · '+c.reviews+' avis'):'')+
     '<p class="xs mut" style="margin-top:10px">Le tarif est fixé avec le gérant du club : demandez-lui de le modifier.</p></div></div></div>';
-  act(el,{spec:function(b){var k=b.getAttribute('data-k'),i=my.indexOf(k);if(i<0)my.push(k);else my.splice(i,1);b.setAttribute('aria-pressed',i<0);c.spec=my.join(', ');lcSave();P.toast('Spécialités enregistrées',{ms:1500})},
+  act(el,{spec:function(b){var k=b.getAttribute('data-k'),i=my.indexOf(k);if(i<0)my.push(k);else my.splice(i,1);b.setAttribute('aria-pressed',i<0);c.spec=my.join(', ');CR.keep();lcSave();P.toast('Spécialités enregistrées',{ms:1500})},
    bio:function(){var sh=P.sheet({title:'Ma présentation',icon:'edit',body:'<div class="stack" style="--g:12px"><label class="field"><span>Niveau, diplôme</span><input class="in" data-l value="'+lcEsc(c.level||'')+'"></label><label class="field"><span>Présentation, visible par les adhérents</span><textarea class="in" rows="6" data-t>'+lcEsc(c.bio||'')+'</textarea></label></div>',foot:'<button class="btn pri" data-ok>Enregistrer</button>'});
-    sh.querySelector('[data-ok]').onclick=function(){c.bio=sh.querySelector('[data-t]').value.trim();c.level=sh.querySelector('[data-l]').value.trim();lcSave();sh.close();P.rerender();P.toast('Présentation enregistrée',{icon:'checkc'})}}});
+    sh.querySelector('[data-ok]').onclick=function(){c.bio=sh.querySelector('[data-t]').value.trim();c.level=sh.querySelector('[data-l]').value.trim();CR.keep();lcSave();sh.close();P.rerender();P.toast('Présentation enregistrée',{icon:'checkc'})}}});
 };
 
 /* ---------- Pastilles du menu ---------- */

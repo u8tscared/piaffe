@@ -135,3 +135,21 @@ describe("praticien : contact des propriétaires des seuls chevaux qu'il suit", 
     expect(r.profile.address).toBe("2 rue des Vétos, 69001 Lyon");
   });
 });
+
+describe("moniteur salarié sans fiche coaches", () => {
+  it("crée sa propre fiche (créneaux) liée à sa fiche staff, sans fixer son tarif ni sa note, et une seule", async () => {
+    const g = await setupClub();
+    await put(g.clubId, "staff", "s2", { first: "Hugo", last: "Moniteur", role: "Moniteur" });
+    const h = await seed("coach", { clubId: g.clubId, personRef: "s2" });
+    let r = await batch(h.token, [{ op: "upsert", coll: "coaches", id: "cx1", data: { id: "cx1", staff: "s2", first: "Hugo", slots: ["Mar 18:00"], rate: 90, rating: 5, reviews: 300, ext: true } }]);
+    expect(r.results[0].ok).toBe(true);
+    expect(await rec(g.clubId, "coaches", "cx1")).toMatchObject({ staff: "s2", slots: ["Mar 18:00"], rate: 0, rating: 0, reviews: 0, ext: false });
+    // ensuite il modifie la sienne, mais n'en crée ni une deuxième ni une pour un collègue
+    r = await batch(h.token, [{ op: "upsert", coll: "coaches", id: "cx1", data: { ...(await rec(g.clubId, "coaches", "cx1")), slots: ["Mar 18:00", "Jeu 17:00"] } }]);
+    expect(r.results[0].ok).toBe(true);
+    r = await batch(h.token, [{ op: "upsert", coll: "coaches", id: "cx2", data: { id: "cx2", staff: "s2" } }]);
+    expect(r.results[0].ok).toBe(false);
+    r = await batch(h.token, [{ op: "upsert", coll: "coaches", id: "cx3", data: { id: "cx3", staff: "s9" } }]);
+    expect(r.results[0].ok).toBe(false);
+  });
+});
