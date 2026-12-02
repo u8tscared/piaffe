@@ -130,7 +130,26 @@ export const LIFECYCLE: Record<string, string> = {
   "204": "Prise en charge", "205": "Approuvée", "206": "Approuvée partiellement", "207": "En litige",
   "208": "Suspendue", "209": "Complétée", "210": "Refusée", "211": "Paiement transmis", "212": "Encaissée",
   "213": "Rejetée",
+  // étapes techniques de la plateforme (SUPER PDP)
+  "api:uploaded": "Reçue par la plateforme", "api:validated": "Contrôlée par la plateforme", "api:invalid": "Refusée au contrôle de la plateforme",
+  "api:sent": "Envoyée à la plateforme du client", "api:rejected": "Refusée par la plateforme du client", "api:received": "Reçue",
+  "api:acknowledged": "Accusé de réception", "api:accepted": "Acceptée par la plateforme du client",
 };
+
+/** État de la facture électronique en français simple, pour l'écran (canal + statut enregistré). */
+export function einvoiceLabel(channel: string | null, status: string | null, sandbox = false): { label: string; tone: "ok" | "warn" | "bad" | "acc" | "" } {
+  if (!channel || channel === "none" || status === "not_required") return { label: "Non concernée (pas de facture électronique)", tone: "" };
+  const b2c = channel === "b2c";
+  if (status === "rejected") return { label: "Refusée : à corriger par un avoir puis une nouvelle facture", tone: "bad" };
+  if (status === "error") return { label: "Envoi en échec : nouvel essai automatique", tone: "warn" };
+  if (status === "pending") return { label: sandbox ? "Prête : rien n'est transmis en mode essai" : "En attente d'envoi à la plateforme agréée", tone: "warn" };
+  if (status === "ereporting") return { label: b2c ? (sandbox ? "Vente à un particulier : comptée dans l'e-reporting (mode essai, rien n'est transmis)" : "Vente à un particulier : comptée dans l'e-reporting") : "E-reporting", tone: "" };
+  if (status === "submitted") return { label: (b2c ? "Transmise pour l'e-reporting" : "Déposée à la plateforme agréée") + (sandbox ? " (simulé, mode essai)" : ""), tone: "acc" };
+  const l = status ? LIFECYCLE[status] : null;
+  if (!l) return { label: status || "", tone: "" };
+  const tone = status === "205" || status === "212" || status === "203" || status === "api:accepted" ? "ok" : status === "207" || status === "208" ? "warn" : status === "210" || status === "213" ? "bad" : "acc";
+  return { label: (b2c ? "E-reporting : " : "") + l + (sandbox ? " (simulé, mode essai)" : ""), tone };
+}
 
 export function fmtEur(cents: number): string {
   const neg = cents < 0; const a = Math.abs(cents);

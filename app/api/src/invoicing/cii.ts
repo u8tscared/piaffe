@@ -58,7 +58,16 @@ export function buildCii(s: Snapshot): string {
     `<ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>${dec(l.line_ht)}</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation></ram:SpecifiedLineTradeSettlement>` +
     `</ram:IncludedSupplyChainTradeLineItem>`).join("");
 
-  const taxes = s.groups.map((g) =>
+  // EN 16931 (BR-E-01) : une seule ventilation « exonérée » (E) par facture. Débours, cotisations et franchise
+  // sont regroupés ; les motifs sont mis bout à bout et le code du régime (franchise, association) l'emporte.
+  const exempt = s.groups.filter((g) => g.category === "E");
+  const groups = exempt.length < 2 ? s.groups : [
+    ...s.groups.filter((g) => g.category !== "E"),
+    { ...exempt[0], base: exempt.reduce((a, g) => a + g.base, 0), vat: 0,
+      reason: [...new Set(exempt.map((g) => g.reason).filter(Boolean))].join(" ; ") || exempt[0].reason,
+      code: (exempt.find((g) => /FRANCHISE|VATEX-EU-132|VATEX-FR-/.test(g.code || "")) || exempt[0]).code },
+  ];
+  const taxes = groups.map((g) =>
     `<ram:ApplicableTradeTax><ram:CalculatedAmount>${dec(g.vat)}</ram:CalculatedAmount><ram:TypeCode>VAT</ram:TypeCode>` +
     (g.category === "E" ? `<ram:ExemptionReason>${esc(g.reason || "Exonération")}</ram:ExemptionReason>` : "") +
     `<ram:BasisAmount>${dec(g.base)}</ram:BasisAmount><ram:CategoryCode>${g.category}</ram:CategoryCode>` +
@@ -67,7 +76,9 @@ export function buildCii(s: Snapshot): string {
     `<ram:RateApplicablePercent>${rate(g.rate_bp)}</ram:RateApplicablePercent></ram:ApplicableTradeTax>`).join("");
 
   const delivery = (s.delivery_address ? `<ram:ShipToTradeParty><ram:Name>${esc(s.buyer.name)}</ram:Name>${addr(s.delivery_address)}</ram:ShipToTradeParty>` : "") +
-    (s.service_date ? `<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format="102">${d102(s.service_date)}</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>` : "");
+    // Date de livraison ou de prestation (BT-72) : celle saisie, sinon la fin de la période facturée, sinon la date de
+    // facture (la prestation est alors réputée faite à cette date). Évite aussi un bloc vide (PEPPOL-EN16931-R008).
+    `<ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format="102">${d102(s.service_date || s.period?.end || s.issue_date)}</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>`;
 
   const means = `<ram:SpecifiedTradeSettlementPaymentMeans><ram:TypeCode>${s.payment.means_code}</ram:TypeCode>` +
     ((s.payment.means_code === "30" || s.payment.means_code === "58") && s.payment.iban ? `<ram:PayeePartyCreditorFinancialAccount><ram:IBANID>${esc(s.payment.iban)}</ram:IBANID></ram:PayeePartyCreditorFinancialAccount>` : "") +
@@ -86,7 +97,10 @@ export function buildCii(s: Snapshot): string {
     `<rsm:SupplyChainTradeTransaction>` + lines +
     `<ram:ApplicableHeaderTradeAgreement>` +
     (s.buyer_reference ? `<ram:BuyerReference>${esc(s.buyer_reference)}</ram:BuyerReference>` : "") +
-    party("SellerTradeParty", s.seller, true) + party("BuyerTradeParty", s.buyer) +
+    party("SellerTradeParty", s.seller, true) +
+    // Adresse électronique du client (BT-49, exigée par la norme française) : un particulier sans e-mail reçoit
+    // l'adresse e-mail du vendeur, comme le prévoient les plateformes pour l'e-reporting B2C.
+    party("BuyerTradeParty", !s.buyer.siren && !s.buyer.email && s.seller.email ? { ...s.buyer, email: s.seller.email } : s.buyer) +
     `</ram:ApplicableHeaderTradeAgreement>` +
     `<ram:ApplicableHeaderTradeDelivery>${delivery}</ram:ApplicableHeaderTradeDelivery>` +
     `<ram:ApplicableHeaderTradeSettlement>` +

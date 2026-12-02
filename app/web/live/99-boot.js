@@ -111,11 +111,13 @@ PL.reloadData=function(){var f=PL.sync&&PL.sync.flush?PL.sync.flush().catch(func
 PL.saveClubLegal=function(c){c=c||D.club||{};if(!PL.isManager||!PL.isManager())return Promise.resolve();
   var siret=String(c.siret||'').replace(/\D/g,''),body={name:c.name||undefined,email:c.email||undefined,phone:c.phone||undefined,ffe:c.ffe||undefined};
   if(siret.length===14)body.siret=siret;if(c.tva)body.vat_number=c.tva;
-  if(c.addr||c.address){var a=typeof c.address==='object'&&c.address?c.address:{line1:c.addr||c.address};body.address=a}
+  if(c._addr&&typeof c._addr==='object')body.address=c._addr;else if(c.addr||c.address){var a=typeof c.address==='object'&&c.address?c.address:{line1:c.addr||c.address};body.address=a}
   return PL.patch('/api/onboarding/club',body).catch(function(e){if(e&&e.status===400)try{P.toast(esc(PL.msg(e)),{icon:'alert'})}catch(x){}})};
 
 /* lancement de l'application */
 function launch(b,role){if(b.features)PL.setFeatures(b.features);
+  /* abonnement Stabl : lecture seule annoncée d'emblée (pas seulement au premier refus d'enregistrement) */
+  PL.planAccess=b.plan_access||null;if(PL.planAccess&&PL.planAccess.write===false)PL.planInactive=true;
   var st=(b.club&&b.club.settings)||{};PL.sandbox=!!st.sandbox;
   PL.applyBoot(b);
   if(PL.sandbox&&PL.demoToday){try{D.today=new Date(PL.demoToday)}catch(e){}}
@@ -128,6 +130,8 @@ function launch(b,role){if(b.features)PL.setFeatures(b.features);
   PL.setView(role);
   /* chemin d'arrivée → écran */
   var path=location.pathname.replace(/\/+$/,'')||'/',go=PL.PATHS&&PL.PATHS[path];
+  /* anciens liens des e-mails (/payer/<facture>, /factures/<facture>) : l'écran des factures du rôle */
+  if(!go&&/^\/(payer|factures)\/[A-Za-z0-9_-]+$/.test(path))go={adherent:'adh-paiements',gerant:'facturation',comptable:'cpt-factures'}[PL.view];
   var SPEC={'/reglages/import':{gerant:'import'},'/reservations':{adherent:'adh-reserver',coach:'coach-agenda',gerant:'planning',employe:'emp-planning'},'/bienvenue':{adherent:'adh-bienvenue',employe:'emp-bienvenue'},'/reglages':{gerant:'reglages'}};
   if(!go&&SPEC[path])go=SPEC[path][PL.view];
   if(go&&P.mods[go]&&P.mods[go].role===PL.view){P.state.route=go;try{history.replaceState(null,'','/#'+go)}catch(e){}}
@@ -141,7 +145,7 @@ function launch(b,role){if(b.features)PL.setFeatures(b.features);
     try{PL.sync.start()}catch(e){console.error('sync',e)}
     PL.pwa&&PL.pwa.afterLaunch();
     if(PL.sandbox&&PL.sandboxBanner)PL.sandboxBanner();
-    if(PL.planInactive&&PL.planBanner)PL.planBanner();
+    if(PL.planInactive&&PL.planBanner)PL.planBanner(PL.planMessage&&PL.planMessage());else if(PL.planWarn)PL.planWarn();
     if(PL.offlineBoot)try{P.toast('Hors ligne : vous consultez la dernière version enregistrée.',{icon:'wifi',ms:5200})}catch(e){}
     if(!PL.sandbox)setTimeout(function(){try{PL.loadWeather()}catch(e){}},1200);
     inv.then(function(){try{P.rerender()}catch(e){}});

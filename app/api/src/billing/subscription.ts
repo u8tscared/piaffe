@@ -190,6 +190,8 @@ export async function notifyTrialEnding(env: Env, ctx: Ctx, clubId: string, ends
 /* ---------- Cron : rappels de fin d'essai et fin d'essai sans abonnement ---------- */
 
 export async function subscriptionCron(env: Env) {
+  // Sans Stripe branché, personne ne peut s'abonner : ni rappel « choisissez une offre », ni fin d'essai.
+  if (!env.STRIPE_SECRET_KEY) return;
   const db = env.DB;
   const now = Date.now();
   const maxDays = Math.max(...TRIAL_REMINDER_DAYS);

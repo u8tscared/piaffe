@@ -1,3 +1,4 @@
+import { contactFor } from "../records/contact";
 import { aidsMention, applyAids, pendingAids, selectAids, type Aid } from "./aids";
 import type { Env } from "../env";
 import { all, json, one, run, audit } from "../lib/db";
@@ -6,12 +7,12 @@ import { ApiError, bad, notFound } from "../lib/http";
 import { emit } from "../lib/events";
 import { sendMail } from "../mail/send";
 import { computeTotals, type LineInput, type ComputedLine } from "./money";
-import { ALLOWED_RATES_BP, CATEGORIES, PAY_METHODS, REGIME_MENTION, STATUS_FR, normMethod, type PayMethod } from "./catalog";
+import { ALLOWED_RATES_BP, CATEGORIES, PAY_METHODS, REGIME_MENTION, STATUS_FR, einvoiceLabel, normMethod, type PayMethod } from "./catalog";
 import { clubSeller, getSettings, parseAddress, platformSeller, validSiren, type Address, type InvoicingSettings, type Seller } from "./settings";
 import type { Snapshot } from "./snapshot";
 import { buildCii } from "./cii";
 import { renderInvoicePdf } from "./pdf";
-import { autopayFor } from "../billing/connect";
+import { autopayFor, invoicePayUrl } from "../billing/connect";
 
 export const PLATFORM_CLUB = "platform";
 
@@ -136,11 +137,17 @@ export async function memberRecord(db: D1Database, clubId: string, ref: string):
 }
 /** Fiches visibles par un adhérent : la sienne et celles de sa famille (même champ fam). */
 export async function familyRefs(db: D1Database, clubId: string, personRef: string | null): Promise<string[]> {
-  if (!personRef) return [];
-  const me = await memberRecord(db, clubId, personRef);
-  if (!me?.fam) return [personRef];
-  const rows = await all<{ id: string }>(db, "SELECT id FROM records WHERE club_id = ? AND coll = 'members' AND deleted = 0 AND json_extract(data, '$.fam') = ? LIMIT 50", clubId, String(me.fam));
-  return [...new Set([personRef, ...rows.map((r) => r.id)])];
+  // person_ref peut lister plusieurs fiches (« m1,m2,m3 » : un parent et ses enfants), comme dans records/policy.ts.
+  const own = [...new Set((personRef || "").split(",").map((s) => s.trim()).filter(Boolean))].slice(0, 20);
+  if (!own.length) return [];
+  const fams = new Set<string>();
+  for (const ref of own) { const m = await memberRecord(db, clubId, ref); if (m?.fam) fams.add(String(m.fam)); }
+  const out = new Set(own);
+  for (const fam of fams) {
+    const rows = await all<{ id: string }>(db, "SELECT id FROM records WHERE club_id = ? AND coll = 'members' AND deleted = 0 AND json_extract(data, '$.fam') = ? LIMIT 50", clubId, fam);
+    for (const r of rows) out.add(r.id);
+  }
+  return [...out];
 }
 export function memberAddress(m: Record<string, any>): Address | null {
   const a = m.address ?? m.addr;
@@ -178,7 +185,7 @@ export function view(i: InvoiceRow, extra: Record<string, unknown> = {}) {
     total_ht: i.total_ht, total_vat: i.total_vat, total_ttc: i.total_ttc, prepaid_amount: i.prepaid_amount, credited_amount: i.credited_amount,
     paid_amount: i.paid_amount, amount_due: i.kind === "credit_note" ? 0 : Math.max(0, balance(i)), payment_method: i.payment_method,
     operation_category: i.operation_category, original_id: i.original_id, deposit_ids: json<string[]>(i.deposit_ids, []), notes: i.notes,
-    einvoice: { channel: i.einvoice_channel, status: i.einvoice_status, ref: i.einvoice_ref, error: i.einvoice_error },
+    einvoice: { channel: i.einvoice_channel, status: i.einvoice_status, ref: i.einvoice_ref, error: i.einvoice_error, ...einvoiceLabel(i.einvoice_channel, i.einvoice_status, String(i.einvoice_ref || "").startsWith("sbx_")) },
     reminders_count: i.reminders_count, last_reminder_at: i.last_reminder_at,
     issued_at: i.issued_at, sent_at: i.sent_at, paid_at: i.paid_at, cancelled_at: i.cancelled_at, created_at: i.created_at, updated_at: i.updated_at,
     has_pdf: !!i.number,
@@ -225,6 +232,15 @@ async function fillCustomer(db: D1Database, clubId: string, d: DraftInput) {
   if (!m) throw bad("unknown_customer", "La fiche client indiquée est introuvable dans ce club.", { field: "customer_ref" });
   if (!d.customer_name) d.customer_name = [m.first, m.last].filter(Boolean).join(" ").trim() || m.name || null;
   if (!d.customer_email && m.email) d.customer_email = String(m.email);
+  if (!d.customer_email || !d.customer_address) {
+    // Enfant sans adresse ni e-mail : la facture part au parent (même foyer ou compte relié à la fiche).
+    const to = await contactFor(db, clubId, { ...m, id: d.customer_ref });
+    if (!d.customer_email && to) d.customer_email = to.email;
+    if (!d.customer_address && m.fam) {
+      const fam = await all<{ data: string }>(db, "SELECT data FROM records WHERE club_id = ? AND coll = 'members' AND deleted = 0 AND json_extract(data, '$.fam') = ? LIMIT 50", clubId, String(m.fam));
+      for (const r of fam) { const a = memberAddress(json<Record<string, any>>(r.data, {})); if (a) { d.customer_address = a; break; } }
+    }
+  }
   if (!d.customer_address) d.customer_address = memberAddress(m);
 }
 
@@ -335,7 +351,9 @@ export async function buildSnapshot(env: Env, i: InvoiceRow, number: string, iss
   const method = (i.payment_method as PayMethod) || null;
   const iban = st.iban;
   let means = method ? PAY_METHODS[method].untdid : iban ? "58" : "1";
-  if ((means === "58" || means === "30") && !iban) means = "1";
+  // Virement ou prélèvement sans IBAN sur le document (cas de l'avoir) : moyen « non précisé », sinon le XML est
+  // invalide (BR-61, CII-SR-470 : l'IBAN est obligatoire avec les codes 30 et 58).
+  if ((means === "58" || means === "30") && (!iban || i.kind === "credit_note")) means = "1";
   const aidTotal = i.kind === "invoice" ? aids.reduce((a, x) => a + x.amount, 0) : 0;
   const terms = i.kind === "credit_note" ? "Avoir à déduire de votre prochaine facture ou remboursé selon le moyen de paiement initial."
     : due - aidTotal <= 0 ? "Facture réglée." : dueDate && dueDate > issueDate ? `Paiement au plus tard le ${dueDate.split("-").reverse().join("/")}.` : "Paiement à réception.";
@@ -350,6 +368,13 @@ export async function buildSnapshot(env: Env, i: InvoiceRow, number: string, iss
     const pen = `En cas de retard de paiement, des pénalités au taux de ${st.late_penalty_text} sont exigibles dès le lendemain de l'échéance, ainsi qu'une indemnité forfaitaire pour frais de recouvrement de 40 € (art. L441-10 et D441-5 du code de commerce).`;
     mentions.push(pen, "Pas d'escompte pour paiement anticipé.");
     notes.push({ code: "PMD", text: `Pénalités de retard : ${st.late_penalty_text}` }, { code: "PMT", text: "Indemnité forfaitaire pour frais de recouvrement : 40 EUR" }, { code: "AAB", text: "Pas d'escompte pour paiement anticipé" });
+  } else {
+    // La norme française (BR-FR-05) attend ces trois notes dans toute facture électronique, avoirs et ventes aux
+    // particuliers compris : on les donne avec leur valeur réelle pour ces cas (données XML seulement).
+    notes.push(
+      { code: "PMD", text: pro ? `Pénalités de retard : ${st.late_penalty_text}` : "Pénalités de retard : sans objet (client non professionnel)" },
+      { code: "PMT", text: pro ? "Indemnité forfaitaire pour frais de recouvrement : 40 EUR" : "Indemnité forfaitaire pour frais de recouvrement : sans objet (client non professionnel)" },
+      { code: "AAB", text: "Pas d'escompte pour paiement anticipé" });
   }
   if (i.kind === "deposit") mentions.push("Facture d'acompte : le solde fera l'objet d'une facture définitive qui déduira cet acompte.");
   if (aidTotal) { const txt = aidsMention(aids, due); mentions.push(txt); notes.push({ code: "AAI", text: txt }); }
@@ -408,6 +433,9 @@ export async function issueInvoice(env: Env, clubId: string, id: string, userId:
   const snap = await buildSnapshot(env, cur, draftNumber, issueDate, dueDate, lines, aids);
   const channel = cur.issuer === "platform" ? (cur.customer_siren ? "b2b" : "none") : channelFor(cur, regime, st);
   const einvStatus = channel === "b2b" ? "pending" : channel === "b2c" ? "ereporting" : "not_required";
+  // Type de traitement (note BAR, norme française XP Z12-012) : une vente à un particulier n'est jamais remise au
+  // client par la plateforme, elle sert seulement à l'e-reporting.
+  if (channel === "b2c") snap.notes.push({ code: "BAR", text: "B2C" });
   const now = nowIso();
   const snapJson = JSON.stringify(snap).replace(JSON.stringify(draftNumber), '"__NUMBER__"');
 
@@ -505,7 +533,8 @@ export async function sendInvoice(env: Env, i: InvoiceRow): Promise<InvoiceRow> 
     data: {
       first: first || undefined, number: i.number, invoice_number: i.number, amount_cents: i.kind === "credit_note" ? i.total_ttc : Math.max(0, balance(i)),
       due_date: i.due_date, label: i.label, invoice_url: `${env.APP_URL}/factures/${i.id}`, sepa,
-      pay_url: !isPlatform && i.kind !== "credit_note" && balance(i) > 0 ? `${env.APP_URL}/payer/${i.id}` : undefined,
+      // Bouton « Payer en ligne » seulement si le club encaisse vraiment en ligne (lien signé, sans connexion).
+      pay_url: !isPlatform && i.kind !== "credit_note" && balance(i) > 0 && !sepa ? await invoicePayUrl(env, i.club_id, i.id).catch(() => undefined) : undefined,
       club_name: i.customer_name, period_start: i.period_start, period_end: i.period_end, plan: i.label,
     },
     attachments: [{ filename: `${i.number}.pdf`, content_b64: b64(pdf), type: "application/pdf" }],

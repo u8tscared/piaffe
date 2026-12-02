@@ -56,7 +56,7 @@ P.xname=function(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,C=P.chart,E=F.esc,I=function(n,k){return ICON(n,k)};
 /* Club réel : la personne connectée n'est pas la coach de démo (c01) → écrans coach branchés sur ses propres données. */
-var DEMO=!D.me||D.me.coach==='c01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.coach==='c01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 /* Manche 4 : fondu et léger glissement quand un onglet, un filtre ou une sélection redessine un bloc (pas au premier rendu) */
 function swIn(n){if(!n)return;if(n.__sw&&!P.RM){n.classList.remove('fx-sw');void n.offsetWidth;n.classList.add('fx-sw')}n.__sw=1}
 P.css(`.fx-sw{animation:fxsw .24s var(--e-out) backwards}@keyframes fxsw{from{opacity:0;transform:translateY(10px)}}
@@ -289,7 +289,7 @@ function bookWho(b){return b.riders.length>1?b.riders.length+' cavaliers':nm(b.r
 function coachSheet(id){var c=D.coach(id),d=dealOf(id),ext=c.ext,idays=insDays(c);
  P.sheet({title:c.first+' '+c.last,icon:'coach',body:function(b,sh){
   b.innerHTML='<div class="hrow" style="--g:14px">'+U.av(c,'xl')+'<div class="grow"><div class="hrow wrap" style="--g:6px">'+U.chip(ext?'Coach extérieur':'Moniteur du club',ext?'acc':'')+U.chip(c.spec,'line')+'</div><div class="s mut" style="margin-top:6px">'+c.level+'</div><div class="s" style="margin-top:4px">'+stars(c.rating)+' <b>'+rate(c.rating)+'</b> <span class="mut">· '+c.reviews+' avis</span></div></div></div>'+
-   '<div class="card soft g3" style="--g:0;margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))">'+stat('Cours en novembre',d.n,null)+stat('Encaissé',F.eur(d.ca),null)+stat('Tarif horaire',F.eur(c.rate),null)+'</div>'+
+   '<div class="card soft g3" style="--g:0;margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))">'+stat('Cours en '+coMonth(),d.n,null)+stat('Encaissé',F.eur(d.ca),null)+stat('Tarif horaire',F.eur(c.rate),null)+'</div>'+
    (ext?sec('Pièces du dossier',idays<30?U.chip('1 pièce à renouveler','warn',true):U.chip('Dossier complet','ok',true))+
     '<div class="card flat list">'+
      '<div class="li">'+sq('shield','ok')+'<div class="grow"><div class="t">Carte professionnelle d’éducateur sportif</div><div class="s">N° '+d.card+' · valable jusqu’au '+F.dateY(d.cardTo)+'</div></div>'+U.chip('Contrôlée','ok')+'</div>'+
@@ -346,12 +346,18 @@ function inviteSheet(req){var title=req?'Demande d’accueil':'Inviter un coach'
  },foot:req?'<button class="btn danger" data-a="refuse">Refuser</button><button class="btn pri" data-a="send">Accepter et envoyer la convention</button>':'<button class="btn pri" data-a="send">Envoyer l’invitation</button>'})}
 
 function payoutSheet(id){var c=D.coach(id),d=dealOf(id),cut=clubCut(c);
- P.sheet({title:'Relevé de novembre',icon:'bank',body:
+ P.sheet({title:'Relevé de '+coMonth(),icon:'bank',body:
   '<div class="hrow" style="--g:12px;margin-bottom:14px">'+U.av(c,'lg')+'<div><b>'+c.first+' '+c.last+'</b><div class="s mut">'+dealTxt(c)+'</div></div></div>'+
   '<div class="card flat" style="padding:4px 14px">'+row(d.n+' cours encaissés en ligne','<span class="num">'+F.eur(d.ca)+'</span>')+row(d.mode==='interne'?'Part conservée par le club':'Part du club','<span class="num">−'+F.eur(cut,cut%1?1:0)+'</span>')+row(d.mode==='interne'?'Prime versée sur la paie':'Reversement par virement SEPA','<b class="num">'+F.eur(d.ca-cut,(d.ca-cut)%1?1:0)+'</b>')+'</div>'+
   sec('Derniers cours')+'<div class="card flat list">'+BOOK.filter(function(b){return b.coach===id&&b.status!=='annulée'}).slice(0,5).map(function(b){return '<div class="li"><div class="grow"><div class="t">'+b.type+'</div><div class="s">'+dlab(b.d)+' nov. · '+bookWho(b)+'</div></div><b class="s num">'+F.eur(b.price)+'</b></div>'}).join('')+'</div>',
-  foot:'<button class="btn" data-pdf>'+I('download','sm')+'Télécharger le relevé</button>'}).querySelector('[data-pdf]').onclick=function(){XF('pdf','releve-novembre-'+P.xname(c.first+' '+c.last)+'.pdf',{titre:'Relevé de novembre · '+c.first+' '+c.last,sous:dealTxt(c),lignes:[[d.n+' cours encaissés en ligne',F.eur(d.ca)],['Part du club',F.eur(cut)]],tableau:{cols:['Jour','Cours','Élève','Montant'],rows:BOOK.filter(function(b){return b.coach===id&&b.status!=='annulée'}).map(function(b){return [dlab(b.d)+' nov.',b.type,bookWho(b),F.eur(b.price||0)]})}},'Relevé de '+c.first+' téléchargé')}}
+  foot:'<button class="btn" data-pdf>'+I('download','sm')+'Télécharger le relevé</button>'}).querySelector('[data-pdf]').onclick=function(){XF('pdf','releve-'+coMonth()+'-'+P.xname(c.first+' '+c.last)+'.pdf',{titre:'Relevé de '+coMonth()+' · '+c.first+' '+c.last,sous:dealTxt(c),lignes:[[d.n+' cours encaissés en ligne',F.eur(d.ca)],['Part du club',F.eur(cut)]],tableau:{cols:['Jour','Cours','Élève','Montant'],rows:BOOK.filter(function(b){return b.coach===id&&b.status!=='annulée'}).map(function(b){return [dlab(b.d)+' nov.',b.type,bookWho(b),F.eur(b.price||0)]})}},'Relevé de '+c.first+' téléchargé')}}
 
+/* vrai club : chiffres tirés des données du club (mois en cours, cours comptés, avis réels), jamais ceux de la démo */
+function coMonth(){return DEMO?'novembre':['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][new Date().getMonth()]}
+function coDone(){return DEMO?140:D.coaches.reduce(function(a,c){return a+(+dealOf(c.id).n||0)},0)}
+function coRating(){if(DEMO)return stat('Note moyenne','4,85','600 avis vérifiés',null,'','po','star');
+  var n=0,s=0;D.coaches.forEach(function(c){var r=+c.rating,k=+c.reviews||0;if(r>0&&k>0){n+=k;s+=r*k}});
+  return n?stat('Note moyenne',String(Math.round(s/n*100)/100).replace('.',','),n+' avis',null,'','po','star'):stat('Note moyenne','—','Pas encore d’avis',null,'','po','star')}
 function coTabs(){return [['annuaire','Annuaire'],['pistes','Agenda des pistes'],['resa','Réservations'+(pendB().length?' <span class="chip acc" style="margin-left:4px">'+pendB().length+'</span>':'')],['paie','Reversements'],['avis','Avis']]}
 
 P.mod({id:'coachs',role:'gerant',group:'Club',title:'Coachs',icon:'coach',n:40,
@@ -361,7 +367,7 @@ P.mod({id:'coachs',role:'gerant',group:'Club',title:'Coachs',icon:'coach',n:40,
   var ext=D.coaches.filter(function(c){return c.ext}),tot=D.coaches.reduce(function(a,c){return a+dealOf(c.id).ca},0),cut=D.coaches.reduce(function(a,c){return a+clubCut(c)},0),nres=BOOK.filter(function(b){return b.d>=0&&b.d<7&&b.status!=='annulée'}).length,pend=pendB();
   var h=ph('Coachs',D.coaches.length+' coachs réservables en ligne, dont '+ext.length+' extérieurs · '+pend.length+' réservation'+(pend.length>1?'s':'')+' à confirmer',
    '<button class="btn" data-a="rules">'+I('sliders','sm')+'Règles</button><button class="btn pri" data-a="invite">'+I('plus','sm')+'Inviter un coach</button>');
-  h+=stats([stat('Réservations sur 7 jours',nres,'dont '+pend.length+' à confirmer',nres,'','rd','calendar_add'),stat('Coaching encaissé en novembre',F.eur(tot),'140 cours donnés',tot,'eur','mo','wallet'),stat('Part du club',F.eur(cut),Math.round(cut/tot*100)+' % du coaching',Math.round(cut),'eur','tm','percent'),stat('Note moyenne','4,85','600 avis vérifiés',null,'','po','star')]);
+  h+=stats([stat('Réservations sur 7 jours',nres,'dont '+pend.length+' à confirmer',nres,'','rd','calendar_add'),stat('Coaching encaissé en '+coMonth(),F.eur(tot),coDone()+' cours donnés',tot,'eur','mo','wallet'),stat('Part du club',F.eur(cut),tot?Math.round(cut/tot*100)+' % du coaching':'Aucun coaching encaissé',Math.round(cut),'eur','tm','percent'),coRating()]);
   h+='<div class="fx-tabs">'+U.tabs(coTabs(),coTab,'data-t')+'</div><div data-body></div>';
   el.innerHTML=h;var body=el.querySelector('[data-body]');
   function draw(){var s='';
@@ -371,7 +377,7 @@ P.mod({id:'coachs',role:'gerant',group:'Club',title:'Coachs',icon:'coach',n:40,
      return '<div class="card hover co-card" role="button" tabindex="0" data-a="'+(c.fresh?'fresh':'coach')+'" data-id="'+c.id+'"><div class="who">'+U.av(c,'lg')+'<div class="grow"><div class="b ellip" style="font-size:15px">'+c.first+' '+c.last+'</div><div class="s mut ellip">'+c.spec+' · '+c.level+'</div></div>'+U.chip(c.ext?'Extérieur':'Club',c.ext?'acc':'')+'</div>'+
       '<div class="meta">'+(c.fresh?'<span>Nouveau profil, convention en cours de signature</span>':stars(c.rating)+'<b>'+rate(c.rating)+'</b><span>'+c.reviews+' avis</span><span>·</span><b class="num">'+F.eur(c.rate)+'</b><span>l’heure</span>')+'</div>'+
       '<div class="hrow wrap" style="--g:6px">'+(c.ext?U.chip('Carte professionnelle','ok',true)+(idays<30?U.chip('Assurance : expire dans '+idays+' j','warn',true):U.chip('Assurance RC pro','ok',true)):U.chip('Salarié du club','',true)+U.chip('Diplôme vérifié','ok',true))+'</div>'+
-      '<div class="deal"><span>'+(c.fresh?'Forfait de passage '+F.eur(RULES.passage):dealTxt(c))+'</span><span><b class="num">'+(c.fresh?0:d.n)+'</b> cours en novembre</span></div></div>'}).join('')+'</div>';
+      '<div class="deal"><span>'+(c.fresh?'Forfait de passage '+F.eur(RULES.passage):dealTxt(c))+'</span><span><b class="num">'+(c.fresh?0:d.n)+'</b> cours en '+coMonth()+'</span></div></div>'}).join('')+'</div>';
    }
    if(coTab==='pistes'){var bl=dayBlocks(coDay),H0=8*60,HT=13*60;
     s+='<div class="hrow sp wrap" style="margin-bottom:12px"><div class="co-days">'+[0,1,2,3,4,5,6].map(function(o){return '<button data-a="day" data-d="'+o+'" aria-selected="'+(o===coDay)+'">'+(o===0?'Auj.':DWS[day(o).getDay()])+'<b>'+day(o).getDate()+'</b></button>'}).join('')+'</div>'+C.legend([['Reprise du club','var(--mut-2)'],['Cours d’un coach','var(--acc)'],['À confirmer','var(--c4)']])+'</div>';
@@ -412,7 +418,7 @@ P.mod({id:'coachs',role:'gerant',group:'Club',title:'Coachs',icon:'coach',n:40,
    bok:function(b,e){e.stopPropagation();var x=BOOK.find(function(k){return k.id===b.getAttribute('data-id')});x.status='confirmée';draw();retab();P.toast('Réservation confirmée, '+fst(x.coach)+' et '+bookWho(x)+' sont prévenus',{undo:function(){x.status='à confirmer';draw();retab()}})},
    bno:function(b,e){e.stopPropagation();var x=BOOK.find(function(k){return k.id===b.getAttribute('data-id')});x.status='annulée';draw();retab();P.toast('Demande refusée, acompte remboursé',{icon:'xc',undo:function(){x.status='à confirmer';draw();retab()}})},
    pay:function(){coPaid=true;draw();P.toast('4 virements SEPA programmés pour le 30 novembre',{undo:function(){coPaid=false;draw()}})},
-   exp:function(){XF('csv','reversements-coachs-novembre-2026.csv',[['Coach','Statut','Cours','Encaissé (€)','Part du club (€)']].concat(D.coaches.filter(function(c){return DEAL[c.id]}).map(function(c){var d=dealOf(c.id);return [c.first+' '+c.last,dealTxt(c),d.n,d.ca,clubCut(c)]})),'Reversements de novembre téléchargés')},
+   exp:function(){XF('csv','reversements-coachs-'+coMonth()+'-'+(DEMO?2026:new Date().getFullYear())+'.csv',[['Coach','Statut','Cours','Encaissé (€)','Part du club (€)']].concat(D.coaches.filter(function(c){return DEAL[c.id]}).map(function(c){var d=dealOf(c.id);return [c.first+' '+c.last,dealTxt(c),d.n,d.ca,clubCut(c)]})),'Reversements de novembre téléchargés')},
    pub:function(b){var r=D.coachReviews.find(function(x){return x.id===b.getAttribute('data-id')});r.pub=!r.pub;P.toast(r.pub?'Avis publié sur la page du club':'Avis retiré de la page du club')},
    reply:function(b){var r=D.coachReviews.find(function(x){return x.id===b.getAttribute('data-id')});var sh=P.sheet({title:'Répondre à '+fst(r.by),icon:'chat',body:'<div class="card soft pad s" style="margin-bottom:12px">'+r.text+'</div><label class="field"><span>Votre réponse, visible sous l’avis</span><textarea class="in" rows="4">Merci pour votre retour. Nous avons rappelé aux coachs de prévoir dix minutes entre deux cours pour démarrer à l’heure.</textarea></label>',foot:'<button class="btn pri" data-send>Publier la réponse</button>'});sh.querySelector('[data-send]').onclick=function(){r.replied=true;sh.close();draw();P.toast('Réponse publiée sous l’avis')}}});
  }});
@@ -1848,6 +1854,9 @@ P.tourSteps.push(
    ===================================================================== */
 var LC={},LCB={},lcDayO=0,lcSel=null;
 function lcMe(){var id=D.me&&D.me.coach;return D.coach(id)||D.person(id)||{id:id||'me',first:'',last:''}}
+/* Fiche « coaches » du moniteur connecté : celle du club, ou celle liée à sa fiche salarié ; créée à la première écriture (créneaux, présentation) pour un salarié qui n'en a pas encore. */
+function lcCoachRec(){var me=lcMe(),id=D.me&&D.me.coach;if((D.coaches||[]).indexOf(me)>=0)return {c:me,keep:function(){}};var l=(D.coaches||[]).filter(function(x){return x.staff&&x.staff===id})[0];if(l)return {c:l,keep:function(){}};
+  var c={id:lcUid('c'),staff:me.id,first:me.first||'',last:me.last||'',spec:'',level:'',rate:0,rating:0,reviews:0,ext:false,bio:'',slots:[],color:me.color||''};return {c:c,keep:function(){D.coaches=D.coaches||[];if(D.coaches.indexOf(c)<0)D.coaches.push(c)}}}
 function lcIds(){var me=lcMe(),ids=[me.id];if(me.staff)ids.push(me.staff);((window.PL&&PL.personIds)||[]).forEach(function(i){if(ids.indexOf(i)<0)ids.push(i)});
   (D.coaches||[]).forEach(function(c){if(c.staff&&ids.indexOf(c.staff)>=0&&ids.indexOf(c.id)<0)ids.push(c.id)});return ids}
 function lcFirst(){var m=lcMe();return m.first||((window.PL&&PL.user&&PL.user.first)||'')}
@@ -1944,14 +1953,14 @@ LC['coach-eleves']=function(el,ctx){var S=lcStudents();if(ctx.params.id){lcSel=c
 };
 
 /* ---------- Disponibilités : créneaux de la fiche coach, réservables par les adhérents ---------- */
-LC['coach-dispo']=function(el){var c=lcMe(),sl=(c.slots||[]).slice(),ord=function(s){var p=String(s).split(' ');return ((DWS.indexOf(p[0])+6)%7)*1440+hm(p[1]||'0:0')};
+LC['coach-dispo']=function(el){var CR=lcCoachRec(),c=CR.c,sl=(c.slots||[]).slice(),ord=function(s){var p=String(s).split(' ');return ((DWS.indexOf(p[0])+6)%7)*1440+hm(p[1]||'0:0')};
   sl.sort(function(a,b){return ord(a)-ord(b)});var req=lcReq().length,cf=lcBook().filter(function(b){return b.status==='confirmée'}).length;
   el.innerHTML=ph('Disponibilités',sl.length?sl.length+' créneau'+(sl.length>1?'x':'')+' ouvert'+(sl.length>1?'s':'')+' aux adhérents du club':'Ouvrez des créneaux pour recevoir des demandes de cours','<button class="btn pri" data-a="add">'+I('plus','sm')+'Ouvrir un créneau</button>')+
    '<div class="fx-stats rise">'+tile({dom:'acc',icon:'calendar_add',label:'Créneaux ouverts',value:sl.length,sub:'chaque semaine'})+tile({dom:'rd',icon:'planning',label:'Demandes en attente',value:req,sub:'dans votre agenda'})+tile({dom:'hz',icon:'checkc',label:'Cours acceptés',value:cf,sub:'cours particuliers'})+(c.rate?tile({dom:'mo',icon:'euro',label:'Tarif',value:F.eur(+c.rate),sub:'fixé avec le club'}):'')+'</div>'+
    '<div class="card" style="margin-top:14px"><div class="ch" style="padding-bottom:8px"><div><h3>Créneaux de la semaine</h3><div class="xs mut">Visibles par les adhérents sur la page Coachs de leur espace</div></div></div>'+
     (sl.length?'<div class="list">'+sl.map(function(s){var p=String(s).split(' ');return '<div class="li">'+sq('calendar_add','acc')+'<div class="grow"><div class="t">'+lcEsc(({Dim:'Dimanche',Lun:'Lundi',Mar:'Mardi',Mer:'Mercredi',Jeu:'Jeudi',Ven:'Vendredi',Sam:'Samedi'})[p[0]]||p[0])+' à '+lcEsc(String(p[1]||'').replace(':',' h '))+'</div><div class="s">Cours particulier, '+dur(60)+'</div></div><button class="btn sm ghost" data-a="del" data-s="'+lcEsc(s)+'">'+I('close','sm')+'Fermer</button></div>'}).join('')+'</div>':
      U.empty('calendar_add','Aucun créneau ouvert','Ajoutez les heures où vous pouvez donner un cours particulier : les adhérents pourront vous le demander.'))+'</div>';
-  function save(){c.slots=sl;lcSave();P.rerender()}
+  function save(){c.slots=sl;CR.keep();lcSave();P.rerender()}
   act(el,{del:function(b){var s=b.getAttribute('data-s');sl=sl.filter(function(x){return x!==s});save();P.toast('Créneau fermé',{undo:function(){sl.push(s);save()}})},
    add:function(){var sh=P.sheet({title:'Ouvrir un créneau',icon:'calendar_add',body:'<div class="g2" style="--g:12px;grid-template-columns:1fr 1fr"><label class="field"><span>Jour</span><select class="in" data-d>'+[1,2,3,4,5,6,0].map(function(w){return '<option value="'+DWS[w]+'">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][w]+'</option>'}).join('')+'</select></label><label class="field"><span>Heure</span><input class="in" type="time" value="14:00" step="900" data-t></label></div>',foot:'<button class="btn pri" data-ok>Ouvrir</button>'});
     sh.querySelector('[data-ok]').onclick=function(){var t=sh.querySelector('[data-t]').value;if(!/^\d{2}:\d{2}$/.test(t)){P.toast('Choisissez une heure',{icon:'info'});return}var s=sh.querySelector('[data-d]').value+' '+t;if(sl.indexOf(s)<0)sl.push(s);sh.close();save();P.toast('Créneau ouvert aux adhérents',{icon:'checkc'})}}});
@@ -1978,16 +1987,16 @@ LC['coach-concours']=function(el){var t=iso(day(0)),ids=lcIds(),st=lcStudents().
 };
 
 /* ---------- Profil : la fiche coach, éditable (le tarif reste fixé avec le club) ---------- */
-LC['coach-profil']=function(el){var c=lcMe(),SPEC=['CSO','Dressage','Cross','Hunter','Éthologie','Travail sur le plat','Coaching de concours','Jeunes chevaux','Enfants'],my=String(c.spec||'').split(/\s*,\s*/).filter(Boolean);
+LC['coach-profil']=function(el){var CR=lcCoachRec(),c=CR.c,SPEC=['CSO','Dressage','Cross','Hunter','Éthologie','Travail sur le plat','Coaching de concours','Jeunes chevaux','Enfants'],my=String(c.spec||'').split(/\s*,\s*/).filter(Boolean);
   el.innerHTML=ph('Profil','Ce que voient les adhérents du club sur la page Coachs','<button class="btn" data-a="bio">'+I('edit','sm')+'Modifier ma présentation</button>')+
    '<div class="g2 rise" style="--g:14px"><div class="card pad"><div class="hrow" style="--g:16px">'+U.av(c,'xl')+'<div class="grow"><b class="l disp" style="font-size:22px">'+lcEsc((c.first||'')+' '+(c.last||''))+'</b><div class="s mut">'+lcEsc(c.level||'Coach')+'</div></div></div>'+
     '<p class="s" style="margin-top:14px;color:var(--ink-2)">'+(c.bio?lcEsc(c.bio):'<span class="mut">Pas encore de présentation.</span>')+'</p>'+
     '<div class="eyebrow" style="margin:16px 0 8px">Spécialités</div><div class="hrow wrap" style="--g:6px">'+SPEC.concat(my.filter(function(s){return SPEC.indexOf(s)<0})).map(function(k){return '<button class="tag" style="height:34px" data-a="spec" data-k="'+lcEsc(k)+'" aria-pressed="'+(my.indexOf(k)>=0)+'">'+lcEsc(k)+'</button>'}).join('')+'</div></div>'+
    '<div class="card"><div class="ch" style="padding-bottom:8px"><h3>Ma fiche au club</h3></div><div class="cb" style="padding-top:0">'+row('Niveau, diplôme',lcEsc(c.level||'non renseigné'))+row('Tarif d’un cours particulier',c.rate?F.eur(+c.rate):'non renseigné')+row('Créneaux ouverts',(c.slots||[]).length+'')+(c.reviews?row('Avis',lcEsc(String(c.rating||'').replace('.',','))+' sur 5 · '+c.reviews+' avis'):'')+
     '<p class="xs mut" style="margin-top:10px">Le tarif est fixé avec le gérant du club : demandez-lui de le modifier.</p></div></div></div>';
-  act(el,{spec:function(b){var k=b.getAttribute('data-k'),i=my.indexOf(k);if(i<0)my.push(k);else my.splice(i,1);b.setAttribute('aria-pressed',i<0);c.spec=my.join(', ');lcSave();P.toast('Spécialités enregistrées',{ms:1500})},
+  act(el,{spec:function(b){var k=b.getAttribute('data-k'),i=my.indexOf(k);if(i<0)my.push(k);else my.splice(i,1);b.setAttribute('aria-pressed',i<0);c.spec=my.join(', ');CR.keep();lcSave();P.toast('Spécialités enregistrées',{ms:1500})},
    bio:function(){var sh=P.sheet({title:'Ma présentation',icon:'edit',body:'<div class="stack" style="--g:12px"><label class="field"><span>Niveau, diplôme</span><input class="in" data-l value="'+lcEsc(c.level||'')+'"></label><label class="field"><span>Présentation, visible par les adhérents</span><textarea class="in" rows="6" data-t>'+lcEsc(c.bio||'')+'</textarea></label></div>',foot:'<button class="btn pri" data-ok>Enregistrer</button>'});
-    sh.querySelector('[data-ok]').onclick=function(){c.bio=sh.querySelector('[data-t]').value.trim();c.level=sh.querySelector('[data-l]').value.trim();lcSave();sh.close();P.rerender();P.toast('Présentation enregistrée',{icon:'checkc'})}}});
+    sh.querySelector('[data-ok]').onclick=function(){c.bio=sh.querySelector('[data-t]').value.trim();c.level=sh.querySelector('[data-l]').value.trim();CR.keep();lcSave();sh.close();P.rerender();P.toast('Présentation enregistrée',{icon:'checkc'})}}});
 };
 
 /* ---------- Pastilles du menu ---------- */

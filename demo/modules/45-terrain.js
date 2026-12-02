@@ -6,7 +6,7 @@
    Tout marche sans réseau : aucune requête, l'état d'une reprise en cours est gardé sur l'appareil. */
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,E=F.esc,$=P.$,$$=P.$$;
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 var LIVE=!!(window.PL&&PL.live)&&!DEMO;
 var NB='\u00a0';
 

@@ -894,10 +894,10 @@ P.mod({id:'site',role:'gerant',group:'Croissance',n:10,title:'Site du club',icon
  render:function(el,ctx){var c=site0();if(!c.title)c.title=D.club.name;if(ctx.mobile&&WS.dev==='desk'&&!WS.touched)WS.dev='phone';
   var url=host();
   el.innerHTML=U.ph('Site du club','Un vrai site en quelques minutes : vos activités, vos tarifs, le planning et la réservation en ligne. Vous changez un texte, il est à jour partout.',
-    '<button class="btn" data-emb>'+ICON('code','sm')+'Bloc pour WordPress ou Wix</button><button class="btn pri" data-pub>'+ICON(c.published?'refresh':'send','sm')+(c.published?'Mettre à jour le site':'Publier le site')+'</button>')+
+    '<button class="btn" data-emb>'+ICON('code','sm')+'Bloc pour WordPress ou Wix'+(P.real()?' '+P.soon('Bientôt'):'')+'</button><button class="btn pri" data-pub>'+ICON(c.published&&!P.real()?'refresh':'send','sm')+(c.published&&!P.real()?'Mettre à jour le site':'Publier le site')+'</button>')+
    '<div class="gr-ed"><div class="card gr-pane">'+
     '<h4>Adresse du site</h4><div class="gr-addr"><input data-slug value="'+E(c.slug)+'" aria-label="Nom du site" spellcheck="false"><span>.stablapp.fr</span></div>'+
-    '<div class="gr-row sp" style="margin-top:-6px"><span class="xs mut">'+(c.published?'En ligne depuis le '+F.dateY(c.publishedAt):'Pas encore publié')+'</span>'+(c.published?U.chip('En ligne','ok',true):U.chip('Brouillon','',true))+'</div>'+
+    '<div class="gr-row sp" style="margin-top:-6px"><span class="xs mut">'+(P.real()?'Mise en ligne : bientôt. Le site se télécharge dès maintenant.':c.published?'En ligne depuis le '+F.dateY(c.publishedAt):'Pas encore publié')+'</span>'+(c.published&&!P.real()?U.chip('En ligne','ok',true):U.chip('Brouillon','',true))+'</div>'+
     '<h4>Nom et accroche</h4><input class="in" data-title value="'+E(c.title)+'" aria-label="Nom affiché"><textarea class="in" data-tag rows="2" style="min-height:70px" aria-label="Accroche">'+E(c.tagline)+'</textarea>'+
     '<h4>Couleur du club</h4><div class="gr-sw">'+SWATCH.map(function(s){return '<button style="--c:'+s+'" data-col="'+s+'" aria-pressed="'+(c.color===s)+'" title="Choisir cette couleur"></button>'}).join('')+'<label title="Couleur personnalisée" style="'+(SWATCH.indexOf(c.color)<0?'box-shadow:0 0 0 3px var(--surface),0 0 0 5px '+E(c.color)+';background:'+E(c.color):'')+'">'+ICON('palette','sm')+'<input type="color" data-colx value="'+(/^#/.test(c.color)?E(c.color):'#2f5bff')+'" aria-label="Couleur personnalisée"></label></div>'+
     '<h4>Bouton principal</h4>'+U.seg(Object.keys(CTA).map(function(k){return [k,CTA[k][0].split(' ')[0]]}),c.cta,'data-cta')+
@@ -924,8 +924,11 @@ P.mod({id:'site',role:'gerant',group:'Croissance',n:10,title:'Site du club',icon
   on(el,'[data-up]',function(b){mv(+b.getAttribute('data-up'),-1)});on(el,'[data-dn]',function(b){mv(+b.getAttribute('data-dn'),1)});
   $('[data-ph]',el).addEventListener('change',function(e){var fs=[].slice.call(e.target.files||[]).filter(function(f){return /^image\//.test(f.type)}).slice(0,5);fs.forEach(function(f){try{PHOTOS.push(URL.createObjectURL(f))}catch(x){}});if(fs.length){P.toast(pl(fs.length,'photo')+' ajoutée'+(fs.length>1?'s':''),{icon:'image'});P.rerender(true)}});
   on(el,'[data-dev2]',function(b){WS.dev=b.getAttribute('data-dev2');WS.touched=true;$$('[data-dev2]',el).forEach(function(x){x.setAttribute('aria-selected',x===b)});prev(true)});
+  function soonSite(t){var sh=P.sheet({title:t,icon:'globe',body:'<p>La mise en ligne du site sur <b>'+E(host())+'</b> et le bloc de réservation pour WordPress ou Wix arrivent bientôt.</p><p class="s mut" style="margin-top:10px">En attendant : téléchargez le site (un fichier HTML prêt à déposer chez votre hébergeur), et donnez à vos cavaliers le lien de leur invitation pour réserver dans Stabl.</p>',foot:'<button class="btn ghost" data-x2>Fermer</button><button class="btn pri" data-dl2>'+ICON('download','sm')+'Télécharger le site</button>'});
+    sh.querySelector('[data-x2]').onclick=function(){sh.close()};sh.querySelector('[data-dl2]').onclick=function(){sh.close();dl(c.slug+'.html',siteFile(c),'text/html;charset=utf-8');P.toast('Site téléchargé : '+c.slug+'.html',{icon:'download'})}}
+  if(P.real()){on(el,'[data-pub]',function(){soonSite('Publier le site')});on(el,'[data-emb]',function(){soonSite('Bloc pour WordPress ou Wix')})}else{
   on(el,'[data-pub]',function(){var first=!c.published;c.published=true;c.publishedAt=c.publishedAt||tIso();P.toast(first?'Site publié sur '+host():'Site mis à jour',{icon:'globe'});P.rerender(true)});
-  on(el,'[data-emb]',function(){embedSheet()});
+  on(el,'[data-emb]',function(){embedSheet()})}
   on(el,'[data-dlsite]',function(){dl(c.slug+'.html',siteFile(c),'text/html;charset=utf-8');P.toast('Site téléchargé : '+c.slug+'.html',{icon:'download'})});
   on(el,'[data-open]',function(){try{var w=window.open('','_blank');if(w){w.document.write(siteFile(c));w.document.close()}else P.toast('Autorisez les fenêtres pour ouvrir l’aperçu',{icon:'info'})}catch(e){P.toast('Aperçu impossible dans ce navigateur',{icon:'info'})}});
  }});

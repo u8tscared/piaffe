@@ -15,8 +15,12 @@ export const RETURN_PATHS = {
   invoiceCancel: (invoiceId: string) => `/mes-factures?paiement=annule&facture=${encodeURIComponent(invoiceId)}`,
   mandateSuccess: "/mes-factures?prelevement=succes",
   mandateCancel: "/mes-factures?prelevement=annule",
-  linkSuccess: "/paiement/merci",
-  linkCancel: "/paiement/annule",
+  // Lien envoyé par e-mail : le payeur n'a souvent pas de compte, il revient donc sur une page publique du serveur
+  // (une page de l'appli lui demanderait de se connecter).
+  linkSuccess: "/api/pay/merci",
+  linkCancel: "/api/pay/annule",
+  scheduleSuccess: "/mes-factures?echeancier=succes",
+  scheduleCancel: "/mes-factures?echeancier=annule",
 };
 
 export function appUrl(env: Env, path: string) {

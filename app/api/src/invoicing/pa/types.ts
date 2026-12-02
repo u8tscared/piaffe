@@ -14,7 +14,7 @@ export interface PaAccount {
 export interface LifecycleEvent {
   provider_event_id: string;
   invoice_ref: string;      // référence de la facture chez la plateforme
-  code: string;             // statut normé : 200 à 213
+  code: string;             // statut normé : 200 à 213, ou statut technique de la plateforme (« api:invalid »…)
   at: string;               // ISO
   reason?: string | null;
 }
@@ -30,6 +30,8 @@ export interface EreportingPayload {
   payments?: { date: string; rate_bp: number; amount: number; invoice_ref?: string | null }[];
 }
 
+export interface PaymentPart { rate_bp: number; amount: number; ttc: number }
+
 export interface IncomingRef { ref: string; received_at: string }
 export interface IncomingDoc { ref: string; format: "cii" | "ubl" | "facturx"; xml: string | null; pdf: Uint8Array | null }
 
@@ -39,13 +41,24 @@ export interface PaProvider {
   connect(env: Env, club: { id: string; siren: string | null; name: string }, redirectUri: string): Promise<{ status: "connected" | "pending"; authorize_url?: string; external_id?: string; credentials?: Record<string, any> }>;
   /** Fin du parcours OAuth (code reçu sur le callback). */
   completeConnect?(env: Env, code: string, redirectUri: string): Promise<{ external_id: string | null; credentials: Record<string, any> }>;
-  submitInvoice(env: Env, acc: PaAccount, doc: { number: string; xml: string; pdf: Uint8Array; external_id: string }): Promise<{ ref: string; code: string }>;
+  /** Dépôt d'une facture. channel « b2c » : facture à un particulier, transmise pour l'e-reporting seulement (plateformes « par facture »). */
+  submitInvoice(env: Env, acc: PaAccount, doc: { number: string; xml: string; pdf: Uint8Array; external_id: string; channel?: "b2b" | "b2c" }): Promise<{ ref: string; code: string }>;
   getStatus(env: Env, acc: PaAccount, since: string | null): Promise<{ events: LifecycleEvent[]; cursor: string | null }>;
   /** Statut émis par le club lui-même (ex. 212 « Encaissée » pour une facture B2B de services). */
-  sendStatus?(env: Env, acc: PaAccount, invoiceRef: string, code: string, details?: { rate_bp: number; amount: number }[]): Promise<void>;
+  /** payment : encaissement (212) ventilé par taux, montants HT et TTC en centimes ; full = la facture est soldée par ce paiement.
+   *  reason : motif d'un refus ou d'un litige (statuts acheteur 207, 210). */
+  sendStatus?(env: Env, acc: PaAccount, invoiceRef: string, code: string, opts?: { payment?: { date: string; full: boolean; parts: PaymentPart[] }; reason?: string | null }): Promise<void>;
+  /**
+   * « aggregate » : Stabl calcule et dépose lui-même les totaux d'e-reporting par période (submitEreporting).
+   * « per_invoice » : la plateforme calcule l'e-reporting à partir de chaque facture B2C déposée (submitInvoice avec
+   * channel b2c) et de chaque statut 212 « Encaissée » ; submitEreporting n'est alors pas appelé.
+   */
+  readonly ereporting?: "aggregate" | "per_invoice";
   submitEreporting(env: Env, acc: PaAccount, payload: EreportingPayload): Promise<{ ref: string }>;
   listIncoming(env: Env, acc: PaAccount, cursor: string | null): Promise<{ items: IncomingRef[]; cursor: string | null }>;
   fetchIncoming(env: Env, acc: PaAccount, ref: string): Promise<IncomingDoc>;
+  /** Inscription du club dans l'annuaire de la réforme (pour recevoir), à l'issue du raccordement. */
+  ensureDirectory?(env: Env, acc: PaAccount, siren: string): Promise<"created" | "pending" | "exists" | "error">;
   /** Credentials renouvelés pendant un appel (rotation des jetons) : einvoice.ts les réenregistre. */
   refreshed?: Map<string, Record<string, any>>;
 }

@@ -59,7 +59,7 @@ Chaque `src/<lot>/routes.ts` exporte par défaut un `Hono<AppEnv>` monté à la 
 - `POST /auth/password/forgot` `{email}` (réponse identique que l'e-mail existe ou non) ; `POST /auth/password/reset` `{token, password}`.
 - `POST /auth/magic` `{email}` lien de connexion sans mot de passe (pratique pour les parents) ; `GET /auth/magic/callback?token=`.
 - `GET /api/me` → `{user, clubs:[{id,name,role,person_ref}], current_club_id}` ; `PATCH /api/me` ; `POST /api/me/club` `{club_id}` change de club courant.
-- `POST /api/clubs` `{name, kind, …}` → crée un club, l'appelant devient `owner`, essai de 30 jours. Émet `club.created`.
+- `POST /api/clubs` `{name, kind, …}` → crée un club, l’appelant devient `owner`, essai de 14 jours. Émet `club.created`.
 - Invitations : `POST /api/invitations` `{email, role, person_ref?, first?, last?}` (gérant) → e-mail `invitation` ; `GET /auth/invitations/:token` (aperçu public : club, rôle) ; `POST /auth/invitations/:token/accept` (connecté, ou avec `{password, first, last}` pour créer le compte au passage). `GET /api/invitations`, `DELETE /api/invitations/:id`.
 - Équipe d'accès : `GET /api/club/users`, `PATCH /api/club/users/:userId` `{role, status}`, `DELETE …`.
 - Clés d'API : `GET/POST /api/api-keys` `{name, scopes}` (le jeton complet n'est montré qu'une fois), `DELETE /api/api-keys/:id`.
@@ -76,6 +76,9 @@ Chaque `src/<lot>/routes.ts` exporte par défaut un `Hono<AppEnv>` monté à la 
 - Abonnement des clubs à Stabl (vendeur : Marceau Ruis EI) : `GET /api/billing/plans`, `POST /api/billing/checkout` `{plan, interval:"month"|"year"}` → URL Stripe Checkout ; `POST /api/billing/portal` → URL du portail client ; `GET /api/billing/subscription`.
 - Paiements des adhérents vers le club (Stripe Connect, le club encaisse sur son propre compte) : `POST /api/connect/onboard` → lien d'activation Stripe ; `GET /api/connect/status` ; `POST /api/pay/invoice/:id` → URL Checkout (carte, SEPA) pour une facture du club ; `POST /api/pay/mandate` → mise en place du prélèvement SEPA automatique des factures ; `POST /api/pay/link` (gérant) lien de paiement à envoyer.
 - `POST /webhooks/stripe` (plateforme) et `POST /webhooks/stripe-connect` (comptes connectés), signatures vérifiées, idempotents. Émettent `subscription.changed`, `invoice.paid`, `payment.failed`.
+- Paiement en plusieurs fois : `POST /api/pay/schedule` `{invoice_id, count}` (SEPA, 2 à 12 échéances mensuelles, démarre à la signature du mandat). Lien public signé des e-mails de facture : `invoicePayUrl()` → `GET /api/pay/f/:token` (seulement si le club encaisse en ligne) ; pages publiques de retour `/api/pay/merci` et `/api/pay/annule`. `GET /api/connect/status` renvoie `state` (unavailable, not_started, in_progress, action_required, pending_verification, active, restricted).
+- Lecture seule : `planGuard` (src/billing/access.ts) monté sur `/api/*` ; `plan_access` dans le bootstrap. Jamais de blocage sans `STRIPE_SECRET_KEY`.
+- Recette locale : `scripts/faux-stripe.mjs` + `scripts/parcours-paiements.mjs` (navigateur, `STRIPE_API_BASE` pris en compte seulement en local).
 
 ### Factures, facture électronique, comptable (lot C)
 - `GET /api/invoices?status=&member=&from=&to=`, `POST /api/invoices` (brouillon), `PATCH /api/invoices/:id` (brouillon seulement), `POST /api/invoices/:id/issue` (numérotation légale continue, gel, PDF Factur-X dans R2, envoi), `POST /api/invoices/:id/credit-note` (avoir), `POST /api/invoices/:id/payments` (paiement manuel : chèque, espèces, ANCV, virement), `GET /api/invoices/:id/pdf`, `GET /api/invoices/:id/facturx.xml`.

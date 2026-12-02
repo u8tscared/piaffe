@@ -22,9 +22,13 @@ async function club(name: string) {
 describe("espace praticien (rôle provider)", () => {
   it("voit la santé des chevaux et le contact des propriétaires, rien de financier", async () => {
     const g = await club("Écurie A");
+    // contact du propriétaire : seulement pour les chevaux qu'il suit (ici une visite planifiée sur Ulysse)
+    await put(g.clubId, "care", "cv1", { horse: "h01", kind: "Vétérinaire", pro: "p1", date: today(), status: "planifié" });
+    await put(g.clubId, "horses", "h02", { name: "Quartz", owner: "m002" });
     const v = await seed("provider", { clubId: g.clubId, personRef: "p1" });
     const b = await j(await call("/api/club/bootstrap", { token: v.token }));
-    expect(b.data.horses[0]).toMatchObject({ name: "Ulysse", sire: "250001", owner: "m001", weight: 560 });
+    expect(b.data.horses.find((h: any) => h.id === "h01")).toMatchObject({ name: "Ulysse", sire: "250001", owner: "m001", weight: 560 });
+    b.data.horses = b.data.horses.filter((h: any) => h.id === "h01");
     expect(b.data.horses[0].costMonth).toBeUndefined();
     expect(b.data.members.map((m: any) => m.id)).toEqual(["m001"]);
     expect(b.data.members[0].phone).toBe("06 00 00 00 01");

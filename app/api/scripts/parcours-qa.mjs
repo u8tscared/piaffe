@@ -74,6 +74,7 @@ async function onboarding(page, o) {
     else if (id === "name") {
       await page.fill("#ob-name", o.name); await page.fill("#ob-siret", o.siret);
       await page.fill("#ob-line1", o.line1); await page.fill("#ob-zip", o.zip); await page.fill("#ob-city", o.city);
+      if (await page.$("#ob-cgv")) await page.check("#ob-cgv");
       await shot(page, "02-onboarding-nom"); await page.click("[data-next]");
     }
     else if (id === "sizes") { await page.fill("#ob-horses", "24"); await page.fill("#ob-boxes", "30"); await page.fill("#ob-members", "180"); await page.fill("#ob-staff", "3"); await page.click("[data-next]"); }
@@ -118,6 +119,7 @@ async function acceptInvite(browser, email, first, label) {
   await page.waitForSelector("#lv-pass");
   if (first) await page.fill("#lv-first", first);
   await page.fill("#lv-pass", PASS);
+  if (await page.$("#lv-cgu")) await page.check("#lv-cgu");
   await page.click("button[type=submit]");
   await appReady(page);
   /* accueil de l'adhérent (première ouverture) : parcouru en entier une fois, sinon « Plus tard » */
@@ -152,6 +154,7 @@ async function main() {
   await g.waitForSelector('[data-as="club"]'); await g.click('[data-as="club"]');
   await g.waitForSelector("#lv-first");
   await g.fill("#lv-first", "Claire"); await g.fill("#lv-last", "Martin"); await g.fill("#lv-email", E.gerant); await g.fill("#lv-pass", PASS);
+  if (await g.$("#lv-cgu")) await g.check("#lv-cgu");
   await shot(g, "01-inscription");
   await g.click("button[type=submit]");
   await g.waitForSelector("[data-cont], [data-step]", { timeout: 15000 });

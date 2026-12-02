@@ -7,6 +7,7 @@ import { nowIso } from "../lib/ids";
 import { sanitize } from "./plan";
 import { complete, loadClub, saveOnboarding, saveSettings, tasksWithState } from "./store";
 import { searchCompanies } from "./siret";
+import { validSiren } from "../invoicing/settings";
 import { csrf } from "../auth/csrf";
 
 /*
@@ -125,6 +126,11 @@ app.patch("/api/onboarding/club", manager, async (c) => {
   const name = t(b.name, 120) || cur.row.name;
   const siret = t(b.siret, 40).replace(/\D/g, "");
   if (b.siret && siret.length !== 14) throw bad("invalid_field", "Le SIRET doit compter 14 chiffres.", { field: "siret" });
+  // SIREN seul (9 chiffres) : suffit pour la facture électronique quand le SIRET n'est pas sous la main.
+  const sirenIn = t(b.siren, 20).replace(/\D/g, "");
+  if (b.siren && (sirenIn.length !== 9 || !validSiren(sirenIn))) throw bad("invalid_field", "Le SIREN doit compter 9 chiffres (il figure sur votre avis de situation Insee ou votre Kbis).", { field: "siren" });
+  const vatNum = t(b.vat_number, 20).replace(/\s/g, "").toUpperCase();
+  if (b.vat_number && !/^FR[0-9A-Z]{2}\d{9}$/.test(vatNum)) throw bad("invalid_field", "Le numéro de TVA intracommunautaire commence par FR suivi de 11 caractères.", { field: "vat_number" });
   const email = t(b.email, 200).toLowerCase();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) throw bad("invalid_field", "L'adresse e-mail du club n'est pas valide.", { field: "email" });
   const vat = typeof b.vat_regime === "string" && ["normal", "franchise", "association_exoneree"].includes(b.vat_regime) ? b.vat_regime : cur.row.vat_regime;
@@ -133,10 +139,23 @@ app.patch("/api/onboarding/club", manager, async (c) => {
     const a = b.address as Record<string, unknown>;
     address = JSON.stringify({ line1: t(a.line1, 160), line2: t(a.line2, 160), zip: t(a.zip, 12), city: t(a.city, 80), country: t(a.country, 2) || "FR" });
   }
-  await run(c.env.DB, "UPDATE clubs SET name = ?, siret = COALESCE(?, siret), siren = COALESCE(?, siren), email = COALESCE(?, email), phone = COALESCE(?, phone), ffe_number = COALESCE(?, ffe_number), vat_regime = ?, address = ?, updated_at = ? WHERE id = ?",
-    name, siret || null, siret ? siret.slice(0, 9) : null, email || null, t(b.phone, 30) || null, t(b.ffe, 40) || null, vat, address, nowIso(), club.id);
-  await audit(c.env.DB, { club_id: club.id, user_id: c.get("user")!.id, action: "club.update", target: club.id });
-  return c.json({ ok: true, name, vat_regime: vat });
+  // Un SIREN saisi seul qui ne correspond plus au SIRET enregistré efface ce SIRET (sinon les factures porteraient les deux).
+  await run(c.env.DB, `UPDATE clubs SET name = ?, siret = CASE WHEN ? IS NOT NULL THEN ? WHEN ? IS NOT NULL AND substr(COALESCE(siret, ''), 1, 9) != ? THEN NULL ELSE siret END,
+      siren = COALESCE(?, siren), email = COALESCE(?, email), phone = COALESCE(?, phone), ffe_number = COALESCE(?, ffe_number), vat_number = COALESCE(?, vat_number), vat_regime = ?, address = ?, updated_at = ? WHERE id = ?`,
+    name, siret || null, siret || null, sirenIn || null, sirenIn || null, siret ? siret.slice(0, 9) : sirenIn || null, email || null, t(b.phone, 30) || null, t(b.ffe, 40) || null, vatNum || null, vat, address, nowIso(), club.id);
+  // Réglages › Notifications : e-mails automatiques du club (lus par mail/reminders.ts).
+  let mail: Record<string, unknown> | undefined;
+  if (b.mail && typeof b.mail === "object") {
+    const m = b.mail as Record<string, unknown>;
+    const fresh = (await loadClub(c.env.DB, club.id))!;
+    const next: Record<string, unknown> = { ...(fresh.settings.mail || {}) };
+    for (const k of ["lesson_reminder", "care_reminder"]) if (typeof m[k] === "boolean") next[k] = m[k];
+    mail = next;
+    fresh.settings.mail = next;
+    await saveSettings(c.env.DB, club.id, fresh.settings);
+  }
+  await audit(c.env.DB, { club_id: club.id, user_id: c.get("user")!.id, action: "club.update", target: club.id, data: mail ? { mail } : undefined });
+  return c.json({ ok: true, name, vat_regime: vat, ...(mail ? { mail } : {}) });
 });
 
 app.post("/api/onboarding/sandbox", requireRole("owner"), async (c) => {

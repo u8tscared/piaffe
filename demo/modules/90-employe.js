@@ -3,7 +3,7 @@
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,$=P.$,$$=P.$$;
 /* Club réel : la personne connectée n'est pas l'employée de démo (s05) → écrans branchés sur ses propres données. */
-var DEMO=!D.me||D.me.employe==='s05'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.employe==='s05'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function cap(x){x=String(x||'');return x.charAt(0).toUpperCase()+x.slice(1)}
 
 /* =====================================================================
