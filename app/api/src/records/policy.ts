@@ -38,7 +38,7 @@ const deny = (msg = "Vous n'avez pas le droit de modifier ces données.") => new
 export function ctxCollections(role: Role): string[] {
   if (role === "member") return ["members", "horses", "halfboard", "lessons"];
   if (role === "coach") return ["coaches", "lessons", "coachStudents", "coachNotes"];
-  if (role === "provider") return ["horses"];
+  if (role === "provider") return ["horses", "care", "proActs", "proRequests", "practitioners"];
   return [];
 }
 
@@ -58,8 +58,14 @@ export function buildCtx(role: Role, personRef: string | null, rows: Record<stri
     }
   }
   if (role === "provider") {
+    // Contact des propriétaires : seulement pour les chevaux que ce praticien suit (soin, acte ou demande de visite à son nom).
+    const names = new Set<string>();
+    for (const p of rows.practitioners || []) if (personIds.has(p.id)) for (const k of ["short", "name"]) if (typeof p[k] === "string" && p[k].trim()) names.add(p[k].trim().toLowerCase());
+    const concerned = new Set<string>();
+    for (const c of rows.care || []) if (typeof c.horse === "string" && (personIds.has(c.pro) || (!c.pro && typeof c.who === "string" && names.has(c.who.trim().toLowerCase())))) concerned.add(c.horse);
+    for (const coll of ["proActs", "proRequests"]) for (const a of rows[coll] || []) if (typeof a.horse === "string" && personIds.has(a.pro)) concerned.add(a.horse);
     ctx.owners = new Set();
-    for (const h of rows.horses || []) if (typeof h.owner === "string" && h.owner) ctx.owners.add(h.owner);
+    for (const h of rows.horses || []) if (concerned.has(h.id) && typeof h.owner === "string" && h.owner) ctx.owners.add(h.owner);
   }
   if (role === "coach") {
     for (const id of personIds) ctx.coachIds.add(id);
@@ -91,6 +97,9 @@ const touches = (r: Row | null | undefined, fields: string[], set: Set<string>) 
 /** Champs qui désignent une personne dans les collections génériques. */
 const PERSON_FIELDS = ["member", "rider", "party", "with", "by", "who", "signers", "members", "student", "owner", "for", "child"];
 const hasPersonField = (r: Row) => PERSON_FIELDS.some((f) => r[f] !== undefined);
+const hasOwner = (r: Row, fields: string[]) => fields.some((f) => vals(r[f]).length > 0);
+/** Fiches d'un employé ; sans fiche reliée, l'appli écrit « me » (PL.setPeople). */
+const staffIds = (ctx: PolicyCtx) => (ctx.personIds.size ? ctx.personIds : new Set(["me"]));
 
 // Projections
 const MEMBER_DIRECTORY = ["id", "first", "last", "minor", "galop", "age", "color", "fam", "phone", "photo"];
@@ -160,6 +169,10 @@ export function projectRead(ctx: PolicyCtx, coll: string, r: Row): Row | null {
     if (coll === "horses") return omit(r, ["costMonth"]);
     if (coll === "halfboard") return omit(r, ["price"]);
     if (coll === "hr") return null;
+    // Données personnelles d'un salarié : ses congés, ses messages, ses documents (bulletins de paie), pas ceux des collègues.
+    if (coll === "empLeaves") return touches(r, ["who", "staff"], staffIds(ctx)) ? r : null;
+    if (coll === "empThreads") return touches(r, ["from", "with", "grp"], staffIds(ctx)) ? r : null;
+    if (coll === "empDocs") return touches(r, ["who", "staff"], staffIds(ctx)) || (!hasOwner(r, ["who", "staff"]) && !r.pay) ? r : null;
     return STAFF_READ.has(coll) ? r : null;
   }
 
@@ -322,6 +335,28 @@ export function prepareWrite(ctx: PolicyCtx, coll: string, prev: Row | null, nex
     if (coll === "horses") {
       if (del || !prev) throw deny("Seul le gérant ajoute ou retire un cheval.");
       return protect(next!, prev, HORSE_MANAGER_FIELDS);
+    }
+    // Pointage : chacun pointe pour lui-même (lignes {who} de l'appli, ou ligne de présence dont l'id est la fiche).
+    if (coll === "empPresence") {
+      const mineP = (r: Row | null) => !!r && (r.who !== undefined ? staffIds(ctx).has(String(r.who)) : staffIds(ctx).has(String(r.id)));
+      if ((prev && !mineP(prev)) || (next && !mineP(next))) throw deny("Vous ne pouvez pointer que pour vous-même.");
+      return next;
+    }
+    // Congés : on demande pour soi ; la décision (st) appartient au gérant ; une demande traitée ne se modifie plus.
+    if (coll === "empLeaves") {
+      const mineL = (r: Row | null) => !!r && touches(r, ["who", "staff"], staffIds(ctx));
+      if (prev && !mineL(prev)) throw deny("Cette demande de congé n'est pas la vôtre.");
+      if (prev && !/attente/i.test(String(prev.st || "en attente"))) throw deny("Cette demande a déjà été traitée par la gérance.");
+      if (del) return null;
+      if (!mineL(next)) throw deny("Demandez un congé à votre nom.");
+      return prev ? protect(next!, prev, ["st", "who", "staff"]) : { ...next!, st: "en attente" };
+    }
+    if (coll === "empThreads") {
+      const inT = (r: Row | null) => !!r && touches(r, ["from", "with", "grp"], staffIds(ctx));
+      if (prev && !inT(prev)) throw deny("Cette conversation n'est pas la vôtre.");
+      if (del) throw deny();
+      if (!inT(next)) throw deny();
+      return prev ? protect(next!, prev, ["from", "with", "grp"]) : next;
     }
     return next;
   }

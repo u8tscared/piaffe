@@ -43,7 +43,11 @@ import { storeIncoming } from "../invoicing/einvoice";
 
 type Row = Record<string, any>;
 const parse = (s: string): Row => { try { return JSON.parse(s) || {}; } catch { return {}; } };
-const clean = (v: unknown, max = 200) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+/** Texte simple ; une adresse envoyée en objet {line1, zip, city} est remise en une ligne (jamais « [object Object] »). */
+const clean = (v: unknown, max = 200) => {
+  if (v && typeof v === "object") { const a = v as Record<string, unknown>; v = [a.line1 ?? a.street, [a.zip, a.city].filter(Boolean).join(" ")].filter(Boolean).join(", "); }
+  return String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+};
 const digits = (v: unknown) => String(v ?? "").replace(/\D/g, "");
 const frDate = (iso: string) => iso.split("-").reverse().join("/");
 

@@ -47,11 +47,14 @@ export interface Who { members: Set<string>; coachIds: Set<string>; staffIds: Se
 export function audience(d: ClubData, scope: Scope, target: string | null): Who {
   const w: Who = { members: new Set(), coachIds: new Set(), staffIds: new Set(), horses: new Set(), firstOf: new Map() };
   if (scope === "member" && target) {
-    const me = d.find("members", target);
-    w.members.add(target);
-    // La famille : même foyer, ou responsables / enfants déclarés.
-    for (const m of d.by.members || []) {
-      if ((me?.fam && m.fam === me.fam) || (Array.isArray(m.guardians) && m.guardians.includes(target)) || (Array.isArray(me?.guardians) && me.guardians.includes(m.id))) w.members.add(m.id);
+    // target peut lister plusieurs fiches (« m1,m2,m3 » : un parent et ses enfants)
+    for (const ref of target.split(",").map((s) => s.trim()).filter(Boolean)) {
+      const me = d.find("members", ref);
+      w.members.add(ref);
+      // La famille : même foyer, ou responsables / enfants déclarés.
+      for (const m of d.by.members || []) {
+        if ((me?.fam && m.fam === me.fam) || (Array.isArray(m.guardians) && m.guardians.includes(ref)) || (Array.isArray(me?.guardians) && me.guardians.includes(m.id))) w.members.add(m.id);
+      }
     }
     if (w.members.size > 1) for (const id of w.members) w.firstOf.set(id, d.find("members", id)?.first || "");
     for (const h of d.by.horses || []) if (w.members.has(h.owner)) w.horses.add(h.id);
