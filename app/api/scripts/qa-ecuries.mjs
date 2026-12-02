@@ -71,11 +71,11 @@ async function runStruct(browser, S) {
     okk(c2.logo_key, "logo envoyé et gardé (logo_key)");
   } else okk(false, "bouton pour changer le logo");
   /* identité : téléphone et e-mail du club saisis dans Réglages */
-  const phoneIn = await g.$('[data-cf="phone"]');
+  const phoneIn = await g.$('#rc-phone');
   if (phoneIn) {
-    await g.fill('[data-cf="phone"]', "04 74 00 00 00"); await g.fill('[data-cf="email"]', "contact." + S.key + "@exemple.fr");
-    if (!S.siret) await g.fill('[data-cf="siret"]', "93473312200014");
-    await g.click('[data-save]'); await sleep(800); await synced(g); await sleep(800);
+    await g.fill('#rc-phone', "04 74 00 00 00"); await g.fill('#rc-email', "contact." + S.key + "@exemple.fr");
+    if (!S.siret) await g.fill('#rc-siret', "93473312200014");
+    await g.click('[data-rsave="club"]'); await sleep(1500); await synced(g); await sleep(800);
     const c3 = q1("SELECT phone, email, siret, address FROM clubs WHERE id = ?", CID);
     okk(c3.siret === (S.siret || "93473312200014"), "SIRET enregistré (" + c3.siret + ")");
     okk(JSON.parse(c3.address || "{}").zip === S.zip, "adresse structurée intacte après enregistrement (" + c3.address + ")");
@@ -119,9 +119,9 @@ async function runStruct(browser, S) {
       else if (o.email) await g.fill('.sheet [data-n="email"]', o.email);
       await g.click(".sheet [data-nx]"); await sleep(500);
       const err = await g.$$eval(".sheet .cln-e", (es) => es.map((e) => e.textContent).filter(Boolean));
-      if (err.length) { okk(false, "fiche de " + o.first + " acceptée", err.join(", ")); await closeSheets(g); return; }
+      if (err.length) { okk(false, "fiche de " + o.first + " acceptée", err.join(", ") + " · " + (await g.evaluate(() => JSON.stringify([document.querySelectorAll(".sheet").length, [...document.querySelectorAll(".sheet [data-n]")].map((i) => i.getAttribute("data-n") + "=" + i.value)])))); await closeSheets(g); return; }
       await g.click(".sheet [data-nx]"); await sleep(400);
-      await g.click(".sheet [data-mk]"); await sleep(1500);
+      await g.click(".sheet [data-mk]"); await sleep(2500);
       await closeSheets(g); await synced(g);
     };
     await addMember({ first: "Lina", last: "Carpentier", birth: "2016-04-12", pFirst: "Aurélie", pEmail: E.par });
@@ -196,7 +196,7 @@ async function runStruct(browser, S) {
     await g.selectOption("#iv-c", who); await g.fill("#iv-l", label);
     await g.fill('[data-l="label"]', label); await g.fill('[data-l="price"]', String(price)); await g.press('[data-l="price"]', "Tab");
     await sleep(300); await g.click(".sheet [data-is]");
-    try { await g.waitForFunction(() => !document.querySelector("#iv-c"), null, { timeout: 20000 }); } catch { okk(false, "facture « " + label + " » émise", await g.$eval(".sheet .lv-fmsg", (e) => e.innerText).catch(() => "")); await closeSheets(g); return null; }
+    try { await g.waitForFunction(() => !document.querySelector("#iv-l"), null, { timeout: 20000 }); } catch { okk(false, "facture « " + label + " » émise", await g.$eval(".sheet .lv-fmsg", (e) => e.innerText).catch(() => "")); await closeSheets(g); return null; }
     return q1("SELECT * FROM invoices WHERE club_id = ? ORDER BY created_at DESC LIMIT 1", CID);
   };
   const invs = [];
@@ -236,15 +236,16 @@ async function runStruct(browser, S) {
   {
     const pro = S.key === "grand" || S.key === "cso";
     await g.evaluate(() => PL.invoiceForm()); await g.waitForSelector("#iv-c");
-    await g.selectOption("#iv-c", "__other"); await sleep(300);
-    if (okk(await g.$("#iv-on"), "le formulaire de facture accepte un client non adhérent")) {
-      await g.fill("#iv-on", pro ? "Comité d'entreprise Airbus Helicopters" : "Famille Dupont (de passage)");
-      if (pro) { await g.selectOption("#iv-ot", "business"); await g.fill("#iv-os", "732829320"); await g.fill("#iv-oa", "1 avenue de l'Aéroport"); await g.fill("#iv-oz", "13700"); await g.fill("#iv-oc", "Marignane"); }
-      await g.fill("#iv-oe", mail(S.key + "-client"));
+    /* formulaire de facture : Adhérent / Professionnel / Autre particulier */
+    await g.click(`.sheet [data-ct="${pro ? "pro" : "part"}"]`); await sleep(300);
+    if (okk(await g.$("#iv-pn"), "le formulaire de facture accepte un client non adhérent")) {
+      await g.fill("#iv-pn", pro ? "SARL Haras du Bocage" : "Famille Dupont (de passage)");
+      if (pro) { await g.fill("#iv-ps", "732829320"); await g.fill("#iv-pa", "1 avenue de l'Aéroport"); await g.fill("#iv-pz", "13700"); await g.fill("#iv-pc", "Marignane"); }
+      await g.fill("#iv-pe", mail(S.key + "-client"));
       await g.fill("#iv-l", S.tourism ? "Balade 2 h, 3 cavaliers" : "Séance découverte");
       await g.fill('[data-l="label"]', S.tourism ? "Balade 2 h" : "Séance découverte"); await g.fill('[data-l="price"]', "135"); await g.press('[data-l="price"]', "Tab");
       await sleep(300); await g.click(".sheet [data-is]");
-      try { await g.waitForFunction(() => !document.querySelector("#iv-c"), null, { timeout: 20000 }); } catch { okk(false, "facture au client non adhérent émise", await g.$eval(".sheet .lv-fmsg", (e) => e.innerText).catch(() => "")); await closeSheets(g); }
+      try { await g.waitForFunction(() => !document.querySelector("#iv-l"), null, { timeout: 20000 }); } catch { okk(false, "facture au client non adhérent émise", await g.$eval(".sheet .lv-fmsg", (e) => e.innerText).catch(() => "")); await closeSheets(g); }
       const ext = q1("SELECT * FROM invoices WHERE club_id = ? AND customer_ref IS NULL ORDER BY created_at DESC LIMIT 1", CID);
       if (okk(ext && ext.number, "facture au client non adhérent émise (" + (ext && ext.number) + ")")) {
         const v = (await api(g, "GET", "/api/invoices/" + ext.id)).json; const iv = v.invoice || v;
@@ -387,6 +388,8 @@ async function runStruct(browser, S) {
       await go(g, "communication"); await sleep(700);
       const ct = await L.viewText(g);
       okk(/décaler ma reprise/.test(ct), "le gérant voit le message de la cavalière dans Communication");
+      /* le gérant ouvre la conversation de la cavalière */
+      await g.evaluate(() => { const t = [...document.querySelectorAll("[data-th]")].find((b) => /décaler ma reprise/.test(b.innerText)); if (t) t.click(); }); await sleep(700);
       const inp = await g.$(".cm-in input");
       if (okk(inp, "champ de réponse du gérant")) {
         await inp.fill("Oui, jeudi 18 h."); await g.click(".cm-in button.pri"); await sleep(1200); await synced(g);

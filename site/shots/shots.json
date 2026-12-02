@@ -366,5 +366,141 @@
   "w": 393,
   "h": 852,
   "kb": 61
+ },
+ "hd-cockpit": {
+  "route": "cockpit",
+  "dev": "desktop",
+  "dark": false,
+  "w": 1280,
+  "h": 800,
+  "kb": 295
+ },
+ "hd-cockpit-dark": {
+  "route": "cockpit",
+  "dev": "desktop",
+  "dark": true,
+  "w": 1280,
+  "h": 800,
+  "kb": 260
+ },
+ "hd-planning": {
+  "route": "planning",
+  "dev": "desktop",
+  "dark": false,
+  "w": 1280,
+  "h": 800,
+  "kb": 237
+ },
+ "hd-chevaux": {
+  "route": "chevaux",
+  "dev": "desktop",
+  "dark": false,
+  "w": 1280,
+  "h": 800,
+  "kb": 243
+ },
+ "hd-adherents": {
+  "route": "adherents",
+  "dev": "desktop",
+  "dark": false,
+  "w": 1280,
+  "h": 800,
+  "kb": 290
+ },
+ "hd-facturation": {
+  "route": "facturation",
+  "dev": "desktop",
+  "dark": false,
+  "w": 1280,
+  "h": 800,
+  "kb": 262
+ },
+ "hd-equipe": {
+  "route": "equipe",
+  "dev": "desktop",
+  "dark": false,
+  "w": 1280,
+  "h": 800,
+  "kb": 231
+ },
+ "hd-connecteurs": {
+  "route": "connecteurs",
+  "dev": "desktop",
+  "dark": false,
+  "w": 1280,
+  "h": 800,
+  "kb": 243
+ },
+ "hp-g-cockpit": {
+  "route": "cockpit",
+  "dev": "phone",
+  "dark": false,
+  "w": 393,
+  "h": 852,
+  "kb": 150
+ },
+ "hp-emp-tournee": {
+  "route": "emp-tournee",
+  "dev": "phone",
+  "dark": false,
+  "w": 393,
+  "h": 852,
+  "kb": 107
+ },
+ "hp-adh-reserver": {
+  "route": "adh-reserver",
+  "dev": "phone",
+  "dark": false,
+  "w": 393,
+  "h": 852,
+  "kb": 131
+ },
+ "hp-coach-agenda": {
+  "route": "coach-agenda",
+  "dev": "phone",
+  "dark": false,
+  "w": 393,
+  "h": 852,
+  "kb": 137
+ },
+ "hp-pro-jour": {
+  "route": "pro-jour",
+  "dev": "phone",
+  "dark": false,
+  "w": 393,
+  "h": 852,
+  "kb": 114
+ },
+ "hp-emp-soins": {
+  "route": "emp-soins",
+  "dev": "phone",
+  "dark": false,
+  "w": 393,
+  "h": 852,
+  "kb": 137
+ },
+ "hp-adh-accueil": {
+  "route": "adh-accueil",
+  "dev": "phone",
+  "dark": false,
+  "w": 393,
+  "h": 852,
+  "kb": 125
+ },
+ "hp-emp-pointage": {
+  "route": "emp-pointage",
+  "dev": "phone",
+  "dark": false,
+  "w": 393,
+  "h": 852,
+  "kb": 99
+ },
+ "hp-adh-paiements": {
+  "route": "adh-paiements",
+  "dev": "phone",
+  "dark": false,
+  "w": 393,
+  "h": 852,
+  "kb": 128
  }
 }

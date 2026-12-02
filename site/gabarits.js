@@ -25,11 +25,11 @@ const mmRes = `<div class="mm-g mm-petit"><button class="mm-b" type="button" ari
 <div class="mm" id="mm-res"><div class="mm-in"><div class="mm-c"><ul class="mm-l">
 ${item(r + 'questions-frequentes/', 'acc', 'info', 'Questions fréquentes', 'Essai, prix, données, contrat')}
 ${item(pass, 'cr', 'robot', 'La passerelle', 'Reprenez vos données')}
-${item(r + 'tarifs/#fondateurs', 'mo', 'star', 'Offre fondateurs', '99 € HT à vie, 30 premiers clubs')}
+${item(r + 'changer-de-logiciel/', 'mo', 'star', 'Changer de logiciel', 'Vos données reprises en une après-midi')}
 ${item(r + 'contact/', 'hz', 'phone', 'Être rappelé', 'On vous rappelle quand vous voulez')}
 </ul></div></div></div></div>`;
 
-const entete = (cur) => `<a class="annonce" href="${r}tarifs/#fondateurs"><span class="an-tag">Fondateurs</span><span class="an-t">99 € HT par mois, à vie, pour les 30 premiers clubs</span>${I('arrow')}</a>
+const entete = (cur) => `<a class="annonce" href="${r}changer-de-logiciel/"><span class="an-tag">Nouveauté</span><span class="an-t">Quittez Kavalog ou Excel en une après-midi : le robot reprend vos données</span>${I('arrow')}</a>
 <header class="nav" id="nav">
   <div class="w nav-in">
     <a class="marque" href="${r}" aria-label="Stabl, accueil">${marque}</a>
@@ -61,7 +61,7 @@ const contact = `<section class="sec" id="contact" aria-labelledby="h-contact">
         <ul class="ct-g">
           <li>${I('check')}Sans engagement, résiliable en un clic</li>
           <li>${I('check')}Reprise de vos données offerte</li>
-          <li>${I('check')}Offre fondateurs : 99 € HT par mois, à vie</li>
+          <li>${I('check')}14 jours d’essai gratuit, sans carte bancaire</li>
         </ul>
       </div>
       <form class="ct-f" id="ctF" novalidate>
@@ -104,7 +104,7 @@ const pied = `<footer class="pied" id="pied">
     </div>
     ${lst('Logiciel', C.FONCTIONS.map(f => `<a href="${r}fonctionnalites/${f.slug}/">${f.nom}</a>`))}
     ${lst('Pour qui', C.STRUCTURES.map(s => `<a href="${r}${s.slug}/">${s.nom}</a>`).concat(C.PROFILS.map(p => `<a href="${r}pour/${p.slug}/">${p.nom}</a>`)))}
-    ${lst('Essayer', [`<a ${demo('cockpit')}>La démo complète</a>`].concat(CLUBS.map(c => `<a ${democlub(c[0])}>Démo ${c[3].toLowerCase().replace('poney-club', 'poney-club')}</a>`), [`<a href="${pass}">La passerelle de reprise</a>`, `<a href="${r}changer-de-logiciel/">Changer de logiciel</a>`, `<a href="${r}tarifs/">Tarifs</a>`, `<a href="${r}tarifs/#fondateurs">Offre fondateurs</a>`]))}
+    ${lst('Essayer', [`<a ${demo('cockpit')}>La démo complète</a>`].concat(CLUBS.map(c => `<a ${democlub(c[0])}>Démo ${c[3].toLowerCase().replace('poney-club', 'poney-club')}</a>`), [`<a href="${pass}">La passerelle de reprise</a>`, `<a href="${r}changer-de-logiciel/">Changer de logiciel</a>`, `<a href="${r}tarifs/">Tarifs</a>`]))}
     ${lst('Aide et légal', [`<a href="${r}questions-frequentes/">Questions fréquentes</a>`, `<a href="${r}contact/">Être rappelé</a>`, `<a href="mailto:contact@stablapp.fr">Nous écrire</a>`, `<a href="${r}mentions-legales/">Mentions légales</a>`, `<a href="${r}cgu/">Conditions d’utilisation</a>`, `<a href="${r}cgv/">Conditions de vente</a>`, `<a href="${r}essai/">Conditions de l’essai</a>`, `<a href="${r}confidentialite/">Confidentialité</a>`, `<a href="${r}sous-traitance/">Sous-traitance RGPD</a>`])}
   </div>
   <div class="w pd-faits" data-r>
@@ -170,11 +170,6 @@ const tarifs = (titre = 'h2') => `<div class="tete" data-r>
     <div class="cmp" id="cmp" data-r>
       <div class="cmp-h"><h3>Tout ce qui est inclus</h3><p>Le détail, bloc par bloc.</p></div>
       <div class="cmp-t" id="cmpT">${cmp}</div>
-    </div>
-    <div class="fond-o" id="fondateurs" data-r>
-      <span class="fo-i">${I('star')}</span>
-      <div><b>Offre fondateurs : la formule Club à 99 € HT par mois, à vie.</b><small>Réservée aux 30 premiers clubs. Le prix ne bougera jamais tant que vous restez abonné.</small></div>
-      <a class="btn blanc sm" href="${r}contact/">Réserver ma place${I('arrow')}</a>
     </div>`;
 
 /* ---------- Questions ---------- */

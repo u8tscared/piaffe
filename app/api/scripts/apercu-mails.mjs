@@ -93,7 +93,7 @@ const CLUB = {
   id: "clb_demo_moulin", name: "Écurie du Moulin", email: "contact@ecuriedumoulin.fr", phone: null,
   address: JSON.stringify({ line1: "Chemin du Moulin", zip: "69380", city: "Lozanne" }), logo_key: null, settings: null,
 };
-const ENV = { APP_URL: "https://app.stablapp.fr", SESSION_SECRET: "apercu-local-uniquement-0123456789abcdef", MAIL_FROM: "Stabl <bonjour@stablapp.fr>" };
+const ENV = { APP_URL: "https://app.stablapp.fr", SESSION_SECRET: "apercu-local-uniquement-0123456789abcdef", MAIL_FROM: "Stabl <contact@stablapp.fr>" };
 const PLATFORM = new Set(["welcome_owner", "trial_ending", "subscription_receipt", "verify_email", "reset_password", "club_referral"]);
 
 const GROUPS = [

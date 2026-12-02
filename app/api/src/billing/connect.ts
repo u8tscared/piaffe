@@ -6,9 +6,9 @@ import { all, audit, one, rateLimit, run } from "../lib/db";
 import { emit } from "../lib/events";
 import { ApiError, bad, body, forbidden, isEmail, notFound } from "../lib/http";
 import { newId, nowIso } from "../lib/ids";
-import { randomToken, sha256 } from "../lib/crypto";
+import { b64url, hmacSha256, randomToken, safeEqual, sha256 } from "../lib/crypto";
 import { sendMail } from "../mail/send";
-import { APPLICATION_FEE_PERCENT, AUTOPAY_NOTICE_DAYS, MAX_CHARGE_ATTEMPTS, PAY_LINK_DAYS } from "./plans";
+import { APPLICATION_FEE_PERCENT, AUTOPAY_NOTICE_DAYS, MAX_CHARGE_ATTEMPTS, MAX_INSTALLMENTS, MIN_INSTALLMENT_CENTS, PAY_LINK_DAYS } from "./plans";
 import { stripe, stripeRequest, StripeError } from "./stripe";
 import { METHOD_LABEL, RETURN_PATHS, appUrl, euros, ownerEmails } from "./common";
 import { invoices, NOT_PAYABLE, remainingCents, type InvoiceInfo } from "./invoices";
@@ -27,7 +27,7 @@ export const connectRow = (db: D1Database, clubId: string) => one<ConnectRow>(db
 
 async function readyAccount(db: D1Database, clubId: string): Promise<ConnectRow> {
   const a = await connectRow(db, clubId);
-  if (!a || !a.charges_enabled) throw new ApiError(409, "connect_not_ready", "Le paiement en ligne n'est pas encore activé pour ce club.");
+  if (!a || !a.charges_enabled) throw new ApiError(409, "connect_not_ready", "Le paiement en ligne n'est pas encore activé pour ce club (le gérant l'active dans « Paiements en ligne »). En attendant, la facture se règle par chèque, espèces ou virement.");
   return a;
 }
 
@@ -63,6 +63,25 @@ function statusJson(a: ConnectRow | null) {
   };
 }
 
+/**
+ * Étape où en est le club, pour un écran qui guide sans jargon :
+ *  unavailable           Stabl n'a pas encore branché Stripe (aucune clé sur le serveur)
+ *  not_started           rien n'est commencé
+ *  in_progress           compte créé, formulaire Stripe pas terminé
+ *  action_required       Stripe demande encore des informations
+ *  pending_verification  formulaire envoyé, Stripe vérifie (quelques minutes à 2 jours ouvrés)
+ *  active                le club encaisse
+ *  restricted            Stripe a suspendu les paiements (disabled_reason)
+ */
+export function connectState(s: ReturnType<typeof statusJson>, platform: boolean): string {
+  if (!platform) return "unavailable";
+  if (!s.connected) return "not_started";
+  if (s.charges_enabled) return "active"; // des informations encore demandées s'affichent en avertissement
+  if (s.disabled_reason && !/^requirements\.(pending_verification|past_due)$/.test(s.disabled_reason) && s.details_submitted && !s.requirements.length) return "restricted";
+  if (s.requirements.length) return s.details_submitted ? "action_required" : "in_progress";
+  return s.details_submitted ? "pending_verification" : "in_progress";
+}
+
 /* ---------- Clients Stripe des adhérents (sur le compte du club) ---------- */
 
 async function ensureConnectCustomer(env: Env, clubId: string, acct: string, personRef: string, fallbackEmail?: string | null): Promise<{ id: string; email: string | null }> {
@@ -94,9 +113,36 @@ async function outstanding(env: Env, inv: InvoiceInfo): Promise<number> {
   return Math.max(0, remainingCents(inv) - (inflight?.s || 0));
 }
 
+/** Un échéancier actif interdit un second paiement ; un échéancier qui attend encore son mandat (formulaire Stripe
+ *  abandonné) est annulé : le payeur a choisi de payer autrement. */
 async function assertNoActiveSchedule(db: D1Database, clubId: string, invoiceId: string) {
-  const s = await one(db, "SELECT id FROM payment_schedules WHERE club_id = ? AND invoice_id = ? AND status IN ('active','pending_mandate')", clubId, invoiceId);
-  if (s) throw new ApiError(409, "schedule_active", "Un échéancier est déjà en place pour cette facture.");
+  const s = await one(db, "SELECT id FROM payment_schedules WHERE club_id = ? AND invoice_id = ? AND status = 'active'", clubId, invoiceId);
+  if (s) throw new ApiError(409, "schedule_active", "Cette facture est déjà réglée en plusieurs fois par prélèvement : aucun autre paiement n'est nécessaire.");
+  await cancelPendingSchedules(db, clubId, invoiceId);
+}
+async function cancelPendingSchedules(db: D1Database, clubId: string, invoiceId: string) {
+  const pend = await all<{ id: string }>(db, "SELECT id FROM payment_schedules WHERE club_id = ? AND invoice_id = ? AND status = 'pending_mandate'", clubId, invoiceId);
+  for (const s of pend) {
+    await run(db, "UPDATE payment_installments SET status = 'canceled', updated_at = ? WHERE schedule_id = ? AND status = 'scheduled'", nowIso(), s.id);
+    await run(db, "UPDATE payment_schedules SET status = 'canceled', updated_at = ? WHERE id = ? AND status = 'pending_mandate'", nowIso(), s.id);
+  }
+}
+
+/* ---------- Lien « Payer en ligne » des e-mails de facture et de relance ---------- */
+
+async function invoiceSig(env: Env, clubId: string, invoiceId: string) {
+  return b64url((await hmacSha256(env.SESSION_SECRET || "", `stabl-invoice-pay:${clubId}:${invoiceId}`)).slice(0, 16));
+}
+
+/**
+ * Lien public et signé pour payer une facture sans se connecter (bouton « Payer en ligne » des e-mails du lot C).
+ * Renvoie undefined tant que le club n'encaisse pas en ligne : l'e-mail ne propose alors pas de bouton qui mènerait
+ * à une impasse.
+ */
+export async function invoicePayUrl(env: Env, clubId: string, invoiceId: string): Promise<string | undefined> {
+  const a = await connectRow(env.DB, clubId);
+  if (!a?.charges_enabled || !env.STRIPE_SECRET_KEY) return undefined;
+  return appUrl(env, `/api/pay/f/${clubId}.${invoiceId}.${await invoiceSig(env, clubId, invoiceId)}`);
 }
 
 /** Crée un Checkout (mode payment) sur le compte connecté pour le reste dû d'une facture. */
@@ -211,13 +257,20 @@ export async function paymentSucceeded(env: Env, ctx: Ctx, clubId: string, acct:
     WHERE id = ? AND status IN ('pending','processing','failed','canceled')`,
     method, pi.id, typeof pi.latest_charge === "string" ? pi.latest_charge : null, amount, nowIso(), nowIso(), p.id);
   if (!r.meta.changes) return "ok"; // déjà traité
+  // Encaissement en comptabilité d'abord (idempotent par l'intention Stripe) : en cas de panne, le paiement repasse
+  // à son état précédent et le webhook répond 500, Stripe renverra l'événement.
+  try {
+    await emit(env, ctx, { type: "invoice.paid", club_id: clubId, invoice_id: p.invoice_id, amount_cents: amount, method, stripe_ref: pi.id, payment_id: p.id }, { strict: true });
+  } catch (e) {
+    await run(db, "UPDATE online_payments SET status = ?, updated_at = ? WHERE id = ?", p.status, nowIso(), p.id);
+    throw e;
+  }
   if (p.installment_id) {
     await run(db, "UPDATE payment_installments SET status = 'paid', payment_id = ?, updated_at = ? WHERE id = ? AND club_id = ?", p.id, nowIso(), p.installment_id, clubId);
     const ins = await one<{ schedule_id: string }>(db, "SELECT schedule_id FROM payment_installments WHERE id = ?", p.installment_id);
     if (ins) await run(db, `UPDATE payment_schedules SET status = 'completed', updated_at = ? WHERE id = ? AND status = 'active'
       AND NOT EXISTS (SELECT 1 FROM payment_installments WHERE schedule_id = ? AND status NOT IN ('paid','canceled'))`, nowIso(), ins.schedule_id, ins.schedule_id);
   }
-  await emit(env, ctx, { type: "invoice.paid", club_id: clubId, invoice_id: p.invoice_id, amount_cents: amount, method, stripe_ref: pi.id, payment_id: p.id });
   await audit(db, { club_id: clubId, action: "payment.succeeded", target: p.invoice_id, data: { payment_id: p.id, amount, method } });
   const inv = await invoices().get(db, clubId, p.invoice_id);
   const to = inv?.email || await payerEmail(db, clubId, p.person_ref);
@@ -258,8 +311,10 @@ export async function paymentFailed(env: Env, ctx: Ctx, clubId: string, paymentI
   if (p.kind !== "checkout" && p.kind !== "link") {
     const to = inv?.email || await payerEmail(db, clubId, p.person_ref);
     const first = p.person_ref ? (await personInfo(db, clubId, p.person_ref)).first : null;
-    if (to) await sendMail(env, { to, template: "payment_failed", club_id: clubId, data: { ...data, first } });
-    if (finalFailure) for (const m of await ownerEmails(db, clubId, ["owner", "manager"])) await sendMail(env, { to: m.email, template: "payment_failed", club_id: clubId, data: { ...data, first: m.first } });
+    // Le payeur n'a pas forcément de compte : il reçoit le lien public signé (paiement par carte sans connexion).
+    const payUrl = await invoicePayUrl(env, clubId, p.invoice_id);
+    if (to) await sendMail(env, { to, template: "payment_failed", club_id: clubId, data: { ...data, retry_url: payUrl || data.retry_url, first } });
+    if (finalFailure) for (const m of await ownerEmails(db, clubId, ["owner", "manager"])) await sendMail(env, { to: m.email, template: "payment_failed", club_id: clubId, data: { ...data, retry_url: appUrl(env, "/factures"), first: m.first } });
   }
   return "ok";
 }
@@ -283,6 +338,11 @@ async function activateMandate(env: Env, clubId: string, acct: string, si: any) 
     WHERE id = ? AND status = 'pending'`, si.id, pmId, typeof si.mandate === "string" ? si.mandate : si.mandate?.id || null, method, label, nowIso(), id);
   if (!r.meta.changes) return "ok";
   await audit(db, { club_id: clubId, action: "payment.mandate_active", target: m.person_ref, data: { mandate_id: id, method } });
+  // Mandat signé pour un paiement en plusieurs fois : l'échéancier démarre (le cron prélève chaque échéance à sa date).
+  if (m.schedule_id) {
+    const s = await run(db, "UPDATE payment_schedules SET status = 'active', mandate_id = ?, updated_at = ? WHERE id = ? AND club_id = ? AND status = 'pending_mandate'", id, nowIso(), m.schedule_id, clubId);
+    if (s.meta.changes) await audit(db, { club_id: clubId, action: "payment.schedule_active", target: m.schedule_id, data: { mandate_id: id } });
+  }
   return "ok";
 }
 
@@ -319,7 +379,24 @@ export async function handleConnectEvent(env: Env, ctx: Ctx, evt: any): Promise<
       // Le succès est enregistré par payment_intent.succeeded ; ici on relie l'intention et on marque « en cours » (SEPA).
       await run(db, `UPDATE online_payments SET stripe_payment_intent = COALESCE(stripe_payment_intent, ?), status = CASE WHEN status = 'pending' AND ? != 'paid' THEN 'processing' ELSE status END,
         updated_at = ? WHERE id = ?`, pi || null, o.payment_status || "", nowIso(), p.id);
+      // Carte : la session est déjà payée. On enregistre tout de suite (idempotent avec payment_intent.succeeded),
+      // pour que la facture passe en « Payée » même si cet autre événement arrive en retard ou n'est pas coché.
+      if (o.payment_status === "paid" && pi) {
+        const full = typeof o.payment_intent === "object" && o.payment_intent?.status ? o.payment_intent
+          : await stripeRequest(env, "GET", `/v1/payment_intents/${pi}`, {}, { account: evt.account }).catch(() => null);
+        if (full?.status === "succeeded") return paymentSucceeded(env, ctx, clubId, evt.account, { ...full, metadata: { ...(full.metadata || {}), piaffe_payment_id: p.id } }) as Promise<"ok" | "ignored">;
+      }
       return "ok";
+    }
+    case "checkout.session.async_payment_succeeded": {
+      // Prélèvement SEPA payé via Checkout (doublon possible de payment_intent.succeeded : sans effet).
+      if (o.mode !== "payment" || o.metadata?.piaffe_gift_id) return "ignored";
+      const p = await paymentByMeta(db, clubId, o);
+      const pi = typeof o.payment_intent === "string" ? o.payment_intent : o.payment_intent?.id;
+      if (!p || !pi) return "ignored";
+      const full = await stripeRequest(env, "GET", `/v1/payment_intents/${pi}`, {}, { account: evt.account });
+      if (full?.status !== "succeeded") return "ok";
+      return paymentSucceeded(env, ctx, clubId, evt.account, { ...full, metadata: { ...(full.metadata || {}), piaffe_payment_id: p.id } }) as Promise<"ok" | "ignored">;
     }
     case "checkout.session.async_payment_failed":
     case "checkout.session.expired": {
@@ -355,7 +432,12 @@ export async function handleConnectEvent(env: Env, ctx: Ctx, evt: any): Promise<
       const r = await run(db, "UPDATE online_payments SET refunded_cents = ?, status = ?, updated_at = ? WHERE id = ? AND refunded_cents = ?",
         total, total >= p.amount_cents ? "refunded" : "partially_refunded", nowIso(), p.id, p.refunded_cents);
       if (!r.meta.changes) return "ok";
-      await emit(env, ctx, { type: "payment.refunded", club_id: clubId, invoice_id: p.invoice_id, amount_cents: delta, stripe_ref: o.id, payment_id: p.id });
+      try {
+        await emit(env, ctx, { type: "payment.refunded", club_id: clubId, invoice_id: p.invoice_id, amount_cents: delta, stripe_ref: o.id, payment_id: p.id, method: p.method || "card" }, { strict: true });
+      } catch (e) {
+        await run(db, "UPDATE online_payments SET refunded_cents = ?, status = ?, updated_at = ? WHERE id = ? AND refunded_cents = ?", p.refunded_cents, p.status, nowIso(), p.id, total);
+        throw e;
+      }
       return "ok";
     }
     case "setup_intent.succeeded":
@@ -426,7 +508,8 @@ export async function chargeDueInstallments(env: Env, now = new Date()) {
         metadata: { piaffe_payment_id: payId, piaffe_club_id: ins.club_id, piaffe_invoice_id: ins.invoice_id, piaffe_installment_id: ins.id },
       }, { account: acct.stripe_account_id, idempotencyKey: `piaffe_ins_${ins.id}_${attempt}` });
       await run(db, "UPDATE online_payments SET stripe_payment_intent = ?, updated_at = ? WHERE id = ?", pi.id, nowIso(), payId);
-      if (pi.status === "succeeded") await paymentSucceeded(env, null, ins.club_id, acct.stripe_account_id, pi);
+      // Panne de l'enregistrement comptable : le paiement reste « en cours », le webhook payment_intent.succeeded le reprendra.
+      if (pi.status === "succeeded") await paymentSucceeded(env, null, ins.club_id, acct.stripe_account_id, pi).catch((e) => console.error("échéance encaissée, enregistrement différé", (e as Error)?.message));
       else if (pi.status === "requires_payment_method" || pi.status === "canceled") await paymentFailed(env, null, ins.club_id, payId, pi.last_payment_error?.code || "payment_failed", pi.id);
       charged++;
     } catch (e) {
@@ -473,11 +556,15 @@ app.get("/api/connect/status", managers, async (c) => {
   const club = c.get("club")!;
   let a = await connectRow(c.env.DB, club.id);
   if (a && c.req.query("refresh")) {
-    const acct = await stripe(c.env, "GET", `/v1/accounts/${a.stripe_account_id}`);
-    await applyAccount(c.env, club.id, acct);
-    a = await connectRow(c.env.DB, club.id);
+    // Retour de l'activation Stripe : relecture du compte (sans attendre le webhook). Une panne passagère garde l'état connu.
+    try {
+      const acct = await stripeRequest(c.env, "GET", `/v1/accounts/${a.stripe_account_id}`);
+      await applyAccount(c.env, club.id, acct);
+      a = await connectRow(c.env.DB, club.id);
+    } catch (e) { console.error("connect refresh", (e as Error)?.message); }
   }
-  return c.json({ ...statusJson(a), application_fee_percent: APPLICATION_FEE_PERCENT });
+  const s = statusJson(a);
+  return c.json({ ...s, state: connectState(s, !!c.env.STRIPE_SECRET_KEY), platform: !!c.env.STRIPE_SECRET_KEY, application_fee_percent: APPLICATION_FEE_PERCENT });
 });
 
 /** Ce que l'adhérent peut utiliser (boutons de l'interface). */
@@ -486,7 +573,10 @@ app.get("/api/pay/options", requireUser, async (c) => {
   if (!club || !c.get("membership")) throw new ApiError(403, "no_club", "Choisissez d'abord un club.");
   const a = await connectRow(c.env.DB, club.id);
   const on = !!a?.charges_enabled;
-  return c.json({ enabled: on, card: on, sepa: on && !!a?.sepa_enabled, mandate: on && !!a?.sepa_enabled });
+  const sepa = on && !!a?.sepa_enabled;
+  return c.json({ enabled: on, card: on, sepa, mandate: sepa, installments: sepa, max_installments: MAX_INSTALLMENTS, min_installment_cents: MIN_INSTALLMENT_CENTS,
+    // La plateforme elle-même n'a pas encore de clé Stripe : l'interface le dit honnêtement au lieu d'un bouton en échec.
+    platform: !!c.env.STRIPE_SECRET_KEY });
 });
 
 app.post("/api/pay/invoice/:id", payers, async (c) => {
@@ -535,6 +625,66 @@ app.post("/api/pay/mandate", payers, async (c) => {
   return c.json(r);
 });
 
+/** Échéance mensuelle n (0 = première) à partir d'une date AAAA-MM-JJ, en gardant le jour (borné à la fin du mois). */
+export function addMonths(day: string, n: number): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1 + n, 1));
+  const last = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
+  return ymd(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, last))));
+}
+
+/** Découpe un montant en n échéances entières ; les centimes restants vont sur la première. */
+export function splitInstallments(total: number, n: number): number[] {
+  const base = Math.floor(total / n);
+  const out = Array.from({ length: n }, () => base);
+  out[0] += total - base * n;
+  return out;
+}
+
+/**
+ * Paiement d'une facture en plusieurs fois par prélèvement SEPA (pensions, forfaits annuels, stages).
+ * L'adhérent (ou le gérant au guichet, l'adhérent saisissant son IBAN sur l'écran Stripe) choisit le nombre
+ * d'échéances. Avec un mandat SEPA déjà actif, l'échéancier démarre aussitôt ; sinon Stripe recueille le mandat
+ * et l'échéancier démarre au retour (setup_intent.succeeded). Le cron prélève chaque échéance à sa date.
+ */
+app.post("/api/pay/schedule", payers, async (c) => {
+  const env = c.env;
+  const club = c.get("club")!;
+  const a = await readyAccount(env.DB, club.id);
+  if (!a.sepa_enabled) throw new ApiError(409, "sepa_not_enabled", "Le paiement en plusieurs fois passe par le prélèvement SEPA, qui n'est pas encore activé sur le compte Stripe du club.");
+  const b = await body<{ invoice_id?: string; count?: number }>(c);
+  if (!b.invoice_id) throw bad("missing_field", "Le champ « invoice_id » est obligatoire.");
+  const count = Math.round(Number(b.count));
+  if (!Number.isFinite(count) || count < 2 || count > MAX_INSTALLMENTS) throw bad("invalid_count", `Choisissez entre 2 et ${MAX_INSTALLMENTS} échéances.`);
+  const inv = await loadInvoice(env, club.id, String(b.invoice_id));
+  if (!inv.customer_ref) throw new ApiError(409, "no_payer", "Cette facture n'est reliée à aucune fiche adhérent : le paiement en plusieurs fois est impossible.");
+  await assertCanActFor(c, inv.customer_ref);
+  const amount = await outstanding(env, inv);
+  if (amount <= 0) throw new ApiError(409, "nothing_due", "Cette facture est déjà réglée.");
+  if (amount < count * MIN_INSTALLMENT_CENTS) throw new ApiError(409, "amount_too_small", `Chaque échéance doit être d'au moins ${euros(MIN_INSTALLMENT_CENTS)} : choisissez moins d'échéances.`);
+  const live = await one(env.DB, "SELECT id FROM payment_schedules WHERE club_id = ? AND invoice_id = ? AND status = 'active'", club.id, inv.id);
+  if (live) throw new ApiError(409, "schedule_active", "Un paiement en plusieurs fois est déjà en place pour cette facture.");
+  await cancelPendingSchedules(env.DB, club.id, inv.id);
+
+  const parts = splitInstallments(amount, count);
+  const start = ymd(new Date(Date.now() + AUTOPAY_NOTICE_DAYS * DAY));
+  const plan = parts.map((cents, i) => ({ seq: i + 1, due_date: addMonths(start, i), amount_cents: cents }));
+  const mdt = await one<any>(env.DB, "SELECT * FROM payment_mandates WHERE club_id = ? AND person_ref = ? AND status = 'active' AND method = 'sepa_debit' ORDER BY created_at DESC LIMIT 1", club.id, inv.customer_ref);
+  const sid = newId("sch");
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO payment_schedules (id, club_id, invoice_id, person_ref, kind, count, total_cents, mandate_id, status, created_by) VALUES (?,?,?,?,?,?,?,?,?,?)")
+      .bind(sid, club.id, inv.id, inv.customer_ref, "installments", count, amount, mdt?.id || null, mdt ? "active" : "pending_mandate", c.get("user")!.id),
+    ...plan.map((p) => env.DB.prepare("INSERT INTO payment_installments (id, schedule_id, club_id, seq, due_date, amount_cents, notified_at) VALUES (?,?,?,?,?,?,?)")
+      .bind(newId("ins"), sid, club.id, p.seq, p.due_date, p.amount_cents, nowIso())),
+  ]);
+  await audit(env.DB, { club_id: club.id, user_id: c.get("user")!.id, action: "payment.schedule_created", target: inv.id, data: { schedule_id: sid, count, amount } });
+  if (mdt) return c.json({ ok: true, schedule_id: sid, active: true, installments: plan, mandate_label: mdt.label || null });
+  const mgr = isManager(c);
+  const r = await setupCheckout(c, a, inv.customer_ref, { scheduleId: sid, methods: ["sepa_debit"], autopay: false,
+    successPath: mgr ? "/factures" : RETURN_PATHS.scheduleSuccess, cancelPath: mgr ? "/factures" : RETURN_PATHS.scheduleCancel });
+  return c.json({ ok: true, schedule_id: sid, active: false, url: r.url, installments: plan });
+});
+
 async function visibleRefs(c: Context<AppEnv>): Promise<Set<string> | null> {
   if (isManager(c)) return null; // tout le club
   return payableRefs(c.env.DB, c.get("club")!.id, c.get("membership")!.person_ref);
@@ -551,7 +701,7 @@ app.get("/api/pay/mandates", payers, async (c) => {
   const refs = await visibleRefs(c);
   const [w, args] = refFilter(refs);
   const pr = c.req.query("person_ref");
-  const rows = await all<any>(c.env.DB, `SELECT id, person_ref, method, label, autopay, status, created_at FROM payment_mandates WHERE club_id = ? AND status != 'pending'${w}${pr ? " AND person_ref = ?" : ""} ORDER BY created_at DESC LIMIT 200`,
+  const rows = await all<any>(c.env.DB, `SELECT id, person_ref, method, label, autopay, schedule_id, status, created_at FROM payment_mandates WHERE club_id = ? AND status != 'pending'${w}${pr ? " AND person_ref = ?" : ""} ORDER BY created_at DESC LIMIT 200`,
     club.id, ...args, ...(pr ? [pr] : []));
   return c.json({ mandates: rows.map((r) => ({ ...r, autopay: !!r.autopay })) });
 });
@@ -660,14 +810,35 @@ app.post("/api/pay/link", managers, async (c) => {
   return c.json({ url, expires_at: expires, sent, amount_cents: amount });
 });
 
-function page(title: string, msg: string, status: 400 | 404 | 409 | 410 | 429) {
+function page(title: string, msg: string, status: 200 | 400 | 404 | 409 | 410 | 429 | 503) {
   const esc = (s: string) => s.replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]!));
-  return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title>
+  return new Response(`<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title>
 <style>body{font:16px/1.5 system-ui,sans-serif;background:#f7f5f0;color:#1f2a24;display:grid;place-items:center;min-height:100vh;margin:0;padding:16px}main{max-width:420px;background:#fff;border-radius:16px;padding:28px;box-shadow:0 8px 30px rgba(0,0,0,.06)}h1{font-size:20px;margin:0 0 8px}</style>
 </head><body><main><h1>${esc(title)}</h1><p>${esc(msg)}</p></main></body></html>`, { status, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" } });
 }
 
-/** Lien public : ouvre un Checkout frais pour le reste dû (le lien reste valable même si une session expire). */
+/** Ouvre un Checkout frais pour le reste dû d'une facture et y redirige ; sinon une page claire, en français, sans jargon. */
+async function publicCheckout(c: Context<AppEnv>, clubId: string, invoiceId: string, email: string | null, kind: "link", after?: () => Promise<unknown>) {
+  const env = c.env;
+  try {
+    const a = await readyAccount(env.DB, clubId);
+    const inv = await loadInvoice(env, clubId, invoiceId);
+    const r = await invoiceCheckout(env, { inv, acct: a, userId: null, email: email || inv.email || null, kind, successPath: RETURN_PATHS.linkSuccess, cancelPath: RETURN_PATHS.linkCancel });
+    if (after) await after();
+    return c.redirect(r.url, 303);
+  } catch (e) {
+    if (e instanceof ApiError && e.code === "nothing_due") return page("Facture réglée", "Cette facture est déjà réglée. Merci\u00a0!", 409);
+    if (e instanceof ApiError && e.code === "schedule_active") return page("Paiement en plusieurs fois en cours", "Cette facture est réglée par prélèvements à chaque échéance. Aucun paiement n'est nécessaire maintenant.", 409);
+    if (e instanceof ApiError && (e.code === "connect_not_ready" || e.code === "payments_not_enabled"))
+      return page("Paiement en ligne pas encore disponible", "Votre club n'a pas encore activé le paiement en ligne. Réglez cette facture directement auprès du club (chèque, espèces, carte sur place ou virement).", 409);
+    if (e instanceof ApiError && e.status === 404) return page("Facture introuvable", "Cette facture n'existe plus. Contactez votre club.", 404);
+    if (e instanceof ApiError && e.status < 500) return page("Paiement indisponible", e.message, 409);
+    console.error("paiement public", (e as Error)?.message);
+    return page("Service de paiement indisponible", "Le service de paiement ne répond pas pour le moment. Réessayez dans quelques minutes avec le même lien.", 503);
+  }
+}
+
+/** Lien public envoyé par le gérant : un Checkout frais à chaque ouverture (le lien reste valable même si une session expire). */
 app.get("/api/pay/l/:token", async (c) => {
   const env = c.env;
   const ip = c.req.header("cf-connecting-ip") || "local";
@@ -677,18 +848,20 @@ app.get("/api/pay/l/:token", async (c) => {
   const l = await one<any>(env.DB, "SELECT * FROM pay_links WHERE token_hash = ?", await sha256(token));
   if (!l || l.revoked_at) return page("Lien invalide", "Ce lien de paiement n'est pas valide. Demandez un nouveau lien à votre club.", 404);
   if (l.expires_at < nowIso()) return page("Lien expiré", "Ce lien de paiement a expiré. Demandez un nouveau lien à votre club.", 410);
-  try {
-    const a = await readyAccount(env.DB, l.club_id);
-    const inv = await loadInvoice(env, l.club_id, l.invoice_id);
-    const r = await invoiceCheckout(env, { inv, acct: a, userId: null, email: l.email, kind: "link", successPath: RETURN_PATHS.linkSuccess, cancelPath: RETURN_PATHS.linkCancel });
-    await run(env.DB, "UPDATE pay_links SET last_opened_at = ? WHERE id = ?", nowIso(), l.id);
-    return c.redirect(r.url, 303);
-  } catch (e) {
-    if (e instanceof ApiError && e.code === "nothing_due") return page("Facture réglée", "Cette facture est déjà réglée. Merci\u00a0!", 409);
-    if (e instanceof ApiError && e.code === "schedule_active") return page("Échéancier en cours", "Cette facture est réglée par échéances. Aucun paiement n'est nécessaire maintenant.", 409);
-    if (e instanceof ApiError && e.status < 500) return page("Paiement indisponible", e.message, 409);
-    throw e;
-  }
+  return publicCheckout(c, l.club_id, l.invoice_id, l.email, "link", () => run(env.DB, "UPDATE pay_links SET last_opened_at = ? WHERE id = ?", nowIso(), l.id));
 });
+
+/** Bouton « Payer en ligne » des e-mails de facture et de relance : lien signé, sans connexion (invoicePayUrl). */
+app.get("/api/pay/f/:token", async (c) => {
+  const env = c.env;
+  const ip = c.req.header("cf-connecting-ip") || "local";
+  if (!(await rateLimit(env.DB, "paylink:" + ip, 30, 600))) return page("Trop de tentatives", "Réessayez dans quelques minutes.", 429);
+  const m = /^([A-Za-z0-9_-]{3,64})\.([A-Za-z0-9_-]{3,64})\.([A-Za-z0-9_-]{16,40})$/.exec(c.req.param("token"));
+  if (!m || !safeEqual(m[3], await invoiceSig(env, m[1], m[2]))) return page("Lien invalide", "Ce lien de paiement n'est pas valide. Ouvrez le dernier e-mail de votre club ou contactez-le.", 404);
+  return publicCheckout(c, m[1], m[2], null, "link");
+});
+
+app.get("/api/pay/merci", (c) => page("Merci, paiement reçu", "Votre paiement est bien enregistré. Vous recevrez un reçu par e-mail. Un prélèvement SEPA peut prendre quelques jours avant d'apparaître comme réglé.", 200));
+app.get("/api/pay/annule", (c) => page("Paiement annulé", "Rien n'a été débité. Vous pouvez reprendre le paiement à tout moment avec le même lien.", 200));
 
 export default app;

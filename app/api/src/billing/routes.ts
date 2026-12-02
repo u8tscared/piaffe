@@ -20,7 +20,7 @@ app.route("/", subscriptionRoutes);
 app.route("/", connectRoutes);
 export default app;
 
-export { requireActivePlan, planAccess } from "./access";
+export { requireActivePlan, planAccess, planGuard } from "./access";
 
 /** Cron : toutes les 10 minutes, prélèvements des échéances ; chaque matin, rappels de fin d'essai. */
 export async function cron(env: AppEnv["Bindings"], expr: string): Promise<void> {

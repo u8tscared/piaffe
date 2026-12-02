@@ -115,7 +115,7 @@ P.fitCharts=function(root){$$('svg.chart[data-vw]',root||app).forEach(function(s
 
 /* ---------- Rôles ---------- */
 P.roles={
-  gerant:{label:'Gérant',icon:'stable',who:'s01',home:'cockpit',tabs:['cockpit','planning','chevaux','adherents']},
+  gerant:{label:'Gérant',icon:'stable',who:'s01',home:'cockpit',tabs:['cockpit','planning','chevaux','facturation']},
   employe:{label:'Employé',icon:'upkeep',who:'s05',home:'emp-jour',tabs:['emp-jour','emp-tournee','emp-chevaux','emp-planning']},
   adherent:{label:'Adhérent',icon:'helmet',who:'m001',home:'adh-accueil',tabs:['adh-accueil','adh-reserver','adh-cheval','adh-paiements']},
   coach:{label:'Coach',icon:'whistle',who:'c01',home:'coach-agenda',tabs:['coach-agenda','coach-eleves','coach-dispo','coach-revenus']}
@@ -224,9 +224,9 @@ P.navFly=function(g,row){var G=navGroupsOf(),l=G.by[g];if(!l)return;clearTimeout
   $$('.side .sec',app).forEach(function(x){x.classList.toggle('hov',x===row)})};
 P.navFlyClose=function(){if(!app)return;var f=$('.navfly',app);if(f){f.classList.toggle('show',false);f.removeAttribute('data-g')}$$('.side .sec.hov',app).forEach(function(x){x.classList.toggle('hov',false)})};
 function navSwitchHTML(){var cur=P.navModes.filter(function(x){return x[0]===P.navMode()})[0];return '<div class="navsw"><div class="nsh"><b>Choisissez un menu</b><span>'+cur[2]+'</span></div><div class="nsb">'+P.navModes.map(function(x,i){return '<button data-navmode="'+x[0]+'" aria-pressed="'+(x[0]===cur[0])+'"><i>'+(i+1)+'</i>'+x[1]+'</button>'}).join('')+'</div></div>'}
-P.tabShort={cockpit:'Accueil'};
+P.tabShort={cockpit:'Accueil',facturation:'Factures'};
 function tabsHTML(){var role=S.role,R=P.roles[role],cur=curTab();var tabs=R.tabs.filter(function(t){return P.mods[t]&&P.prefs.off(role).indexOf(t)<0}).slice(0,4);
-  return tabs.map(function(t){var m=P.mods[t],b=badgeOf(m);return '<button class="d-'+P.domOf(m)+'" data-go="'+t+'" aria-current="'+(cur===t?'page':'false')+'">'+ICON(m.icon)+'<span>'+(m.short||P.tabShort[t]||m.title)+'</span>'+(b&&b.hot?bdgHTML(b):'')+'</button>'}).join('')+'<button class="more" data-more title="Tous les écrans" aria-label="Tous les écrans">'+ICON('grid')+'</button>'}
+  return tabs.map(function(t){var m=P.mods[t],b=badgeOf(m);return '<button class="d-'+P.domOf(m)+'" data-go="'+t+'" aria-current="'+(cur===t?'page':'false')+'">'+ICON(m.icon)+'<span>'+(m.short||P.tabShort[t]||m.title)+'</span>'+(b&&b.hot?bdgHTML(b):'')+'</button>'}).join('')+'<button class="more" data-more title="Tous les écrans" aria-label="Tous les écrans">'+ICON('grid')+'<span>Plus</span></button>'}
 function crumbHTML(m){return '<span class="dt"></span>'+(m.group&&m.group!==m.title?'<span>'+m.group+'</span>'+ICON('right'):'')+'<b>'+(m.title||'')+'</b>'}
 function setDom(m){app.className=app.className.replace(/\s?d-[a-z]+/g,'')+' d-'+P.domOf(m)}
 P.renderShell=function(){

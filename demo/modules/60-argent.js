@@ -918,7 +918,7 @@ P.mod({id:'compta',role:'gerant',group:'Finances',title:'Comptabilité',icon:'ac
    match:function(b){var rw=b.closest('.cp-rw');match(rw,function(){if(SC.tab==='banque')draw();P.toast('Opération rapprochée et écriture passée',{icon:'checkc'})})},
    matchall:function(b){b.disabled=true;var rs=P.$$('.cp-rw',body),n=rs.length,left=n;rs.forEach(function(rw,i){setTimeout(function(){match(rw,function(){if(--left===0){if(SC.tab==='banque')draw(true);P.toast(n+' opérations rapprochées, la comptabilité est à jour',{icon:'checkc'})}})},P.RM?0:i*260)})},
    other:function(b){openOther(+b.closest('.cp-rw').getAttribute('data-k'))},cat:function(b){openCat(+b.getAttribute('data-k'))},
-   sync:function(){P.go('import',{src:'releve'})},
+   sync:function(){if(P.real()&&window.PL&&PL.bankImport){PL.bankImport();return}P.go('import',{src:'releve'})},
    thr:function(b){b.outerHTML=U.chip('Alerte active sous 20 000 €','ok',true);P.toast('Vous serez prévenue 10 jours avant un passage sous 20 000 €',{icon:'bell'})},
    pdf:function(){P.download('compte-de-resultat-et-bilan-2026.pdf',P.download.docOf(document.querySelector('.view .page'),{title:'Compte de résultat et bilan'}),null,{msg:'Compte de résultat et bilan téléchargés en PDF'})},budget:function(){P.toast('Budget 2026 ouvert en modification : les montants se saisissent ligne par ligne',{icon:'edit'})},
    tvasend:function(b){payBtn(b,'Transmise',function(){SC.tvaSent=true;upd();draw();P.toast('Déclaration d’octobre transmise à Stéphanie Collet',{icon:'send'})})},
@@ -1005,7 +1005,7 @@ var SE={tab:'salaries',grp:'all',day:1,leave:{},punch:false,week:false,exp:null,
 /* club réel (la personne connectée n'est pas la gérante de démo s01) : pas de fin de CDD ni de pointage manquant inventés pour Kévin (s07) ;
    les demandes de congés faites dans l'espace employé (D.empLeaves, seule collection que l'employé peut écrire) arrivent dans D.leaves,
    et la réponse du gérant est enregistrée des deux côtés. */
-function gDemo(){return !D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox)}
+function gDemo(){return !D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox)}
 function syncEmpLeaves(){if(!D.staffer('s07')){SE.dip.cdd=1;SE.punch=true}if(gDemo()||!Array.isArray(D.empLeaves))return;D.leaves=D.leaves||[];
   D.empLeaves.forEach(function(e){if(!e||!e.who||!e.id)return;var id='el-'+e.id,l=D.leaves.find(function(x){return x.id===id||x.src===e.id});
    var st=/valid/.test(e.st||'')?'validé':/refus/.test(e.st||'')?'refusé':'attente';

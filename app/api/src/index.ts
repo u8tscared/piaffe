@@ -8,7 +8,7 @@ import { setPasswordIterations } from "./auth/password";
 import * as R from "./routes-registry";
 import { cron as authCron } from "./auth/routes";
 import { cron as recordsCron } from "./records/routes";
-import { cron as billingCron } from "./billing/routes";
+import { cron as billingCron, planGuard } from "./billing/routes";
 import { cron as invoicingCron } from "./invoicing/routes";
 import { cron as mailCron } from "./mail/routes";
 import { cron as icsCron } from "./ics/routes";
@@ -53,6 +53,9 @@ app.use("*", R.adminGuard); // vue admin en lecture seule, clubs suspendus, jour
 const CSRF_EXEMPT = /^\/api\/(mail\/unsubscribe|contact)$/; // + formulaire de contact du site stablapp.fr (champ piège, limite de débit)
 app.use("/api/*", async (c, next) => (CSRF_EXEMPT.test(c.req.path) ? next() : csrf(c, next)));
 app.use("/auth/*", csrf);
+/* Lecture seule quand l'abonnement Stabl du club est bloqué (essai ou impayé au-delà du délai de grâce, résiliation
+   arrivée à terme) : toute écriture répond 402 plan_inactive, régulariser et payer restent possibles (src/billing/access.ts). */
+app.use("/api/*", planGuard);
 
 app.get("/api/health", (c) => c.json({ ok: true, service: "piaffe", time: new Date().toISOString() }));
 

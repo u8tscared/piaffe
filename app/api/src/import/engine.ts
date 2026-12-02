@@ -8,6 +8,7 @@
 import type { Env } from "../env";
 import { all, json, one, run } from "../lib/db";
 import { nowIso } from "../lib/ids";
+import { clubLimits, horseLimitMessage } from "../billing/limits";
 import { key } from "./normalize";
 import { COLLS, ID_FORMAT, KEY_HINTS, ORDER, REF_HINTS, dedupeKeys, normalizeItem, type Coll, type Issue } from "./schema";
 
@@ -210,6 +211,19 @@ export async function runCommit(env: Env, job: { id: string; club_id: string; so
   for (const w of works) if (w.action === "fold" && w.foldInto) {
     const t = w.foldInto.action === "fold" ? w.foldInto.foldInto! : w.foldInto;
     t.data = { ...w.data, ...t.data };
+  }
+
+  // Formule Essentiel : l'import ne crée pas plus de chevaux que la formule n'en compte (billing/limits.ts).
+  if (works.some((w) => w.coll === "horses" && w.action === "create")) {
+    const lim = await clubLimits(db, club);
+    if (lim && lim.horses !== null) {
+      const n = await one<{ n: number }>(db, "SELECT COUNT(*) AS n FROM records WHERE club_id = ? AND coll = 'horses' AND deleted = 0", club);
+      let left = lim.horses - (n?.n || 0);
+      for (const w of works) if (w.coll === "horses" && w.action === "create") {
+        if (left > 0) { left--; continue; }
+        w.action = "error"; fail(w, { code: "plan_limit", field: "name", message: horseLimitMessage(lim) });
+      }
+    }
   }
 
   // ---------- 3. Écriture ----------

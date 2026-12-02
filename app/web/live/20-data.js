@@ -47,7 +47,7 @@ PL.normalize=function(coll,o){var f=NORM[coll];if(f&&o&&typeof o==='object')PL.m
 PL.defaultClub=function(){return {name:'Mon club',short:'Mon club',city:'',address:'',siret:'',ffe:'',boxes:0,phone:'',email:'',arenas:[],paddocks:[]}};
 PL.applyClub=function(server,ui){var c=D.club;Object.keys(c).forEach(function(k){delete c[k]});Object.assign(c,PL.defaultClub());
   if(server){c.name=server.name||c.name;c.id=server.id;if(server.siret)c.siret=server.siret;if(server.email)c.email=server.email;if(server.phone)c.phone=server.phone;if(server.ffe_number)c.ffe=server.ffe_number;
-    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city;c.line1=a.line1||'';c.zip=a.zip||''}
+    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c._addr=a;c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city;c.line1=a.line1||'';c.zip=a.zip||''}
     if(server.logo_key){c.logo_key=server.logo_key;c.logo_url='/api/mail/logo/'+server.id+'?v='+encodeURIComponent(String(server.logo_key).slice(-12))}
     if(server.plan)c.plan=server.plan;if(server.plan_status)c.plan_status=server.plan_status;if(server.trial_ends_at)c.trial_ends_at=server.trial_ends_at;if(server.kind)c.kind=server.kind}
   if(ui&&typeof ui==='object')Object.keys(ui).forEach(function(k){if(k!=='id'&&ui[k]!=null&&ui[k]!==''&&!(server&&/^(logo_key|logo_url)$/.test(k)))c[k]=ui[k]});
@@ -104,7 +104,7 @@ var MO=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','No
 PL.derive=function(){var now=D.today||new Date(),months=[],rev=[],cost=[],occ=[];
   for(var i=11;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(MO[d.getMonth()]);
     var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    rev.push(Math.round((D.invoices||[]).filter(function(x){return x.status!=='brouillon'&&x.status!=='avoir'&&String(x.date||'').slice(0,7)===key}).reduce(function(s,x){return s+(+x.amount||0)},0)));
+    rev.push(Math.round((D.invoices||[]).filter(function(x){return x.status!=='brouillon'&&String(x.date||'').slice(0,7)===key}).reduce(function(s,x){var v=Math.abs(+x.amount||0);return s+(x.status==='avoir'?-v:v)},0)));
     cost.push(Math.round((D.receipts||[]).filter(function(x){return String(x.date||'').slice(0,7)===key}).reduce(function(s,x){return s+(+x.amount||0)},0)));
     occ.push(0)}
   var boxes=+D.club.boxes||0,used=(D.horses||[]).filter(function(h){return h.box}).length;occ[11]=boxes?Math.min(100,Math.round(used/boxes*100)):0;

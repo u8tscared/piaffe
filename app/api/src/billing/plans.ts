@@ -51,7 +51,7 @@ export const PLANS: Plan[] = [
   {
     key: "domaine", name: "Domaine", tagline: "Grandes structures et multi-activités",
     month_cents: 28900, year_cents: 289000,
-    features: ["Tout Club", "Jusqu'à 3 sites ou activités, comptes séparés", "Élevage et vente de chevaux", "Caméras et capteurs dès leur arrivée (bientôt)", "Rapports par activité et budget", "Rôles et droits sur mesure", "API, Claude et ChatGPT", "Interlocuteur dédié et formation sur place"],
+    features: ["Tout Club", "Jusqu'à 3 sites ou activités, comptes séparés (bientôt)", "Élevage et vente de chevaux", "Caméras et capteurs dès leur arrivée (bientôt)", "Rapports par activité et budget (bientôt)", "Rôles et droits sur mesure (bientôt)", "API, Claude et ChatGPT", "Interlocuteur dédié et formation sur place"],
     limits: { horses: null, users: null, sites: 3 },
   },
 ];
@@ -126,5 +126,8 @@ export const APPLICATION_FEE_PERCENT = 0;
 export const AUTOPAY_NOTICE_DAYS = 3;
 /** Nouvelles tentatives d'un prélèvement échoué avant de prévenir le gérant. */
 export const MAX_CHARGE_ATTEMPTS = 3;
+/** Paiement d'une facture en plusieurs fois par prélèvement SEPA : nombre d'échéances au plus, montant minimal de chacune. */
+export const MAX_INSTALLMENTS = 12;
+export const MIN_INSTALLMENT_CENTS = 1000;
 /** Durée de validité d'un lien de paiement envoyé par le gérant (jours). */
 export const PAY_LINK_DAYS = 30;

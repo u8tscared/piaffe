@@ -1337,16 +1337,6 @@ function thAv(t){return t.kind==='grp'||!D.person(t.who)?'<span class="ico d-rd 
 function chIcons(list){return '<span class="cm-chs">'+list.map(function(c){return '<span class="d-'+({mail:'rd',sms:'mo',push:'tm',app:'tm',wa:'hz'})[c]+'" title="'+CH[c][1]+'">'+ICON(CH[c][0])+'</span>'}).join('')+'</span>'}
 var SEG=[['all','Tous les adhérents',function(){return true}],['g12','Galops 0 à 2',function(m){return m.galop<=2}],['g34','Galops 3 et 4',function(m){return m.galop===3||m.galop===4}],['g57','Galops 5 à 7',function(m){return m.galop>=5}],['min','Parents de mineurs',function(m){return m.minor}],['own','Propriétaires',function(m){return m.forfait==='f5'}],['due','Impayés',function(m){return m.balance<0}],['lic','Licence à renouveler',function(m){return m.licence!=='2027'}],['cso','Inscrits au concours',function(m){return D.entries.some(function(e){return e.rider===m.id})}],['rep','Une reprise',null],['for','Un forfait',null]];
 var comRedraw=function(){};
-/* appli réelle : la messagerie du gérant lit les fils écrits par les adhérents (D.threads, messages {w,t,x,at}),
-   présentés au format des conversations de la démo ; la démo garde ses conversations d'exemple (D.comThreads) */
-function comHM(){var d=new Date();return String(d.getHours()).padStart(2,'0')+' h '+String(d.getMinutes()).padStart(2,'0')}
-function CT(){if(!P.real())return D.comThreads;var C=CT.c||(CT.c={});
- return (D.threads||[]).map(function(s){var v=C[s.id]||(C[s.id]={id:s.id,kind:'adh',ch:'app'}),m=D.member&&D.member(s.with),ms=Array.isArray(s.msgs)?s.msgs:[];
-  v._src=s;v.who=s.with;v.title=m?(m.first+' '+m.last):(s.title||'Adhérent');v.sub=m?(m.galop!=null&&m.galop!==''?'Adhérent · galop '+m.galop:'Adhérent'):'Adhérent';
-  v.when=s.when||'';v.unread=+s.unread||0;
-  v.msgs=ms.length?ms.map(function(x){return {f:x.w==='club'?'me':x.w,t:String(x.x==null?'':x.x),h:String(x.t||'')}}):[{f:s.with,t:String(s.last||''),h:String(s.when||'')}];
-  v.todo=v.msgs[v.msgs.length-1].f!=='me';return v})}
-function comSeen(t){t.unread=0;if(t._src&&+t._src.unread){t._src.unread=0;try{PL.sync.flush()}catch(e){}}}
 
 function convParts(t){var grp=t.kind==='grp',b='<div class="cm-dsep">'+(/^\d/.test(t.msgs[0].h)?'Aujourd’hui':t.msgs[0].h.split(',')[0])+'</div>';
  t.msgs.forEach(function(m,i){var me=m.f==='me',p=me?null:D.person(m.f);b+='<div class="cm-b'+(me?' me':'')+(m.fresh?' new':'')+'">'+(grp&&p?'<div class="who" style="--c:'+(col(m.f)!=='var(--mut-2)'?col(m.f):p.color)+'"><i></i>'+p.first+' '+p.last+'</div>':'')+F.esc(m.t)+'</div><div class="cm-meta'+(me?' me':'')+'">'+m.h.replace(/^.*, /,'')+(m.st?' · '+m.st:'')+'</div>';m.fresh=false});
@@ -1358,19 +1348,31 @@ function wireConv(root,t,refresh){var inp=$('.cm-in input',root),box=$('.cm-cb',
  on(root,'[data-call]',function(){P.toast('Appel lancé depuis votre téléphone vers '+t.title,{icon:'phone'})});
  on(root,'[data-att]',function(){P.toast('Choisissez une photo, un document ou une facture à joindre',{icon:'attach'})});
  on(root,'[data-sugg]',function(){var s=t.sugg||'Bonjour, merci pour votre message. Je reviens vers vous dans la journée.';if(P.RM){inp.value=s;inp.focus();return}inp.value='';var i=0;(function ty(){if(!inp.isConnected)return;i+=3;inp.value=s.slice(0,i);inp.scrollLeft=1e5;if(i<s.length)setTimeout(ty,14);else inp.focus()})()});
- on(root,'[data-send]',function(f,e){e.preventDefault();var v=inp.value.trim();if(!v)return;
-  if(t._src){var hm=comHM(),s=t._src;s.msgs=(Array.isArray(s.msgs)?s.msgs:[]).concat([{w:'club',t:hm,x:v,at:new Date().toISOString()}]);s.last=v;s.when=hm;s.unread=0;
-   t.msgs.push({f:'me',t:v,h:hm,st:'Envoyé',fresh:true});t.when=hm;t.unread=0;t.todo=false;try{PL.sync.flush()}catch(e){}inp.value='';refresh();return}
-  var m={f:'me',t:v,h:'09:41',st:'Envoyé',fresh:true};t.msgs.push(m);t.when='09:41';t.unread=0;t.todo=false;refresh();
-  setTimeout(function(){m.st=t.ch==='sms'?'Délivré':t.kind==='grp'?'Lu par 3':'Lu';var mt=$$('.cm-meta.me',P.app());if(mt.length)mt[mt.length-1].textContent='09:41 · '+m.st},1500)},'submit')}
+ on(root,'[data-send]',function(f,e){e.preventDefault();var v=inp.value.trim();if(!v)return;var hm=P.real()?lvHMnow():'09:41';var m={f:'me',t:v,h:hm,st:'Envoyé',fresh:true};t.msgs.push(m);t.when=hm;if(t._src){var so=t._src;so.msgs=(Array.isArray(so.msgs)?so.msgs:[]).concat([{w:'club',t:hm,x:v,at:new Date().toISOString()}]);so.last=v;so.when=hm;so.unread=0}t.unread=0;t.todo=false;refresh();
+  if(!P.real())setTimeout(function(){m.st=t.ch==='sms'?'Délivré':t.kind==='grp'?'Lu par 3':'Lu';var mt=$$('.cm-meta.me',P.app());if(mt.length)mt[mt.length-1].textContent='09:41 · '+m.st},1500)},'submit')}
 
+/* Vrai club : la messagerie du gérant lit et écrit les fils ouverts par les adhérents (threads, « Écrire au club »)
+   et par les employés (empThreads, « Écrire à la gérance »). Les réponses du gérant arrivent dans leur espace. */
+var LVTH={};
+function lvHMnow(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function lvThView(s,kind,who){var v=LVTH[s.id]||(LVTH[s.id]={id:s.id,kind:kind,ch:'app',todo:false});var p=D.person(who);
+ v._src=s;v.who=who;v.title=p?((p.first||'')+' '+(p.last||'')).trim():(s.title||'Conversation');v.sub=kind==='team'?'Équipe':'Adhérent';
+ var ms=Array.isArray(s.msgs)&&s.msgs.length?s.msgs:[{w:who,t:s.when||'',x:s.last||''}];
+ v.msgs=ms.map(function(m){return {f:m.w===who?who:'me',t:m.x||'',h:m.t||'',st:''}});
+ var last=ms[ms.length-1]||{};v.when=last.t||s.when||'';v._at=last.at||'';v.unread=last.w===who?(+s.unread||0):0;return v}
+function TH(){if(!P.real())return D.comThreads;var out=[];
+ (D.threads||[]).forEach(function(s){if(s&&s.with)out.push(lvThView(s,'adh',s.with))});
+ (D.empThreads||[]).forEach(function(s){if(s&&s.from)out.push(lvThView(s,'team',s.from))});
+ out.sort(function(a,b){return String(b._at).localeCompare(String(a._at))});
+ return out.concat(D.comThreads||[])}
+function lvThRead(t){if(t&&t._src&&+t._src.unread){t._src.unread=0}}
 P.mod({id:'communication',role:'gerant',group:'Club',title:'Communication',icon:'chat',n:80,phoneTitle:'Messages',
- badge:function(){var n=sum(CT().map(function(t){return t.unread}));return n?{v:n,hot:true}:null},
+ badge:function(){var n=sum(TH().map(function(t){return t.unread}));return n?{v:n,hot:true}:null},
  render:function(el,ctx){var first=true,boot=true;
-  function threads(){var q=CS.q.toLowerCase();return CT().filter(function(t){return (CS.flt==='all'||t.kind===CS.flt)&&(!q||t.title.toLowerCase().indexOf(q)>=0)})}
+  function threads(){var q=CS.q.toLowerCase();return TH().filter(function(t){return (CS.flt==='all'||t.kind===CS.flt)&&(!q||t.title.toLowerCase().indexOf(q)>=0)})}
   function tsHTML(){var l=threads();return l.length?l.map(function(t){var last=t.msgs[t.msgs.length-1],p=last.f==='me'?'Vous : ':(t.kind==='grp'&&D.person(last.f)?D.person(last.f).first+' : ':'');
     return '<button class="cm-t'+(t.unread?' un':'')+'" data-th="'+t.id+'" aria-current="'+(!P.isMobile()&&t.id===CS.th)+'">'+thAv(t)+'<span style="min-width:0"><span class="l1"><b class="ellip">'+t.title+'</b>'+ICON(CH[t.ch][0])+'</span><span class="l2 ellip" style="display:block">'+p+F.esc(last.t)+'</span></span><span class="rt"><span>'+t.when+'</span>'+(t.unread?'<span class="cm-ub">'+t.unread+'</span>':t.todo?U.chip('À répondre','warn'):'')+'</span></button>'}).join(''):U.empty('search','Aucune conversation trouvée','Essayez un autre nom ou changez de filtre.')}
-  function paneHTML(){var l=CT(),t=l.find(function(x){return x.id===CS.th});if(!t&&P.real()&&l.length){t=l[0];CS.th=t.id}if(!t)return '';var c=convParts(t);return '<div class="cm-ch">'+c.head+'</div><div class="cm-cb">'+c.body+'</div>'+c.comp}
+  function paneHTML(){var t=TH().find(function(x){return x.id===CS.th});if(!t)return '';var c=convParts(t);return '<div class="cm-ch">'+c.head+'</div><div class="cm-cb">'+c.body+'</div>'+c.comp}
   function campRow(c){var st=c.status==='envoyé'?U.chip('Envoyé','ok',true):c.status==='programmé'?U.chip('Programmé','acc',true):c.status==='en cours'?U.chip('Envoi en cours','warn',true):U.chip('Brouillon','',true);
    var dk={'envoyé':'hz','programmé':'tm','en cours':'mo'}[c.status]||'';return '<div class="cm-r" data-c="'+c.id+'" role="button" tabindex="0"><div class="cm-rt"><span class="ico sm'+(dk?' d-'+dk:' cm-dr')+'">'+ICON(c.status==='programmé'?'clock':c.status==='brouillon'?'edit':'send')+'</span><div style="min-width:0"><div class="b ellip">'+c.title+'</div><div class="xs mut ellip">'+c.seg+' · '+c.when+'<span class="only-s"> · '+c.n+' destinataires'+(c.open?' · '+c.open+' % d’ouverture':'')+'</span></div></div></div><span class="hide-s">'+chIcons(c.ch)+'</span><span class="num hide-s"><b data-cn>'+c.n+'</b> <span class="mut xs">pers.</span></span>'+
     '<span class="hide-s" data-cbar>'+(c.open!=null?'<span class="hrow" style="--g:8px"><span class="grow">'+U.bar(c.open,'var(--acc)')+'</span><b class="num s">'+c.open+' %</b></span>':c.status==='en cours'?'<span class="hrow" style="--g:8px"><span class="grow">'+U.bar(0,'var(--warn)')+'</span><b class="num s">0</b></span>':'<span class="mut s">'+(c.status==='programmé'?'En attente d’envoi':c.status==='envoyé'?(P.real()?(c.res||'Envoyé par e-mail'):'Mesure en cours'):'Pas encore envoyé')+'</span>')+'</span>'+
@@ -1379,8 +1381,8 @@ P.mod({id:'communication',role:'gerant',group:'Club',title:'Communication',icon:
    return '<div class="cm-poll" data-poll="'+p.id+'"><div class="hrow sp" style="align-items:flex-start"><div style="min-width:0"><div class="b">'+p.q+'</div><div class="xs mut">'+p.aud+' · '+(p.open?'clôture '+p.closes:p.closes)+'</div></div>'+(p.open?U.chip(p.live?'Réponses en direct':'En cours',p.live?'warn':'acc',true):U.chip('Terminé','',true))+'</div>'+
     p.opts.map(function(o){return '<div class="cm-po'+(o.n===mx&&mx?' lead':'')+'"><i style="--v:'+(tot?o.n/p.total*100:0)+'%"></i><span class="grow b s">'+o.l+'</span>'+(o.ids&&o.ids.length&&o.n?U.avs(o.ids.slice(0,o.n),3):'')+'<b class="num">'+o.n+'</b></div>'}).join('')+
     '<div class="hrow sp wrap"><span class="xs mut"><b class="num" style="color:var(--ink)">'+tot+'</b> réponses sur '+p.total+(p.total-tot?' · '+(p.total-tot)+' sans réponse':'')+'</span>'+(p.open?'<span class="hrow" style="--g:6px">'+(p.total-tot?'<button class="btn sm" data-nudge="'+p.id+'">Relancer les '+(p.total-tot)+'</button>':'')+'<button class="btn ghost sm" data-endp="'+p.id+'">Clôturer</button></span>':'<button class="btn ghost sm" data-expp="'+p.id+'">'+ICON('download','sm')+'Exporter la liste</button>')+'</div></div>'}
-  function draw(){var mob=P.isMobile(),un=CT().filter(function(t){return t.unread}).length,sch=D.comCamps.filter(function(c){return c.status==='programmé'}).length;
-   var todo=CT().filter(function(t){return t.todo}).length,pins=D.comPins.filter(function(p){return p.on}).length,polls=D.comPolls.filter(function(p){return p.open}).length;
+  function draw(){var mob=P.isMobile(),un=TH().filter(function(t){return t.unread}).length,sch=D.comCamps.filter(function(c){return c.status==='programmé'}).length;
+   var todo=TH().filter(function(t){return t.todo}).length,pins=D.comPins.filter(function(p){return p.on}).length,polls=D.comPolls.filter(function(p){return p.open}).length;
    var h='<div class="px-ph"><div><div class="eb"><span class="dot"></span>Club · messagerie, envois et annonces</div><h1>Communication</h1><div class="sub"><b>'+plural(un,'conversation non lue','conversations non lues')+'</b>'+(todo?', '+plural(todo,'demande','demandes')+' à traiter':'')+', '+plural(sch,'envoi programmé','envois programmés')+(P.real()?'.':' et 71'+NB+'% d’ouverture en moyenne.')+'</div></div><div class="acts"><button class="btn" data-tpl>'+ICON('doc')+(mob?'Modèles':'Modèles et automatismes')+'</button><button class="btn pri" data-newc>'+ICON('send')+(mob?'Envoi groupé':'Nouvel envoi groupé')+'</button></div></div>';
    h+=pxTabs([['msg','Messagerie','chat','acc',un||''],['env','Envois groupés','send','rd',sch||''],['pin','Annonces et sondages','pin','tm',(pins+polls)||'']],CS.tab,'data-ct');
    if(CS.tab==='msg'){
@@ -1395,8 +1397,8 @@ P.mod({id:'communication',role:'gerant',group:'Club',title:'Communication',icon:
      D.comPins.map(function(p,i){return '<div class="cm-pin'+(p.on?'':' off')+'"><span class="ico'+(p.on?' d-tm':' cm-dr')+'">'+ICON('pin')+'</span><div class="grow"><div class="b">'+p.title+'</div><div class="s mut" style="margin:2px 0 6px">'+p.body+'</div><div class="hrow wrap xs mut" style="--g:6px">'+U.chip(p.aud,'line')+'<span>jusqu’au '+p.until+'</span><span class="hrow" style="--g:4px">'+ICON('eye','sm')+'<span class="num">'+p.views+' vues</span></span></div></div><button class="tog" role="switch" data-pin="'+i+'" aria-checked="'+p.on+'" title="Épingler ou retirer"></button></div>'}).join('')+'</div>'+
      '<div class="card"><div class="ch" style="padding-bottom:14px">'+pxHd('rd','checkc','Sondages rapides','Une question, une réponse en un geste')+'<button class="btn sm" data-newpoll>'+ICON('plus','sm')+'Nouveau sondage</button></div>'+D.comPolls.map(pollHTML).join('')+'</div></div>'}
    el.innerHTML='<div class="lx-ph">'+h+'</div>';bind();if(first&&!boot)P.animate(el);boot=first=false}
-  function refreshConv(){if(P.isMobile())return;var pane=$('.cm-c',el),ts=$('.cm-ts',el);if(!pane){draw();return}pane.innerHTML=paneHTML();ts.innerHTML=tsHTML();bindThreads();var t=CT().find(function(x){return x.id===CS.th});if(t)wireConv(pane,t,refreshConv)}
-  function openThread(id){var t=CT().find(function(x){return x.id===id});if(!t)return;CS.th=id;comSeen(t);
+  function refreshConv(){if(P.isMobile())return;var pane=$('.cm-c',el),ts=$('.cm-ts',el);if(!pane){draw();return}pane.innerHTML=paneHTML();ts.innerHTML=tsHTML();bindThreads();var t=TH().find(function(x){return x.id===CS.th});if(t)wireConv(pane,t,refreshConv)}
+  function openThread(id){var t=TH().find(function(x){return x.id===id});if(!t)return;lvThRead(t);CS.th=id;t.unread=0;
    if(P.isMobile()){var c=convParts(t),sh=P.sheet({title:t.title,icon:CH[t.ch][0],body:'<div class="cm-cb" style="margin:-18px;padding:16px;min-height:300px">'+c.body+'</div>',foot:c.comp});
     var re=function(){var cc=convParts(t);$('.cm-cb',sh).innerHTML=cc.body;$('.sb',sh).scrollTop=1e6;$('.cm-in input',sh).value='';var ts=$('.cm-ts',el);if(ts){ts.innerHTML=tsHTML();bindThreads()}};wireConv(sh,t,re);$('.sb',sh).scrollTop=1e6;var ts=$('.cm-ts',el);if(ts){ts.innerHTML=tsHTML();bindThreads()}}
    else refreshConv()}
@@ -1406,7 +1408,7 @@ P.mod({id:'communication',role:'gerant',group:'Club',title:'Communication',icon:
    on(el,'[data-tpl]',function(){openTemplates()});on(el,'[data-newc]',function(){openComposer({})});
    if(CS.tab==='msg'){bindThreads();on(el,'[data-flt]',function(b){CS.flt=b.getAttribute('data-flt');var ts=$('.cm-ts',el);ts.innerHTML=tsHTML();ts.classList.remove('px-fi');void ts.offsetWidth;ts.classList.add('px-fi');bindThreads()});
     on(el,'[data-q]',function(i){CS.q=i.value;$('.cm-ts',el).innerHTML=tsHTML();bindThreads()},'input');
-    var t=CT().find(function(x){return x.id===CS.th});if(t&&!P.isMobile()){comSeen(t);wireConv($('.cm-c',el),t,refreshConv)}}
+    var t=TH().find(function(x){return x.id===CS.th});if(t&&!P.isMobile()){t.unread=0;lvThRead(t);wireConv($('.cm-c',el),t,refreshConv)}}
    on(el,'[data-cf]',function(b){CS.cf=b.getAttribute('data-cf');draw()});
    on(el,'[data-c]',function(r){openCamp(D.comCamps.find(function(c){return c.id===r.getAttribute('data-c')}))});
    on(el,'[data-best]',function(b){D.comCamps.forEach(function(c){if(c.status==='programmé')c.when=c.id==='cp1'?'Aujourd’hui, 18:30':'Mar. 1 déc., 18:30'});draw();P.toast('2 envois reprogrammés un mardi à 18 h 30',{icon:'clock'})});
@@ -1502,5 +1504,5 @@ P.actions.push(
  {role:'gerant',label:'Créer un sondage rapide',icon:'checkc',run:function(){CS.tab='pin';P.go('communication');setTimeout(openPoll,380)}},
  {role:'gerant',label:'Publier une annonce sur le portail',icon:'pin',run:function(){CS.tab='pin';P.go('communication');setTimeout(openPin,380)}},
  {role:'gerant',label:'Écrire aux adhérents en retard de paiement',icon:'mail',run:function(){P.go('communication');setTimeout(function(){openComposer({seg:'due',ch:['mail','sms']})},380)}});
-P.brain.push({role:'gerant',re:/message|sms|sondage|annonce|écri|ecri|prévien|previen|whatsapp/i,reply:function(){var un=CT().filter(function(t){return t.unread||t.todo});return {text:plural(un.length,'conversation attend','conversations attendent')+' une réponse. Je peux aussi préparer un envoi groupé ciblé ou un sondage.',card:un.slice(0,4).map(function(t){return '<div class="hrow sp"><span class="s ellip">'+t.title+'</span><span class="xs mut">'+t.when+'</span></div>'}).join(''),actions:[{label:'Ouvrir la messagerie',run:function(){CS.tab='msg';P.go('communication');return 'Messagerie ouverte'}},{label:'Préparer un envoi groupé',run:function(){P.go('communication');setTimeout(function(){openComposer({})},380);return 'Envoi préparé'}}]}}});
+P.brain.push({role:'gerant',re:/message|sms|sondage|annonce|écri|ecri|prévien|previen|whatsapp/i,reply:function(){var un=TH().filter(function(t){return t.unread||t.todo});return {text:plural(un.length,'conversation attend','conversations attendent')+' une réponse. Je peux aussi préparer un envoi groupé ciblé ou un sondage.',card:un.slice(0,4).map(function(t){return '<div class="hrow sp"><span class="s ellip">'+t.title+'</span><span class="xs mut">'+t.when+'</span></div>'}).join(''),actions:[{label:'Ouvrir la messagerie',run:function(){CS.tab='msg';P.go('communication');return 'Messagerie ouverte'}},{label:'Préparer un envoi groupé',run:function(){P.go('communication');setTimeout(function(){openComposer({})},380);return 'Envoi préparé'}}]}}});
 })();

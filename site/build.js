@@ -133,7 +133,7 @@ C.PROFILS.forEach(p => detail(p, { path: '/pour/' + p.slug + '/', crumbs: [['Acc
 C.STRUCTURES.forEach(s => {
   const fo = C.FORMULES.find(f => f.k === s.fk);
   const blocs = `<section class="sec sec-alt"><div class="w"><div class="tete" data-r><p class="sur2">Le logiciel</p><h2>Tout votre centre équestre au même endroit.</h2><p>Chaque bloc partage les mêmes données : rien ne se saisit deux fois.</p></div><div class="pcs">${C.FONCTIONS.map(f => carteLien(urlF(f), f.d, f.ic, f.nom, f.sous)).join('')}</div></div></section>
-<section class="sec"><div class="w"><div class="reco" data-r><span class="reco-i">${I(fo.ic)}</span><div><p class="reco-k">La formule conseillée</p><p class="reco-t">${fo.n}, ${fo.p} € HT par mois</p><p class="reco-s">14 jours d’essai gratuit avec toutes les fonctions, sans carte bancaire. Offre fondateurs : 99 € HT par mois à vie pour les 30 premiers clubs.</p></div><a class="btn pri" href="${R}tarifs/">Voir les tarifs${I('arrow')}</a></div></div></section>`;
+<section class="sec"><div class="w"><div class="reco" data-r><span class="reco-i">${I(fo.ic)}</span><div><p class="reco-k">La formule conseillée</p><p class="reco-t">${fo.n}, ${fo.p} € HT par mois</p><p class="reco-s">14 jours d’essai gratuit avec toutes les fonctions, sans carte bancaire.</p></div><a class="btn pri" href="${R}tarifs/">Voir les tarifs${I('arrow')}</a></div></div></section>`;
   detail(s, { path: '/' + s.slug + '/', crumbs: [['Accueil', '/'], [s.nom, '/' + s.slug + '/']], kicker: 'Logiciel · ' + s.nom, titleFull: s.title, blocs, prio: 0.9, app: true });
 });
 
@@ -147,7 +147,7 @@ page({ path: '/fonctionnalites/', title: 'Fonctionnalités du logiciel de gestio
 ${ctaBande()}`);
 
 /* tarifs */
-page({ path: '/tarifs/', cur: 'tarifs', title: 'Tarifs du logiciel de centre équestre', desc: 'Les tarifs de Stabl : Essentiel 59 € HT, Club 149 € HT, Domaine 289 € HT par mois. 14 jours d’essai gratuit, sans engagement, sans frais d’entrée. Offre fondateurs 99 € HT à vie.', prio: 0.9,
+page({ path: '/tarifs/', cur: 'tarifs', title: 'Tarifs du logiciel de centre équestre', desc: 'Les tarifs de Stabl : Essentiel 59 € HT, Club 149 € HT, Domaine 289 € HT par mois. 14 jours d’essai gratuit, sans engagement, sans frais d’entrée.', prio: 0.9,
   ld: [crumbLD([['Accueil', '/'], ['Tarifs', '/tarifs/']]), APPLD, faqLD(C.FAQ.slice(2, 5))] },
   `<section class="sec ph-tarifs" id="tarifs" aria-labelledby="h-tarifs"><div class="w">${fil([['Accueil', '/'], ['Tarifs', '/tarifs/']])}${G.tarifs('h1')}</div></section>${faqSec(C.FAQ.slice(2, 5).concat([C.FAQ[0], C.FAQ[1]]), 'ft')}${ctaBande()}`);
 
@@ -204,6 +204,41 @@ const index = hd + '\n' + m[1] + '\n</head>\n<body>\n' + body.slice(m[0].length)
 fs.writeFileSync(path.join(D, 'index.html'), index);
 fs.writeFileSync(path.join(D, 'landing.html'), html);
 pages.unshift({ path: '/', html: index, prio: 1, freq: 'weekly' });
+
+/* ---------- Aperçu de l’accueil v2 : /apercu-accueil-v2/, hors index et hors plan du site ----------
+   L’en-tête, le pied et le bloc « Changer de logiciel » viennent de l’accueil ; tout le reste de src/v2.html, v2.css et v2.js. */
+(function () {
+  const src = rd(path.join(S, 'landing.html')), v2 = rd(path.join(S, 'v2.html')).replace(/^<!--[\s\S]*?-->\s*/, '');
+  const a = src.indexOf('<main>'), b = src.indexOf('</main>'), c = src.indexOf('<!-- ================= CHANGER DE LOGICIEL'), d = src.indexOf('<!-- ================= TARIFS');
+  if ([a, b, c, d].some(x => x < 0) || !(a < c && c < d && d < b)) throw new Error('Accueil v2 : repères de landing.html introuvables');
+  const frn = n => n.toLocaleString('fr-FR'), virg = n => n.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const TK = '<svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  const offres2 = C.OFFRES.map((o, i) => `<article class="tf-c${o.v ? ' ved' : ''}" data-r style="--i:${i}">${o.v ? '<span class="tf-tag">Recommandée</span>' : ''}
+<p class="tf-pour">${o.pour}</p><h3>${o.n}</h3><p class="tf-qui">${o.qui}</p>
+<p class="tf-prix"><b><span class="m">${frn(o.p)}</span><span class="a">${frn(o.p * 10)}</span></b><span>€ HT<br><span class="m">par mois</span><span class="a">par an</span></span></p>
+<p class="tf-an"><span class="m">Sans engagement, résiliable en un clic</span><span class="a">Soit ${virg(o.p * 10 / 12)} € HT par mois, 2 mois offerts</span></p>
+<a class="btn ${o.v ? 'blanc' : 'sec'}" href="${APP_URL}?formule=${o.n.toLowerCase()}">Essayer 14 jours gratuits${I('arrow')}</a>
+<p class="tf-base">${o.base}</p><ul>${o.l.map(l => `<li>${TK}<span>${l}</span></li>`).join('')}</ul></article>`).join('');
+  const cell = v => v === 1 ? `<td class="oui">${TK}<span class="sr">Inclus</span></td>` : v === 0 ? '<td class="non"><span aria-hidden="true">–</span><span class="sr">Non inclus</span></td>' : `<td class="val">${v}</td>`;
+  const detail2 = `<table><caption class="sr">Détail des formules Essentiel, Club et Domaine</caption><colgroup><col><col><col class="v"><col></colgroup><thead><tr><th scope="col"><span class="sr">Fonction</span></th>${C.OFFRES.map(o => `<th scope="col"${o.v ? ' class="v"' : ''}><b>${o.n}</b><small>${o.p} € HT/mois</small></th>`).join('')}</tr></thead>` +
+    C.DETAIL.map(g => `<tbody><tr class="g"><th colspan="4" scope="colgroup">${g[0]}</th></tr>${g[2].map(rw => `<tr><th scope="row">${rw[0]}</th>${cell(rw[1])}${cell(rw[2])}${cell(rw[3])}</tr>`).join('')}</tbody>`).join('') + '</table>';
+  let h = src.slice(0, a) + '<main>\n' + v2.replace('{{>changer}}', () => src.slice(c, d)).replace('{{>offres2}}', () => offres2).replace('{{>detail2}}', () => detail2) + '\n' + src.slice(b);
+  h = h.replace('<div class="pg" id="top"', '<div class="pg nx" id="top"');
+  const parts2 = { '/*__CSS__*/': CSS + '\n' + rd(path.join(S, 'v2.css')), '/*__ICONS__*/': parts['/*__ICONS__*/'], '/*__JS__*/': parts['/*__JS__*/'] + '\n;\n' + rd(path.join(S, 'v2.js')) };
+  h = h.replace('{{>entete}}', () => G.entete('accueil')).replace('{{>pied}}', () => G.pied).replace('{{>faq}}', () => G.faqL(C.FAQ));
+  h = h.replace(/\{\{tel:([a-z0-9-]+)(?::([a-z0-9-]*))?(?::(1))?\}\}/g, (m, n, k, vite) => tel(n, '', k || '', !!vite));
+  h = h.replace(/\{\{demo:([a-z0-9-]+)\}\}/g, (m, r) => demo(r)).replace(/\{\{democlub:([a-z]+)\}\}/g, (m, k) => democlub(k));
+  h = h.replace(/\{\{app\}\}/g, APP_URL).replace(/\{\{demobase\}\}/g, DEMO).replace(/\{\{passerelle\}\}/g, PASS).replace(/\{\{r\}\}/g, R).replace(/\{\{description\}\}/g, DESC).replace(/\{\{marque\}\}/g, () => lockup);
+  h = h.replace(/\{\{i:([a-z_]+)\}\}/g, (m, n) => I(n)).replace(/\{\{logo:(\d+)\}\}/g, (m, n) => LOGO(+n));
+  h = nb(h);
+  for (const k in parts2) h = h.replace(k, () => parts2[k]);
+  if (/\{\{[a-z>]/.test(h)) throw new Error('Accueil v2, jeton non remplacé : ' + h.match(/\{\{[^}]*\}\}/)[0]);
+  const corps = h.replace(/^<title>[^<]*<\/title>\s*/, '').replace(/<meta name="description"[^>]*>\s*/, '').replace(/<meta name="claude:[^>]*>\s*/, '').replace(/<link rel="pre(connect|load)"[^>]*>\s*/g, '').replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\s*/, '');
+  const mm = corps.match(/^([\s\S]*?<\/style>)\s*/);
+  const doc = head({ path: '/apercu-accueil-v2/', titleFull: 'Stabl · aperçu de la nouvelle page d’accueil', desc: DESC, noindex: true, preload: 'hd-cockpit' }).replace('noindex,follow', 'noindex,nofollow') + '\n' + mm[1] + '\n</head>\n<body>\n' + corps.slice(mm[0].length) + '\n</body>\n</html>\n';
+  /* la page vit dans un sous-dossier : les captures se chargent depuis la racine du site */
+  pages.push({ path: '/apercu-accueil-v2/', html: doc.replace(/(["'(])shots\//g, '$1' + SH), prio: 0, freq: 'never', noindex: true });
+})();
 
 /* ---------- Site complet : dist/www ---------- */
 const W = path.join(D, 'www'); fs.rmSync(W, { recursive: true, force: true });

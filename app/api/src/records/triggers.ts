@@ -1,3 +1,4 @@
+import { contactFor } from "./contact";
 import type { Env } from "../env";
 import { on, type PiaffeEvent } from "../lib/events";
 import { json, one, run } from "../lib/db";
@@ -87,9 +88,11 @@ export async function onLessonSaved(env: Env, e: PiaffeEvent) {
   const base = await lessonContext(env, clubId, l);
   for (const id of added) {
     const m = await rec(env, clubId, "members", id);
-    if (!m?.email || !isEmail(m.email)) continue;
-    await mail(env, { to: m.email, club_id: clubId, template: "booking_confirmed",
-      data: { ...base, first: m.first || "", rider_first: m.first || "", rider_last: m.last || "", action_url: appUrl(env, WEB.home) } });
+    // un enfant sans adresse : le message part au parent (même foyer ou compte relié à la fiche)
+    const to = await contactFor(env.DB, clubId, m ? { ...m, id } : null);
+    if (!to) continue;
+    await mail(env, { to: to.email, club_id: clubId, template: "booking_confirmed",
+      data: { ...base, ...(to.via === "self" ? {} : { lesson_title: `${base.lesson_title} (${m!.first || ""})` }), first: to.via === "self" ? m!.first || "" : to.first, rider_first: m!.first || "", rider_last: m!.last || "", action_url: appUrl(env, WEB.home) } });
   }
   const wl: string[] = Array.isArray(l.waitlist) ? l.waitlist : [];
   const cap = typeof l.cap === "number" ? l.cap : Infinity;
@@ -97,9 +100,11 @@ export async function onLessonSaved(env: Env, e: PiaffeEvent) {
     const free = Math.min(cap - after.length, wl.length);
     for (const id of wl.slice(0, free)) {
       const m = await rec(env, clubId, "members", id);
-      if (!m?.email || !isEmail(m.email)) continue;
-      await mail(env, { to: m.email, club_id: clubId, template: "waitlist_spot",
-        data: { ...base, first: m.first || "", rider_first: m.first || "", rider_last: m.last || "", action_url: appUrl(env, WEB.home) } });
+      // un enfant sans adresse : le message part au parent (même foyer ou compte relié à la fiche)
+      const to = await contactFor(env.DB, clubId, m ? { ...m, id } : null);
+      if (!to) continue;
+      await mail(env, { to: to.email, club_id: clubId, template: "waitlist_spot",
+        data: { ...base, ...(to.via === "self" ? {} : { lesson_title: `${base.lesson_title} (${m!.first || ""})` }), first: to.via === "self" ? m!.first || "" : to.first, rider_first: m!.first || "", rider_last: m!.last || "", action_url: appUrl(env, WEB.home) } });
     }
   }
 }

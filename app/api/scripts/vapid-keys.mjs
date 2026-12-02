@@ -14,7 +14,7 @@ const b64url = (b) => Buffer.from(b).toString("base64").replace(/\+/g, "-").repl
 const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
 const pub = b64url(new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey)));
 const priv = (await crypto.subtle.exportKey("jwk", kp.privateKey)).d;
-const subject = process.env.VAPID_SUBJECT || "mailto:bonjour@stablapp.fr";
+const subject = process.env.VAPID_SUBJECT || "mailto:contact@stablapp.fr";
 
 if (process.argv.includes("--put")) {
   for (const [name, val] of [["VAPID_PUBLIC_KEY", pub], ["VAPID_PRIVATE_KEY", priv], ["VAPID_SUBJECT", subject]]) {

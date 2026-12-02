@@ -15,7 +15,7 @@ export const PLATFORM_EVENTS = [
   "customer.subscription.trial_will_end", "invoice.paid", "invoice.payment_failed",
 ];
 export const CONNECT_EVENTS = [
-  "account.updated", "checkout.session.completed", "checkout.session.async_payment_failed", "checkout.session.expired",
+  "account.updated", "checkout.session.completed", "checkout.session.async_payment_succeeded", "checkout.session.async_payment_failed", "checkout.session.expired",
   "payment_intent.processing", "payment_intent.succeeded", "payment_intent.payment_failed", "charge.refunded",
   "setup_intent.succeeded", "mandate.updated",
 ];

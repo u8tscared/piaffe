@@ -42,13 +42,15 @@ export function stripeConfigured(env: Env) { return !!env.STRIPE_SECRET_KEY; }
 
 /** Appel brut. Lève StripeError (statut HTTP, type, code) en cas de refus. */
 export async function stripeRequest<T = any>(env: Env, method: "GET" | "POST" | "DELETE", path: string, params: Params = {}, opts: StripeOpts = {}): Promise<T> {
-  if (!env.STRIPE_SECRET_KEY) throw new ApiError(409, "payments_not_enabled", "Le paiement en ligne n’est pas encore activé sur Stabl. Encaissez par chèque, espèces ou virement en attendant.");
+  if (!env.STRIPE_SECRET_KEY) throw new ApiError(409, "payments_not_enabled", "Le paiement en ligne ouvre très bientôt sur Stabl : rien n’est bloqué en attendant. Les factures se règlent par chèque, espèces ou virement.");
   const headers: Record<string, string> = {
     authorization: "Bearer " + env.STRIPE_SECRET_KEY,
     "stripe-version": STRIPE_API_VERSION,
   };
   if (opts.account) headers["stripe-account"] = opts.account;
-  let url = STRIPE_API + path;
+  // Recette locale seulement (APP_URL en http://localhost) : faux Stripe de scripts/faux-stripe.mjs. Jamais en production.
+  const base = (env as any).STRIPE_API_BASE && /^http:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/.test(env.APP_URL || "") ? String((env as any).STRIPE_API_BASE) : STRIPE_API;
+  let url = base + path;
   let bodyStr: string | undefined;
   const enc = formEncode(params);
   if (method === "GET" || method === "DELETE") { if (enc) url += (url.includes("?") ? "&" : "?") + enc; }

@@ -32,6 +32,8 @@ Rien n'a été créé à ton nom. Voici, dans l'ordre, les comptes à ouvrir et 
 4. Secrets : `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`.
 
 ## 3. Stripe (abonnements des clubs et paiements des adhérents)
+Version pas à pas, la plus courte : `app/STRIPE-MISE-EN-ROUTE.md`.
+
 1. Créer le compte sur dashboard.stripe.com au nom de l'entreprise individuelle (entrepreneur individuel, SIREN 934 733 122, IBAN professionnel, nom affiché « Stabl »).
 2. Paramètres > Moyens de paiement : activer Carte et Prélèvement SEPA.
 3. Facturation > Portail client : activer (changer d'offre, moyen de paiement, résiliation en fin de période, factures).
@@ -39,7 +41,7 @@ Rien n'a été créé à ton nom. Voici, dans l'ordre, les comptes à ouvrir et 
 5. Développeurs > Clés d'API : de préférence une clé restreinte (Customers, Checkout, Prices, Products, Coupons, Promotion codes, Subscriptions, Billing portal, Accounts, Account links, Payment intents, Setup intents, Payment methods, Refunds, Tax rates). Secret : `STRIPE_SECRET_KEY`.
 6. Workbench > Webhooks, version d'API `2026-11-18.endive`, deux destinations :
    - « Votre compte » → `https://app.stablapp.fr/webhooks/stripe` : `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.trial_will_end`, `invoice.paid`, `invoice.payment_failed`. Secret : `STRIPE_WEBHOOK_SECRET`.
-   - « Comptes connectés » → `https://app.stablapp.fr/webhooks/stripe-connect` : `account.updated`, `checkout.session.completed`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.processing`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `setup_intent.succeeded`, `mandate.updated`. Secret : `STRIPE_CONNECT_WEBHOOK_SECRET`.
+   - « Comptes connectés » → `https://app.stablapp.fr/webhooks/stripe-connect` : `account.updated`, `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.processing`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `setup_intent.succeeded`, `mandate.updated`. Secret : `STRIPE_CONNECT_WEBHOOK_SECRET`.
 7. Créer le catalogue (d'abord avec la clé de test) : `cd app/api && STRIPE_SECRET_KEY=sk_test_… node scripts/setup-stripe.mjs`.
 8. Codes promo : Produits > Coupons > Codes promo, sur `piaffe_lancement` ou `piaffe_parrainage`.
 9. **Ne pas activer Stripe Tax** tant que la franchise de TVA s'applique. Le jour où elle cesse : `PLATFORM_VAT_REGIME=normal` dans wrangler.jsonc et relancer le script.
@@ -57,17 +59,18 @@ Grille validée le 28/11/2026 (Essentiel 59 € : 25 chevaux et 2 comptes ; Club
    Ne pas toucher aux MX, SPF, DKIM et DMARC de Google Workspace posés sur `stablapp.fr` lui-même. Le DMARC de stablapp.fr (`p=none`, rapports vers contact@) couvre aussi le sous-domaine. Contrôle du 02/12 sur un vrai mail reçu dans Gmail : SPF, DKIM (mail.stablapp.fr) et DMARC « PASS », arrivé en boîte de réception.
    Délivrabilité : ne jamais activer le suivi des ouvertures et des clics dans Resend ; Reply-To toujours vers une vraie boîte (contact@stablapp.fr ou l'e-mail du club) ; passer le DMARC en `p=quarantine` mi-décembre si les rapports sont propres ; inscrire mail.stablapp.fr dans Google Postmaster Tools.
 3. Webhook (fait) : `https://app.stablapp.fr/webhooks/mail`, événements email.bounced, email.complained, email.delivered, email.delivery_delayed. Son secret `whsec_…` se lit à tout moment dans Resend › Webhooks (« Signing secret »).
-4. Réglages : `MAIL_FROM="Stabl <bonjour@mail.stablapp.fr>"` dans wrangler.jsonc (les réponses vont à bonjour@stablapp.fr par le reply-to). `MAIL_PROVIDER` reste `log` en local ; `deployer.sh` publie avec `resend`.
+4. Réglages : `MAIL_FROM="Stabl <bonjour@mail.stablapp.fr>"` dans wrangler.jsonc (les réponses vont à contact@stablapp.fr par le reply-to). `MAIL_PROVIDER` reste `log` en local ; `deployer.sh` publie avec `resend`.
 5. Secrets, au moment du déploiement : créer la clé dans Resend › API keys (droit « Sending access », domaine mail.stablapp.fr ; elle ne s'affiche qu'une fois), puis `export MAIL_API_KEY=re_… MAIL_WEBHOOK_SECRET=whsec_…` avant `bash app/api/scripts/deployer.sh`, qui les enregistre sans les afficher.
 6. Logo des e-mails : `BRAND.logoUrl` dans `app/api/src/mail/brand.ts` (PNG de 56 px de haut).
 
 ## 5. Facture électronique (plateforme agréée SUPER PDP conseillée)
 Coût : compte gratuit jusqu'à 1 000 factures par mois ; par l'API 0,01 € HT par facture (une journée d'e-reporting compte pour une facture), vérification d'identité 2 €, minimum 10 € HT par an. Un centre équestre reste dans le gratuit.
+Pas à pas complet et sans jargon : **app/FACTURE-ELECTRONIQUE-MISE-EN-ROUTE.md**.
 1. Ouvrir un compte éditeur chez SUPER PDP (superpdp.tech) et créer l'application OAuth « Stabl », URL de retour `https://app.stablapp.fr/api/einvoicing/callback`.
-2. Secret `EINVOICE_API_KEY` = `client_id:client_secret`, et `EINVOICE_PROVIDER=superpdp` dans wrangler.jsonc.
-3. Sur leur bac à sable, vérifier les routes de l'adaptateur, surtout l'e-reporting (`SUPERPDP_EREPORTING_PATH` dans `app/api/src/invoicing/pa/superpdp.ts`).
+2. Secret `EINVOICE_API_KEY` = `client_id:client_secret`, et `EINVOICE_PROVIDER=superpdp` (`export EINVOICE_API_KEY=… EINVOICE_PROVIDER=superpdp` avant `deployer.sh`, ou à la main dans wrangler.jsonc).
+3. Essai de bout en bout avec une application et une entreprise de test SUPER PDP (étape 4 du pas à pas). L'e-reporting passe par la facture elle-même (dépôt « B2C » puis statut 212 « Encaissée ») : SUPER PDP n'a pas de route d'e-reporting à part, il n'y a plus rien à régler dans l'adaptateur.
 4. Inscrire ton entreprise individuelle sur une plateforme agréée pour **recevoir** tes factures fournisseurs (obligatoire depuis le 1er septembre 2026 ; le compte gratuit SUPER PDP suffit). L'émission électronique de tes factures d'abonnement sera obligatoire en septembre 2027.
-5. Faire passer une facture PDF dans un validateur Factur-X (veraPDF ou le service en ligne de la FNFE) et faire relire le plan de comptes par un expert-comptable.
+5. Validateur Factur-X : fait (Mustang 2.26, règles françaises comprises, 10 cas sur 10 valides). Reste à faire relire le plan de comptes par un expert-comptable.
 6. Décision : la facture légale de l'abonnement est la facture Factur-X émise par Stabl (série PIA-) ; celle de Stripe sert de reçu. Sinon il y aurait deux numérotations.
 
 ## 6. Robot de migration (rien à installer chez le client)
@@ -80,7 +83,7 @@ cd app/api
 node scripts/vapid-keys.mjs          # affiche les 3 valeurs (à garder dans un gestionnaire de mots de passe)
 node scripts/vapid-keys.mjs --put    # ou : crée les clés et les enregistre directement comme secrets du Worker
 ```
-Secrets : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:bonjour@stablapp.fr`, adresse que Google, Mozilla ou Apple peuvent contacter en cas de problème). Pour `wrangler dev`, copier les trois lignes dans `app/api/.dev.vars`.
+Secrets : `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` (`mailto:contact@stablapp.fr`, adresse que Google, Mozilla ou Apple peuvent contacter en cas de problème). Pour `wrangler dev`, copier les trois lignes dans `app/api/.dev.vars`.
 - La migration `0030_push.sql` (tables `push_subscriptions` et `reminders`) part avec le déploiement habituel.
 - `wrangler.jsonc` ajoute une tâche planifiée **chaque minute** (`* * * * *`) qui n'envoie que les rappels (les autres tâches restent toutes les 10 minutes). Coût : 1 440 réveils par jour, gratuits (tâches planifiées incluses, 3 sur 5 permises). Au plus 25 notifications par minute (variable `PUSH_MAX_PER_RUN`, à monter sur Workers Paid) ; le surplus part la minute suivante. Un rappel en retard de plus de 2 heures n'est plus envoyé.
 - Sans ces secrets, rien ne casse : l'appli affiche « bientôt disponible » et les rappels attendent.

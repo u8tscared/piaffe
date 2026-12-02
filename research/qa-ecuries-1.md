@@ -55,9 +55,14 @@ avant chaque inscription (rien n'est changé côté serveur).
 
 ## Résultat par structure (dernière série complète)
 
-Dernière série, après toutes les corrections : **447 vérifications réussies, 0 problème**. Par structure : poney 65,
-pension 67, grand centre 60, CSO 73, élevage 64, tourisme 59, moniteur indépendant 59. Aucune erreur console, aucune
-réponse 5xx, aucun texte cassé.
+Dernière série, après la fusion avec main : **446 vérifications réussies**. Deux échecs sur le poney-club venaient du
+robot lui-même : il enchaînait trop vite la création de deux adhérents. Après correction du robot, le poney relancé
+seul passe 65 vérifications sur 65. Aucune erreur console, aucune réponse 5xx, aucun texte cassé.
+
+Robots de main rejoués sur le même serveur :
+
+- `qa-ecrans.mjs` : 78 écrans, aucun plantage, aucune donnée de démo qui fuit, aucune erreur ;
+- `parcours-facture-electronique.mjs` : « tout est bon ».
 
 Avant les corrections, la même série relevait notamment :
 
@@ -82,7 +87,7 @@ Avant les corrections, la même série relevait notamment :
 
 ## Robot « tous les boutons » (centre équestre, 1440 px et 390 px)
 
-Le robot ouvre 46 écrans du gérant et touche environ 370 boutons à 1440 px, 340 à 390 px.
+Le robot ouvre 47 écrans du gérant et touche 372 boutons à 1440 px, 345 à 390 px (série après fusion). Seules restent les erreurs ci-dessous : 409 Stripe et presse-papiers.
 
 Exceptions trouvées et corrigées :
 
@@ -119,12 +124,24 @@ Restent (non corrigés) :
   - « Claude » (connecteurs) ;
   - « Lancer la récupération » (import).
 
-## Bugs corrigés (fichier:ligne)
+## Bugs corrigés (fichier:ligne, après fusion avec main)
+
+Fusion avec `origin/main` : main corrigeait déjà plusieurs des mêmes bugs, d'une autre façon :
+
+- Réglages › Identité réels (`secClubR`) et Tarifs réels (`secTarifsR`) ;
+- adresse structurée gardée (`_addr`) ;
+- formulaire de facture Adhérent / Professionnel / Autre particulier ;
+- relance et avoir ;
+- messages des adhérents et de l'équipe dans Communication (`TH()`) ;
+- n° de TVA (`vat_number`) enregistré par `PATCH /api/onboarding/club`.
+
+Pour ces points, j'ai gardé la version de main et retiré mes doublons (`secClubReal`, `secTarifsReal`, option
+« Autre client » `__other`, vue `CT()` de la messagerie). Ce qui reste de cette branche :
 
 Serveur :
 
-- `app/api/src/onboarding/routes.ts:150` : l'appli réelle n'avait **aucun moyen d'envoyer le logo du club**. Ajout
-  de `POST /api/onboarding/logo` et `DELETE /api/onboarding/logo` :
+- `app/api/src/onboarding/routes.ts:169` et `:187` : l'appli réelle n'avait **aucun moyen d'envoyer le logo du club**.
+  Ajout de `POST /api/onboarding/logo` et `DELETE /api/onboarding/logo` :
   - PNG ou JPEG vérifiés par leurs octets, 1 Mo au plus ;
   - l'ancien fichier est supprimé de R2 ;
   - chaque changement est audité.
@@ -133,56 +150,39 @@ Serveur :
 
 Appli (couche live) :
 
-- `app/web/live/20-data.js:51` : le logo du serveur est repris dans `D.club` (`logo_url`). L'adresse et le code postal
-  sont séparés.
+- `app/web/live/20-data.js:51` : le logo du serveur est repris dans `D.club` (`logo_url`). Les champs logo saisis à
+  l'écran n'écrasent pas ceux du serveur.
 - `app/web/live/20-data.js:195` : `D.staffer` et `D.person` cherchent aussi parmi les coachs. Une reprise sans
-  moniteur affiche « Moniteur à choisir » au lieu de planter.
-- `app/web/live/99-boot.js:111` : `PL.saveClubLegal` écrasait l'adresse structurée du serveur par une adresse sur une
-  seule ligne. Les erreurs remontent maintenant à l'écran.
-- `app/web/live/70-screens.js:268` : facture à un **client qui n'est pas adhérent** (particulier de passage,
-  entreprise, association ou collectivité, avec SIREN et adresse).
-- `app/web/live/70-screens.js:307` : bouton « Relancer par e-mail » sur une facture impayée.
-- `app/web/live/80-forms.js:29` : la fiche cheval demande le sexe (jument, hongre, entier) et le n° SIRE ou de puce.
-- `app/web/live/80-forms.js:71` : un concours peut être « à l'extérieur » (avec la distance) ou « chez nous ».
+  moniteur affiche « Moniteur à choisir » au lieu de planter le planning, l'accueil et les pistes.
+- `app/web/live/80-forms.js:36` : la fiche cheval demande le sexe (jument, hongre, entier) et le n° SIRE ou de puce.
+- `app/web/live/80-forms.js:78` : un concours peut être « à l'extérieur » (avec la distance) ou « chez nous ». Avant,
+  tout concours était « chez nous », donc sans onglet Engagements ni Frais.
 
 Démo partagée (`demo/`). Le comportement de la vitrine ne change pas : toutes les corrections sont sous `P.real()`.
 
 - `demo/core/engine.js:182` et `:306` : `P.isMobile` et `P.sheet` plantaient quand une fiche s'ouvrait pendant
   l'onboarding (bouton « Activer » des notifications).
-- `demo/modules/95-plateforme.js` :
-  - `:1857` Réglages › Identité était factice. Nom, adresse, SIRET, FFE, téléphone, e-mail et logo sont maintenant
-    enregistrés ;
-  - `:1879` Réglages › Tarifs : les forfaits se créent et se modifient pour de vrai ;
-  - les autres rubriques disent qu'elles ne sont pas encore enregistrées, au lieu d'afficher « Enregistré ».
+- `demo/modules/95-plateforme.js:2016` et `:2115` : la carte « Logo » de Réglages › Identité (main la disait « pas
+  encore disponible ») permet maintenant d'envoyer et de retirer le logo.
 - `demo/modules/50-club.js` :
-  - `:96` la fiche adhérent inventait la ville, la date de naissance, un payeur `@exemple.fr`, l'assiduité, la santé
-    et les chevaux ;
-  - `:614` le parent payeur saisi est gardé sur la fiche ;
-  - `:1137` la facturation des pensions prend la bonne nature de ligne (taux de TVA du forfait de pension) ;
-  - `:1496` caisse de la boutique ;
-  - `:662` campagne de réinscription sans adhérent ;
-  - contrats : liste complète des adhérents (avant : les 60 premiers) et identifiants uniques.
+  - `:96` la fiche adhérent inventait la ville, la date de naissance, l'assiduité, la santé et les chevaux. Le payeur
+    vient de la famille, à défaut « Responsable légal à renseigner » ;
+  - `:1138` la facturation des pensions prend la bonne nature de ligne (taux de TVA du forfait de pension) ;
+  - `:1499` la caisse de la boutique plantait sur le panier d'exemple de la démo ;
+  - `:663` la campagne de réinscription plantait sans adhérent.
 - `demo/modules/70-coach-compet.js` :
-  - `:800` « Engager un cavalier » était codé en dur (m019, m044) et plantait ;
-  - `:864` « Facturer les cavaliers » ne créait aucune facture ;
-  - `:587`, `:680`, `:821` un concours en déplacement plantait sans véhicule ou sans coach ;
-  - `:364` les statistiques des coachs étaient inventées ;
-  - `:608` 20 € de coaching étaient ajoutés d'office.
-- `demo/modules/30-chevaux.js:1237` et `:1242` : en élevage, « Noter la saillie » et « Déclarer la naissance »
+  - `:806` « Engager un cavalier » était codé en dur (m019, m044) et plantait ;
+  - `:870` « Facturer les cavaliers » ne créait aucune facture : il crée maintenant un vrai brouillon par cavalier ;
+  - `:593`, `:686`, `:827`, `:836` un concours en déplacement plantait sans véhicule, sans coach ou sans cheval ;
+  - `:614` 20 € de coaching étaient ajoutés d'office.
+- `demo/modules/30-chevaux.js:1241` et `:1246` : en élevage, « Noter la saillie » et « Déclarer la naissance »
   n'existaient pas. La naissance crée maintenant la fiche du poulain, reliée à sa mère.
 - `demo/modules/20-planning.js` :
-  - `:1343` et `:1362` : **la messagerie était coupée en deux**. La cavalière écrivait dans `D.threads`, le gérant
-    lisait `D.comThreads`, donc il ne voyait jamais ses messages. La Communication du gérant lit maintenant les fils
-    des adhérents et y répond, sans faux « Lu » ni heure « 09:41 » ;
-  - `:479` le générateur de semaine type est masqué en réel ;
+  - `:479` le générateur de semaine type, bâti sur les moniteurs et les pistes de la démo, est masqué en réel ;
   - `:600` la fiche d'une reprise sans moniteur ne plante plus.
-- Dans `demo/modules/20-planning.js`, `30-chevaux.js`, `40-ecurie.js` et `50-club.js`, les identifiants « m900+ »,
-  « h… », « cp », « pn », « po » et « cam » étaient calculés en local : deux appareils pouvaient créer le même. Ils
-  sont remplacés par `PL.uid`.
 
 ## Bugs vus, non corrigés
 
-- `PATCH /api/onboarding/club` ignore `vat_number` : le n° de TVA intracommunautaire n'est jamais enregistré.
 - Communication :
   - dans une conversation, les canaux SMS et WhatsApp, « Appeler » et « Joindre un fichier » ne font qu'afficher un
     message, sans effet en réel ;
@@ -190,7 +190,7 @@ Démo partagée (`demo/`). Le comportement de la vitrine ne change pas : toutes 
 - Espace coach : « Ajouter un cours » est codé en dur (date, élèves).
 - Aperçu des envois groupés : `{cheval}` est remplacé par « Quiétude », le cheval de la démo.
 - Réglages des pistes, des installations, de la réservation et des notifications : écrans de la démo, rien n'est
-  enregistré (le bouton le dit maintenant).
+  enregistré.
 - Abonnement et paiements en ligne : 409 sans Stripe configuré (code Stripe : signalé seulement).
 - Facture électronique : les factures B2B partent en canal `b2b` au statut `pending`, les B2C en `ereporting`. Rien
   n'a été vérifié au-delà (`invoicing/pa` et `einvoice.ts` sont hors de mon périmètre : signalé seulement).
@@ -209,8 +209,6 @@ Démo partagée (`demo/`). Le comportement de la vitrine ne change pas : toutes 
 
 ## Tests
 
-- `npx vitest run` dans `app/api` : 43 fichiers, 418 tests, tous verts. Dans une première série lancée pendant que les
-  robots tournaient, `test/robot.test.ts` (capture d'écran CDP) a échoué une fois ; relancé seul, puis dans la série
-  complète, il passe : c'est un test sensible à la charge de la machine, sans lien avec ces changements.
+- `npx vitest run` dans `app/api` après la fusion : 47 fichiers, 462 tests (460 de main et 2 nouveaux), tous verts.
 - Nouveau fichier : `app/api/test/club-logo.test.ts`. Il couvre l'envoi, le remplacement et la suppression du logo,
   ainsi que trois refus : un SVG, un fichier de plus de 1 Mo, une demande d'adhérent.

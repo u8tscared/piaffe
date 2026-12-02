@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { post, putRecords, env, uniq } from "./auth-kit";
+import { api, post, putRecords, env, uniq } from "./auth-kit";
 import { seed } from "./helpers";
 import { PLANS } from "../src/billing/plans";
 
@@ -45,6 +45,22 @@ describe("limite de chevaux", () => {
   });
 });
 
+describe("limite de chevaux à l'import", () => {
+  it("Essentiel : l'import CSV s'arrête à 25 chevaux et dit pourquoi", async () => {
+    const o = await seed("owner");
+    await setPlan(o.clubId, "essentiel");
+    await putRecords(o.clubId, "horses", horses(24));
+    const csv = "Nom;Race\nImporté A;Poney\nImporté B;Poney\nImporté C;Poney\n";
+    const r = await api("/api/v1/import/csv?coll=horses&action=commit", { method: "POST", json: { content: csv, coll: "horses", action: "commit" }, token: o.token });
+    expect(r.status).toBe(200);
+    const j = (await r.json()) as any;
+    expect(j.report.counts.horses.created).toBe(1);
+    expect(j.report.errors.filter((e: any) => e.code === "plan_limit").length).toBe(2);
+    const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM records WHERE club_id = ? AND coll = 'horses' AND deleted = 0").bind(o.clubId).first<{ n: number }>();
+    expect(n!.n).toBe(25);
+  });
+});
+
 describe("limite des comptes de l'équipe", () => {
   it("Essentiel : titulaire + 1, puis refus ; les cavaliers ne comptent pas", async () => {
     const o = await seed("owner");
@@ -56,6 +72,21 @@ describe("limite des comptes de l'équipe", () => {
     expect(((await b.json()) as any).error.code).toBe("plan_limit");
     const m = await post("/api/invitations", { email: uniq("cavalier"), role: "member" }, { token: o.token });
     expect(m.status).toBe(201);
+  });
+  it("Essentiel : passer un adhérent dans l'équipe ne contourne pas la limite", async () => {
+    const o = await seed("owner");
+    await setPlan(o.clubId, "essentiel");
+    const s = await seed("staff", { clubId: o.clubId });
+    const m = await seed("member", { clubId: o.clubId });
+    const r = await api(`/api/club/users/${m.userId}`, { method: "PATCH", json: { role: "staff" }, token: o.token });
+    expect(r.status).toBe(403);
+    expect(((await r.json()) as any).error.code).toBe("plan_limit");
+    // un accès d'équipe suspendu puis rétabli, alors que la place a été reprise, est refusé aussi
+    await api(`/api/club/users/${s.userId}`, { method: "PATCH", json: { status: "suspended" }, token: o.token });
+    await env.DB.prepare("UPDATE clubs SET plan = 'club' WHERE id = ?").bind(o.clubId).run();
+    expect((await api(`/api/club/users/${m.userId}`, { method: "PATCH", json: { role: "coach" }, token: o.token })).status).toBe(200);
+    await setPlan(o.clubId, "essentiel");
+    expect((await api(`/api/club/users/${s.userId}`, { method: "PATCH", json: { status: "active" }, token: o.token })).status).toBe(403);
   });
   it("Club : équipe illimitée", async () => {
     const o = await seed("owner");

@@ -21,8 +21,15 @@ function staffOpts(){return [['','À choisir']].concat((D.staff||[]).map(functio
 function rules(){return (PL.settings&&PL.settings.careRules)||[]}
 function addDays(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return PL.isoDay(d)}
 
+/* formule Essentiel : 25 chevaux au plus (le serveur refuse le 26e) ; on l'explique avant la saisie */
+var LIMITS={essentiel:{horses:25,name:'Essentiel'}};
+function horseLimit(){var c=D.club||{},l=LIMITS[c.plan];if(!l||c.plan_status==='trialing')return null;var n=(D.horses||[]).length;return n>=l.horses?{n:n,max:l.horses,name:l.name}:null}
+PL.horseLimit=horseLimit;
+function limitSheet(x){var sh=P.sheet({title:'Limite de la formule '+x.name,icon:'horse',body:'<p>Votre formule '+esc(x.name)+' compte '+x.max+' chevaux au plus, et le club en a déjà '+x.n+'.</p><p class="lv-note" style="margin-top:10px">Pour en ajouter d’autres, passez à la formule Club : chevaux et équipe illimités. Vos données restent en place.</p>',
+  foot:'<button class="btn ghost" data-x2>Fermer</button>'+(PL.isManager&&PL.isManager()?'<button class="btn pri" data-up>'+ICON('card','sm')+'Voir les formules</button>':'')});
+  sh.querySelector('[data-x2]').onclick=function(){sh.close()};var u=sh.querySelector('[data-up]');if(u)u.onclick=function(){sh.close();P.go('lv-abonnement')};return sh}
 PL.forms={
-  horse:function(){form({title:'Ajouter un cheval',icon:'horse',cta:'Ajouter le cheval',body:
+  horse:function(){var lim=horseLimit();if(lim)return limitSheet(lim);form({title:'Ajouter un cheval',icon:'horse',cta:'Ajouter le cheval',body:
     f('Nom du cheval',inp('fh-name',{ph:'Ulysse de la Roche'}))+
     '<div class="lv-row2">'+f('Box',inp('fh-box',{ph:'B01'}))+f('Type',sel('fh-kind',[['club','Cheval du club'],['proprietaire','Cheval de propriétaire'],['demi','En demi-pension']],'club'))+'</div>'+
     '<div class="lv-row2">'+f('Race',inp('fh-breed',{ph:'Selle Français'}))+f('Année de naissance',inp('fh-born',{im:'numeric',ph:'2015'}))+'</div>'+
