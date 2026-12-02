@@ -17,7 +17,7 @@ const PAGES = process.env.PIAFFE_DEMO === 'pages';
 const R = PAGES ? '/' : SITE;                                     /* racine des liens internes */
 const DEMO = PAGES ? '/demo/' : 'https://claude.ai/artifact/Vdt6ti3FA1Nii45Y42nRKN';
 const PASS = R + 'passerelle/';
-const APP_URL = process.env.STABL_APP_URL || 'https://app.stablapp.fr/';
+const APP_URL = process.env.STABL_APP_URL || 'https://app.stablapp.fr/inscription';
 const TODAY = new Date().toISOString().slice(0, 10);
 const DESC = 'Logiciel de gestion pour centres équestres, poney-clubs et écuries : planning, chevaux, cavaliers, pensions, factures et équipe au même endroit. Essai gratuit 14 jours.';
 
