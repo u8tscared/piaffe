@@ -111,7 +111,7 @@ PL.reloadData=function(){var f=PL.sync&&PL.sync.flush?PL.sync.flush().catch(func
 PL.saveClubLegal=function(c){c=c||D.club||{};if(!PL.isManager||!PL.isManager())return Promise.resolve();
   var siret=String(c.siret||'').replace(/\D/g,''),body={name:c.name||undefined,email:c.email||undefined,phone:c.phone||undefined,ffe:c.ffe||undefined};
   if(siret.length===14)body.siret=siret;if(c.tva)body.vat_number=c.tva;
-  if(c.addr||c.address){var a=typeof c.address==='object'&&c.address?c.address:{line1:c.addr||c.address};body.address=a}
+  if(c._addr&&typeof c._addr==='object')body.address=c._addr;else if(c.addr||c.address){var a=typeof c.address==='object'&&c.address?c.address:{line1:c.addr||c.address};body.address=a}
   return PL.patch('/api/onboarding/club',body).catch(function(e){if(e&&e.status===400)try{P.toast(esc(PL.msg(e)),{icon:'alert'})}catch(x){}})};
 
 /* lancement de l'application */

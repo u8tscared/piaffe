@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Stabl">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
-<meta name="piaffe-version" content="202612021353">
+<meta name="piaffe-version" content="202612021422">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -1620,7 +1620,7 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 <body class="lv-booting">
 <div id="lv-root" aria-live="polite"></div>
 <noscript><p style="padding:24px;font:16px system-ui">Stabl a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur puis rechargez la page.</p></noscript>
-<script>window.PIAFFE_LIVE={version:"202612021353",probe:false};
+<script>window.PIAFFE_LIVE={version:"202612021422",probe:false};
 /* ===== demo/core/brand.js ===== */
 /* =====================================================================
    STABL · Marque (logo officiel du 26/11/2026 : silhouette marine, sans œil)
@@ -12022,7 +12022,7 @@ function sheetNewMember(prefill){
   on(sh,'[data-go-step]',function(){step=1;draw(-1)});
   on(sh,'[data-nx]',function(){if(step===1&&!check()){draw(0);var f=$('[aria-invalid="true"]',sh);if(f){f.focus();var w=f.closest('.field');w.classList.remove('cln-shake');void w.offsetWidth;w.classList.add('cln-shake')}return}step++;draw(1)});
   on(sh,'[data-mk]',function(b){create(b)});
-  on(sh,'[data-link]',function(){P.toast('Lien d’inscription copié : tilleuls.stablapp.fr/inscription',{icon:'link'})});
+  on(sh,'[data-link]',function(){if(P.real()){P.toast('Le formulaire public d’inscription arrive bientôt. Aujourd’hui : ajoutez l’adhérent, il reçoit son invitation par e-mail et complète sa fiche.',{icon:'info',ms:6500});return}P.toast('Lien d’inscription copié : tilleuls.stablapp.fr/inscription',{icon:'link'})});
   on(sh,'[data-open]',function(b){var id=b.getAttribute('data-open');sh.close();P.go('adherent',{id:id})});
   on(sh,'[data-again]',function(){n={first:'',last:'',birth:'',email:'',phone:'',fam:'new',pFirst:'',pLast:'',pEmail:'',pPhone:'',forfait:(D.forfaits[0]||{id:'f1'}).id,galop:0,les:null,lic:true,dossier:true,sepa:true,mail:true};errs={};created=null;step=1;sh._min=false;draw(-1)});
   draw(0);setTimeout(function(){var f=$('[data-n="first"]',sh);if(f&&!P.isMobile())f.focus()},320);return sh}
@@ -12164,7 +12164,7 @@ P.mod({id:'adherents',role:'gerant',group:'Club',title:'Adhérents',icon:'member
   h+='<div class="stack rise" style="--g:14px">';
   h+=adhHero(M,Object.keys(fams).length,pend,nLic,ctx.mobile);
   if(!ctx.mobile){h+='<div class="cl-top"><div class="card"><div class="ch"><h3>Inscriptions en ligne à valider</h3>'+(pend.length?'<span class="chip acc">'+pend.length+'</span>':U.chip('Tout est traité','ok',true))+'</div><div style="padding:8px 0 0">'+signupRows()+'</div>'+
-     '<div class="cf"><span class="xs mut grow ellip">Formulaire public : tilleuls.stablapp.fr/inscription</span><button class="btn ghost sm" data-a="link">'+ICON('copy','sm')+'Copier le lien</button></div></div>'+
+     (P.real()?'<div class="cf"><span class="xs mut grow">Formulaire public d’inscription '+P.soon('Bientôt')+' · aujourd’hui : ajoutez l’adhérent, il reçoit son invitation et complète sa fiche</span></div></div>':'<div class="cf"><span class="xs mut grow ellip">Formulaire public : tilleuls.stablapp.fr/inscription</span><button class="btn ghost sm" data-a="link">'+ICON('copy','sm')+'Copier le lien</button></div></div>')+
     '<div class="card" style="display:flex;flex-direction:column"><div class="ch"><h3>Licences FFE et dossiers</h3><span class="chip line">'+ICON('doc','sm')+'Prêt pour FFE Club SIF</span></div><div class="cb stack" style="--g:14px"><div class="cla-lic">'+U.ring(Math.round((M.length-nLic)/M.length*100),(M.length-nLic)+'','var(--acc)',64)+'<div class="grow"><b>'+(M.length-nLic)+' licences 2027 sur '+M.length+'</b><div class="s mut">'+(nLic?nLic+' à renouveler avant le 31 décembre':'Toutes les licences sont à jour')+'</div></div><button class="btn sm '+(nLic?'pri':'')+'" data-a="lic"'+(nLic?'':' disabled')+'>Préparer le lot</button></div>'+
      '<div>'+[['Certificat ou questionnaire de santé',M.length-nH,M.length,'cert'],['Autorisation parentale',nPar,mins.length,'min'],['Droit à l’image accordé',nImg,M.length,'all']].map(function(d){return '<div class="cla-doc" data-seg="'+d[3]+'"><b style="font-weight:500">'+d[0]+'</b>'+U.bar(d[1]/d[2]*100,d[1]===d[2]?'var(--ok)':'')+'<span class="num xs mut" style="min-width:52px;text-align:right">'+d[1]+' / '+d[2]+'</span></div>'}).join('')+'</div></div><div class="cf" style="margin-top:auto"><span class="xs mut grow">'+(nH+mins.length-nPar)+' pièces manquent, la relance part chez le payeur</span><button class="btn ghost sm" data-a="askall">'+ICON('send','sm')+'Relancer les dossiers</button></div></div></div>'}
   h+='<div class="cl-top cla-x">'+campCard()+walkCard()+'</div>';
@@ -12691,28 +12691,28 @@ TPL['Mise au pair']=TPL['Mise au pair']||{t:'Contrat de mise au pair',h:1,l:'ava
 var TPLN=D.templates.concat(['Mise au pair','Commodat'].filter(function(t){return D.templates.indexOf(t)<0}));
 (function(){var c2=D.find('contracts','ct2'),c6=D.find('contracts','ct6');if(c2&&!/avenant/i.test(c2.title))c2.title='Avenant de renouvellement, demi-pension';if(c6&&/stage/i.test(c6.title))c6.title='Contrat d’apprentissage BPJEPS, 2e année'})();
 function cM(c){if(c._m)return c._m;var t=c.title,staff=c.party&&c.party[0]==='s',lvl=/pension|disposition|vente|travail|stage|box|apprentissage|pair|commodat/i.test(t)?'avancée':'simple',pm=D.member(c.party);
-  var ids=c.signers?c.signers.slice():(/décharge|parentale/i.test(t)?[c.party]:[c.party,'s01']);
+  var ids=c.signers?c.signers.slice():(/décharge|parentale/i.test(t)?[c.party]:[c.party,GER()]);
   if(!c.signers&&c.horse&&pm){var ow=D.horse(c.horse).owner;if(ow&&ow!==c.party)ids.splice(0,0,ow)}
   var done=c.signed?c.signed.slice():(c.status==='signé'?ids.slice():[]);
-  var sg=ids.map(function(id){var p=D.person(id),minor=p&&p.minor,x=minor?X(p):null;return {id:id,name:minor?x.pay.name:D.name(id),role:id==='s01'?'Gérante, pour le club':minor?'Responsable légal de '+p.first:id[0]==='s'?'Salarié':(c.horse&&D.horse(c.horse).owner===id?'Propriétaire':/demi/i.test(t)?'Demi-pensionnaire':'Adhérent'),done:done.indexOf(id)>=0,at:done.indexOf(id)>=0?(c.status==='signé'?F.dateY(c.date):'16 nov. 2026 à 18 h 12'):null}});
+  var sg=ids.map(function(id){var p=D.person(id),minor=p&&p.minor,x=minor?X(p):null;return {id:id,name:minor?x.pay.name:D.name(id),role:id===GER()?'Gérante, pour le club':minor?'Responsable légal de '+p.first:id[0]==='s'?'Salarié':(c.horse&&D.horse(c.horse).owner===id?'Propriétaire':/demi/i.test(t)?'Demi-pensionnaire':'Adhérent'),done:done.indexOf(id)>=0,at:done.indexOf(id)>=0?(c.status==='signé'?F.dateY(c.date):'16 nov. 2026 à 18 h 12'):null}});
   var n=parseInt(c.id.replace(/\D/g,''),10)||7;
   return c._m={lvl:lvl,sg:sg,staff:staff,num:'CT-2026-'+String(140+n).padStart(4,'0'),rem:c.id==='ct3'?1:0,hash:(hsh(c.id+'a').toString(16)+hsh(c.id+'b').toString(16)+hsh(c.id+'c').toString(16)).slice(0,20),seen:c.id==='ct2'||c.id==='ct3'}}
 function cPend(c){return cM(c).sg.filter(function(s){return !s.done})}
 function sgAv(c,max){var sg=cM(c).sg;return '<span class="clc-sg">'+sg.slice(0,max||4).map(function(s){return '<span class="s1 '+(s.done?'':'w')+'" title="'+E(s.name)+(s.done?' a signé':' doit signer')+'">'+(D.person(s.id)&&!D.person(s.id).minor?U.av(s.id,'sm'):ini(s.name.split(' ')[0],s.name.split(' ')[1]||'','c4','sm'))+(s.done?'<em><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></em>':'')+'</span>'}).join('')+'<span class="xs mut num" style="margin-left:6px">'+sg.filter(function(s){return s.done}).length+' / '+sg.length+'</span></span>'}
 function lvlChip(c){return '<span class="chip line" title="Signature en ligne : date, heure et empreinte du document">Signature en ligne</span>'}
 function cPaper(c){var t=c.title,hh=c.horse&&D.horse(c.horse),m=cM(c),pm=D.person(c.party),k=function(s){return '<mark>'+s+'</mark>'},A,d=F.dateY(c.date);
-  if(/apprentissage/i.test(t))A=[['Engagement','L’Écurie des Tilleuls engage '+k(D.name(c.party))+' comme '+k('apprentie BPJEPS activités équestres')+', par un contrat d’apprentissage de deux ans.'],['Formation','La formation alterne avec le '+k('CFA de Rambouillet')+'. Le maître d’apprentissage est '+k('Thomas Roux')+', titulaire du DEJEPS.'],['Durée du travail','La durée hebdomadaire est de '+k('35 heures')+', temps de formation compris, réparties selon le planning de l’équipe.'],['Rémunération','Elle suit le barème légal de l’apprentissage, selon l’âge et l’année de formation.'],['Durée','Du '+k('1er septembre 2025')+' au '+k('31 août 2027')+'. Cet exemplaire, signé le '+k(d)+', ouvre la deuxième année.']];
+  if(/apprentissage/i.test(t))A=[['Engagement',CLE()+' engage '+k(D.name(c.party))+' comme '+k('apprentie BPJEPS activités équestres')+', par un contrat d’apprentissage de deux ans.'],['Formation','La formation alterne avec le '+k('CFA de Rambouillet')+'. Le maître d’apprentissage est '+k('Thomas Roux')+', titulaire du DEJEPS.'],['Durée du travail','La durée hebdomadaire est de '+k('35 heures')+', temps de formation compris, réparties selon le planning de l’équipe.'],['Rémunération','Elle suit le barème légal de l’apprentissage, selon l’âge et l’année de formation.'],['Durée','Du '+k('1er septembre 2025')+' au '+k('31 août 2027')+'. Cet exemplaire, signé le '+k(d)+', ouvre la deuxième année.']];
   else if(/mise au pair/i.test(t))A=[['Objet','Le propriétaire confie '+k(hh?hh.name:'le cheval désigné')+(hh?', '+k(hh.breed+', n° SIRE '+hh.sire):'')+' au club, qui l’utilise en reprise.'],['Contrepartie','En échange, le club prend en charge '+k('la pension complète, le maréchal et les soins courants')+'. Aucune somme n’est versée.'],['Utilisation','Au plus '+k('2 reprises par jour et 12 heures par semaine')+', suivies dans Stabl avec l’alerte de charge du cheval.'],['Frais vétérinaires','Les soins hors routine restent à la charge du propriétaire, prévenu avant toute intervention non urgente.'],['Durée','À compter du '+k(d)+', préavis d’un mois de part et d’autre.']];
   else if(/commodat/i.test(t))A=[['Objet','Le prêteur met '+k(hh?hh.name:'le cheval désigné')+' gratuitement à disposition de l’emprunteur, selon les articles 1875 et suivants du Code civil.'],['Garde et soins','L’emprunteur assure la garde, la nourriture et les soins du cheval, et le rend en bon état.'],['Assurance','L’emprunteur souscrit une assurance en responsabilité civile couvrant l’usage du cheval.'],['Durée','À compter du '+k(d)+', le prêteur peut reprendre le cheval avec un préavis de quinze jours.']];
   else if(/demi-pension/i.test(t)){var dp=D.halfboard.filter(function(z){return z.horse===c.horse&&z.rider===c.party})[0],dd=dp?dp.days.map(function(z){return DWL[DW7.indexOf(z)]}).join(' et le '):'mardi et le samedi';
-    A=[['Objet','Le propriétaire confie '+k(hh.name)+', '+k(hh.breed+', n° SIRE '+hh.sire)+', en demi-pension au cavalier, dans les installations de l’Écurie des Tilleuls.'],['Jours de monte','Le cavalier dispose du cheval le '+k(dd)+'. Les échanges de jours se font dans le calendrier commun de Stabl.'],['Participation','Le cavalier verse '+k(F.eur(c.amount||180)+' par mois')+', prélevés le 5 par le club pour le compte du propriétaire.'],['Soins et responsabilité','Les frais de vétérinaire et de maréchal restent à la charge du propriétaire. Le cavalier détient une licence FFE en cours de validité, n° '+k(pm.lic)+'.'],['Durée','Le contrat prend effet le '+k(d)+' après un essai de quinze jours. Chaque partie peut y mettre fin avec un préavis d’un mois.']];
+    A=[['Objet','Le propriétaire confie '+k(hh.name)+', '+k(hh.breed+', n° SIRE '+hh.sire)+', en demi-pension au cavalier, dans les installations '+CDE()+'.'],['Jours de monte','Le cavalier dispose du cheval le '+k(dd)+'. Les échanges de jours se font dans le calendrier commun de Stabl.'],['Participation','Le cavalier verse '+k(F.eur(c.amount||180)+' par mois')+', prélevés le 5 par le club pour le compte du propriétaire.'],['Soins et responsabilité','Les frais de vétérinaire et de maréchal restent à la charge du propriétaire. Le cavalier détient une licence FFE en cours de validité, n° '+k(pm.lic)+'.'],['Durée','Le contrat prend effet le '+k(d)+' après un essai de quinze jours. Chaque partie peut y mettre fin avec un préavis d’un mois.']];
     if(/avenant/i.test(t)){A[0]=['Objet','Le présent avenant renouvelle la demi-pension de '+k(hh.name)+', '+k(hh.breed+', n° SIRE '+hh.sire)+', en place depuis le '+k(dp?F.dateY(dp.since):'1er septembre 2026')+'. Les autres clauses du contrat initial restent inchangées.'];A[A.length-1]=['Durée','L’avenant couvre la saison 2026-2027, jusqu’au '+k('31 août 2027')+'. Chaque partie peut y mettre fin avec un préavis d’un mois.']}}
   else if(/pension|box/i.test(t))A=[['Objet','Le club reçoit en pension '+k(hh?hh.name:'le cheval désigné')+(hh?', '+k(hh.breed+', n° SIRE '+hh.sire)+', transpondeur '+k(hh.chip):'')+', logé au '+k('box '+(hh?hh.box:'B45'))+'.'],['Formule et prix','Formule '+k(t.replace('Contrat de ','').replace(/^./,function(z){return z.toUpperCase()}))+' au prix de '+k(F.eur(c.amount||520)+' TTC par mois')+', payable d’avance par prélèvement le 5 du mois.'],['Prestations à la carte','Sorties au paddock, couvertures, douches et travail par un moniteur sont facturés au tarif affiché, selon les saisies de l’équipe.'],['Soins','Le propriétaire autorise le club à appeler le vétérinaire en cas d’urgence. Vaccins et vermifuges suivent le protocole de l’écurie.'],['Durée','Contrat à durée indéterminée à compter du '+k(d)+', préavis de deux mois.']];
-  else if(/inscription/i.test(t))A=[['Inscription',k(D.name(c.party))+' est inscrit'+(pm?fe(pm):'')+' pour la saison 2026-2027 en '+k(pm?D.find('forfaits',pm.forfait).name:'forfait annuel')+', pour '+k(F.eur(c.amount||780))+'.'],['Règlement intérieur','Le signataire a lu et accepte le règlement intérieur de l’Écurie des Tilleuls, joint au présent document.'],['Licence et assurance','La licence FFE 2027 est prise par le club et comprend l’assurance en responsabilité civile.'],['Absences et rattrapages','Une absence signalée 24 heures à l’avance ouvre droit à un rattrapage dans le trimestre.'],['Données personnelles','Les données servent à la gestion de l’inscription. Elles sont hébergées en France et conservées trois ans après le départ.']];
+  else if(/inscription/i.test(t))A=[['Inscription',k(D.name(c.party))+' est inscrit'+(pm?fe(pm):'')+' pour la saison 2026-2027 en '+k(pm?D.find('forfaits',pm.forfait).name:'forfait annuel')+', pour '+k(F.eur(c.amount||780))+'.'],['Règlement intérieur','Le signataire a lu et accepte le règlement intérieur '+CDE()+', joint au présent document.'],['Licence et assurance','La licence FFE 2027 est prise par le club et comprend l’assurance en responsabilité civile.'],['Absences et rattrapages','Une absence signalée 24 heures à l’avance ouvre droit à un rattrapage dans le trimestre.'],['Données personnelles','Les données servent à la gestion de l’inscription. Elles sont hébergées en France et conservées trois ans après le départ.']];
   else if(/parentale/i.test(t))A=[['Autorisation de pratique','Le responsable légal autorise '+k(D.name(c.party))+' à pratiquer l’équitation et à participer aux sorties du club.'],['Soins d’urgence','Il autorise le club à faire pratiquer les soins d’urgence nécessaires et à être prévenu au '+k(pm?pm.phone:'numéro indiqué')+'.'],['Droit à l’image','Il '+k(pm&&pm.photo?'accepte':'refuse')+' la publication de photos sur le site et les réseaux du club. Ce choix reste modifiable à tout moment.']];
-  else if(/travail|stage/i.test(t))A=[['Engagement','L’Écurie des Tilleuls engage '+k(D.name(c.party))+' en qualité de '+k(pm?pm.role:'salarié')+', '+k(pm?pm.contract:'CDD')+'.'],['Durée du travail','La durée hebdomadaire est de '+k((pm?pm.hours:35)+' heures')+', réparties selon le planning de l’équipe.'],['Convention collective','Le contrat relève de la convention collective du personnel des centres équestres.'],['Suivi','Les heures, congés et documents du salarié se gèrent dans l’écran Équipe.']];
+  else if(/travail|stage/i.test(t))A=[['Engagement',CLE()+' engage '+k(D.name(c.party))+' en qualité de '+k(pm?pm.role:'salarié')+', '+k(pm?pm.contract:'CDD')+'.'],['Durée du travail','La durée hebdomadaire est de '+k((pm?pm.hours:35)+' heures')+', réparties selon le planning de l’équipe.'],['Convention collective','Le contrat relève de la convention collective du personnel des centres équestres.'],['Suivi','Les heures, congés et documents du salarié se gèrent dans l’écran Équipe.']];
   else A=[['Objet',t+' entre l’Écurie des Tilleuls et '+k(D.name(c.party))+(hh?', concernant '+k(hh.name)+', n° SIRE '+k(hh.sire):'')+'.'],['Conditions','Le signataire déclare avoir pris connaissance des règles de sécurité et les accepter. Le port du casque est obligatoire.'],['Durée','Le présent document prend effet le '+k(d)+'.']];
-  return '<div class="clc-paper"><div class="eyebrow">'+m.num+' · Écurie des Tilleuls</div><h4>'+t+'</h4><div class="pp">'+m.sg.map(function(s){return '<div><b>'+s.name+'</b>'+s.role+'</div>'}).join('')+'</div>'+A.map(function(a,i){return '<h5>Article '+(i+1)+' · '+a[0]+'</h5><p>'+a[1]+'</p>'}).join('')+'</div>'}
+  return '<div class="clc-paper"><div class="eyebrow">'+m.num+' · '+CN0()+'</div><h4>'+t+'</h4><div class="pp">'+m.sg.map(function(s){return '<div><b>'+s.name+'</b>'+s.role+'</div>'}).join('')+'</div>'+A.map(function(a,i){return '<h5>Article '+(i+1)+' · '+a[0]+'</h5><p>'+a[1]+'</p>'}).join('')+'</div>'}
 
 /* Zone de signature : tracé au doigt ou à la souris, largeur selon la vitesse */
 function sigPad(box,o){box.innerHTML='<div class="clc-pad"><div class="base"></div><div class="ul"></div><canvas></canvas><div class="hint">'+o.hint+'</div><div class="clc-burst">'+[[-34,-30],[26,-38],[40,4],[-46,6],[4,-52],[-14,26]].map(function(d){return '<i style="--dx:'+d[0]+'px;--dy:'+d[1]+'px"></i>'}).join('')+'</div><div class="clc-stamp"><span class="strass"></span><span>Signé le '+NOW+'</span></div></div>'+
@@ -12902,6 +12902,11 @@ function sheetNewOffer(kind){var sh=P.sheet({title:kind==='stage'?'Créer un sta
   $('[data-ok]',sh).onclick=function(){sh.close();P.toast('Offre créée et publiée sur la page du club',{icon:'checkc'})}}
 /* ---------- Clôture de caisse : totaux, comptage, ticket Z non modifiable, attestation ---------- */
 var FOND=150,GT0=48210.4;
+/* nom du club dans le texte des contrats : le vrai club, jamais celui de la démo */
+function GER(){return P.real()&&P.roles.gerant&&P.roles.gerant.who||'s01'}
+function CN0(){return P.real()?E(D.club.name||'le club'):'Écurie des Tilleuls'}
+function CLE(){return P.real()?'Le club '+CN0():'L’Écurie des Tilleuls'}
+function CDE(){return P.real()?'du club '+CN0():'de l’Écurie des Tilleuls'}
 function zLines(c){return [['Écurie des Tilleuls · SIRET '+D.club.siret],['Clôture journalière '+c.z],['Mardi 17 novembre 2026 à '+c.at],[''],['Ventes',String(c.n)],['Total TTC',e2(c.tot)]].concat(Object.keys(c.by).map(function(k){return ['  '+k,e2(c.by[k])]}),[['Fond de caisse',e2(FOND)],['Espèces attendues',e2(c.expect)],['Espèces comptées',e2(c.counted)],['Écart',(c.gap>0?'+':'')+e2(c.gap)],['Grand total perpétuel',e2(GT0+c.tot)],[''],['Empreinte '+c.hash]])}
 function zHtml(c){return '<div class="clb-z">'+zLines(c).map(function(l){return l.length>1?'<div class="hrow sp"><span>'+l[0]+'</span><b>'+l[1]+'</b></div>':'<div>'+(l[0]||'&nbsp;')+'</div>'}).join('')+'</div>'}
 function closeDay(after){var S=BS.sales,by={};S.forEach(function(s){by[s.method]=(by[s.method]||0)+s.amount});var tot=sum(S,function(s){return s.amount}),expect=FOND+(by['Espèces']||0);
@@ -14055,10 +14060,10 @@ P.mod({id:'site',role:'gerant',group:'Croissance',n:10,title:'Site du club',icon
  render:function(el,ctx){var c=site0();if(!c.title)c.title=D.club.name;if(ctx.mobile&&WS.dev==='desk'&&!WS.touched)WS.dev='phone';
   var url=host();
   el.innerHTML=U.ph('Site du club','Un vrai site en quelques minutes : vos activités, vos tarifs, le planning et la réservation en ligne. Vous changez un texte, il est à jour partout.',
-    '<button class="btn" data-emb>'+ICON('code','sm')+'Bloc pour WordPress ou Wix</button><button class="btn pri" data-pub>'+ICON(c.published?'refresh':'send','sm')+(c.published?'Mettre à jour le site':'Publier le site')+'</button>')+
+    '<button class="btn" data-emb>'+ICON('code','sm')+'Bloc pour WordPress ou Wix'+(P.real()?' '+P.soon('Bientôt'):'')+'</button><button class="btn pri" data-pub>'+ICON(c.published&&!P.real()?'refresh':'send','sm')+(c.published&&!P.real()?'Mettre à jour le site':'Publier le site')+'</button>')+
    '<div class="gr-ed"><div class="card gr-pane">'+
     '<h4>Adresse du site</h4><div class="gr-addr"><input data-slug value="'+E(c.slug)+'" aria-label="Nom du site" spellcheck="false"><span>.stablapp.fr</span></div>'+
-    '<div class="gr-row sp" style="margin-top:-6px"><span class="xs mut">'+(c.published?'En ligne depuis le '+F.dateY(c.publishedAt):'Pas encore publié')+'</span>'+(c.published?U.chip('En ligne','ok',true):U.chip('Brouillon','',true))+'</div>'+
+    '<div class="gr-row sp" style="margin-top:-6px"><span class="xs mut">'+(P.real()?'Mise en ligne : bientôt. Le site se télécharge dès maintenant.':c.published?'En ligne depuis le '+F.dateY(c.publishedAt):'Pas encore publié')+'</span>'+(c.published&&!P.real()?U.chip('En ligne','ok',true):U.chip('Brouillon','',true))+'</div>'+
     '<h4>Nom et accroche</h4><input class="in" data-title value="'+E(c.title)+'" aria-label="Nom affiché"><textarea class="in" data-tag rows="2" style="min-height:70px" aria-label="Accroche">'+E(c.tagline)+'</textarea>'+
     '<h4>Couleur du club</h4><div class="gr-sw">'+SWATCH.map(function(s){return '<button style="--c:'+s+'" data-col="'+s+'" aria-pressed="'+(c.color===s)+'" title="Choisir cette couleur"></button>'}).join('')+'<label title="Couleur personnalisée" style="'+(SWATCH.indexOf(c.color)<0?'box-shadow:0 0 0 3px var(--surface),0 0 0 5px '+E(c.color)+';background:'+E(c.color):'')+'">'+ICON('palette','sm')+'<input type="color" data-colx value="'+(/^#/.test(c.color)?E(c.color):'#2f5bff')+'" aria-label="Couleur personnalisée"></label></div>'+
     '<h4>Bouton principal</h4>'+U.seg(Object.keys(CTA).map(function(k){return [k,CTA[k][0].split(' ')[0]]}),c.cta,'data-cta')+
@@ -14085,8 +14090,11 @@ P.mod({id:'site',role:'gerant',group:'Croissance',n:10,title:'Site du club',icon
   on(el,'[data-up]',function(b){mv(+b.getAttribute('data-up'),-1)});on(el,'[data-dn]',function(b){mv(+b.getAttribute('data-dn'),1)});
   $('[data-ph]',el).addEventListener('change',function(e){var fs=[].slice.call(e.target.files||[]).filter(function(f){return /^image\//.test(f.type)}).slice(0,5);fs.forEach(function(f){try{PHOTOS.push(URL.createObjectURL(f))}catch(x){}});if(fs.length){P.toast(pl(fs.length,'photo')+' ajoutée'+(fs.length>1?'s':''),{icon:'image'});P.rerender(true)}});
   on(el,'[data-dev2]',function(b){WS.dev=b.getAttribute('data-dev2');WS.touched=true;$$('[data-dev2]',el).forEach(function(x){x.setAttribute('aria-selected',x===b)});prev(true)});
+  function soonSite(t){var sh=P.sheet({title:t,icon:'globe',body:'<p>La mise en ligne du site sur <b>'+E(host())+'</b> et le bloc de réservation pour WordPress ou Wix arrivent bientôt.</p><p class="s mut" style="margin-top:10px">En attendant : téléchargez le site (un fichier HTML prêt à déposer chez votre hébergeur), et donnez à vos cavaliers le lien de leur invitation pour réserver dans Stabl.</p>',foot:'<button class="btn ghost" data-x2>Fermer</button><button class="btn pri" data-dl2>'+ICON('download','sm')+'Télécharger le site</button>'});
+    sh.querySelector('[data-x2]').onclick=function(){sh.close()};sh.querySelector('[data-dl2]').onclick=function(){sh.close();dl(c.slug+'.html',siteFile(c),'text/html;charset=utf-8');P.toast('Site téléchargé : '+c.slug+'.html',{icon:'download'})}}
+  if(P.real()){on(el,'[data-pub]',function(){soonSite('Publier le site')});on(el,'[data-emb]',function(){soonSite('Bloc pour WordPress ou Wix')})}else{
   on(el,'[data-pub]',function(){var first=!c.published;c.published=true;c.publishedAt=c.publishedAt||tIso();P.toast(first?'Site publié sur '+host():'Site mis à jour',{icon:'globe'});P.rerender(true)});
-  on(el,'[data-emb]',function(){embedSheet()});
+  on(el,'[data-emb]',function(){embedSheet()})}
   on(el,'[data-dlsite]',function(){dl(c.slug+'.html',siteFile(c),'text/html;charset=utf-8');P.toast('Site téléchargé : '+c.slug+'.html',{icon:'download'})});
   on(el,'[data-open]',function(){try{var w=window.open('','_blank');if(w){w.document.write(siteFile(c));w.document.close()}else P.toast('Autorisez les fenêtres pour ouvrir l’aperçu',{icon:'info'})}catch(e){P.toast('Aperçu impossible dans ce navigateur',{icon:'info'})}});
  }});
@@ -15086,7 +15094,7 @@ P.mod({id:'compta',role:'gerant',group:'Finances',title:'Comptabilité',icon:'ac
    match:function(b){var rw=b.closest('.cp-rw');match(rw,function(){if(SC.tab==='banque')draw();P.toast('Opération rapprochée et écriture passée',{icon:'checkc'})})},
    matchall:function(b){b.disabled=true;var rs=P.$$('.cp-rw',body),n=rs.length,left=n;rs.forEach(function(rw,i){setTimeout(function(){match(rw,function(){if(--left===0){if(SC.tab==='banque')draw(true);P.toast(n+' opérations rapprochées, la comptabilité est à jour',{icon:'checkc'})}})},P.RM?0:i*260)})},
    other:function(b){openOther(+b.closest('.cp-rw').getAttribute('data-k'))},cat:function(b){openCat(+b.getAttribute('data-k'))},
-   sync:function(){P.go('import',{src:'releve'})},
+   sync:function(){if(P.real()&&window.PL&&PL.bankImport){PL.bankImport();return}P.go('import',{src:'releve'})},
    thr:function(b){b.outerHTML=U.chip('Alerte active sous 20 000 €','ok',true);P.toast('Vous serez prévenue 10 jours avant un passage sous 20 000 €',{icon:'bell'})},
    pdf:function(){P.download('compte-de-resultat-et-bilan-2026.pdf',P.download.docOf(document.querySelector('.view .page'),{title:'Compte de résultat et bilan'}),null,{msg:'Compte de résultat et bilan téléchargés en PDF'})},budget:function(){P.toast('Budget 2026 ouvert en modification : les montants se saisissent ligne par ligne',{icon:'edit'})},
    tvasend:function(b){payBtn(b,'Transmise',function(){SC.tvaSent=true;upd();draw();P.toast('Déclaration d’octobre transmise à Stéphanie Collet',{icon:'send'})})},
@@ -23736,7 +23744,7 @@ var RIGHTS=D.pfRights=D.pfRights||[
 var LV=['Aucun','Voir','Modifier','Les siens'];
 var TARIFS=D.pfTarifs=D.pfTarifs||D.forfaits.filter(function(f){return f.price}).map(function(f){return {n:f.name,k:{annuel:'Forfait',carte:'Carte',trimestre:'Forfait',demi:'Pension'}[f.kind],p:f.price,u:f.kind==='demi'?'par mois':f.kind==='trimestre'?'par trimestre':f.kind==='carte'?'la carte':'par an',tva:f.kind==='demi'?20:5.5,web:true}}).concat([
  {n:'Pension complète en box',k:'Pension',p:520,u:'par mois',tva:20,web:false},{n:'Pension au pré',k:'Pension',p:310,u:'par mois',tva:20,web:false},{n:'Cours particulier',k:'Séance',p:38,u:'l’heure',tva:5.5,web:true},{n:'Stage à la journée',k:'Stage',p:65,u:'par jour',tva:5.5,web:true},{n:'Coaching en concours',k:'Concours',p:25,u:'par épreuve',tva:20,web:false},{n:'Transport en concours',k:'Concours',p:35,u:'par cheval',tva:20,web:false},{n:'Licence FFE pratiquant',k:'Licence',p:40,u:'par an',tva:0,web:true}]);
-var NOTIFS=[['Rappel de reprise','La veille à 18 h',[1,0,0,0]],['Reprise annulée ou déplacée','Tout de suite',[1,1,1,1]],['Place libérée en liste d’attente','Tout de suite, tenue 2 h',[1,0,1,0]],['Facture disponible','À l’émission',[1,1,0,0]],['Paiement échoué ou prélèvement rejeté','Tout de suite',[1,1,1,0]],['Relance d’impayé','À 7, 15 et 30 jours',[0,1,1,0]],['Contrat à signer','À l’envoi, puis rappel à 3 jours',[1,1,0,0]],['Soin prévu pour mon cheval','La veille, pour les propriétaires',[1,1,0,1]],['Alerte santé','Tout de suite, pour l’équipe',[1,0,1,0]],['Alerte d’un capteur','Tout de suite, pour l’équipe',[1,0,1,0],'capteurs'],['Stock sous le seuil','Le matin, pour la gérante',[1,1,0,0]],['Résultats de concours','Le soir même',[1,0,0,1]]];
+var NOTIFS=[['Rappel de reprise','La veille',[1,0,0,0]],['Reprise annulée ou déplacée','Tout de suite',[1,1,1,1]],['Place libérée en liste d’attente','Tout de suite, tenue 2 h',[1,0,1,0]],['Facture disponible','À l’émission',[1,1,0,0]],['Paiement échoué ou prélèvement rejeté','Tout de suite',[1,1,1,0]],['Relance d’impayé','À 7, 15 et 30 jours',[0,1,1,0]],['Contrat à signer','À l’envoi, puis rappel à 3 jours',[1,1,0,0]],['Soin prévu pour mon cheval','La veille, pour les propriétaires',[1,1,0,1]],['Alerte santé','Tout de suite, pour l’équipe',[1,0,1,0]],['Alerte d’un capteur','Tout de suite, pour l’équipe',[1,0,1,0],'capteurs'],['Stock sous le seuil','Le matin, pour la gérante',[1,1,0,0]],['Résultats de concours','Le soir même',[1,0,0,1]]];
 var RG={sec:'modules',role:'gerant',pr:1,tint:P.prefs.get('club:tint','var(--c1)')};
 var SECS=[['Pour moi',[['prefs','Mes préférences','sliders'],['etab','Établissement et rôle','swap']]],['Personnaliser',[['modules','Fonctions et modules','grid'],['roles','Rôles et permissions','shield'],['club','Identité du club','palette']]],['Fonctionnement',[['tarifs','Tarifs et forfaits','tag'],['inst','Pistes et installations','arena'],['resa','Réservation et annulation','calendar_add'],['notifs','Notifications','bell']]],['Compte',[['secu','Sécurité et RGPD','lock'],['abo','Abonnement Stabl','card'],['aide','Aide et tutoriels','info']]]];
 function head(t,p,act,perso){return '<div class="pfr-h"><div><div class="hrow" style="--g:8px;margin-bottom:6px"><span class="chip '+(perso?'':'acc')+'">'+ICON(perso?'user':'stable','sm')+(perso?'Préférence personnelle':'Réglage de l’établissement')+'</span></div><h2>'+t+'</h2><p>'+p+'</p></div>'+(act?'<div class="hrow wrap" style="--g:8px">'+act+'</div>':'')+'</div>'}
@@ -23816,10 +23824,20 @@ function secResa(){
      '<div class="pfr-gh"><span>Installations et coachs</span></div>'+row('Créneaux propriétaires','Carrières et manège hors reprises',sel(['30 min','1 h','1 h 30'],'1 h'),'col')+row('Annulation d’un cours de coach','Remboursement automatique',sel(['Jusqu’à 12 h avant','Jusqu’à 24 h avant'],'Jusqu’à 24 h avant'),'col')+'</div></div>'+
     '<div class="card pfr-prev keep"><div class="eyebrow" style="margin-bottom:10px">Ce que lit l’adhérent</div><div class="pfa-quote" data-rtxt></div><div class="xs mut" style="margin-top:10px">Ce texte s’affiche avant chaque réservation et dans le règlement intérieur à signer.</div></div></div>'}
 
+/* Vrai club : seuls les e-mails automatiques réellement réglables côté serveur (settings.mail, lus par mail/reminders.ts) sont proposés */
+var MAILKEYS=[['lesson_reminder','Rappel de reprise','La veille au matin, par e-mail, à chaque cavalier inscrit qui a une adresse',false],['care_reminder','Soin prévu pour un cheval','Deux jours avant (vaccin, maréchal, vermifuge, dentiste, ostéopathe), par e-mail au propriétaire',true]];
+function mailCfg(){var m=(window.PL&&PL.settings&&PL.settings.mail)||{};return m}
+function notifsReal(CH){var m=mailCfg();
+  return head('Notifications','Les e-mails automatiques que le club envoie. Ils partent au nom du club.','<button class="btn sm" data-testn>'+ICON('send','sm')+'M’envoyer un test</button>')+
+   '<div class="card pfr-pu"><span class="pfr-pui">'+ICON('bell')+'</span><div class="grow"><div class="hrow" style="gap:8px;flex-wrap:wrap"><b>Notifications sur le téléphone</b></div><div class="s mut">Pour les rappels de tâches de l’équipe. Sur Android et ordinateur, tout de suite. Sur iPhone et iPad, une fois Stabl ajouté à l’écran d’accueil (iOS 16.4 ou plus récent).</div><div class="xs mut" data-pushst></div></div><button class="btn sm pri" data-pushon>'+ICON('bell','sm')+'Activer sur ce téléphone</button></div>'+
+   '<div class="card">'+MAILKEYS.map(function(k){var on=k[3]?m[k[0]]!==false:m[k[0]]===true;return row(k[1],k[2],'<button class="tag" aria-pressed="'+on+'" data-mk="'+k[0]+'" title="E-mail">'+ICON('mail','sm')+'<span class="pfr-cl">E-mail</span></button>')}).join('')+'</div>'+
+   '<div class="card pad stack" style="--g:10px"><div class="hrow" style="gap:8px"><b class="s">Toujours envoyés</b></div><p class="s mut" style="margin:0">Confirmation de réservation, place libérée en liste d’attente, facture et reçu de paiement, relance d’impayé (selon vos réglages de facturation), invitation et bienvenue : ces e-mails partent quand l’action a lieu.</p></div>'+
+   '<div class="card pad stack" style="--g:10px"><div class="hrow" style="gap:8px"><b class="s">SMS, WhatsApp et réglage par personne</b>'+P.soon('Pas encore disponible')+'</div>'+P.soonBox('Bientôt dans Stabl','Rappels par SMS ou WhatsApp, et choix du canal par chaque cavalier. Aujourd’hui : e-mail, et notification sur le téléphone pour l’équipe.')+'</div>'}
 function secNotifs(){
   /* téléphone et e-mail : réels. SMS et WhatsApp : visibles, pas encore branchés */
   var CH=[['bell','Téléphone',0],['mail','E-mail',0],['sms','SMS',1],['chat','WhatsApp',1]];
   var NL=NOTIFS.filter(function(n){return n[3]!=='capteurs'||P.feat('capteurs')});
+  if(P.real())return notifsReal(CH);
   return head('Notifications','Qui est prévenu, de quoi, et par quel canal. Chacun peut ensuite affiner pour lui-même.','<button class="btn sm" data-testn>'+ICON('send','sm')+'M’envoyer un test</button>')+
    '<div class="card pfr-pu"><span class="pfr-pui">'+ICON('bell')+'</span><div class="grow"><div class="hrow" style="gap:8px;flex-wrap:wrap"><b>Notifications sur le téléphone</b><span class="chip ok dot">Disponible</span></div><div class="s mut">Gratuit et illimité. Sur Android et ordinateur, tout de suite. Sur iPhone et iPad, une fois Stabl ajouté à l’écran d’accueil (iOS 16.4 ou plus récent).</div><div class="xs mut" data-pushst></div></div><button class="btn sm pri" data-pushon>'+ICON('bell','sm')+'Activer sur ce téléphone</button></div>'+
    '<div class="card" style="overflow:hidden"><div class="pfr-r" style="min-height:0;padding-top:10px;padding-bottom:10px;background:var(--surface-2)"><div class="grow eyebrow">Événement</div><div class="pfr-chh">'+CH.map(function(c){return '<span title="'+c[1]+(c[2]?', bientôt':'')+'">'+(c[1]==='Téléphone'?'Tél.':c[1]==='WhatsApp'?'WhatsA.':c[1])+'</span>'}).join('')+'</div></div>'+
@@ -23879,7 +23897,7 @@ function themeNow(){var t=document.documentElement.getAttribute('data-theme');re
 function kbd(k){return k.split(' ').map(function(x){return x==='puis'?'<span class="xs mut">puis</span>':'<kbd class="pfp-k">'+x+'</kbd>'}).join(' ')}
 function keysSheet(){P.sheet({title:'Raccourcis clavier',icon:'cmd',body:'<p class="s mut" style="margin-bottom:12px">Les raccourcis à une touche fonctionnent quand aucun champ n’est en cours de saisie.'+(P.prefs.get('me:keys',true)?'':' Ils sont désactivés dans vos préférences.')+'</p><div class="card flat">'+KEYS.map(function(k){return '<div class="pfr-r" style="min-height:46px"><div class="grow"><div class="t">'+k[1]+'</div><div class="d">'+k[2]+'</div></div><div class="ctl">'+kbd(k[0])+'</div></div>'}).join('')+'</div>'})}
 function secPrefs(){var hue=P.prefs.get('me:hue','saphir'),den=P.prefs.get('me:density','comfort'),th=themeNow(),kon=P.prefs.get('me:keys',true);
-  return head('Mes préférences','Ces choix ne concernent que vous, sur tous vos appareils. Les réglages de l’écurie restent ceux de Claire et s’appliquent à toute l’équipe.',null,true)+
+  return head('Mes préférences','Ces choix ne concernent que vous, sur tous vos appareils. Les réglages de l’écurie restent ceux '+(P.real()?'de la gérance':'de Claire')+' et s’appliquent à toute l’équipe.',null,true)+
    '<div class="pfr-2"><div class="stack" style="--g:14px"><div class="card" style="overflow:hidden"><div class="pfr-gh"><span>Apparence</span></div>'+
      row('Thème','Automatique suit le réglage de votre appareil',U.seg([['auto','Automatique'],['light',ICON('sun','sm')+'Clair'],['dark',ICON('moon','sm')+'Sombre']],th,'data-thm'),'col')+
      row('Teinte personnelle','La couleur des boutons, des liens et des sélections, pour vous seule','<div class="hrow wrap" style="--g:10px">'+HUES.map(function(h){return '<button class="pfr-sw" style="--c:'+h[2]+'" data-hue="'+h[0]+'" aria-pressed="'+(hue===h[0])+'" title="'+h[1]+'">'+ICON('check')+'</button>'}).join('')+'</div>','col')+
@@ -23929,9 +23947,42 @@ function ageGrid(){return '<div class="card"><div class="ch"><div><h3>Grille par
    '<div class="pfr-r" style="padding:0;min-height:0"><div class="grow"><div class="t">Majoration pour les non-adhérents</div><div class="d">Cavaliers de passage et extérieurs, sur toute la grille</div></div><div class="ctl">'+'<div class="pfr-stp"><button class="btn sm icon ghost" data-ex="-5" title="Moins">'+ICON('minus','sm')+'</button><b style="min-width:46px">'+AGE.ext+' %</b><button class="btn sm icon ghost" data-ex="5" title="Plus">'+ICON('plus','sm')+'</button></div>'+'</div></div>'+
    '<div class="note">'+ICON('child','sm')+'<span>Exemple : Jules Martin, 9 ans, paie le forfait annuel <b>'+F.eur(AGE.rows[1][2][0])+'</b>. Sans adhésion, ce serait <b>'+F.eur(extP(AGE.rows[1][2][0]))+'</b>.</span></div></div></div>'}
 
+/* ---------- Vrai club : sections branchées sur le serveur, sans contenu de la démo ---------- */
+function rIn(id,l,v,o){o=o||{};return '<label class="field'+(o.span?' span2':'')+'"><span>'+l+'</span><input class="in" id="'+id+'" value="'+esc(v||'')+'"'+(o.ph?' placeholder="'+esc(o.ph)+'"':'')+(o.im?' inputmode="'+o.im+'"':'')+'></label>'}
+function secClubR(){var c=D.club||{},a=c._addr||{};
+  return head('Identité du club','Ces informations figurent sur vos factures, vos e-mails et l’espace de vos adhérents.','<button class="btn sm pri" data-rsave="club">'+ICON('check','sm')+'Enregistrer</button>')+
+   '<div class="card pad"><div class="g2" style="--g:12px">'+rIn('rc-name','Nom du club',c.name)+rIn('rc-siret','SIRET',c.siret,{im:'numeric',ph:'14 chiffres'})+rIn('rc-line1','Adresse',a.line1||(!c._addr?c.address:''),{span:1})+rIn('rc-zip','Code postal',a.zip,{im:'numeric'})+rIn('rc-city','Ville',a.city||c.city)+rIn('rc-email','E-mail du club',c.email,{im:'email'})+rIn('rc-phone','Téléphone',c.phone,{im:'tel'})+rIn('rc-ffe','Numéro FFE',c.ffe)+'</div></div>'+
+   '<div class="card pad stack" style="--g:10px"><div class="hrow" style="gap:8px"><b class="s">Logo, couleur et adresse du portail adhérent</b>'+P.soon('Pas encore disponible')+'</div><p class="s mut" style="margin:0">Vos adhérents ouvrent Stabl avec le lien de leur invitation. Le logo et la couleur du club sur leur espace arrivent bientôt.</p></div>'}
+function secEtabR(){var cl=(window.PL&&PL.clubs)||[],RF={owner:'Gérant titulaire',manager:'Gérant',staff:'Équipe',coach:'Coach',member:'Adhérent',accountant:'Comptable',provider:'Praticien'};
+  return head('Établissement et rôle','Un seul compte pour tous vos établissements. Chacun garde ses réglages, ses données et ses droits.',null,true)+
+   '<div class="card" style="overflow:hidden"><div class="pfr-gh"><span>Mes établissements</span></div>'+(cl.length?cl:[{id:PL.clubId,name:D.club.name,role:PL.role}]).map(function(e){var cur=e.id===PL.clubId;return '<div class="pfr-r"><span class="av sq" style="--c:'+(cur?'var(--acc-pale)':'var(--bg-2)')+';color:var(--'+(cur?'acc':'mut')+')">'+ICON('stable')+'</span><div class="grow"><div class="t">'+esc(e.name||'')+'</div><div class="d">'+esc(RF[e.role]||e.role||'')+'</div></div><div class="ctl">'+(cur?'<span class="chip acc dot">Ouvert</span>':'<button class="btn sm" data-rclub="'+esc(e.id)+'">Ouvrir</button>')+'</div></div>'}).join('')+'</div>'}
+function secRolesR(){
+  return head('Rôles et permissions','Chaque rôle voit et modifie seulement ce qui le concerne : gérant, équipe, coach, adhérent, comptable, vétérinaire ou maréchal.','<button class="btn sm pri" data-go="lv-acces">'+ICON('mail','sm')+'Inviter une personne</button>')+
+   '<div class="card">'+[['Gérant','Tout le club, la facturation et les réglages'],['Équipe','Chevaux, soins, tâches, stocks, planning et présences. Ni factures, ni chiffre d’affaires'],['Coach','Ses reprises et ses élèves'],['Adhérent','Sa fiche et sa famille, ses chevaux, les reprises, ses factures, ses contrats'],['Comptable','Factures et exports comptables, en lecture'],['Vétérinaire, maréchal','Les chevaux suivis et leurs soins, sans données financières']].map(function(r){return row(r[0],r[1],'<span class="chip">'+ICON('shield','sm')+'Fixé</span>')}).join('')+'</div>'+
+   '<div class="card pad stack" style="--g:10px"><div class="hrow" style="gap:8px"><b class="s">Rôles et droits sur mesure</b>'+P.soon('Pas encore disponible')+'</div>'+P.soonBox('Bientôt dans Stabl','Créer un rôle (chef d’écurie, stagiaire…) et choisir case par case ce qu’il voit. Aujourd’hui : les rôles ci-dessus, avec leurs droits fixés par Stabl.')+'</div>'}
+function secInstR(){var A=D.club.arenas||[],b=+D.club.boxes||0;
+  return head('Pistes et installations','Les pistes, carrières et manèges de votre club, utilisés par le planning.')+
+   '<div class="card">'+(A.length?A.map(function(a){return row(esc(a.name||'Piste'),esc(a.kind||''),'<span class="chip">'+ICON('arena','sm')+'Planning</span>')}).join(''):U.empty('arena','Aucune installation','Les installations choisies à l’inscription apparaissent ici.'))+'</div>'+
+   '<div class="card">'+row('Nombre de boxes',b?b+' boxes':'À renseigner','<span class="chip">'+(b||'–')+'</span>')+'</div>'+
+   '<div class="card pad stack" style="--g:10px"><div class="hrow" style="gap:8px"><b class="s">Réservation des pistes par les propriétaires, fermeture automatique par météo</b>'+P.soon('Pas encore disponible')+'</div></div>'}
+function secResaR(){
+  return head('Réservation et annulation','Comment vos cavaliers réservent aujourd’hui dans Stabl.')+
+   '<div class="card">'+row('Réservation en ligne','Le cavalier s’inscrit dans une reprise depuis son espace tant qu’il reste de la place','<span class="chip ok dot">Actif</span>')+row('Liste d’attente','Reprise complète : le cavalier s’inscrit sur la liste ; quand une place se libère, le premier est prévenu par e-mail','<span class="chip ok dot">Actif</span>')+row('Rattrapage d’une absence','À l’appel, la séance d’un absent est recréditée : carte rechargée ou rattrapage ajouté','<span class="chip ok dot">Actif</span>')+'</div>'+
+   '<div class="card pad stack" style="--g:10px"><div class="hrow" style="gap:8px"><b class="s">Délais d’ouverture, de clôture et d’annulation sans frais</b>'+P.soon('Pas encore disponible')+'</div>'+P.soonBox('Bientôt dans Stabl','Fixer un délai d’annulation appliqué tout seul (passé ce délai, la séance est due). Aujourd’hui, l’annulation tardive se règle à l’appel.')+'</div>'}
+function secTarifsR(){var Fo=(D.forfaits||[]).filter(function(f){return f.name});
+  return head('Tarifs et forfaits','Les forfaits de votre club, utilisés pour les adhérents et les factures.')+
+   '<div class="card">'+(Fo.length?Fo.map(function(f){return row(esc(f.name),esc(f.kind||''),f.price?'<b class="num">'+F.eur(f.price)+'</b>':'<span class="mut s">Prix à définir</span>')}).join(''):U.empty('tag','Aucun forfait','Les forfaits préparés à l’inscription apparaissent ici.'))+'</div>'+
+   '<div class="note">'+ICON('percent','sm')+'<span>Le taux de TVA se choisit sur chaque ligne de facture. Repère : 5,5 % pour l’enseignement et l’accès aux installations, 20 % pour la pension. À vérifier avec votre comptable.</span></div>'}
+function secSecuR(){
+  return head('Sécurité et RGPD','Vous êtes responsable des données de vos adhérents, Stabl est votre sous-traitant. Données hébergées dans l’Union européenne.')+
+   '<div class="card">'+row('Mots de passe','Chiffrés (PBKDF2), jamais stockés en clair','<span class="chip ok dot">Actif</span>')+row('Accès par rôle','Chaque rôle ne voit que ce qui le concerne','<span class="chip ok dot">Actif</span>')+row('Qui a accès au club','Invitations, rôles, suspension d’un accès','<button class="btn sm" data-go="lv-acces">Ouvrir</button>')+row('Export complet du club','Toutes vos données en une archive ZIP (CSV)','<button class="btn sm" data-go="lv-abonnement">'+ICON('download','sm')+'Exporter</button>')+'</div>'+
+   '<div class="card pad stack" style="--g:10px"><div class="hrow" style="gap:8px"><b class="s">Double authentification, journal de connexion, export et effacement par adhérent en un geste</b>'+P.soon('Pas encore disponible')+'</div><p class="s mut" style="margin:0">Pour une demande d’accès ou d’effacement d’un adhérent aujourd’hui : l’export complet contient sa fiche, et vous pouvez supprimer sa fiche dans Adhérents (les factures restent conservées 10 ans, obligation légale).</p></div>'}
+function secAboR(){return head('Abonnement Stabl','Votre formule, votre essai et vos factures Stabl.','<button class="btn sm pri" data-go="lv-abonnement">'+ICON('card','sm')+'Ouvrir l’abonnement</button>')}
 function renderSet(el,ctx){
   if(ctx.params.sec){RG.sec=ctx.params.sec;delete ctx.params.sec}
-  var body={prefs:secPrefs,etab:secEtab,aide:secAide,modules:secModules,roles:secRoles,club:secClub,tarifs:secTarifs,inst:secInst,resa:secResa,notifs:secNotifs,secu:secSecu,abo:secAbo}[RG.sec](ctx);
+  var SB={prefs:secPrefs,etab:secEtab,aide:secAide,modules:secModules,roles:secRoles,club:secClub,tarifs:secTarifs,inst:secInst,resa:secResa,notifs:secNotifs,secu:secSecu,abo:secAbo};
+  if(P.real())Object.assign(SB,{etab:secEtabR,roles:secRolesR,club:secClubR,tarifs:secTarifsR,inst:secInstR,resa:secResaR,secu:secSecuR,abo:secAboR});
+  var body=(SB[RG.sec]||secModules)(ctx);
   el.innerHTML=U.ph('Réglages','Adaptez Stabl à votre club. Les bons choix sont déjà faits : ne changez que ce qui vous gêne.')+
    '<div class="pfr-lay"><nav class="pfr-nav scroll-x"><button class="pfr-club" data-sec="club" title="Identité du club"><span class="pfr-cl0">'+LOGO(26,'var(--on-navy)','var(--navy)')+'</span><span class="grow"><b>'+esc(D.club&&D.club.name||'Écurie des Tilleuls')+'</b><small>'+(P.real()?esc((D.club.plan_status==='trialing'?'Essai gratuit':D.club.plan?'Formule '+String(D.club.plan).charAt(0).toUpperCase()+String(D.club.plan).slice(1):'Sans formule')+(+D.club.boxes?' · '+D.club.boxes+' boxes':'')):'Formule Club · 46 boxes')+'</small></span>'+ICON('right','sm')+'</button>'+SECS.map(function(g,gi){var dc=['d-acc','d-cavaliers','d-chevaux','d-argent'][gi];return '<div class="pfr-ng">'+g[0]+'</div>'+g[1].map(function(s){return '<button class="pfr-nb '+dc+'" data-sec="'+s[0]+'" aria-current="'+(s[0]===RG.sec)+'"><span class="ico sm">'+ICON(s[2])+'</span>'+s[1]+'</button>'}).join('')}).join('')+'</nav><div class="stack'+(X.q?'':' rise')+'" style="--g:14px" data-body>'+body+'</div></div>';
   var q=function(s){return el.querySelector(s)},view=el.closest('.view');
@@ -23943,7 +23994,7 @@ function renderSet(el,ctx){
   /* interactions génériques */
   on(el,'.pfr-stp [data-s]',function(b){var v=b.parentNode.querySelector('b');v.textContent=Math.max(0,+v.textContent+ +b.getAttribute('data-s'))});
   on(el,'[data-save]',function(){P.toast('Réglages enregistrés')});
-  var S=RG.sec;
+  var S=RG.sec,SR=S;if(P.real()&&{etab:1,club:1,roles:1,tarifs:1,inst:1,resa:1,secu:1,abo:1}[S])S='_r_'+S;
   if(S==='modules'){
     function setOff(list){keep(function(){P.prefs.setOff(RG.role,list)})}
     var pt=q('[data-pftype]');if(pt)pt.onclick=function(){P.profileSheet(false)};
@@ -23987,6 +24038,13 @@ function renderSet(el,ctx){
     q('[data-newp]').onclick=function(){var d=document.createElement('span');d.className='chip lg pop';d.innerHTML=ICON('paddock','sm')+'Nouveau paddock';q('[data-pads]').appendChild(d);P.toast('Paddock ajouté')};
   }
   if(S==='resa'){function txt(){var v=function(k){return q('[data-rule="'+k+'"]').value.toLowerCase()};q('[data-rtxt]').innerHTML='Vous pouvez réserver une reprise <b>'+v('open')+'</b>. L’annulation est sans frais <b>'+v('free')+'</b> la séance. Passé ce délai, '+v('late').replace('la séance','<b>la séance')+'</b>. Un rattrapage reste valable <b>'+v('catch')+'</b>.'}txt();on(el,'[data-rule]',txt,'change')}
+  if(SR==='club'&&P.real())on(el,'[data-rsave]',function(b){var v=function(i){var x=q('#'+i);return x?x.value.trim():''},sir=v('rc-siret').replace(/\D/g,'');
+    if(sir&&sir.length!==14){P.toast('Le SIRET doit compter 14 chiffres.',{icon:'alert'});return}
+    var body={name:v('rc-name')||undefined,email:v('rc-email')||undefined,phone:v('rc-phone')||undefined,ffe:v('rc-ffe')||undefined,address:{line1:v('rc-line1'),zip:v('rc-zip'),city:v('rc-city')}};if(sir)body.siret=sir;b.disabled=true;
+    PL.patch('/api/onboarding/club',body).then(function(){b.disabled=false;var c=D.club;if(body.name){if(!c.short||c.short===c.name)c.short=body.name;c.name=body.name}c.email=body.email||c.email;c.phone=body.phone||c.phone;c.ffe=body.ffe||c.ffe;if(sir)c.siret=sir;c._addr=body.address;c.address=[body.address.line1,[body.address.zip,body.address.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=body.address.city||c.city;P.toast('Identité du club enregistrée');P.rerender()},function(e){b.disabled=false;PL.fail(e,'Identité du club')})});
+  if(SR==='etab'&&P.real())on(el,'[data-rclub]',function(b){PL.post('/api/me/club',{club_id:b.getAttribute('data-rclub')}).then(function(){location.reload()},function(e){PL.fail(e)})});
+  if(S==='notifs'&&P.real())on(el,'[data-mk]',function(b){var k=b.getAttribute('data-mk'),v=b.getAttribute('aria-pressed')!=='true',o={};o[k]=v;b.setAttribute('aria-pressed',v);b.disabled=true;
+    PL.patch('/api/onboarding/club',{mail:o}).then(function(r){b.disabled=false;PL.settings=PL.settings||{};PL.settings.mail=(r&&r.mail)||Object.assign({},PL.settings.mail,o);P.toast(v?'E-mail activé':'E-mail désactivé',{icon:'mail'})},function(e){b.disabled=false;b.setAttribute('aria-pressed',!v);PL.fail(e,'Notifications')})});
   if(S==='notifs'){on(el,'[data-nt]',function(b){var k=b.getAttribute('data-nt').split(':');setTimeout(function(){NOTIFS[+k[0]][2][+k[1]]=b.getAttribute('aria-pressed')==='true'?1:0},0)});var hasPush=P.real()&&window.PL&&PL.push;
     q('[data-testn]').onclick=function(){if(hasPush)PL.push.test().catch(function(){});else P.toast('Notification d’essai envoyée sur votre téléphone',{icon:'bell'})};
     q('[data-pushon]').onclick=function(){if(hasPush){var sh2=PL.push.sheet(),t2=setInterval(function(){if(!sh2||!sh2.isConnected){clearInterval(t2);pst()}},800)}else P.toast('Notifications activées sur ce téléphone',{icon:'bell'})};
@@ -25149,7 +25207,7 @@ PL.normalize=function(coll,o){var f=NORM[coll];if(f&&o&&typeof o==='object')PL.m
 PL.defaultClub=function(){return {name:'Mon club',short:'Mon club',city:'',address:'',siret:'',ffe:'',boxes:0,phone:'',email:'',arenas:[],paddocks:[]}};
 PL.applyClub=function(server,ui){var c=D.club;Object.keys(c).forEach(function(k){delete c[k]});Object.assign(c,PL.defaultClub());
   if(server){c.name=server.name||c.name;c.id=server.id;if(server.siret)c.siret=server.siret;if(server.email)c.email=server.email;if(server.phone)c.phone=server.phone;if(server.ffe_number)c.ffe=server.ffe_number;
-    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city}
+    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c._addr=a;c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city}
     if(server.plan)c.plan=server.plan;if(server.plan_status)c.plan_status=server.plan_status;if(server.trial_ends_at)c.trial_ends_at=server.trial_ends_at;if(server.kind)c.kind=server.kind}
   if(ui&&typeof ui==='object')Object.keys(ui).forEach(function(k){if(k!=='id'&&ui[k]!=null&&ui[k]!=='')c[k]=ui[k]});
   if(server&&server.name)c.name=server.name;
@@ -27124,7 +27182,7 @@ P.mod({id:'cpt-exports',role:'comptable',group:'Comptabilité',title:'Exports',i
 P.mod({id:'cpt-cal',role:'comptable',group:'Compte',title:'Abonnement du club',icon:'card',n:40,render:renderAbo});
 /* écrans de la démo remplacés par leur version branchée (même identifiant : les liens croisés continuent de marcher) */
 /* Comptabilité : la démo affiche un compte bancaire fictif ; tant qu'aucune banque n'est reliée, on montre l'espace comptable réel */
-function renderCompta(el,ctx){el.innerHTML='<div class="lv-msg info" style="margin-bottom:16px">'+ICON('info','sm')+'<span>Le rapprochement bancaire automatique arrive bientôt : aucun compte n’est encore relié à '+esc(PL.brandName())+'. Vos factures, encaissements et exports comptables sont ci-dessous.</span></div><div data-cpt></div>';renderAccountant(el.querySelector('[data-cpt]'),ctx)}
+function renderCompta(el,ctx){el.innerHTML='<div class="lv-msg info" style="margin-bottom:16px;align-items:center">'+ICON('info','sm')+'<span class="grow">La liaison automatique avec votre banque arrive bientôt. Aujourd’hui : importez le relevé de votre banque (CSV ou OFX), '+esc(PL.brandName())+' propose la facture de chaque virement reçu et enregistre le règlement.</span>'+(PL.isManager()?'<button class="btn sm" data-releve>'+ICON('bank','sm')+'Importer un relevé</button>':'')+'</div><div data-cpt></div>';var rl=el.querySelector('[data-releve]');if(rl)rl.onclick=function(){PL.bankImport()};renderAccountant(el.querySelector('[data-cpt]'),ctx)}
 PL.replaced=[{id:'compta',render:renderCompta},{id:'facturation',render:renderInvoices},{id:'import',render:renderImport,title:'Importer'},{id:'adh-paiements',render:renderMyInvoices},{id:'connecteurs',render:renderConnectors}];
 /* chemins de retour de Stripe et liens directs */
 PL.PATHS={'/abonnement':'lv-abonnement','/paiements-en-ligne':'lv-paiements','/mes-factures':'adh-paiements','/factures':'facturation','/calendriers':'lv-calendriers','/reglages/connecteurs':'connecteurs','/connecteurs':'connecteurs'};
@@ -27145,6 +27203,76 @@ PL.notifPrefs=function(){var sh=P.sheet({title:'E-mails et notifications',icon:'
 })();
 
 }catch(e){console.error("live/70-screens.js",e)}
+
+;
+/* ===== live/72-releve.js ===== */
+try{
+/* =====================================================================
+   PIAFFE LIVE · Import du relevé bancaire (CSV ou OFX)
+   Le gérant choisit le fichier exporté de sa banque. Stabl lit les crédits, propose pour chacun la facture
+   ouverte qui correspond (même montant restant dû, ou numéro de facture dans le libellé), et enregistre
+   le règlement par virement sur la facture validée (POST /api/invoices/:id/payments). Rien n'est envoyé
+   à la banque ; le fichier reste sur l'appareil.
+   ===================================================================== */
+(function(){
+var P=window.P,PL=window.PL,esc=P.fmt.esc,F=P.fmt;
+function cents(s){s=String(s==null?'':s).replace(/\s| | |€/g,'');if(!s)return NaN;
+  if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(/,/g,'');var v=parseFloat(s);return isNaN(v)?NaN:Math.round(v*100)}
+function isoDate(s){s=String(s||'').trim();var m;
+  if(m=/^(\d{4})(\d{2})(\d{2})/.exec(s))return m[1]+'-'+m[2]+'-'+m[3];
+  if(m=/^(\d{4})-(\d{2})-(\d{2})/.exec(s))return m[0];
+  if(m=/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/.exec(s)){var y=m[3].length===2?'20'+m[3]:m[3];return y+'-'+('0'+m[2]).slice(-2)+'-'+('0'+m[1]).slice(-2)}
+  return ''}
+/* OFX (SGML ou XML) : un bloc STMTTRN par opération */
+function parseOFX(t){var out=[];t.split(/<STMTTRN>/i).slice(1).forEach(function(b){var g=function(k){var m=new RegExp('<'+k+'>([^<\\r\\n]*)','i').exec(b);return m?m[1].trim():''};
+  var a=cents(g('TRNAMT'));if(isNaN(a))return;out.push({date:isoDate(g('DTPOSTED')),label:[g('NAME'),g('MEMO')].filter(Boolean).join(' · '),amount:a})});return out}
+/* CSV : séparateur deviné, colonnes Date, Libellé, Montant (ou Débit / Crédit) */
+function splitLine(l,d){var r=[],c='',q=false;for(var i=0;i<l.length;i++){var ch=l[i];if(ch==='"'){if(q&&l[i+1]==='"'){c+='"';i++}else q=!q}else if(ch===d&&!q){r.push(c);c=''}else c+=ch}r.push(c);return r.map(function(x){return x.trim()})}
+function norm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function parseCSV(t){var lines=t.split(/\r?\n/).filter(function(l){return l.trim()});if(lines.length<2)return [];
+  var d=[';','\t',','].sort(function(a,b){return lines[0].split(b).length-lines[0].split(a).length})[0];
+  var hi=-1,H;for(var i=0;i<Math.min(lines.length,15);i++){var h=splitLine(lines[i],d).map(norm);if(h.some(function(x){return /date/.test(x)})&&h.some(function(x){return /montant|credit|debit|amount/.test(x)})){hi=i;H=h;break}}
+  if(hi<0)return [];
+  var col=function(re){for(var k=0;k<H.length;k++)if(re.test(H[k]))return k;return -1};
+  var cD=col(/^date( d.?operation| op)?|^date$/),cL=col(/libell|intitul|description|nature|detail|label/),cM=col(/^montant|amount/),cC=col(/credit/),cDe=col(/debit/);
+  if(cD<0)cD=col(/date/);
+  return lines.slice(hi+1).map(function(l){var r=splitLine(l,d),a;
+    if(cM>=0)a=cents(r[cM]);else{var cr=cents(r[cC]),de=cents(r[cDe]);a=!isNaN(cr)&&cr?Math.abs(cr):!isNaN(de)&&de?-Math.abs(de):NaN}
+    return {date:isoDate(r[cD]),label:cL>=0?r[cL]:'',amount:a}}).filter(function(o){return !isNaN(o.amount)&&o.date})}
+PL.parseReleve=function(name,text){return /\.(ofx|qfx)$/i.test(name)||/<OFX>|<STMTTRN>/i.test(text)?parseOFX(text):parseCSV(text)};
+
+/* facture proposée : numéro dans le libellé, sinon montant restant dû identique (une seule candidate) */
+function suggest(op,open,taken){var lab=norm(op.label);
+  var byNum=open.filter(function(i){return i.number&&!taken[i.id]&&lab.indexOf(norm(i.number))>=0&&i.amount_due>=op.amount});if(byNum.length)return byNum[0];
+  var byAmt=open.filter(function(i){return !taken[i.id]&&i.amount_due===op.amount});
+  if(byAmt.length>1){var nm=byAmt.filter(function(i){var n=norm(i.customer&&i.customer.name).split(/\s+/).filter(function(w){return w.length>2});return n.some(function(w){return lab.indexOf(w)>=0})});if(nm.length===1)return nm[0]}
+  return byAmt.length===1?byAmt[0]:null}
+
+PL.bankImport=function(){
+  var sh=P.sheet({title:'Importer le relevé bancaire',icon:'bank',body:'<div class="stack" style="--g:12px"><p class="s">Exportez le relevé depuis le site de votre banque, au format <b>CSV</b> ou <b>OFX</b>, puis choisissez le fichier. Stabl propose la facture qui correspond à chaque virement reçu ; vous validez.</p>'+
+    '<label class="btn" style="align-self:flex-start">'+ICON('download','sm')+'Choisir le fichier<input type="file" accept=".csv,.ofx,.qfx,.txt,text/csv" data-f hidden></label><div data-out></div></div>',foot:'<button class="btn ghost" data-x2>Fermer</button><button class="btn pri" data-ok disabled>'+ICON('check','sm')+'Enregistrer les règlements</button>'});
+  var out=sh.querySelector('[data-out]'),okb=sh.querySelector('[data-ok]'),rows=[];
+  sh.querySelector('[data-x2]').onclick=function(){sh.close()};
+  sh.querySelector('[data-f]').onchange=function(){var f=this.files&&this.files[0];if(!f)return;out.innerHTML='<div class="lv-dots"><i></i><i></i><i></i></div>';
+    var rd=new FileReader();rd.onload=function(){var txt=String(rd.result||'');if(/�/.test(txt)){var r2=new FileReader();r2.onload=function(){go(String(r2.result||''))};r2.readAsText(f,'windows-1252');return}go(txt)};rd.readAsText(f,'utf-8');
+    function go(txt){var ops=PL.parseReleve(f.name,txt);
+      if(!ops.length){out.innerHTML='<div class="lv-msg">'+ICON('alert','sm')+'<span>Aucune opération lue dans ce fichier. Vérifiez qu’il s’agit bien d’un relevé au format CSV (avec les colonnes Date, Libellé et Montant) ou OFX.</span></div>';return}
+      (PL.loadInvoices?PL.loadInvoices():Promise.resolve(PL.invoices||[])).then(function(){var open=(PL.invoices||[]).filter(function(i){return i.kind!=='credit_note'&&i.number&&i.amount_due>0}),taken={};
+        var cred=ops.filter(function(o){return o.amount>0});
+        rows=cred.map(function(o){var s=suggest(o,open,taken);if(s)taken[s.id]=1;return {op:o,inv:s,on:!!s}});
+        var nMatch=rows.filter(function(r){return r.inv}).length;
+        out.innerHTML='<p class="s mut">'+ops.length+' opération'+(ops.length>1?'s':'')+' lue'+(ops.length>1?'s':'')+', dont '+cred.length+' crédit'+(cred.length>1?'s':'')+'. '+nMatch+' rapprochement'+(nMatch>1?'s':'')+' proposé'+(nMatch>1?'s':'')+'.</p>'+
+          '<div class="card flat">'+(rows.length?rows.map(function(r,i){return '<div class="li"><div class="grow"><div class="t">'+F.eur(r.op.amount/100,true)+' · '+esc(F.dateY?F.dateY(r.op.date):r.op.date)+'</div><div class="s ellip">'+esc(r.op.label||'Sans libellé')+'</div>'+
+            '<select class="in" data-i="'+i+'" style="margin-top:6px"><option value="">Ne pas rapprocher</option>'+open.map(function(v){return '<option value="'+esc(v.id)+'"'+(r.inv&&r.inv.id===v.id?' selected':'')+'>'+esc(v.number+' · '+((v.customer&&v.customer.name)||'')+' · reste '+F.eur(v.amount_due/100,true))+'</option>'}).join('')+'</select></div></div>'}).join(''):'<div class="li"><span class="s mut">Aucun crédit dans ce relevé.</span></div>')+'</div>';
+        out.querySelectorAll('[data-i]').forEach(function(s){s.onchange=function(){var r=rows[+s.getAttribute('data-i')];r.inv=open.filter(function(v){return v.id===s.value})[0]||null;okb.disabled=!rows.some(function(x){return x.inv})}});
+        okb.disabled=!nMatch},function(e){out.innerHTML='<div class="lv-msg">'+ICON('alert','sm')+'<span>'+esc(PL.msg(e))+'</span></div>'})}};
+  okb.onclick=function(){var todo=rows.filter(function(r){return r.inv});if(!todo.length)return;okb.disabled=true;
+    todo.reduce(function(p,r){return p.then(function(n){return PL.post('/api/invoices/'+r.inv.id+'/payments',{amount:Math.min(r.op.amount,r.inv.amount_due),method:'transfer',paid_at:r.op.date,reference:String(r.op.label||'Relevé bancaire').slice(0,80)}).then(function(){return n+1},function(){return n})})},Promise.resolve(0))
+      .then(function(n){sh.close();if(PL.loadInvoices)PL.loadInvoices().then(function(){P.rerender()}).catch(function(){});P.toast(n+' règlement'+(n>1?'s':'')+' enregistré'+(n>1?'s':'')+' par virement'+(n<todo.length?' ; '+(todo.length-n)+' refusé'+(todo.length-n>1?'s':''):''),{icon:n?'checkc':'alert'})})};
+  return sh};
+})();
+
+}catch(e){console.error("live/72-releve.js",e)}
 
 ;
 /* ===== live/75-public.js ===== */
@@ -27247,8 +27375,15 @@ function staffOpts(){return [['','À choisir']].concat((D.staff||[]).map(functio
 function rules(){return (PL.settings&&PL.settings.careRules)||[]}
 function addDays(iso,n){var d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return PL.isoDay(d)}
 
+/* formule Essentiel : 25 chevaux au plus (le serveur refuse le 26e) ; on l'explique avant la saisie */
+var LIMITS={essentiel:{horses:25,name:'Essentiel'}};
+function horseLimit(){var c=D.club||{},l=LIMITS[c.plan];if(!l||c.plan_status==='trialing')return null;var n=(D.horses||[]).length;return n>=l.horses?{n:n,max:l.horses,name:l.name}:null}
+PL.horseLimit=horseLimit;
+function limitSheet(x){var sh=P.sheet({title:'Limite de la formule '+x.name,icon:'horse',body:'<p>Votre formule '+esc(x.name)+' compte '+x.max+' chevaux au plus, et le club en a déjà '+x.n+'.</p><p class="lv-note" style="margin-top:10px">Pour en ajouter d’autres, passez à la formule Club : chevaux et équipe illimités. Vos données restent en place.</p>',
+  foot:'<button class="btn ghost" data-x2>Fermer</button>'+(PL.isManager&&PL.isManager()?'<button class="btn pri" data-up>'+ICON('card','sm')+'Voir les formules</button>':'')});
+  sh.querySelector('[data-x2]').onclick=function(){sh.close()};var u=sh.querySelector('[data-up]');if(u)u.onclick=function(){sh.close();P.go('lv-abonnement')};return sh}
 PL.forms={
-  horse:function(){form({title:'Ajouter un cheval',icon:'horse',cta:'Ajouter le cheval',body:
+  horse:function(){var lim=horseLimit();if(lim)return limitSheet(lim);form({title:'Ajouter un cheval',icon:'horse',cta:'Ajouter le cheval',body:
     f('Nom du cheval',inp('fh-name',{ph:'Ulysse de la Roche'}))+
     '<div class="lv-row2">'+f('Box',inp('fh-box',{ph:'B01'}))+f('Type',sel('fh-kind',[['club','Cheval du club'],['proprietaire','Cheval de propriétaire'],['demi','En demi-pension']],'club'))+'</div>'+
     '<div class="lv-row2">'+f('Race',inp('fh-breed',{ph:'Selle Français'}))+f('Année de naissance',inp('fh-born',{im:'numeric',ph:'2015'}))+'</div>'+
@@ -27418,7 +27553,7 @@ PL.reloadData=function(){var f=PL.sync&&PL.sync.flush?PL.sync.flush().catch(func
 PL.saveClubLegal=function(c){c=c||D.club||{};if(!PL.isManager||!PL.isManager())return Promise.resolve();
   var siret=String(c.siret||'').replace(/\D/g,''),body={name:c.name||undefined,email:c.email||undefined,phone:c.phone||undefined,ffe:c.ffe||undefined};
   if(siret.length===14)body.siret=siret;if(c.tva)body.vat_number=c.tva;
-  if(c.addr||c.address){var a=typeof c.address==='object'&&c.address?c.address:{line1:c.addr||c.address};body.address=a}
+  if(c._addr&&typeof c._addr==='object')body.address=c._addr;else if(c.addr||c.address){var a=typeof c.address==='object'&&c.address?c.address:{line1:c.addr||c.address};body.address=a}
   return PL.patch('/api/onboarding/club',body).catch(function(e){if(e&&e.status===400)try{P.toast(esc(PL.msg(e)),{icon:'alert'})}catch(x){}})};
 
 /* lancement de l'application */
