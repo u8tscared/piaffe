@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Stabl">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
-<meta name="piaffe-version" content="202612021352">
+<meta name="piaffe-version" content="202612021353">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -1620,7 +1620,7 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 <body class="lv-booting">
 <div id="lv-root" aria-live="polite"></div>
 <noscript><p style="padding:24px;font:16px system-ui">Stabl a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur puis rechargez la page.</p></noscript>
-<script>window.PIAFFE_LIVE={version:"202612021352",probe:false};
+<script>window.PIAFFE_LIVE={version:"202612021353",probe:false};
 /* ===== demo/core/brand.js ===== */
 /* =====================================================================
    STABL · Marque (logo officiel du 26/11/2026 : silhouette marine, sans œil)
@@ -25764,7 +25764,7 @@ V.rider=function(o){var el=shell('<button class="lv-back" type="button" data-vie
         el.innerHTML='<div class="ad-done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Merci '+esc(fi)+' !</h2><p class="lv-sub">'+(c?esc(c):'Votre écurie')+' reçoit votre recommandation. Dès qu’elle passe sur '+esc(PL.brandName())+', vous recevrez un e-mail pour activer votre espace.</p><p class="lv-foot"><a href="/" class="lv-a" data-view="login">Revenir à l’accueil</a></p>';bindCommon(el);
         var d=el.querySelector('.ad-done');if(d&&PL.obSparkle){d.style.position='relative';PL.obSparkle(d)}},
         function(x){busy(bt,false);msg(f,x.unavailable?'La recommandation arrive très bientôt. En attendant, parlez-en à l’accueil de votre écurie !':x.status===429?'Une recommandation a déjà été envoyée récemment. Merci !':PL.msg(x))})}}})};
-V.signupClub=function(o){var el=shell('<button class="lv-back" type="button" data-view="signup">'+ICON('back','sm')+'Retour</button><h2>Créez l’espace de votre écurie</h2><p class="lv-sub">Trente jours d’essai complet, sans carte bancaire.</p>'+
+V.signupClub=function(o){var el=shell('<button class="lv-back" type="button" data-view="signup">'+ICON('back','sm')+'Retour</button><h2>Créez l’espace de votre écurie</h2><p class="lv-sub">14 jours d’essai complet, sans carte bancaire.</p>'+
   '<button class="lv-google" data-google type="button">'+GOOGLE+'Continuer avec Google</button><div class="lv-or">ou avec votre e-mail</div>'+
   '<form class="lv-f" novalidate><div class="lv-msgs"></div><div class="lv-row2">'+field('Prénom','<input class="in" id="lv-first" autocomplete="given-name" required>')+field('Nom','<input class="in" id="lv-last" autocomplete="family-name" required>')+'</div>'+
   field('Adresse e-mail','<input class="in" type="email" id="lv-email" autocomplete="email" inputmode="email" required value="'+esc(o.email||'')+'">')+
