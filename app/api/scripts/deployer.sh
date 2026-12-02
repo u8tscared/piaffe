@@ -79,6 +79,16 @@ for S in MAIL_API_KEY MAIL_WEBHOOK_SECRET; do
   else printf '%s' "${!S}" | $W secret put "$S" >/dev/null; echo "$S : enregistré"; fi
 done
 
+etape "Facture électronique (SUPER PDP)"
+# Facultatif : export EINVOICE_API_KEY="client_id:client_secret" (application OAuth « Stabl » chez SUPER PDP)
+# et export EINVOICE_PROVIDER=superpdp. Sans eux, la facture électronique reste en mode essai (rien n'est transmis).
+if [ -z "${EINVOICE_API_KEY:-}" ]; then echo "EINVOICE_API_KEY : non fourni (inchangé)"
+elif [ $ESSAI = 1 ]; then echo "(essai) EINVOICE_API_KEY serait enregistré"
+else printf '%s' "$EINVOICE_API_KEY" | $W secret put EINVOICE_API_KEY >/dev/null; echo "EINVOICE_API_KEY : enregistré"; fi
+if [ "${EINVOICE_PROVIDER:-}" = superpdp ] && [ -z "${EINVOICE_API_KEY:-}" ] && ! $W secret list 2>/dev/null | grep -q EINVOICE_API_KEY; then
+  echo "Attention : EINVOICE_PROVIDER=superpdp sans clé EINVOICE_API_KEY : les clubs ne pourront pas se raccorder."; fi
+echo "Plateforme : ${EINVOICE_PROVIDER:-celle de wrangler.jsonc}"
+
 etape "Migrations de la base"
 if [ $ESSAI = 1 ]; then $W d1 migrations list "$DB_NAME" --remote || true; else $W d1 migrations apply "$DB_NAME" --remote; fi
 
@@ -89,6 +99,7 @@ etape "Publication"
 # En ligne, les e-mails partent par Resend (en local, wrangler.jsonc garde « log » : rien ne part).
 VARS=(--var "MAIL_PROVIDER:${MAIL_PROVIDER:-resend}")
 [ -n "${APP_URL:-}" ] && VARS+=(--var "APP_URL:$APP_URL")
+[ -n "${EINVOICE_PROVIDER:-}" ] && VARS+=(--var "EINVOICE_PROVIDER:$EINVOICE_PROVIDER")
 if [ $ESSAI = 1 ]; then $W deploy --dry-run "${VARS[@]}"; echo; echo "Essai terminé : rien n'a été publié."; exit 0; fi
 $W deploy "${VARS[@]}"
 

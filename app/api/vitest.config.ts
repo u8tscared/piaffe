@@ -14,6 +14,7 @@ export default defineConfig(async () => {
             APP_URL: "http://piaffe.test",
             MAIL_PROVIDER: "log",
             STRIPE_SECRET_KEY: "sk_test_fake",
+            EINVOICE_API_KEY: "cid:csecret",
             STRIPE_WEBHOOK_SECRET: "whsec_test",
             STRIPE_CONNECT_WEBHOOK_SECRET: "whsec_test_connect",
             GOOGLE_CLIENT_ID: "google-client-test",

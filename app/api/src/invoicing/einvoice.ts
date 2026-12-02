@@ -3,7 +3,7 @@ import { all, json, one, run } from "../lib/db";
 import { newId, nowIso } from "../lib/ids";
 import { b64url, b64urlDecode, sha256 } from "../lib/crypto";
 import { provider } from "./pa";
-import { PaError, type EreportingPayload, type PaAccount, type PaProvider } from "./pa/types";
+import { PaError, type EreportingPayload, type PaAccount, type PaProvider, type PaymentPart } from "./pa/types";
 import { LIFECYCLE } from "./catalog";
 import { ensureDocuments, getInvoice, parisToday, addDays, snapshotOf, PLATFORM_CLUB, type InvoiceRow } from "./invoices";
 import { parseIncomingXml } from "./cii";
@@ -70,8 +70,22 @@ export async function completeConnect(env: Env, state: string, code: string, red
     const cred = await unseal(env, row.credentials);
     if (cred.state && cred.state.length === state.length && (await sha256(cred.state)) === (await sha256(state))) {
       const r = await p.completeConnect(env, code, redirectUri);
+      // Le compte autorisé doit être celui de la structure : sinon ses factures partiraient au nom d'une autre entreprise.
+      const want = String(cred.siren || "").replace(/\D/g, "");
+      const got = String(r.credentials.siren || "").replace(/\D/g, "");
+      if (want && got && r.credentials.env !== "sandbox" && got !== want) {
+        const msg = `Le compte autorisé chez la plateforme correspond au SIREN ${got}, pas à celui de votre structure (${want}). Reconnectez-vous avec le bon compte.`;
+        await run(env.DB, "UPDATE einvoice_accounts SET status = 'error', error = ?, credentials = NULL WHERE club_id = ?", msg, row.club_id);
+        throw new PaError("rejected", msg);
+      }
+      const acc: PaAccount = { club_id: row.club_id, external_id: r.external_id, credentials: r.credentials };
+      if (p.ensureDirectory && want) {
+        // Inscription dans l'annuaire de la réforme pour recevoir les factures fournisseurs (sans bloquer le raccordement).
+        acc.credentials.directory = await p.ensureDirectory(env, acc, want).catch(() => "error");
+        p.refreshed?.delete(row.club_id);
+      }
       await run(env.DB, "UPDATE einvoice_accounts SET status = 'connected', external_id = ?, credentials = ?, connected_at = ?, error = NULL WHERE club_id = ?",
-        r.external_id, await seal(env, r.credentials), nowIso(), row.club_id);
+        r.external_id, await seal(env, acc.credentials), nowIso(), row.club_id);
       return row.club_id;
     }
   }
@@ -79,17 +93,26 @@ export async function completeConnect(env: Env, state: string, code: string, red
 }
 
 /* ---------- Envoi des factures B2B ---------- */
+/** Statuts qui terminent le parcours d'une facture en échec (rejet de format, refus du client, échec technique). */
+export const FAILED_CODES = new Set(["210", "213", "api:invalid", "api:rejected"]);
+
 export async function submitPending(env: Env, limit = 25): Promise<number> {
+  const p = provider(env);
+  // Plateformes « par facture » (SUPER PDP) : les factures aux particuliers émises depuis le raccordement sont déposées
+  // elles aussi, pour l'e-reporting (jamais remises au client).
+  const perInvoice = p.ereporting === "per_invoice";
   const rows = await all<InvoiceRow>(env.DB, `SELECT i.* FROM invoices i JOIN einvoice_accounts a ON a.club_id = i.club_id AND a.status = 'connected'
-    WHERE i.einvoice_channel = 'b2b' AND i.einvoice_status IN ('pending','error') AND i.einvoice_attempts < 8 AND i.number IS NOT NULL
-    ORDER BY i.issued_at LIMIT ?`, limit);
-  const p = provider(env); let n = 0;
+    WHERE ((i.einvoice_channel = 'b2b' AND i.einvoice_status IN ('pending','error'))
+      OR (? = 1 AND i.einvoice_channel = 'b2c' AND i.einvoice_ref IS NULL AND i.einvoice_status IN ('ereporting','error') AND i.issued_at >= COALESCE(a.connected_at, '')))
+      AND i.einvoice_attempts < 8 AND i.number IS NOT NULL
+    ORDER BY i.issued_at LIMIT ?`, perInvoice ? 1 : 0, limit);
+  let n = 0;
   for (const inv of rows) {
     const a = await accountFor(env, inv.club_id); if (!a) continue;
     try {
       const { pdf, xml } = await ensureDocuments(env, inv);
-      const r = await p.submitInvoice(env, a.acc, { number: inv.number!, xml, pdf, external_id: inv.id });
-      const st = r.code === "213" || r.code === "210" ? "rejected" : "submitted";
+      const r = await p.submitInvoice(env, a.acc, { number: inv.number!, xml, pdf, external_id: inv.id, channel: inv.einvoice_channel === "b2c" ? "b2c" : "b2b" });
+      const st = FAILED_CODES.has(r.code) ? "rejected" : "submitted";
       await run(env.DB, "UPDATE invoices SET einvoice_status = ?, einvoice_ref = ?, einvoice_error = NULL, einvoice_attempts = einvoice_attempts + 1 WHERE id = ? AND club_id = ?", st, r.ref, inv.id, inv.club_id);
       n++; // l'événement « Déposée » arrive par le flux des statuts (pullStatuses)
     } catch (e) {
@@ -121,8 +144,17 @@ export async function pullStatuses(env: Env, limit = 20): Promise<number> {
         const inc = inv ? null : await one<{ id: string }>(env.DB, "SELECT id FROM incoming_invoices WHERE club_id = ? AND provider_ref = ?", row.club_id, ev.invoice_ref);
         await addEvent(env, row.club_id, { invoice_id: inv?.id, incoming_id: inc?.id, code: ev.code, reason: ev.reason, provider_event_id: ev.provider_event_id, at: ev.at });
         if (inv) {
-          const st = ev.code === "213" || ev.code === "210" ? "rejected" : ev.code;
-          await run(env.DB, "UPDATE invoices SET einvoice_status = ?, einvoice_error = ? WHERE id = ? AND club_id = ?", st, ev.code === "213" || ev.code === "210" || ev.code === "207" ? ev.reason || LIFECYCLE[ev.code] : null, inv.id, row.club_id);
+          const failed = FAILED_CODES.has(ev.code);
+          const official = /^\d{3}$/.test(ev.code);
+          // Statut officiel (200 à 213) ou échec : il devient l'état affiché. Les étapes techniques de la plateforme
+          // (api:uploaded, api:validated, api:sent…) et l'encaissement 212 restent dans l'historique sans écraser un statut officiel.
+          if (failed || (official && ev.code !== "212")) {
+            await run(env.DB, "UPDATE invoices SET einvoice_status = ?, einvoice_error = ? WHERE id = ? AND club_id = ?",
+              failed ? "rejected" : ev.code, failed || ev.code === "207" ? ev.reason || LIFECYCLE[ev.code] || "Refusée par la plateforme." : null, inv.id, row.club_id);
+          } else if (!official) {
+            await run(env.DB, "UPDATE invoices SET einvoice_status = ? WHERE id = ? AND club_id = ? AND (einvoice_status IN ('pending','submitted','error','ereporting') OR einvoice_status LIKE 'api:%')",
+              ev.code, inv.id, row.club_id);
+          }
           n++;
         }
       }
@@ -135,18 +167,25 @@ export async function pullStatuses(env: Env, limit = 20): Promise<number> {
 
 /** Statut 212 « Encaissée » pour les prestations de services B2B (TVA exigible à l'encaissement). */
 export async function pushPaymentStatuses(env: Env, limit = 50): Promise<number> {
-  const rows = await all<any>(env.DB, `SELECT p.id, p.amount, p.club_id, i.id AS invoice_id, i.einvoice_ref, i.snapshot, i.total_ttc FROM invoice_payments p
+  const p = provider(env);
+  // Plateformes « par facture » : l'encaissement d'une facture aux particuliers déposée alimente aussi l'e-reporting des paiements.
+  const channels = p.ereporting === "per_invoice" ? "('b2b','b2c')" : "('b2b')";
+  // Factures passées par le mode essai (réf. « sbx_ ») : inconnues de la vraie plateforme, on ne lui signale pas leurs encaissements.
+  const rows = await all<any>(env.DB, `SELECT p.id, p.amount, p.paid_at, p.club_id, i.id AS invoice_id, i.einvoice_ref, i.snapshot, i.total_ttc,
+      (SELECT COUNT(*) FROM invoice_payments q WHERE q.invoice_id = i.id) AS n_payments FROM invoice_payments p
     JOIN invoices i ON i.id = p.invoice_id JOIN einvoice_accounts a ON a.club_id = p.club_id AND a.status = 'connected'
-    WHERE p.pa_reported_at IS NULL AND p.amount > 0 AND i.einvoice_channel = 'b2b' AND i.einvoice_ref IS NOT NULL AND i.operation_category != 'goods' AND i.vat_on_debits = 0
+    WHERE p.pa_reported_at IS NULL AND p.amount > 0 AND i.einvoice_channel IN ${channels} AND i.einvoice_ref IS NOT NULL AND i.einvoice_status != 'rejected'
+      AND i.operation_category != 'goods' AND i.vat_on_debits = 0 ${p.name === "sandbox" ? "" : "AND i.einvoice_ref NOT LIKE 'sbx~_%' ESCAPE '~'"}
     LIMIT ?`, limit);
-  const p = provider(env); let n = 0;
+  let n = 0;
   for (const r of rows) {
     if (!p.sendStatus) break;
     const a = await accountFor(env, r.club_id); if (!a) continue;
     const snap = json<any>(r.snapshot, { groups: [] });
-    const details = splitByRate(r.amount, snap.groups, r.total_ttc);
+    const parts = splitByRate(r.amount, snap.groups, r.total_ttc);
+    const full = r.n_payments === 1 && r.amount === (snap.totals?.due ?? r.total_ttc);
     try {
-      await p.sendStatus(env, a.acc, r.einvoice_ref, "212", details);
+      await p.sendStatus(env, a.acc, r.einvoice_ref, "212", { payment: { date: String(r.paid_at || parisToday()).slice(0, 10), full, parts } });
       await run(env.DB, "UPDATE invoice_payments SET pa_reported_at = ? WHERE id = ?", nowIso(), r.id);
       await addEvent(env, r.club_id, { invoice_id: r.invoice_id, code: "212", provider_event_id: null });
       n++;
@@ -157,12 +196,12 @@ export async function pushPaymentStatuses(env: Env, limit = 50): Promise<number>
 }
 
 /** Ventile un encaissement TTC entre les taux de la facture (au prorata, plus fort reste), montants HT par taux. */
-export function splitByRate(amount: number, groups: { rate_bp: number; base: number; vat: number; category: string }[], totalTtc: number): { rate_bp: number; amount: number }[] {
-  if (!groups?.length || !totalTtc) return [{ rate_bp: 0, amount }];
+export function splitByRate(amount: number, groups: { rate_bp: number; base: number; vat: number; category: string }[], totalTtc: number): PaymentPart[] {
+  if (!groups?.length || !totalTtc) return [{ rate_bp: 0, amount, ttc: amount }];
   const parts = groups.map((g) => ({ rate_bp: g.category === "E" ? 0 : g.rate_bp, ttc: Math.floor((amount * (g.base + g.vat)) / totalTtc) }));
   let rest = amount - parts.reduce((a, x) => a + x.ttc, 0);
   for (const x of parts) { if (rest <= 0) break; x.ttc++; rest--; }
-  return parts.filter((x) => x.ttc).map((x) => ({ rate_bp: x.rate_bp, amount: Math.round((x.ttc * 10000) / (10000 + x.rate_bp)) }));
+  return parts.filter((x) => x.ttc).map((x) => ({ rate_bp: x.rate_bp, amount: Math.round((x.ttc * 10000) / (10000 + x.rate_bp)), ttc: x.ttc }));
 }
 
 /* ---------- E-reporting ---------- */
@@ -241,7 +280,10 @@ export async function runEreporting(env: Env, today = parisToday(), limit = 20):
         const payload = await buildEreporting(env, row.club_id, kind, per.start, per.end, seller.siren);
         const empty = !(payload.transactions?.length || payload.payments?.length);
         let status = "empty", ref: string | null = null, error: string | null = null;
-        if (!empty) {
+        // Plateforme « par facture » : les totaux sont tenus ici pour information ; la plateforme déclare elle-même
+        // à partir des factures B2C déposées et des encaissements (212) transmis.
+        if (!empty && p.ereporting === "per_invoice") status = "per_invoice";
+        else if (!empty) {
           try { ref = (await p.submitEreporting(env, acc, payload)).ref; status = "submitted"; }
           catch (e) { status = e instanceof PaError && e.code === "rejected" ? "rejected" : "error"; error = String((e as Error).message).slice(0, 500); await accountError(env, row.club_id, e); }
         }
@@ -294,14 +336,22 @@ export async function storeIncoming(env: Env, clubId: string, d: { source: "pa" 
   return id;
 }
 
+/** Changement de plateforme (ex. passage du mode essai à SUPER PDP) : les anciens raccordements ne valent plus. */
+export async function retireOtherProviders(env: Env) {
+  await run(env.DB, "UPDATE einvoice_accounts SET status = 'error', error = ? WHERE status IN ('connected','pending') AND provider != ?",
+    "La plateforme de facture électronique a changé : raccordez à nouveau votre structure.", provider(env).name);
+}
+
 /** Tâche du cron toutes les 10 minutes. */
 export async function einvoiceTick(env: Env) {
+  await retireOtherProviders(env);
   await submitPending(env);
   await pullStatuses(env);
   await pushPaymentStatuses(env);
 }
 /** Tâche quotidienne. */
 export async function einvoiceDaily(env: Env) {
+  await retireOtherProviders(env);
   await runEreporting(env);
   await pullIncoming(env);
 }
