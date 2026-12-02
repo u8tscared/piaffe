@@ -1,13 +1,14 @@
-<!-- Stabl · accueil v2 (aperçu). Remplace, dans landing.html, le héros, les gains et les six blocs (partie 1),
-     puis la section des espaces (partie 2). Assemblé par site/build.js vers /apercu-accueil-v2/. -->
-<!--==PARTIE 1==-->
+<!-- Stabl · accueil v2 (aperçu) : tout le contenu de <main>. Assemblé par site/build.js vers /apercu-accueil-v2/,
+     avec l’en-tête, le pied et le bloc « Changer de logiciel » de l’accueil. Jetons en plus : {{tel:capture:classe}} (iPhone),
+     {{>changer}}, {{>offres2}}, {{>detail2}}. -->
+
 <!-- ================= HERO : tout converge dans Stabl ================= -->
 <section class="h2" id="h2" aria-labelledby="h-hero">
   <div class="h2-pin" id="h2Pin">
     <div class="h2-fond" aria-hidden="true"><i class="au a1"></i><i class="au a2"></i><i class="au a3"></i><i class="h2-grille"></i></div>
 
     <div class="h2-txt" id="h2Txt">
-      <p class="sur h2-sur"><i></i>Pour les centres équestres, poney-clubs et écuries</p>
+      <p class="h2-sur"><i></i>Pour les centres équestres, poney-clubs et écuries</p>
       <h1 id="h-hero"><span class="l"><span>Tout votre</span></span> <span class="l"><span>centre équestre</span></span> <span class="l"><span class="hl">au même endroit.</span></span></h1>
       <p class="chapo">Planning, chevaux, adhérents, facturation et équipe : Stabl réunit tout, pour le gérant, les salariés, les cavaliers et les coachs. Vous gardez seulement ce qui sert à votre club.</p>
       <div class="h2-cta">
@@ -15,9 +16,9 @@
         <a class="btn sec lg" {{demo:cockpit}}>{{i:play}}Essayer la démo</a>
       </div>
       <ul class="h2-gar">
-        <li>{{i:check}}<span><b>Dès 59 € HT</b> par mois</span></li>
-        <li>{{i:check}}14 jours d’essai gratuit</li>
-        <li>{{i:check}}Sans carte bancaire, sans engagement</li>
+        <li><b>Dès 59 € HT</b> par mois</li>
+        <li>14 jours d’essai gratuit</li>
+        <li>Sans carte bancaire, sans engagement</li>
       </ul>
     </div>
 
@@ -33,14 +34,14 @@
 
     <div class="h2-dev" id="h2Dev" aria-hidden="true">
       <i class="h2-halo"></i>
-      <figure class="h2-win">
-        <div class="h2-bar"><i></i><i></i><i></i><span>{{i:lock}}app.stablapp.fr</span></div>
-        <div class="h2-ecr">
-          <img class="only-l" src="shots/g-cockpit.webp" width="2160" height="1350" alt="" fetchpriority="high">
-          <img class="only-d" src="shots/g-cockpit-dark.webp" width="2160" height="1350" alt="" loading="lazy">
-        </div>
+      <figure class="mb h2-mb">
+        <div class="mb-lid"><div class="mb-scr"><div class="h2-ecr">
+          <img class="only-l" src="shots/hd-cockpit.webp" width="2880" height="1800" alt="" fetchpriority="high">
+          <img class="only-d" src="shots/hd-cockpit-dark.webp" width="2880" height="1800" alt="" loading="lazy">
+        </div></div></div>
+        <div class="mb-base"></div>
       </figure>
-      <figure class="h2-tel"><div><img src="shots/p-g-cockpit.webp" width="786" height="1704" alt=""></div></figure>
+      {{tel:hp-g-cockpit:h2-ip:1}}
     </div>
 
     <ul class="h2-dock" id="h2Dock" aria-label="Les six blocs de Stabl">
@@ -51,8 +52,6 @@
       <li><a class="d-tm" href="#b-equipe"><span>{{i:team}}</span>Équipe</a></li>
       <li><a class="d-cr" href="#b-outils"><span>{{i:plug}}</span>Outils</a></li>
     </ul>
-
-    <p class="h2-suite" id="h2Suite" aria-hidden="true"><i></i>Faites défiler</p>
   </div>
 </section>
 
@@ -60,16 +59,16 @@
 <section class="g2" aria-label="Ce que vous gagnez">
   <div class="w">
     <ul class="g2-l">
-      <li data-r style="--i:0"><span class="g2-i d-mo">{{i:invoice}}</span><b><em>1</em> geste</b><span>pour préparer les 69 factures du mois, pensions et forfaits compris</span></li>
-      <li data-r style="--i:1"><span class="g2-i d-acc">{{i:send}}</span><b><em>1</em> clic</b><span>pour envoyer 7 relances, avec le lien de paiement dans le message</span></li>
-      <li data-r style="--i:2"><span class="g2-i d-cr">{{i:robot}}</span><b><em>1</em> après‑midi</b><span>pour reprendre vos cavaliers, vos chevaux et vos factures</span></li>
-      <li data-r style="--i:3"><span class="g2-i d-hz">{{i:gift}}</span><b><em>0</em> €</b><span>de frais d’entrée, de reprise ou de résiliation</span></li>
+      <li data-r style="--i:0"><b><em>1</em> geste</b><span>pour préparer les 69 factures du mois, pensions et forfaits compris</span></li>
+      <li data-r style="--i:1"><b><em>1</em> clic</b><span>pour envoyer 7 relances, avec le lien de paiement dans le message</span></li>
+      <li data-r style="--i:2"><b><em>1</em> après‑midi</b><span>pour reprendre vos cavaliers, vos chevaux et vos factures</span></li>
+      <li data-r style="--i:3"><b><em>0</em> €</b><span>de frais d’entrée, de reprise ou de résiliation</span></li>
     </ul>
     <p class="gn-note">Exemples tirés de l’Écurie des Tilleuls, l’écurie de la démo : 44 chevaux, 148 adhérents.</p>
   </div>
 </section>
 
-<!-- ================= CE QUE FAIT STABL : six blocs animés ================= -->
+<!-- ================= CE QUE FAIT STABL : six panneaux qui s’empilent ================= -->
 <section class="sec b2" id="fonctions" aria-labelledby="h-fonc">
   <div class="w">
     <div class="tete" data-r>
@@ -78,178 +77,133 @@
       <p>Stabl remplace le cahier, le tableur, le logiciel de factures et les groupes WhatsApp. Tous les blocs partagent les mêmes données : rien ne se saisit deux fois.</p>
     </div>
 
-    <div class="bg">
+    <div class="pns" id="pns">
 
-      <!-- 1 Planning -->
-      <article class="bc d-rd b-l" id="b-planning" data-r aria-labelledby="bt-planning">
-        <div class="bc-t">
-          <p class="bc-k"><span>{{i:planning}}</span>Planning<em>1 / 6</em></p>
+      <article class="pn d-rd" id="b-planning" style="--n:0" aria-labelledby="bt-planning">
+        <div class="pn-t">
+          <p class="pn-k"><span>{{i:planning}}</span>Planning<em>01</em></p>
           <h3 id="bt-planning">Le planning se remplit, <em>et il ménage vos chevaux.</em></h3>
-          <p class="bc-p">Reprises, stages, balades et cours particuliers sur toutes vos pistes. Les cavaliers réservent et rattrapent leurs cours depuis leur téléphone.</p>
+          <p class="pn-p">Reprises, stages, balades et cours particuliers sur toutes vos pistes. Les cavaliers réservent et rattrapent leurs cours depuis leur téléphone.</p>
+          <ul class="pn-u">
+            <li><b>Réservation en ligne</b><span>Les cavaliers s’inscrivent, annulent et rattrapent seuls.</span></li>
+            <li><b>Montoir composé seul</b><span>Chaque cavalier a un cheval à son niveau, sans surcharger personne.</span></li>
+            <li><b>Liste d’attente</b><span>Une place se libère, le suivant est prévenu.</span></li>
+            <li><b>Agendas synchronisés</b><span>Google, Apple ou Outlook, pour chacun.</span></li>
+          </ul>
+          <p class="pn-l"><a class="btn sec" {{demo:planning}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/planning-reservations/">En savoir plus{{i:arrow}}</a></p>
         </div>
-        <div class="v v-pl" aria-hidden="true">
-          <div class="pl-j"><span>Lun</span><span>Mar</span><span>Mer</span><span>Jeu</span><span>Ven</span><span>Sam</span></div>
-          <div class="pl-g">
-            <i class="k-rd" style="--s:.2;grid-area:1/1"><b>Galop 3-4</b><u style="--f:.7"></u></i>
-            <i class="k-hz" style="--s:.5;grid-area:2/2"><b>Baby poney</b><u style="--f:.75"></u></i>
-            <i class="k-mo" style="--s:.8;grid-area:1/3/3/4"><b>Stage Galop 5</b><u style="--f:.9"></u></i>
-            <i class="k-tm" style="--s:1.1;grid-area:3/1"><b>Balade</b><u style="--f:.5"></u></i>
-            <i class="k-rd" style="--s:1.4;grid-area:2/4"><b>Cours particulier</b><u style="--f:1"></u></i>
-            <i class="k-cr" style="--s:1.7;grid-area:1/5"><b>Galop 2</b><u style="--f:.9"></u></i>
-            <i class="k-hz" style="--s:2;grid-area:3/3"><b>Dressage</b><u style="--f:.6"></u></i>
-            <i class="k-rd plein" style="--s:2.3;grid-area:1/6/3/7"><b>Galop 5-6</b><u style="--f:1"></u><em>Complet</em></i>
-            <i class="k-tm" style="--s:2.6;grid-area:3/5"><b>Voltige</b><u style="--f:.65"></u></i>
-          </div>
-          <div class="v-n pl-n" style="--s:4"><span>{{i:bell}}</span><p><b>Une place se libère</b><small>Le suivant sur la liste d’attente est prévenu</small></p></div>
+        <div class="pn-v" aria-hidden="true">
+          <figure class="pn-win"><div class="pn-bar"><i></i><i></i><i></i></div><div class="pn-sh"><img src="shots/hd-planning.webp" width="2880" height="1800" loading="lazy" alt=""></div></figure>
+          {{tel:hp-adh-reserver:pn-ip}}
+          <div class="chip"><span class="chip-i">{{i:bell}}</span><p><b>Une place se libère</b><small>Le suivant sur la liste d’attente est prévenu</small></p></div>
         </div>
-        <ul class="bc-u">
-          <li>{{i:check}}<span><b>Réservation en ligne</b> : les cavaliers s’inscrivent, annulent et rattrapent seuls.</span></li>
-          <li>{{i:check}}<span><b>Montoir composé seul</b> : chaque cavalier a un cheval à son niveau, sans surcharger personne.</span></li>
-          <li>{{i:check}}<span><b>Liste d’attente</b> : une place se libère, le suivant est prévenu.</span></li>
-          <li>{{i:check}}<span><b>Agendas synchronisés</b> : Google, Apple ou Outlook, pour chacun.</span></li>
-        </ul>
-        <p class="bc-l"><a class="lien" {{demo:planning}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/planning-reservations/">En savoir plus{{i:arrow}}</a></p>
       </article>
 
-      <!-- 2 Chevaux -->
-      <article class="bc d-hz b-s" id="b-chevaux" data-r aria-labelledby="bt-chevaux">
-        <div class="bc-t">
-          <p class="bc-k"><span>{{i:horse}}</span>Chevaux et soins<em>2 / 6</em></p>
+      <article class="pn d-hz" id="b-chevaux" style="--n:1" aria-labelledby="bt-chevaux">
+        <div class="pn-t">
+          <p class="pn-k"><span>{{i:horse}}</span>Chevaux et soins<em>02</em></p>
           <h3 id="bt-chevaux">Chaque cheval suivi, <em>rien n’est oublié.</em></h3>
-          <p class="bc-p">Une fiche par cheval : identité SIRE, soins, ferrure, travail de la semaine, ration et coûts. Le vétérinaire et le maréchal ont leur propre espace.</p>
+          <p class="pn-p">Une fiche par cheval : identité SIRE, soins, ferrure, travail de la semaine, ration et coûts. Le vétérinaire et le maréchal ont leur propre espace.</p>
+          <ul class="pn-u">
+            <li><b>Identité complète</b><span>SIRE, puce, origines et documents ; vérification IFCE bientôt.</span></li>
+            <li><b>Rappels de soins</b><span>Vaccins, vermifuges, maréchal, dentiste.</span></li>
+            <li><b>Charge de travail surveillée</b><span>Stabl signale les chevaux au-dessus de leur plafond.</span></li>
+            <li><b>Le propriétaire voit tout</b><span>Journal, soins et factures de son cheval.</span></li>
+          </ul>
+          <p class="pn-l"><a class="btn sec" {{demo:chevaux}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/chevaux-soins/">En savoir plus{{i:arrow}}</a></p>
         </div>
-        <div class="v v-ch" aria-hidden="true">
-          <div class="ch-c">
-            <div class="ch-h"><span class="ch-av">{{logo:26}}</span><p><b>Hermès</b><small>Cheval de club</small></p><em style="--s:3.6">{{i:alert}}Au-dessus du plafond</em></div>
-            <div class="ch-w"><p><span>Travail de la semaine</span><b>14 h <small>sur 12 h</small></b></p><div class="ch-b"><i></i><u></u></div></div>
-            <ul class="ch-l">
-              <li style="--s:.8"><span class="ck">{{i:check}}</span><b>Vaccin grippe</b><small>fait</small></li>
-              <li style="--s:1.5"><span class="ck">{{i:check}}</span><b>Vermifuge</b><small>fait</small></li>
-              <li class="av" style="--s:2.2"><span class="ck">{{i:clock}}</span><b>Maréchal</b><small>jeudi, 9 h</small></li>
-            </ul>
-          </div>
+        <div class="pn-v" aria-hidden="true">
+          <figure class="pn-win"><div class="pn-bar"><i></i><i></i><i></i></div><div class="pn-sh"><img src="shots/hd-chevaux.webp" width="2880" height="1800" loading="lazy" alt=""></div></figure>
+          {{tel:hp-emp-soins:pn-ip}}
+          <div class="chip"><span class="chip-i">{{i:gauge}}</span><p><b>Hermès : 14 h sur 12 h</b><small>Au-dessus de son plafond de la semaine</small></p></div>
         </div>
-        <ul class="bc-u">
-          <li>{{i:check}}<span><b>Identité complète</b> : SIRE, puce, origines et documents ; vérification IFCE bientôt.</span></li>
-          <li>{{i:check}}<span><b>Rappels de soins</b> : vaccins, vermifuges, maréchal, dentiste.</span></li>
-          <li>{{i:check}}<span><b>Charge de travail surveillée</b> : Stabl signale les chevaux au-dessus de leur plafond.</span></li>
-          <li>{{i:check}}<span><b>Le propriétaire voit tout</b> : journal, soins et factures de son cheval.</span></li>
-        </ul>
-        <p class="bc-l"><a class="lien" {{demo:chevaux}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/chevaux-soins/">En savoir plus{{i:arrow}}</a></p>
       </article>
 
-      <!-- 3 Adhérents -->
-      <article class="bc d-acc b-s" id="b-adherents" data-r aria-labelledby="bt-adherents">
-        <div class="bc-t">
-          <p class="bc-k"><span>{{i:members}}</span>Adhérents<em>3 / 6</em></p>
+      <article class="pn d-acc" id="b-adherents" style="--n:2" aria-labelledby="bt-adherents">
+        <div class="pn-t">
+          <p class="pn-k"><span>{{i:members}}</span>Adhérents<em>03</em></p>
           <h3 id="bt-adherents">Une famille, un payeur, <em>tous les cavaliers.</em></h3>
-          <p class="bc-p">Fiches complètes, inscriptions en ligne, licences FFE suivies, pensions et demi-pensions. Chaque cavalier a son espace sur téléphone.</p>
+          <p class="pn-p">Fiches complètes, invitations par e-mail, licences FFE suivies, pensions et demi-pensions. Chaque cavalier a son espace sur téléphone.</p>
+          <ul class="pn-u">
+            <li><b>Invitation par e-mail</b><span>Chaque cavalier crée son compte et complète sa fiche.</span></li>
+            <li><b>Licences FFE suivies</b><span>Qui est licencié ou non, la liste prête à saisir sur la FFE.</span></li>
+            <li><b>Pensions et demi-pensions</b><span>Le contrat, le cheval et la facture reliés.</span></li>
+            <li><b>Contrats signés à l’écurie</b><span>Modèle rempli, signé sur l’écran, archivé.</span></li>
+          </ul>
+          <p class="pn-l"><a class="btn sec" {{demo:adherents}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/adherents/">En savoir plus{{i:arrow}}</a></p>
         </div>
-        <div class="v v-ad" aria-hidden="true">
-          <svg class="ad-s" viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M150 52C150 100 48 84 48 128"/><path d="M150 52V128"/><path d="M150 52C150 100 252 84 252 128"/></svg>
-          <div class="ad-p"><span class="ava">HB</span><p><b>Hélène Bernard</b><small>Payeur de la famille</small></p></div>
-          <div class="ad-k k1" style="--s:.9"><span class="ava a1">L</span><b>Léa</b><small>Galop 4</small></div>
-          <div class="ad-k k2" style="--s:1.3"><span class="ava a2">M</span><b>Malo</b><small>Baby poney</small></div>
-          <div class="ad-k k3" style="--s:1.7"><span class="ava a3">N</span><b>Noé</b><small>Galop 2</small></div>
-          <div class="v-n ad-n" style="--s:3.2"><span>{{i:invoice}}</span><p><b>1 facture, 3 cavaliers</b><small>Licences FFE suivies pour chacun</small></p></div>
+        <div class="pn-v" aria-hidden="true">
+          <figure class="pn-win"><div class="pn-bar"><i></i><i></i><i></i></div><div class="pn-sh"><img src="shots/hd-adherents.webp" width="2880" height="1800" loading="lazy" alt=""></div></figure>
+          {{tel:hp-adh-accueil:pn-ip}}
+          <div class="chip"><span class="chip-av"><i>L</i><i>M</i><i>N</i></span><p><b>1 facture, 3 cavaliers</b><small>Une famille, un seul payeur</small></p></div>
         </div>
-        <ul class="bc-u">
-          <li>{{i:check}}<span><b>Inscriptions en ligne</b> : certificat et autorisations déjà joints.</span></li>
-          <li>{{i:check}}<span><b>Licences FFE suivies</b> : qui est licencié ou non, la liste prête à saisir sur la FFE.</span></li>
-          <li>{{i:check}}<span><b>Pensions et demi-pensions</b> : le contrat, le cheval et la facture reliés.</span></li>
-          <li>{{i:check}}<span><b>Contrats signés sur téléphone</b> : modèle rempli, signature, archive.</span></li>
-        </ul>
-        <p class="bc-l"><a class="lien" {{demo:adherents}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/adherents/">En savoir plus{{i:arrow}}</a></p>
       </article>
 
-      <!-- 4 Finances -->
-      <article class="bc d-mo b-l" id="b-facturation" data-r aria-labelledby="bt-facturation">
-        <div class="bc-t">
-          <p class="bc-k"><span>{{i:invoice}}</span>Finances<em>4 / 6</em></p>
+      <article class="pn d-mo" id="b-facturation" style="--n:3" aria-labelledby="bt-facturation">
+        <div class="pn-t">
+          <p class="pn-k"><span>{{i:invoice}}</span>Finances<em>04</em></p>
           <h3 id="bt-facturation">Les factures du mois, <em>en un seul geste.</em></h3>
-          <p class="bc-p">Forfaits, pensions et prestations se facturent seuls, au bon taux de TVA. Carte, prélèvement, chèques-vacances : chaque paiement retrouve sa facture.</p>
+          <p class="pn-p">Forfaits, cartes et pensions se facturent en un geste, au bon taux de TVA. Carte, prélèvement, chèques-vacances : chaque paiement retrouve sa facture.</p>
+          <ul class="pn-u">
+            <li><b>Facture électronique prête</b><span>Obligatoire pour les clubs en septembre 2027.</span></li>
+            <li><b>Prélèvement automatique</b><span>Les pensions passent chaque mois, sans relance.</span></li>
+            <li><b>Relances en un clic</b><span>Le lien de paiement est dans le message.</span></li>
+            <li><b>Comptabilité sans ressaisie</b><span>TVA par taux, relevé bancaire importé, export FEC.</span></li>
+          </ul>
+          <p class="pn-l"><a class="btn sec" {{demo:facturation}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/facturation/">En savoir plus{{i:arrow}}</a></p>
         </div>
-        <div class="v v-fi" aria-hidden="true">
-          <div class="fi-p"><i class="p1"><u></u><u></u><u></u></i><i class="p2"><u></u><u></u><u></u></i><i class="p3"><b>Facture</b><u></u><u></u><u></u><em>{{i:check}}Envoyée</em></i></div>
-          <div class="fi-c">
-            <small>Facturation du mois</small>
-            <b><span>69</span> factures prêtes</b>
-            <p>Forfaits, pensions et prestations</p>
-            <span class="fi-b"><span class="a">Vérifier et envoyer{{i:arrow}}</span><span class="b">{{i:check}}69 factures envoyées</span></span>
-            <i class="fi-cur"><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6.2 1.6L9.6 19z"/></svg></i>
-          </div>
-          <div class="v-n fi-n" style="--s:6.4"><span>{{i:send}}</span><p><b>7 relances prêtes</b><small>Le lien de paiement est dans le message</small></p></div>
+        <div class="pn-v" aria-hidden="true">
+          <figure class="pn-win"><div class="pn-bar"><i></i><i></i><i></i></div><div class="pn-sh"><img src="shots/hd-facturation.webp" width="2880" height="1800" loading="lazy" alt=""></div></figure>
+          {{tel:hp-adh-paiements:pn-ip}}
+          <div class="chip"><span class="chip-i">{{i:send}}</span><p><b>69 factures prêtes</b><small>Un geste pour vérifier et envoyer</small></p></div>
         </div>
-        <ul class="bc-u">
-          <li>{{i:check}}<span><b>Facture électronique prête</b> : obligatoire pour les clubs en septembre 2027.</span></li>
-          <li>{{i:check}}<span><b>Prélèvement automatique</b> : les pensions passent chaque mois, sans relance.</span></li>
-          <li>{{i:check}}<span><b>Relances en un clic</b> : le lien de paiement est dans le message.</span></li>
-          <li>{{i:check}}<span><b>Comptabilité sans ressaisie</b> : TVA par taux, relevé bancaire importé, export FEC.</span></li>
-        </ul>
-        <p class="bc-l"><a class="lien" {{demo:facturation}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/facturation/">En savoir plus{{i:arrow}}</a></p>
       </article>
 
-      <!-- 5 Équipe -->
-      <article class="bc d-tm b-m" id="b-equipe" data-r aria-labelledby="bt-equipe">
-        <div class="bc-t">
-          <p class="bc-k"><span>{{i:team}}</span>Équipe<em>5 / 6</em></p>
+      <article class="pn d-tm" id="b-equipe" style="--n:4" aria-labelledby="bt-equipe">
+        <div class="pn-t">
+          <p class="pn-k"><span>{{i:team}}</span>Équipe<em>05</em></p>
           <h3 id="bt-equipe">Plannings, pointage et congés, <em>enfin réunis.</em></h3>
-          <p class="bc-p">Chaque salarié a sa journée sur son téléphone : la tournée des boxes, les soins, les consignes. Même sans réseau au fond de l’écurie.</p>
+          <p class="pn-p">Chaque salarié a sa journée sur son téléphone : la tournée des boxes, les soins, les consignes. Même sans réseau au fond de l’écurie.</p>
+          <ul class="pn-u">
+            <li><b>Pointage au téléphone</b><span>Fini les feuilles à recopier.</span></li>
+            <li><b>Tournée et soins</b><span>Box après box, coché sur place.</span></li>
+            <li><b>Échéances suivies</b><span>Diplômes, PSC1, fin de CDD.</span></li>
+            <li><b>Heures prêtes pour la paie</b><span>Export en tableur pour votre comptable.</span></li>
+          </ul>
+          <p class="pn-l"><a class="btn sec" {{demo:equipe}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/equipe/">En savoir plus{{i:arrow}}</a></p>
         </div>
-        <div class="v v-eq" aria-hidden="true">
-          <div class="eq-r"><svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="42"/><circle class="a" cx="50" cy="50" r="42" pathLength="100"/></svg><p><small>En poste</small><b>2 h 45</b><em>{{i:clockin}}Pointé à 8 h</em></p></div>
-          <div class="eq-c">
-            <p><b>Tournée du matin</b><span class="eq-b"><i></i></span></p>
-            <ul>
-              <li style="--s:.8"><span class="ck">{{i:check}}</span><b>Box 1</b><small>Foin, eau</small></li>
-              <li style="--s:1.6"><span class="ck">{{i:check}}</span><b>Box 2</b><small>Foin, eau</small></li>
-              <li style="--s:2.4"><span class="ck">{{i:check}}</span><b>Box 3</b><small>Soin à faire</small></li>
-              <li style="--s:3.2"><span class="ck">{{i:check}}</span><b>Box 4</b><small>Sortie au pré</small></li>
-            </ul>
-          </div>
+        <div class="pn-v" aria-hidden="true">
+          <figure class="pn-win"><div class="pn-bar"><i></i><i></i><i></i></div><div class="pn-sh"><img src="shots/hd-equipe.webp" width="2880" height="1800" loading="lazy" alt=""></div></figure>
+          {{tel:hp-emp-pointage:pn-ip}}
+          <div class="chip"><span class="chip-i">{{i:clockin}}</span><p><b>Pointé depuis le téléphone</b><small>Les heures sont prêtes pour la paie</small></p></div>
         </div>
-        <ul class="bc-u">
-          <li>{{i:check}}<span><b>Pointage au téléphone</b> : fini les feuilles à recopier.</span></li>
-          <li>{{i:check}}<span><b>Tournée et soins</b> : box après box, coché sur place.</span></li>
-          <li>{{i:check}}<span><b>Échéances suivies</b> : diplômes, PSC1, fin de CDD.</span></li>
-          <li>{{i:check}}<span><b>Heures prêtes pour la paie</b> : export en tableur pour votre comptable.</span></li>
-        </ul>
-        <p class="bc-l"><a class="lien" {{demo:equipe}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/equipe/">En savoir plus{{i:arrow}}</a></p>
       </article>
 
-      <!-- 6 Outils -->
-      <article class="bc d-cr b-m" id="b-outils" data-r aria-labelledby="bt-outils">
-        <div class="bc-t">
-          <p class="bc-k"><span>{{i:plug}}</span>Vos outils reliés<em>6 / 6</em></p>
+      <article class="pn d-cr sans-tel" id="b-outils" style="--n:5" aria-labelledby="bt-outils">
+        <div class="pn-t">
+          <p class="pn-k"><span>{{i:plug}}</span>Vos outils reliés<em>06</em></p>
           <h3 id="bt-outils">Vos anciens outils, <em>repris ou reliés.</em></h3>
-          <p class="bc-p">Vous quittez votre ancien logiciel sans rien ressaisir, et Stabl sert ce que vous gardez : votre comptable, vos agendas, Claude et ChatGPT.</p>
+          <p class="pn-p">Vous quittez votre ancien logiciel sans rien ressaisir, et Stabl sert ce que vous gardez : votre comptable, vos agendas, Claude et ChatGPT.</p>
+          <ul class="pn-u">
+            <li><b>Reprise de l’ancien logiciel</b><span>Kavalog, Equimondo, Excel : le robot copie tout.</span></li>
+            <li><b>Votre comptable servi</b><span>Export FEC, TVA, relevé bancaire importé (CSV, OFX).</span></li>
+            <li><b>Agendas synchronisés</b><span>Google, Apple et Outlook, mis à jour seuls.</span></li>
+            <li><b>Vos données à vous</b><span>Export complet du club à tout moment.</span></li>
+          </ul>
+          <p class="pn-l"><a class="btn sec" {{demo:connecteurs}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/connecteurs/">En savoir plus{{i:arrow}}</a></p>
         </div>
-        <div class="v v-ou" aria-hidden="true">
-          <svg class="ou-s" viewBox="0 0 300 200" preserveAspectRatio="none"><path d="M150 100L45 36"/><path d="M150 100L30 100"/><path d="M150 100L45 164"/><path d="M150 100L255 36"/><path d="M150 100L270 100"/><path d="M150 100L255 164"/></svg>
-          <span class="ou-c"><i></i><i></i>{{logo:34}}</span>
-          <span class="ou-n n1">{{i:import}}Kavalog</span>
-          <span class="ou-n n2">{{i:import}}Excel</span>
-          <span class="ou-n n3">{{i:import}}Equimondo</span>
-          <span class="ou-n n4">{{i:accounting}}Votre comptable</span>
-          <span class="ou-n n5">{{i:planning}}Vos agendas</span>
-          <span class="ou-n n6">{{i:spark}}Claude, ChatGPT</span>
+        <div class="pn-v" aria-hidden="true">
+          <figure class="pn-win"><div class="pn-bar"><i></i><i></i><i></i></div><div class="pn-sh"><img src="shots/hd-connecteurs.webp" width="2880" height="1800" loading="lazy" alt=""></div></figure>
+          <div class="chip"><span class="chip-i">{{i:import}}</span><p><b>Kavalog, Equimondo, Excel</b><small>Le robot copie tout, en lecture seule</small></p></div>
         </div>
-        <ul class="bc-u">
-          <li>{{i:check}}<span><b>Reprise de l’ancien logiciel</b> : Kavalog, Equimondo, Excel : le robot copie tout.</span></li>
-          <li>{{i:check}}<span><b>Votre comptable servi</b> : export FEC, TVA, relevé bancaire importé (CSV, OFX).</span></li>
-          <li>{{i:check}}<span><b>Agendas synchronisés</b> : Google, Apple et Outlook, mis à jour seuls.</span></li>
-          <li>{{i:check}}<span><b>Vos données à vous</b> : export complet du club à tout moment.</span></li>
-        </ul>
-        <p class="bc-l"><a class="lien" {{demo:connecteurs}}>Voir dans la démo{{i:arrow}}</a><a class="lien" href="{{r}}fonctionnalites/connecteurs/">En savoir plus{{i:arrow}}</a></p>
       </article>
 
     </div>
-    <p class="b2-fin" data-r><a class="btn sec lg" {{demo:cockpit}}>{{i:play}}Tout voir dans la démo</a></p>
   </div>
 </section>
-<!--==PARTIE 2==-->
+
 <!-- ================= UN ESPACE PAR RÔLE ================= -->
-<section class="sec sec-alt e2" id="espaces" aria-labelledby="h-esp">
+<section class="sec e2" id="espaces" aria-labelledby="h-esp">
   <div class="w">
     <div class="tete" data-r>
       <p class="sur2">Un espace pour chacun</p>
@@ -259,15 +213,147 @@
   </div>
   <div class="e2-z" data-r>
     <div class="e2-r" id="e2R" tabindex="0" aria-label="Les cinq espaces, à faire défiler">
-      <article class="e2-c d-acc"><p class="e2-k"><span>{{i:today}}</span>Gérant</p><h3>Toute l’écurie sous les yeux.</h3><p>Le matin, un écran dit ce qui demande une décision : chevaux à surveiller, impayés, cours à compléter. Le reste se règle en un geste.</p><a class="lien" {{demo:cockpit}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><figure><div><img src="shots/p-g-cockpit.webp" width="786" height="1704" loading="lazy" alt="Espace gérant sur téléphone"></div></figure></article>
-      <article class="e2-c d-hz"><p class="e2-k"><span>{{i:hay}}</span>Employé</p><h3>Sa journée, box après box.</h3><p>La tournée, les soins à faire et les consignes du jour. Il coche sur place, même sans réseau au fond de l’écurie, et pointe ses heures.</p><a class="lien" {{demo:emp-jour}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><figure><div><img src="shots/p-emp-tournee.webp" width="786" height="1704" loading="lazy" alt="Espace employé sur téléphone"></div></figure></article>
-      <article class="e2-c d-rd"><p class="e2-k"><span>{{i:user}}</span>Cavalier et famille</p><h3>Le club dans la poche.</h3><p>Réserver, rattraper un cours, payer, signer un contrat, suivre sa progression et son cheval. Un parent gère toute la famille. Rien à installer : un lien suffit.</p><a class="lien" {{demo:adh-accueil}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><figure><div><img src="shots/p-adh-reserver.webp" width="786" height="1704" loading="lazy" alt="Espace cavalier sur téléphone"></div></figure></article>
-      <article class="e2-c d-mo"><p class="e2-k"><span>{{i:coach}}</span>Coach</p><h3>Un agenda qui se remplit seul.</h3><p>Les cavaliers réservent et paient en ligne, l’écurie perçoit sa part. Le coach suit ses élèves et ses concours, et voit ses revenus du mois.</p><a class="lien" {{demo:coach-agenda}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><figure><div><img src="shots/p-coach-agenda.webp" width="786" height="1704" loading="lazy" alt="Espace coach sur téléphone"></div></figure></article>
-      <article class="e2-c d-cr"><p class="e2-k"><span>{{i:care}}</span>Véto et maréchal</p><h3>Sa tournée sur tous ses clubs.</h3><p>Les demandes de visite arrivent avec le cheval et le box. L’acte saisi part au carnet du cheval et au propriétaire, avec la facture à son nom.</p><a class="lien" {{demo:pro-jour}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><figure><div><img src="shots/p-pro-jour.webp" width="786" height="1704" loading="lazy" alt="Espace vétérinaire et maréchal sur téléphone"></div></figure></article>
+      <article class="e2-c d-acc"><p class="e2-k"><span>{{i:today}}</span>Gérant</p><h3>Toute l’écurie sous les yeux.</h3><p>Le matin, un écran dit ce qui demande une décision : chevaux à surveiller, impayés, cours à compléter. Le reste se règle en un geste.</p><a class="lien" {{demo:cockpit}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><div class="e2-t">{{tel:hp-g-cockpit}}</div></article>
+      <article class="e2-c d-hz"><p class="e2-k"><span>{{i:hay}}</span>Employé</p><h3>Sa journée, box après box.</h3><p>La tournée, les soins à faire et les consignes du jour. Il coche sur place, même sans réseau au fond de l’écurie, et pointe ses heures.</p><a class="lien" {{demo:emp-jour}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><div class="e2-t">{{tel:hp-emp-tournee}}</div></article>
+      <article class="e2-c d-rd"><p class="e2-k"><span>{{i:user}}</span>Cavalier et famille</p><h3>Le club dans la poche.</h3><p>Réserver, rattraper un cours, payer, suivre sa progression et son cheval. Un parent gère toute la famille. Rien à installer : un lien suffit.</p><a class="lien" {{demo:adh-accueil}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><div class="e2-t">{{tel:hp-adh-reserver}}</div></article>
+      <article class="e2-c d-mo"><p class="e2-k"><span>{{i:coach}}</span>Coach</p><h3>Un agenda qui se remplit seul.</h3><p>Les cavaliers réservent en ligne, à leur niveau et sur ses créneaux. Le coach suit ses élèves et ses concours, et voit ses revenus du mois.</p><a class="lien" {{demo:coach-agenda}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><div class="e2-t">{{tel:hp-coach-agenda}}</div></article>
+      <article class="e2-c d-cr"><p class="e2-k"><span>{{i:care}}</span>Véto et maréchal</p><h3>Sa tournée sur tous ses clubs.</h3><p>Les demandes de visite arrivent avec le cheval et le box. L’acte saisi part au carnet du cheval et au propriétaire, avec la facture à son nom.</p><a class="lien" {{demo:pro-jour}}>Ouvrir l’espace dans la démo{{i:arrow}}</a><div class="e2-t">{{tel:hp-pro-jour}}</div></article>
     </div>
     <div class="e2-nav"><button type="button" id="e2P" aria-label="Espace précédent">{{i:left}}</button><span class="e2-pts" id="e2Pts" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><button type="button" id="e2S" aria-label="Espace suivant">{{i:right}}</button></div>
   </div>
   <div class="w">
-    <p class="es-same" data-r>{{i:refresh}}<span><b>Les mêmes données partout.</b> Le soin coché par l’employé apparaît chez le gérant et chez le propriétaire. Le cours réservé par un cavalier remplit l’agenda du coach.</span></p>
+    <p class="e2-m" data-r><b>Les mêmes données partout.</b> Le soin coché par l’employé apparaît chez le gérant et chez le propriétaire. Le cours réservé par un cavalier remplit l’agenda du coach.</p>
+  </div>
+</section>
+
+<!-- ================= VOTRE CLUB ================= -->
+<section class="sec cl2" id="votreclub" aria-labelledby="h-club">
+  <div class="w">
+    <div class="tete" data-r>
+      <p class="sur2">À la mesure de votre club</p>
+      <h2 id="h-club">Un poney-club n’est pas une écurie de propriétaires. <span class="hl">Stabl le sait.</span></h2>
+      <p>Ouvrez la démo qui ressemble à votre club : chacune n’affiche que les fonctions de ce type de structure.</p>
+    </div>
+    <div class="cl2-g">
+      <a class="cl2-c d-acc" data-r style="--i:0" {{democlub:simple}}><span class="cl2-i">{{i:stable}}</span><b>Petit centre équestre</b><small>Reprises, quelques pensions, l’essentiel sans le superflu.</small><span class="cl2-l">Voir cette démo{{i:arrow}}</span></a>
+      <a class="cl2-c d-rd" data-r style="--i:1" {{democlub:poney}}><span class="cl2-i">{{i:helmet}}</span><b>Poney-club</b><small>Enfants et parents, poneys de club, stages pendant les vacances.</small><span class="cl2-l">Voir cette démo{{i:arrow}}</span></a>
+      <a class="cl2-c d-hz" data-r style="--i:2" {{democlub:pension}}><span class="cl2-i">{{i:owner}}</span><b>Écurie de propriétaires</b><small>Pensions, soins, sorties au pré et factures aux propriétaires.</small><span class="cl2-l">Voir cette démo{{i:arrow}}</span></a>
+      <a class="cl2-c d-mo" data-r style="--i:3" {{democlub:domaine}}><span class="cl2-i">{{i:layers}}</span><b>Grand centre équipé</b><small>Plusieurs activités, une grande équipe, des concours et de l’élevage.</small><span class="cl2-l">Voir cette démo{{i:arrow}}</span></a>
+    </div>
+    <div class="cl2-r" data-r>
+      <div class="cl2-rt">
+        <h3>Tout se règle.</h3>
+        <p>À l’inscription, vous choisissez vos fonctions écran par écran. Tout se change ensuite dans les Réglages, sans perdre de données.</p>
+      </div>
+      <ul>
+        <li><b>Vos fonctions</b><span>Reprises, pensions, poneys, concours, élevage : vous gardez ce que vous faites, le reste disparaît des menus.</span></li>
+        <li><b>Vos installations</b><span>Pistes, manèges, boxes et prés à vos noms, avec vos capacités.</span></li>
+        <li><b>Vos rappels</b><span>Chacun choisit ce qu’il reçoit par e‑mail. Notifications sur le téléphone : bientôt.</span></li>
+        <li><b>Vos documents</b><span>Tarifs, contrats, règlement intérieur et mentions à votre nom.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ================= STABL AI ================= -->
+<section class="ai2" id="ai" aria-labelledby="h-ai">
+  <div class="ai2-fond" aria-hidden="true"><i class="o o1"></i><i class="o o2"></i><i class="gr"></i><i class="st s1"></i><i class="st s2"></i><i class="st s3"></i><i class="st s4"></i><i class="st s5"></i></div>
+  <div class="w">
+    <div class="ai2-t" data-r>
+      <p class="ai2-k">{{i:spark}}Stabl AI</p>
+      <h2 id="h-ai">Posez la question. <span>Il répond avec vos chiffres.</span></h2>
+      <p>Stabl AI cherche dans vos factures, votre planning et vos chevaux, et répond avec vos chiffres. Les actions préparées arrivent bientôt : rien ne partira sans votre accord.</p>
+    </div>
+    <div class="ai2-s" data-r>
+      <div class="ai2-g">
+        <p class="ai2-e">Essayez une question</p>
+        <div class="ai2-qs" id="aiQs" role="group" aria-label="Exemples de questions"></div>
+        <ul class="ai2-pts">
+          <li>{{i:eye}}<span><b>Lecture seule par défaut.</b> Écrire demande votre validation.</span></li>
+          <li>{{i:list}}<span><b>Tout est noté au journal</b> et s’annule en un geste.</span></li>
+          <li>{{i:plug}}<span><b>Aussi dans Claude et ChatGPT</b>, avec vos droits, pas plus.</span></li>
+        </ul>
+      </div>
+      <div class="ai2-c">
+        <div class="chat" id="chat">
+          <div class="chat-h"><span class="chat-logo">{{logo:24}}</span><div><b>Stabl AI</b><small>Écurie des Tilleuls, droits de gérante</small></div><span class="chat-tag">Démo interactive</span></div>
+          <div class="chat-fil" id="chatFil" aria-live="polite"></div>
+          <form class="chat-f" id="chatF" autocomplete="off"><input id="chatIn" type="text" aria-label="Votre question à Stabl AI" placeholder="Posez votre question…"><button type="submit" aria-label="Envoyer">{{i:send}}</button></form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHANGER DE LOGICIEL ================= -->
+{{>changer}}
+
+<!-- ================= TARIFS ================= -->
+<section class="sec tf" id="tarifs" aria-labelledby="h-tarifs">
+  <div class="w">
+    <div class="tete" data-r>
+      <p class="sur2">Tarifs</p>
+      <h2 id="h-tarifs">Trois formules. <span class="hl">Choisissez selon votre écurie.</span></h2>
+      <p>Prix hors taxes, sans frais d’entrée ni engagement. 14 jours d’essai gratuit avec toutes les fonctions de la formule Club.</p>
+      <div class="tf-b" id="bascule" role="group" aria-label="Rythme de facturation">
+        <button type="button" data-p="m" aria-pressed="true">Mensuel</button>
+        <button type="button" data-p="a" aria-pressed="false">Annuel<em>2 mois offerts</em></button>
+      </div>
+    </div>
+    <div class="tf-g" id="offres">{{>offres2}}</div>
+    <details class="tf-d" id="cmp" data-r>
+      <summary><span><b>Tout ce qui est inclus</b><small>Le détail des trois formules, bloc par bloc</small></span><i>{{i:down}}</i></summary>
+      <div class="tf-t">{{>detail2}}</div>
+    </details>
+  </div>
+</section>
+
+<!-- ================= FAQ ================= -->
+<section class="sec fq" id="faq" aria-labelledby="h-faq">
+  <div class="w">
+    <div class="tete" data-r>
+      <p class="sur2">Questions</p>
+      <h2 id="h-faq">Questions <span class="hl">fréquentes.</span></h2>
+      <p>Une autre question ? Écrivez-nous ou demandez à être rappelé.</p>
+    </div>
+    <div class="fq-l faq-l" id="faqL" data-r>{{>faq}}</div>
+  </div>
+</section>
+
+<!-- ================= CONTACT ================= -->
+<section class="sec ct2" id="contact" aria-labelledby="h-contact">
+  <div class="w">
+    <div class="ct2-c" data-r>
+      <div class="ct2-fond" aria-hidden="true"><i></i><i></i></div>
+      <div class="ct2-t">
+        <h2 id="h-contact">Parlons de votre écurie.</h2>
+        <p>Laissez votre numéro : nous vous rappelons pour répondre à vos questions, vous montrer Stabl et préparer la reprise de vos données.</p>
+        <ul class="ct2-g">
+          <li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Sans engagement, résiliable en un clic</li>
+          <li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Reprise de vos données offerte</li>
+          <li><svg class="tk" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>14 jours d’essai gratuit, sans carte bancaire</li>
+        </ul>
+        <p class="ct2-m"><a href="mailto:contact@stablapp.fr">{{i:mail}}contact@stablapp.fr</a><a {{demo:cockpit}}>{{i:play}}Essayer la démo tout de suite</a></p>
+      </div>
+      <form class="ct2-f" id="ctF" novalidate>
+        <div class="ct2-2">
+          <label><span>Votre nom</span><input name="nom" autocomplete="name" required></label>
+          <label><span>Votre établissement</span><input name="club" autocomplete="organization"></label>
+        </div>
+        <div class="ct2-2">
+          <label><span>Téléphone</span><input name="tel" type="tel" autocomplete="tel" inputmode="tel" required></label>
+          <label><span>E-mail</span><input name="mail" type="email" autocomplete="email"></label>
+        </div>
+        <fieldset class="ct2-q"><legend>Quand vous rappeler ?</legend>
+          <label><input type="radio" name="quand" value="Le matin" checked><span>Le matin</span></label>
+          <label><input type="radio" name="quand" value="En début d’après-midi"><span>En début d’après-midi</span></label>
+          <label><input type="radio" name="quand" value="En fin de journée"><span>En fin de journée</span></label>
+          <label><input type="radio" name="quand" value="Peu importe"><span>Peu importe</span></label>
+        </fieldset>
+        <label><span>Votre message <em>(facultatif)</em></span><textarea name="msg" rows="3" placeholder="Nombre de chevaux, logiciel actuel, questions…"></textarea></label>
+        <button class="btn pri lg" type="submit">Demander à être rappelé{{i:arrow}}</button>
+        <p class="ct-n" id="ctN" role="status">Nous vous rappelons au moment choisi. Rien d’autre n’est fait de votre numéro.</p>
+      </form>
+    </div>
   </div>
 </section>
