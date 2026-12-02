@@ -205,6 +205,31 @@ fs.writeFileSync(path.join(D, 'index.html'), index);
 fs.writeFileSync(path.join(D, 'landing.html'), html);
 pages.unshift({ path: '/', html: index, prio: 1, freq: 'weekly' });
 
+/* ---------- Aperçu de l’accueil v2 : /apercu-accueil-v2/, hors index et hors plan du site ----------
+   Mêmes sections basses que l’accueil (club, Stabl AI, changer de logiciel, tarifs, questions, contact) ;
+   le héros, les gains, les six blocs et les espaces viennent de src/v2.html, v2.css et v2.js. */
+(function () {
+  const src = rd(path.join(S, 'landing.html')), v2 = rd(path.join(S, 'v2.html'));
+  const p1 = v2.split('<!--==PARTIE 1==-->')[1].split('<!--==PARTIE 2==-->')[0], p2 = v2.split('<!--==PARTIE 2==-->')[1];
+  const a = src.indexOf('<!-- ================= HERO'), b = src.indexOf('<!-- ================= VOTRE CLUB'), c = src.indexOf('<!-- ================= UN ESPACE PAR RÔLE'), d = src.indexOf('<!-- ================= STABL AI');
+  if ([a, b, c, d].some(x => x < 0) || !(a < b && b < c && c < d)) throw new Error('Accueil v2 : repères de landing.html introuvables');
+  let h = src.slice(0, a) + p1 + src.slice(b, c) + p2 + src.slice(d);
+  h = h.replace('<div class="pg" id="top"', '<div class="pg v2" id="top"');
+  const parts2 = { '/*__CSS__*/': CSS + '\n' + rd(path.join(S, 'v2.css')), '/*__ICONS__*/': parts['/*__ICONS__*/'], '/*__JS__*/': parts['/*__JS__*/'] + '\n;\n' + rd(path.join(S, 'v2.js')) };
+  h = h.replace('{{>entete}}', () => G.entete('accueil')).replace('{{>contact}}', () => G.contact).replace('{{>pied}}', () => G.pied).replace('{{>tarifs}}', () => G.tarifs('h2')).replace('{{>faq}}', () => G.faqL(C.FAQ));
+  h = h.replace(/\{\{demo:([a-z0-9-]+)\}\}/g, (m, r) => demo(r)).replace(/\{\{democlub:([a-z]+)\}\}/g, (m, k) => democlub(k));
+  h = h.replace(/\{\{app\}\}/g, APP_URL).replace(/\{\{demobase\}\}/g, DEMO).replace(/\{\{passerelle\}\}/g, PASS).replace(/\{\{r\}\}/g, R).replace(/\{\{description\}\}/g, DESC).replace(/\{\{marque\}\}/g, () => lockup);
+  h = h.replace(/\{\{i:([a-z_]+)\}\}/g, (m, n) => I(n)).replace(/\{\{logo:(\d+)\}\}/g, (m, n) => LOGO(+n));
+  h = bi(nb(h));
+  for (const k in parts2) h = h.replace(k, () => parts2[k]);
+  if (/\{\{[a-z>]/.test(h)) throw new Error('Accueil v2, jeton non remplacé : ' + h.match(/\{\{[^}]*\}\}/)[0]);
+  const corps = h.replace(/^<title>[^<]*<\/title>\s*/, '').replace(/<meta name="description"[^>]*>\s*/, '').replace(/<meta name="claude:[^>]*>\s*/, '').replace(/<link rel="pre(connect|load)"[^>]*>\s*/g, '').replace(/<link rel="stylesheet" href="https:\/\/fonts[^>]*>\s*/, '');
+  const mm = corps.match(/^([\s\S]*?<\/style>)\s*/);
+  const doc = head({ path: '/apercu-accueil-v2/', titleFull: 'Stabl · aperçu de la nouvelle page d’accueil', desc: DESC, noindex: true, preload: 'g-cockpit' }).replace('noindex,follow', 'noindex,nofollow') + '\n' + mm[1] + '\n</head>\n<body>\n' + corps.slice(mm[0].length) + '\n</body>\n</html>\n';
+  /* la page vit dans un sous-dossier : les captures se chargent depuis la racine du site */
+  pages.push({ path: '/apercu-accueil-v2/', html: doc.replace(/(["'(])shots\//g, '$1' + SH), prio: 0, freq: 'never', noindex: true });
+})();
+
 /* ---------- Site complet : dist/www ---------- */
 const W = path.join(D, 'www'); fs.rmSync(W, { recursive: true, force: true });
 for (const p of pages) { const f = p.path.endsWith('.html') ? path.join(W, p.path) : path.join(W, p.path, 'index.html'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, p.html); }
