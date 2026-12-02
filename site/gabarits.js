@@ -151,7 +151,7 @@ const offres = C.OFFRES.map((o, i) => `<article class="of${o.v ? ' vedette' : ''
 <div class="of-h"><span class="of-ic">${I(icF[o.n] || 'horse')}</span><div><p class="of-pour">${o.pour}</p><h3>${o.n}</h3></div></div><p class="of-p">${o.qui}</p>
 <div class="of-prix"><b><span class="pm">${fr(o.p)}</span><span class="pa">${fr(o.p * 10)}</span></b><span class="of-u">€ HT<br><span class="pm">par mois</span><span class="pa">par an</span></span></div>
 <p class="of-an"><span class="pm">Sans engagement, résiliable en un clic</span><span class="pa">Soit ${virg(o.p * 10 / 12)} € HT par mois, 2 mois offerts</span></p>
-<a class="btn ${o.v ? 'blanc' : 'sec'}" href="${app}?formule=${o.n.toLowerCase()}">Essayer 30 jours gratuits${I('arrow')}</a>
+<a class="btn ${o.v ? 'blanc' : 'sec'}" href="${app}?formule=${o.n.toLowerCase()}">Essayer 14 jours gratuits${I('arrow')}</a>
 <ul><li class="t">${o.base}</li>${o.l.map(l => `<li>${I('check')}<span>${l}</span></li>`).join('')}</ul><a class="of-det" href="#cmp">Voir tout le détail${I('down')}</a></article>`).join('');
 const cell = v => v === 1 ? `<td class="oui">${I('check')}<span class="sr">Inclus</span></td>` : v === 0 ? '<td class="non"><span aria-hidden="true">–</span><span class="sr">Non inclus</span></td>' : `<td class="val">${v}</td>`;
 const cmp = `<table><caption class="sr">Détail des formules Essentiel, Club et Domaine</caption><thead><tr><th scope="col"><span class="sr">Fonction</span></th>${C.OFFRES.map(o => `<th scope="col"${o.v ? ' class="v"' : ''}><span class="cmp-ic">${I(icF[o.n])}</span><b>${o.n}</b><small>${o.p} € HT/mois</small></th>`).join('')}</tr></thead>` +
@@ -159,7 +159,7 @@ const cmp = `<table><caption class="sr">Détail des formules Essentiel, Club et 
 const tarifs = (titre = 'h2') => `<div class="tete" data-r>
       <p class="sur2">${I('euro')}Tarifs</p>
       <${titre} id="h-tarifs">Trois formules. <span class="hl">Choisissez selon votre écurie.</span></${titre}>
-      <p>Prix hors taxes, sans frais d’entrée ni engagement. 30 jours d’essai gratuit avec toutes les fonctions de la formule Club.</p>
+      <p>Prix hors taxes, sans frais d’entrée ni engagement. 14 jours d’essai gratuit avec toutes les fonctions de la formule Club.</p>
       <div class="bascule" id="bascule" role="group" aria-label="Rythme de facturation">
         <span class="bs-g"></span>
         <button type="button" data-p="m" aria-pressed="true">Mensuel</button>

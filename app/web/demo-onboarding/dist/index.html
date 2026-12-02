@@ -1227,6 +1227,7 @@ html.lv-noscroll,html.lv-noscroll body{overflow:hidden}
 .lv-migframe{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg);animation:lvIn .3s var(--e-out) both}
 .lv-migframe.out{opacity:0;transition:opacity .25s}
 .lv-migbar{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--surface)}
+.lv-migbar .lv-brand{color:var(--ink);font-size:19px;gap:8px;flex:none}.lv-migbar .lv-brand svg,.lv-migbar .lv-brand img{width:24px;height:24px}
 .lv-migbar .grow{display:flex;flex-direction:column;min-width:0}
 .lv-migbar small{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lv-migframe iframe{flex:1;border:0;width:100%;background:var(--bg)}
@@ -3686,7 +3687,7 @@ function msg(el,text,kind){var m=el.querySelector('.lv-msgs');if(!m)return;m.inn
 function busy(btn,on){if(!btn)return;btn.classList.toggle('busy',on);btn.disabled=on}
 function mainBtn(label){return '<button class="btn pri lv-btn-main" type="submit"><span class="lv-spin"></span><span class="lv-bt">'+label+'</span></button>'}
 /* textes légaux : publiés sur stablapp.fr (legal/), version acceptée envoyée au serveur */
-PL.LEGAL={version:'2026-12-01',base:'https://stablapp.fr',url:function(k){return PL.LEGAL.base+'/'+k+'/'}};
+PL.LEGAL={version:'2026-12-02',base:'https://stablapp.fr',url:function(k){return PL.LEGAL.base+'/'+k+'/'}};
 function legalA(k,t){return '<a href="'+PL.LEGAL.url(k)+'" target="_blank" rel="noopener" class="lv-a">'+t+'</a>'}
 function cguBox(){return '<label class="lv-cgu"><input type="checkbox" id="lv-cgu" required><span>J’accepte les '+legalA('cgu','conditions d’utilisation')+' et j’ai lu la '+legalA('confidentialite','politique de confidentialité')+'.</span></label>'}
 function cguOk(el){var c=el.querySelector('#lv-cgu');if(!c||c.checked)return true;msg(el,'Cochez la case pour accepter les conditions d’utilisation.');var l=c.closest('.lv-cgu');if(l){l.classList.add('lv-cgu-err');setTimeout(function(){l.classList.remove('lv-cgu-err')},1600)}c.focus();return false}
@@ -3917,7 +3918,8 @@ function bilanHTML(j){var r=j&&(j.report||j)||{},c=r.counts||{},t=r.totals||{};
   var w=(r.warnings||[]).length;
   return '<div class="lv-msg ok">'+ICON('checkc','sm')+'<span>'+(j.status==='committed'?'Vos données sont dans '+esc(PL.brandName())+'.':j.status==='simulated'?'Essai à blanc terminé : rien n’est encore enregistré.':'Récupération en cours de traitement.')+'</span></div>'+
     (rows.length?'<ul class="lv-bilan">'+rows.join('')+'</ul>':'<p class="mut">Aucune donnée reprise pour le moment.</p>')+
-    (w?'<p class="mut" style="margin-top:8px">'+w+' point'+(w>1?'s':'')+' à vérifier, listé'+(w>1?'s':'')+' dans votre liste de démarrage.</p>':'')+(t.errors?'<p class="mut">'+t.errors+' ligne'+(t.errors>1?'s':'')+' non reprise'+(t.errors>1?'s':'')+'.</p>':'')}
+    (w?'<details class="lv-bilan-w" style="margin-top:10px"><summary class="mut" style="cursor:pointer">'+w+' point'+(w>1?'s':'')+' à vérifier</summary><ul class="mut" style="margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.5">'+
+      (r.warnings||[]).slice(0,60).map(function(x){return '<li>'+esc(x&&(x.message||x.msg)||String(x))+'</li>'}).join('')+(w>60?'<li>…</li>':'')+'</ul></details>':'')+(t.errors?'<p class="mut">'+t.errors+' ligne'+(t.errors>1?'s':'')+' non reprise'+(t.errors>1?'s':'')+'.</p>':'')}
 
 /* lancement depuis l'application (liste de démarrage, palette, écran Import) */
 function launch(o){o=o||{};var M=(PL.onbData&&PL.onbData.answers&&PL.onbData.answers.migration)||{};
@@ -3927,10 +3929,10 @@ function launch(o){o=o||{};var M=(PL.onbData&&PL.onbData.answers&&PL.onbData.ans
     function(e){if(e&&e.unavailable){try{P.toast('La récupération guidée arrive très bientôt : en attendant, déposez votre fichier d’export.',{icon:'info',ms:5200})}catch(x){}P.go('import');return}PL.fail(e,'Migration')})}
 /* mode choisi dans la passerelle : 'tout' (adhérents prévenus), 'choix' (adhérents cochés prévenus), 'essai' (juste récupérer, personne n'est prévenu) */
 var MODE_TXT={tout:'Vos adhérents recevront l’e-mail d’accueil à la date choisie.',choix:'Les adhérents choisis recevront l’e-mail d’accueil à la date choisie.',
-  essai:'Personne n’a été prévenu : vos adhérents ne voient rien et votre ancien logiciel continue de tourner. Testez tranquillement ; vous pourrez prévenir vos adhérents plus tard, ou récupérer vos données au format Kavalog dans Réglages.'};
+  essai:'Personne n’a été prévenu : vos adhérents ne voient rien et votre ancien logiciel continue de tourner. Testez tranquillement ; vous pourrez prévenir vos adhérents plus tard, ou récupérer vos données au format Kavalog dans Plateforme › Importer.'};
 function showBilan(id,v){v=v||{};if(!id){if(PL.reloadData)PL.reloadData();return}
   var note=MODE_TXT[v.mode]?'<p class="mut" style="margin-top:8px">'+esc(MODE_TXT[v.mode])+'</p>':'';
-  return job(id).then(function(j){var sh=P.sheet({title:'Bilan de la récupération',icon:'import',body:bilanHTML(j)+note,foot:(j&&j.status==='committed'&&!v.campagne_id&&PL.campaignSheet?'<button class="btn ghost" data-cp>Prévenir mes adhérents</button>':'')+'<button class="btn pri" data-ok>Voir mes données</button>'});var b=sh.querySelector('[data-ok]');if(b)b.onclick=function(){sh.close()};var cp=sh.querySelector('[data-cp]');if(cp)cp.onclick=function(){PL.campaignSheet({source:j.source})};if(PL.reloadData)PL.reloadData()},function(){if(PL.reloadData)PL.reloadData()})}
+  return job(id).then(function(j){var sh=P.sheet({title:'Bilan de la récupération',icon:'import',body:bilanHTML(j)+note,foot:(j&&j.status==='committed'&&!v.campagne_id&&PL.campaignSheet?'<button class="btn ghost" data-cp>Prévenir mes adhérents</button>':'')+'<button class="btn pri" data-ok>Voir mes données</button>'});var b=sh.querySelector('[data-ok]');if(b)b.onclick=function(){sh.close();try{if(P.mods&&P.mods.adherents)P.go('adherents')}catch(e){}};var cp=sh.querySelector('[data-cp]');if(cp)cp.onclick=function(){PL.campaignSheet({source:j.source})};if(PL.reloadData)PL.reloadData()},function(){if(PL.reloadData)PL.reloadData()})}
 
 PL.mig={PICK:PICK,fam:fam,nameOf:nameOf,recommend:recommend,possible:possible,effect:effect,reponses:reponses,icon:icon,search:search,plan:plan,available:available,url:url,open:open,job:job,bilanHTML:bilanHTML,launch:launch,showBilan:showBilan,
   hasCatalogue:function(){return !!MIG().LOGICIELS}};

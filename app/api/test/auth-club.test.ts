@@ -7,7 +7,7 @@ const events: any[] = [];
 on("club.created", (_e, ev) => { events.push(ev); });
 
 describe("création de club", () => {
-  it("crée le club avec un slug unique, l'appelant owner, 30 jours d'essai, et émet club.created", async () => {
+  it("crée le club avec un slug unique, l'appelant owner, 14 jours d'essai, et émet club.created", async () => {
     const { cookie, body } = await signup();
     const r = await post("/api/clubs", { name: "Écurie des Lilas", kind: "ecurie_pension", siren: "934 733 122" }, { cookie });
     expect(r.status).toBe(201);
@@ -15,7 +15,7 @@ describe("création de club", () => {
     expect(role).toBe("owner");
     expect(club).toMatchObject({ name: "Écurie des Lilas", slug: "ecurie-des-lilas", kind: "ecurie_pension", plan: "trial", plan_status: "trialing", siren: "934733122" });
     const days = (Date.parse(club.trial_ends_at) - Date.now()) / 864e5;
-    expect(days).toBeGreaterThan(29.9);
+    expect(days).toBeGreaterThan(13.9);
     expect(days).toBeLessThan(30.1);
     expect(events.some((e) => e.club_id === club.id && e.user_id === body.user.id)).toBe(true);
     const me = (await (await api("/api/me", { cookie })).json()) as any;

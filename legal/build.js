@@ -9,8 +9,8 @@
 const fs = require("fs"), path = require("path");
 const ROOT = __dirname, SRC = path.join(ROOT, "src"), OUT = path.join(ROOT, "dist");
 
-const VERSION = "2026-12-01";
-const DATE = "1er décembre 2026";
+const VERSION = "2026-12-02";
+const DATE = "2 décembre 2026";
 const EMAIL = "contact@stablapp.fr";
 const ADRESSE = "36 rue Jacques-Louis Hénon, 69004 Lyon";
 const EDITEUR_COURT = "Marceau Ruis, entrepreneur individuel (nom commercial Ruis Global), SIREN 934 733 122";

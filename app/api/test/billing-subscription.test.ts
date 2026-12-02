@@ -26,7 +26,7 @@ describe("billing · offres", () => {
     expect(r.plans.map((p: any) => p.key)).toEqual(["essentiel", "club", "domaine"]);
     expect(r.vat.regime).toBe("franchise");
     expect(r.vat.note).toContain("293 B");
-    expect(r.trial_days).toBe(30);
+    expect(r.trial_days).toBe(14);
     expect(r.founder).toBeNull();
   });
 });

@@ -26,7 +26,7 @@ app.use("/api/api-keys/*", csrf);
 
 export const CLUB_KINDS = ["centre", "ecurie_pension", "ecurie_proprietaires", "poney_club", "coach_independant", "association"];
 const LEGAL_FORMS = ["association", "ei", "eurl", "sarl", "sas", "sasu", "earl", "gaec", "scea", "autre"];
-export const TRIAL_DAYS = 30;
+export const TRIAL_DAYS = 14;
 export const API_SCOPES = ["import", "read", "write", "invoices", "accounting", "ics"];
 const ALL_ROLES: Role[] = ["owner", "manager", "staff", "coach", "member", "accountant", "provider"];
 

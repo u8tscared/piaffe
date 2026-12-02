@@ -15,7 +15,7 @@ const FORMULES = [
 const FONCTIONS = [
  { slug: 'planning-reservations', d: 'rd', ic: 'planning', nom: 'Planning et réservations', sous: 'Reprises, stages, montoir, liste d’attente',
    title: 'Planning de centre équestre et réservation en ligne',
-   desc: 'Le planning de votre centre équestre : reprises, stages, balades et cours particuliers, réservation et rattrapages en ligne, montoir composé automatiquement, liste d’attente. Essai gratuit 30 jours.',
+   desc: 'Le planning de votre centre équestre : reprises, stages, balades et cours particuliers, réservation et rattrapages en ligne, montoir composé automatiquement, liste d’attente. Essai gratuit 14 jours.',
    h1: 'Le planning se remplit, et il ménage vos chevaux.',
    chapo: 'Reprises, stages, balades et cours particuliers sur toutes vos pistes. Les cavaliers réservent, annulent et rattrapent depuis leur téléphone ; Stabl compose le montoir sans surcharger personne.',
    demo: 'planning', v: 'g-planning', t: 'p-adh-reserver', formule: 'Dès la formule {E}',
@@ -39,7 +39,7 @@ const FONCTIONS = [
 
  { slug: 'chevaux-soins', d: 'hz', ic: 'horse', nom: 'Chevaux et soins', sous: 'Fiches, soins, véto, maréchal, alimentation',
    title: 'Logiciel de suivi des chevaux et des soins pour écurie',
-   desc: 'Fiche de chaque cheval (SIRE), soins, vaccins, vermifuges, ferrure, vétérinaire et maréchal, charge de travail et alimentation. Les propriétaires suivent leur cheval. Essai gratuit 30 jours.',
+   desc: 'Fiche de chaque cheval (SIRE), soins, vaccins, vermifuges, ferrure, vétérinaire et maréchal, charge de travail et alimentation. Les propriétaires suivent leur cheval. Essai gratuit 14 jours.',
    h1: 'Chaque cheval suivi, rien n’est oublié.',
    chapo: 'Une fiche par cheval : identité, soins, ferrure, travail de la semaine, ration et coûts. Le vétérinaire et le maréchal ont leur propre espace, et le propriétaire voit tout ce qui concerne son cheval.',
    demo: 'chevaux', v: 'g-chevaux', t: 'p-emp-soins', formule: 'Fiches dès {E}, soins dès {C}',
@@ -64,7 +64,7 @@ const FONCTIONS = [
 
  { slug: 'adherents', d: 'acc', ic: 'members', nom: 'Cavaliers et adhérents', sous: 'Familles, inscriptions, licences FFE',
    title: 'Gestion des adhérents de centre équestre et poney-club',
-   desc: 'Fiches cavaliers et familles, inscriptions en ligne, suivi des licences FFE, certificats et autorisations, messages et e-mails. Chaque cavalier a son espace sur téléphone. Essai gratuit 30 jours.',
+   desc: 'Fiches cavaliers et familles, inscriptions en ligne, suivi des licences FFE, certificats et autorisations, messages et e-mails. Chaque cavalier a son espace sur téléphone. Essai gratuit 14 jours.',
    h1: 'Une famille, un payeur, tous les cavaliers.',
    chapo: 'Fiches complètes, inscriptions en ligne, licences FFE suivies, messages à tout le club. Chaque cavalier a son espace, et un parent gère toute la famille.',
    demo: 'adherents', v: 'g-adherents', t: 'p-adh-accueil', formule: 'Dès la formule {E}',
@@ -296,7 +296,7 @@ const PROFILS = [
 const STRUCTURES = [
  { slug: 'logiciel-centre-equestre', d: 'acc', ic: 'horse', nom: 'Centre équestre', sous: 'Enseignement, pensions, équipe', fk: 'club',
    title: 'Logiciel de gestion pour centre équestre · Stabl',
-   desc: 'Stabl, le logiciel de gestion de centre équestre : planning et réservations, chevaux et soins, adhérents, pensions, facturation, équipe et Stabl AI. Dès 59 € HT par mois, 30 jours d’essai gratuit.',
+   desc: 'Stabl, le logiciel de gestion de centre équestre : planning et réservations, chevaux et soins, adhérents, pensions, facturation, équipe et Stabl AI. Dès 59 € HT par mois, 14 jours d’essai gratuit.',
    h1: 'Le logiciel de gestion de votre centre équestre.',
    chapo: 'Planning des reprises, chevaux, cavaliers, pensions, factures et équipe : Stabl réunit tout votre centre équestre au même endroit, pour le gérant, les salariés, les cavaliers et les coachs.',
    demo: 'cockpit', v: 'g-cockpit', t: 'p-adh-accueil',
@@ -345,7 +345,7 @@ const FAQ = [
  ['Comment reprendre les données de mon ancien logiciel ?', 'Avec la passerelle : choisissez Kavalog, Equimondo, votre tableur Excel ou votre logiciel de compta, connectez-vous comme d’habitude, et le robot copie tout en lecture seule. Un simple export CSV ou Excel fonctionne aussi. Rien n’est importé avant que vous ayez vérifié les totaux.'],
  ['Quelle formule choisir ?', '{E} pour une petite écurie gérée à deux, jusqu’à 25 chevaux. {C} dès que vous avez des pensions, une équipe ou plus de 25 chevaux : c’est celle qui convient à la plupart des centres. {D} au-delà de 60 chevaux, avec plusieurs activités (club, pension, élevage, commerce) ou une annexe. Vous changez de formule quand vous voulez.'],
  ['Suis-je engagé ?', 'Non. L’abonnement mensuel se résilie en un clic. Vos données vous appartiennent : l’export complet est disponible à tout moment.'],
- ['Que se passe-t-il après les 30 jours d’essai ?', 'Pendant l’essai, vous avez tout {C}. Ensuite, vous choisissez une formule. Sinon, rien n’est perdu : vos données restent consultables et exportables.'],
+ ['Que se passe-t-il après les 14 jours d’essai ?', 'Pendant l’essai, vous avez tout {C}. Ensuite, vous choisissez une formule. Sinon, rien n’est perdu : vos données restent consultables et exportables.'],
  ['Sur quels appareils fonctionne Stabl ?', 'Sur ordinateur, tablette et téléphone, pour tout le monde : gérant, salariés, cavaliers, coachs, vétérinaire et maréchal. Rien à installer, un lien suffit, et Stabl s’ajoute à l’écran d’accueil en un geste.'],
  ['Stabl AI peut-il agir sans moi ?', 'Non. Il lit vos données pour répondre et vous montre chaque action avant de la faire. Il agit avec vos droits, pas plus, et tout est noté dans un journal.'],
  ['Mes données sont-elles en sécurité ?', 'Elles sont chiffrées, hébergées dans l’Union européenne et sauvegardées automatiquement. Chaque rôle ne voit que ce qui le concerne, et Stabl respecte le RGPD, avec l’export et l’effacement par adhérent.'],

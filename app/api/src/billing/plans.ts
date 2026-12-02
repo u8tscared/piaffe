@@ -29,7 +29,7 @@ export interface Plan {
 }
 
 export const CURRENCY = "eur";
-export const TRIAL_DAYS = 30;
+export const TRIAL_DAYS = 14;
 /** Jours de grâce après un impayé (ou la fin de l'essai) avant de bloquer l'écriture. La lecture reste permise. */
 export const WRITE_GRACE_DAYS = 7;
 /** Rappels de fin d'essai, en jours avant la fin. */

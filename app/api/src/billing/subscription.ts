@@ -309,7 +309,7 @@ app.post("/api/billing/checkout", requireRole("owner"), async (c) => {
 
   const customer = await ensureCustomer(c, row);
   const cl = await one<any>(db, "SELECT trial_ends_at FROM clubs WHERE id = ?", club.id);
-  // L'essai de 30 jours court dans Stabl sans carte ; s'il reste plus de 2 jours, Stripe ne facture qu'à sa fin.
+  // L'essai de 14 jours court dans Stabl sans carte ; s'il reste plus de 2 jours, Stripe ne facture qu'à sa fin.
   const trialEnd = cl?.trial_ends_at && Date.parse(cl.trial_ends_at) > Date.now() + 49 * 3600e3 ? Math.floor(Date.parse(cl.trial_ends_at) / 1000) : undefined;
   const lineItem: Record<string, unknown> = { price: price.id, quantity: 1 };
   let automaticTax: unknown;

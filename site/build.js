@@ -19,7 +19,7 @@ const DEMO = PAGES ? '/demo/' : 'https://claude.ai/artifact/Vdt6ti3FA1Nii45Y42nR
 const PASS = R + 'passerelle/';
 const APP_URL = process.env.STABL_APP_URL || 'https://app.stablapp.fr/';
 const TODAY = new Date().toISOString().slice(0, 10);
-const DESC = 'Logiciel de gestion pour centres équestres, poney-clubs et écuries : planning, chevaux, cavaliers, pensions, factures et équipe au même endroit. Essai gratuit 30 jours.';
+const DESC = 'Logiciel de gestion pour centres équestres, poney-clubs et écuries : planning, chevaux, cavaliers, pensions, factures et équipe au même endroit. Essai gratuit 14 jours.';
 
 /* icônes et logo */
 const ctx = { window: {} }; vm.runInNewContext(rd(path.join(CORE, 'brand.js')) + '\n;\n' + rd(path.join(CORE, 'icons.js')), ctx);
@@ -94,7 +94,7 @@ function page(p, corps) {
   pages.push({ path: p.path, html: bi(nb(html)), prio: p.prio || 0.7, freq: p.freq || 'monthly', noindex: p.noindex });
 }
 const fil = c => `<nav class="fil" aria-label="Fil d’Ariane"><ol>${c.map((x, i) => i < c.length - 1 ? `<li><a href="${R}${x[1].replace(/^\//, '')}">${x[0]}</a>${I('right')}</li>` : `<li aria-current="page">${x[0]}</li>`).join('')}</ol></nav>`;
-const ctaBande = (t = 'Essayez Stabl sur votre écurie.', s = '30 jours gratuits avec toutes les fonctions Club, sans carte bancaire, sans engagement.') => `<section class="sec"><div class="w"><div class="bande" data-r><div><p class="bande-t">${t}</p><p class="bande-s">${s}</p></div><div class="bande-b"><a class="btn blanc lg" href="${APP_URL}">Créer un compte${I('arrow')}</a><a class="btn pd-ghost lg" ${demo('cockpit')}>${I('play')}Voir la démo</a></div><i class="mm-st" aria-hidden="true"></i><i class="mm-st s2" aria-hidden="true"></i></div></div></section>`;
+const ctaBande = (t = 'Essayez Stabl sur votre écurie.', s = '14 jours gratuits avec toutes les fonctions Club, sans carte bancaire, sans engagement.') => `<section class="sec"><div class="w"><div class="bande" data-r><div><p class="bande-t">${t}</p><p class="bande-s">${s}</p></div><div class="bande-b"><a class="btn blanc lg" href="${APP_URL}">Créer un compte${I('arrow')}</a><a class="btn pd-ghost lg" ${demo('cockpit')}>${I('play')}Voir la démo</a></div><i class="mm-st" aria-hidden="true"></i><i class="mm-st s2" aria-hidden="true"></i></div></div></section>`;
 const faqSec = (l, k, titre = 'Questions fréquentes') => `<section class="sec sec-alt" aria-labelledby="h-${k}"><div class="w faq-in"><div class="faq-t" data-r><p class="sur2">Questions</p><h2 id="h-${k}">${titre}</h2><p>Une autre question ? Demandez à être rappelé.</p><a class="btn sec" href="${R}contact/">Nous contacter${I('arrow')}</a></div><div class="faq-l">${G.faqL(l, k)}</div></div></section>`;
 const visuel = (x, alt) => {
   if (x.v && !x.tab) return `<div class="pv${x.t ? '' : ' seul'}">${fen(x.v, alt, true, x.dx || 0)}${x.t ? tel(x.t, '', 'pv-ip', true) : ''}</div>`;
@@ -114,7 +114,7 @@ function detail(x, o) {
   const liees = (x.liees || []).map(s => C.FONCTIONS.find(f => f.slug === s)).filter(Boolean);
   const corps = `<section class="ph d-${x.d}"><div class="ph-fond" aria-hidden="true"></div><div class="w">${fil(crumbs)}<div class="ph-g">
 <div class="ph-t"><p class="ph-k"><span class="ph-ki">${I(x.ic)}</span>${o.kicker || x.nom}</p><h1>${F(x.h1)}</h1><p class="chapo">${F(x.chapo)}</p>
-<div class="hero-cta"><a class="btn pri lg" href="${APP_URL}">Essayer 30 jours gratuits${I('arrow')}</a><a class="btn sec lg" ${demo(x.demo)}>${I('play')}Voir dans la démo</a></div>
+<div class="hero-cta"><a class="btn pri lg" href="${APP_URL}">Essayer 14 jours gratuits${I('arrow')}</a><a class="btn sec lg" ${demo(x.demo)}>${I('play')}Voir dans la démo</a></div>
 ${x.formule ? `<p class="ph-f">${I('tag')}${F(x.formule)} · <a href="${R}tarifs/">voir les tarifs</a></p>` : '<p class="ph-f">' + I('check') + 'Sur ordinateur, tablette et téléphone · rien à installer</p>'}</div>
 ${visuel(x, F(x.nom) + ' dans Stabl')}</div></div></section>
 ${x.cles ? `<section class="sec sec-s"><div class="w">${cartes(x.cles)}</div></section>` : ''}
@@ -133,21 +133,21 @@ C.PROFILS.forEach(p => detail(p, { path: '/pour/' + p.slug + '/', crumbs: [['Acc
 C.STRUCTURES.forEach(s => {
   const fo = C.FORMULES.find(f => f.k === s.fk);
   const blocs = `<section class="sec sec-alt"><div class="w"><div class="tete" data-r><p class="sur2">Le logiciel</p><h2>Tout votre centre équestre au même endroit.</h2><p>Chaque bloc partage les mêmes données : rien ne se saisit deux fois.</p></div><div class="pcs">${C.FONCTIONS.map(f => carteLien(urlF(f), f.d, f.ic, f.nom, f.sous)).join('')}</div></div></section>
-<section class="sec"><div class="w"><div class="reco" data-r><span class="reco-i">${I(fo.ic)}</span><div><p class="reco-k">La formule conseillée</p><p class="reco-t">${fo.n}, ${fo.p} € HT par mois</p><p class="reco-s">30 jours d’essai gratuit avec toutes les fonctions, sans carte bancaire. Offre fondateurs : 99 € HT par mois à vie pour les 30 premiers clubs.</p></div><a class="btn pri" href="${R}tarifs/">Voir les tarifs${I('arrow')}</a></div></div></section>`;
+<section class="sec"><div class="w"><div class="reco" data-r><span class="reco-i">${I(fo.ic)}</span><div><p class="reco-k">La formule conseillée</p><p class="reco-t">${fo.n}, ${fo.p} € HT par mois</p><p class="reco-s">14 jours d’essai gratuit avec toutes les fonctions, sans carte bancaire. Offre fondateurs : 99 € HT par mois à vie pour les 30 premiers clubs.</p></div><a class="btn pri" href="${R}tarifs/">Voir les tarifs${I('arrow')}</a></div></div></section>`;
   detail(s, { path: '/' + s.slug + '/', crumbs: [['Accueil', '/'], [s.nom, '/' + s.slug + '/']], kicker: 'Logiciel · ' + s.nom, titleFull: s.title, blocs, prio: 0.9, app: true });
 });
 
 /* index des fonctionnalités */
 page({ path: '/fonctionnalites/', title: 'Fonctionnalités du logiciel de gestion de centre équestre', desc: 'Toutes les fonctionnalités de Stabl : planning et réservations, chevaux et soins, adhérents, pensions, facturation, équipe, concours, Stabl AI et connecteurs. Pour le gérant, les salariés, les cavaliers et les coachs.', prio: 0.9,
   ld: [crumbLD([['Accueil', '/'], ['Fonctionnalités', '/fonctionnalites/']]), APPLD] },
-  `<section class="ph d-acc"><div class="ph-fond" aria-hidden="true"></div><div class="w">${fil([['Accueil', '/'], ['Fonctionnalités', '/fonctionnalites/']])}<div class="ph-c"><p class="ph-k"><span class="ph-ki">${I('layers')}</span>Fonctionnalités</p><h1>Tout votre centre équestre <span class="hl">au même endroit.</span></h1><p class="chapo">Neuf blocs qui partagent les mêmes données, pour le gérant, les salariés, les cavaliers, les coachs, le vétérinaire et le maréchal. Sur ordinateur, tablette et téléphone.</p><div class="hero-cta"><a class="btn pri lg" href="${APP_URL}">Essayer 30 jours gratuits${I('arrow')}</a><a class="btn sec lg" ${demo('cockpit')}>${I('play')}Voir la démo</a></div></div></div></section>
+  `<section class="ph d-acc"><div class="ph-fond" aria-hidden="true"></div><div class="w">${fil([['Accueil', '/'], ['Fonctionnalités', '/fonctionnalites/']])}<div class="ph-c"><p class="ph-k"><span class="ph-ki">${I('layers')}</span>Fonctionnalités</p><h1>Tout votre centre équestre <span class="hl">au même endroit.</span></h1><p class="chapo">Neuf blocs qui partagent les mêmes données, pour le gérant, les salariés, les cavaliers, les coachs, le vétérinaire et le maréchal. Sur ordinateur, tablette et téléphone.</p><div class="hero-cta"><a class="btn pri lg" href="${APP_URL}">Essayer 14 jours gratuits${I('arrow')}</a><a class="btn sec lg" ${demo('cockpit')}>${I('play')}Voir la démo</a></div></div></div></section>
 <section class="sec sec-s"><div class="w"><div class="pcs grand">${C.FONCTIONS.map(f => `<a class="pc d-${f.d}" href="${urlF(f)}" data-r><span class="pc-i">${I(f.ic)}</span><b>${f.nom}</b><small>${f.sous}</small><ul>${f.points.slice(0, 3).map(p => `<li>${I('check')}${F(p[0])}</li>`).join('')}</ul><span class="pc-f">${I('arrow')}</span></a>`).join('')}</div></div></section>
 <section class="sec sec-alt" id="pour-qui"><div class="w"><div class="tete" data-r><p class="sur2">Pour qui</p><h2>Chacun son espace, les mêmes données.</h2></div><div class="pcs">${C.PROFILS.map(p => carteLien(R + 'pour/' + p.slug + '/', p.d, p.ic, p.nom, p.sous)).join('')}</div>
 <div class="tete" data-r style="margin-top:56px"><h2>Pour chaque structure.</h2></div><div class="pcs">${C.STRUCTURES.map(s => carteLien(R + s.slug + '/', s.d, s.ic, s.nom, s.sous)).join('')}</div></div></section>
 ${ctaBande()}`);
 
 /* tarifs */
-page({ path: '/tarifs/', cur: 'tarifs', title: 'Tarifs du logiciel de centre équestre', desc: 'Les tarifs de Stabl : Essentiel 59 € HT, Club 149 € HT, Domaine 289 € HT par mois. 30 jours d’essai gratuit, sans engagement, sans frais d’entrée. Offre fondateurs 99 € HT à vie.', prio: 0.9,
+page({ path: '/tarifs/', cur: 'tarifs', title: 'Tarifs du logiciel de centre équestre', desc: 'Les tarifs de Stabl : Essentiel 59 € HT, Club 149 € HT, Domaine 289 € HT par mois. 14 jours d’essai gratuit, sans engagement, sans frais d’entrée. Offre fondateurs 99 € HT à vie.', prio: 0.9,
   ld: [crumbLD([['Accueil', '/'], ['Tarifs', '/tarifs/']]), APPLD, faqLD(C.FAQ.slice(2, 5))] },
   `<section class="sec ph-tarifs" id="tarifs" aria-labelledby="h-tarifs"><div class="w">${fil([['Accueil', '/'], ['Tarifs', '/tarifs/']])}${G.tarifs('h1')}</div></section>${faqSec(C.FAQ.slice(2, 5).concat([C.FAQ[0], C.FAQ[1]]), 'ft')}${ctaBande()}`);
 

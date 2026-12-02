@@ -1,5 +1,5 @@
 /** Version en vigueur des textes légaux publiés sur stablapp.fr (legal/build.js, VERSION). À changer en même temps. */
-export const LEGAL_VERSION = "2026-12-01";
+export const LEGAL_VERSION = "2026-12-02";
 export const LEGAL_URLS = {
   cgu: "https://stablapp.fr/cgu/",
   cgv: "https://stablapp.fr/cgv/",
