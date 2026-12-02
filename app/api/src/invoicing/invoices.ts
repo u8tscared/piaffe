@@ -6,7 +6,7 @@ import { ApiError, bad, notFound } from "../lib/http";
 import { emit } from "../lib/events";
 import { sendMail } from "../mail/send";
 import { computeTotals, type LineInput, type ComputedLine } from "./money";
-import { ALLOWED_RATES_BP, CATEGORIES, PAY_METHODS, REGIME_MENTION, STATUS_FR, normMethod, type PayMethod } from "./catalog";
+import { ALLOWED_RATES_BP, CATEGORIES, PAY_METHODS, REGIME_MENTION, STATUS_FR, einvoiceLabel, normMethod, type PayMethod } from "./catalog";
 import { clubSeller, getSettings, parseAddress, platformSeller, validSiren, type Address, type InvoicingSettings, type Seller } from "./settings";
 import type { Snapshot } from "./snapshot";
 import { buildCii } from "./cii";
@@ -178,7 +178,7 @@ export function view(i: InvoiceRow, extra: Record<string, unknown> = {}) {
     total_ht: i.total_ht, total_vat: i.total_vat, total_ttc: i.total_ttc, prepaid_amount: i.prepaid_amount, credited_amount: i.credited_amount,
     paid_amount: i.paid_amount, amount_due: i.kind === "credit_note" ? 0 : Math.max(0, balance(i)), payment_method: i.payment_method,
     operation_category: i.operation_category, original_id: i.original_id, deposit_ids: json<string[]>(i.deposit_ids, []), notes: i.notes,
-    einvoice: { channel: i.einvoice_channel, status: i.einvoice_status, ref: i.einvoice_ref, error: i.einvoice_error },
+    einvoice: { channel: i.einvoice_channel, status: i.einvoice_status, ref: i.einvoice_ref, error: i.einvoice_error, ...einvoiceLabel(i.einvoice_channel, i.einvoice_status, String(i.einvoice_ref || "").startsWith("sbx_")) },
     reminders_count: i.reminders_count, last_reminder_at: i.last_reminder_at,
     issued_at: i.issued_at, sent_at: i.sent_at, paid_at: i.paid_at, cancelled_at: i.cancelled_at, created_at: i.created_at, updated_at: i.updated_at,
     has_pdf: !!i.number,
@@ -335,7 +335,9 @@ export async function buildSnapshot(env: Env, i: InvoiceRow, number: string, iss
   const method = (i.payment_method as PayMethod) || null;
   const iban = st.iban;
   let means = method ? PAY_METHODS[method].untdid : iban ? "58" : "1";
-  if ((means === "58" || means === "30") && !iban) means = "1";
+  // Virement ou prélèvement sans IBAN sur le document (cas de l'avoir) : moyen « non précisé », sinon le XML est
+  // invalide (BR-61, CII-SR-470 : l'IBAN est obligatoire avec les codes 30 et 58).
+  if ((means === "58" || means === "30") && (!iban || i.kind === "credit_note")) means = "1";
   const aidTotal = i.kind === "invoice" ? aids.reduce((a, x) => a + x.amount, 0) : 0;
   const terms = i.kind === "credit_note" ? "Avoir à déduire de votre prochaine facture ou remboursé selon le moyen de paiement initial."
     : due - aidTotal <= 0 ? "Facture réglée." : dueDate && dueDate > issueDate ? `Paiement au plus tard le ${dueDate.split("-").reverse().join("/")}.` : "Paiement à réception.";
@@ -350,6 +352,13 @@ export async function buildSnapshot(env: Env, i: InvoiceRow, number: string, iss
     const pen = `En cas de retard de paiement, des pénalités au taux de ${st.late_penalty_text} sont exigibles dès le lendemain de l'échéance, ainsi qu'une indemnité forfaitaire pour frais de recouvrement de 40 € (art. L441-10 et D441-5 du code de commerce).`;
     mentions.push(pen, "Pas d'escompte pour paiement anticipé.");
     notes.push({ code: "PMD", text: `Pénalités de retard : ${st.late_penalty_text}` }, { code: "PMT", text: "Indemnité forfaitaire pour frais de recouvrement : 40 EUR" }, { code: "AAB", text: "Pas d'escompte pour paiement anticipé" });
+  } else {
+    // La norme française (BR-FR-05) attend ces trois notes dans toute facture électronique, avoirs et ventes aux
+    // particuliers compris : on les donne avec leur valeur réelle pour ces cas (données XML seulement).
+    notes.push(
+      { code: "PMD", text: pro ? `Pénalités de retard : ${st.late_penalty_text}` : "Pénalités de retard : sans objet (client non professionnel)" },
+      { code: "PMT", text: pro ? "Indemnité forfaitaire pour frais de recouvrement : 40 EUR" : "Indemnité forfaitaire pour frais de recouvrement : sans objet (client non professionnel)" },
+      { code: "AAB", text: "Pas d'escompte pour paiement anticipé" });
   }
   if (i.kind === "deposit") mentions.push("Facture d'acompte : le solde fera l'objet d'une facture définitive qui déduira cet acompte.");
   if (aidTotal) { const txt = aidsMention(aids, due); mentions.push(txt); notes.push({ code: "AAI", text: txt }); }
@@ -408,6 +417,9 @@ export async function issueInvoice(env: Env, clubId: string, id: string, userId:
   const snap = await buildSnapshot(env, cur, draftNumber, issueDate, dueDate, lines, aids);
   const channel = cur.issuer === "platform" ? (cur.customer_siren ? "b2b" : "none") : channelFor(cur, regime, st);
   const einvStatus = channel === "b2b" ? "pending" : channel === "b2c" ? "ereporting" : "not_required";
+  // Type de traitement (note BAR, norme française XP Z12-012) : une vente à un particulier n'est jamais remise au
+  // client par la plateforme, elle sert seulement à l'e-reporting.
+  if (channel === "b2c") snap.notes.push({ code: "BAR", text: "B2C" });
   const now = nowIso();
   const snapJson = JSON.stringify(snap).replace(JSON.stringify(draftNumber), '"__NUMBER__"');
 

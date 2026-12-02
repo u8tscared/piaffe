@@ -3,9 +3,9 @@ import type { AppEnv, Env } from "../env";
 import { requireRole, requireUser } from "../lib/auth";
 import { all, audit, json, one, rateLimit, run } from "../lib/db";
 import { ApiError, bad, body, forbidden, notFound } from "../lib/http";
-import { nowIso } from "../lib/ids";
+import { newId, nowIso } from "../lib/ids";
 import { sendMail } from "../mail/send";
-import { ACCOUNTS, CATEGORIES, LIFECYCLE, PAY_METHODS, STATUS_FR, normMethod } from "./catalog";
+import { ACCOUNTS, CATEGORIES, LIFECYCLE, PAY_METHODS, STATUS_FR, einvoiceLabel, normMethod } from "./catalog";
 import {
   addPayment, balance, createCreditNote, createDraft, daysBetween, deleteDraft, ensureDocuments, familyRefs, getInvoice, getLines, getPayments,
   issueInvoice, parisToday, PLATFORM_CLUB, recompute, sendInvoice, updateDraft, view, type InvoiceRow,
@@ -13,7 +13,8 @@ import {
 import { getSettings, mergeSettings, saveSettings } from "./settings";
 import { buildEntries, entriesCsv, fecFilename, fecText, latin9, paymentsCsv, salesCsv } from "./exports";
 import { zip } from "./zip";
-import { completeConnect, connectClub, einvoiceTick, submitPending, pullStatuses, pullIncoming, pushPaymentStatuses, runEreporting } from "./einvoice";
+import { accountFor, completeConnect, connectClub, einvoiceTick, submitPending, pullStatuses, pullIncoming, pushPaymentStatuses, runEreporting, seal, storeIncoming, unseal } from "./einvoice";
+import { extractFacturX } from "./pdf";
 import { provider, sandbox } from "./pa";
 import { PaError } from "./pa/types";
 
@@ -226,12 +227,34 @@ app.put("/api/invoicing/settings", MANAGERS, async (c) => {
 
 /* ================= Facture électronique ================= */
 
+/** Décision du club sur une facture fournisseur → statut acheteur du cycle de vie (norme XP Z12-012). */
+const BUYER_STATUS: Record<string, string> = { approved: "205", disputed: "207", refused: "210", paid: "211" };
+
 app.get("/api/einvoicing", BOOKS, async (c) => {
-  const db = c.env.DB; const cid = clubId(c);
-  const acc = await one<any>(db, "SELECT provider, status, external_id, error, connected_at, last_sync_at FROM einvoice_accounts WHERE club_id = ?", cid);
+  const db = c.env.DB; const cid = clubId(c); const p = provider(c.env);
+  const row = await one<any>(db, "SELECT provider, status, external_id, credentials, error, connected_at, last_sync_at FROM einvoice_accounts WHERE club_id = ?", cid);
+  let account: any = null;
+  if (row) {
+    const cred = row.status === "connected" ? await unseal(c.env, row.credentials) : {};
+    // Un raccordement fait avec une autre plateforme (ex. le mode essai) ne vaut pas pour la plateforme réglée aujourd'hui.
+    const status = row.provider !== p.name && row.status === "connected" ? "other_provider" : row.status;
+    account = { provider: row.provider, status, external_id: row.external_id, error: row.error, connected_at: row.connected_at, last_sync_at: row.last_sync_at,
+      company_name: cred.company_name || null, siren: cred.siren || null, test_account: cred.env === "sandbox" || row.provider === "sandbox", directory: cred.directory || null };
+  }
   const counts = await all<any>(db, "SELECT einvoice_channel AS channel, einvoice_status AS status, COUNT(*) AS n FROM invoices WHERE club_id = ? AND number IS NOT NULL GROUP BY 1, 2", cid);
   const reports = await all<any>(db, "SELECT kind, period_start, period_end, status, provider_ref, error, submitted_at FROM einvoice_reports WHERE club_id = ? ORDER BY period_start DESC LIMIT 24", cid);
-  return c.json({ provider: provider(c.env).name, sandbox: provider(c.env).name === "sandbox", account: acc, counts, reports });
+  const recent = await all<InvoiceRow>(db, "SELECT * FROM invoices WHERE club_id = ? AND number IS NOT NULL AND einvoice_channel IN ('b2b','b2c') ORDER BY issued_at DESC LIMIT 30", cid);
+  const club = await one<any>(db, "SELECT siren, siret, vat_regime, vat_number, name FROM clubs WHERE id = ?", cid);
+  const st = await getSettings(db, cid);
+  const incoming = await one<any>(db, "SELECT COUNT(*) AS n, SUM(CASE WHEN status = 'received' THEN 1 ELSE 0 END) AS todo FROM incoming_invoices WHERE club_id = ?", cid);
+  return c.json({
+    provider: p.name, sandbox: p.name === "sandbox", ereporting: p.ereporting || "aggregate", account, counts, reports,
+    club: club ? { name: club.name, siren: club.siren || (club.siret ? String(club.siret).slice(0, 9) : null), vat_regime: club.vat_regime, vat_number: club.vat_number } : null,
+    enabled: !!st.einvoicing_enabled, vat_periodicity: st.vat_periodicity,
+    incoming: { count: incoming?.n || 0, to_review: incoming?.todo || 0 },
+    invoices: recent.map((i) => ({ id: i.id, number: i.number, customer_name: i.customer_name, issue_date: i.issue_date, total_ttc: i.total_ttc, kind: i.kind,
+      channel: i.einvoice_channel, status: i.einvoice_status, error: i.einvoice_error, ...einvoiceLabel(i.einvoice_channel, i.einvoice_status, p.name === "sandbox") })),
+  });
 });
 
 app.post("/api/einvoicing/connect", requireRole("owner"), async (c) => {
@@ -339,7 +362,9 @@ app.get("/api/accounting/vat", BOOKS, async (c) => {
 
 app.get("/api/accounting/purchases", BOOKS, async (c) => {
   const { from, to } = range(c);
-  const rows = await all<any>(c.env.DB, "SELECT id, source, supplier_name, supplier_siren, supplier_vat, number, type_code, issue_date, due_date, total_ht, total_vat, total_ttc, currency, vat_breakdown, account, status, received_at, (pdf_key IS NOT NULL) AS has_pdf FROM incoming_invoices WHERE club_id = ? AND COALESCE(issue_date, substr(received_at,1,10)) BETWEEN ? AND ? ORDER BY COALESCE(issue_date, received_at) DESC LIMIT 500", clubId(c), from, to);
+  const rows = await all<any>(c.env.DB, `SELECT id, source, supplier_name, supplier_siren, supplier_vat, number, type_code, issue_date, due_date, total_ht, total_vat, total_ttc, currency, vat_breakdown, account, status, received_at, (pdf_key IS NOT NULL) AS has_pdf,
+    (SELECT e.label FROM einvoice_events e WHERE e.club_id = incoming_invoices.club_id AND e.incoming_id = incoming_invoices.id ORDER BY e.at DESC LIMIT 1) AS platform_status
+    FROM incoming_invoices WHERE club_id = ? AND COALESCE(issue_date, substr(received_at,1,10)) BETWEEN ? AND ? ORDER BY COALESCE(issue_date, received_at) DESC LIMIT 500`, clubId(c), from, to);
   return c.json({ purchases: rows.map((r) => ({ ...r, has_pdf: !!r.has_pdf, vat_breakdown: json(r.vat_breakdown, []) })) });
 });
 app.get("/api/accounting/purchases/:id/:fmt{pdf|xml}", BOOKS, async (c) => {
@@ -357,7 +382,51 @@ app.patch("/api/accounting/purchases/:id", MANAGERS, async (c) => {
   if (b.status != null && !["received", "approved", "disputed", "refused", "paid"].includes(String(b.status))) throw bad("invalid_field", "Statut inconnu.", { field: "status" });
   if (b.account != null && !/^[0-9]{3,10}$/.test(String(b.account))) throw bad("invalid_field", "Le compte doit contenir de 3 à 10 chiffres.", { field: "account" });
   await run(db, "UPDATE incoming_invoices SET status = COALESCE(?, status), account = COALESCE(?, account), updated_at = ? WHERE id = ? AND club_id = ?", b.status ?? null, b.account ?? null, nowIso(), f.id, clubId(c));
-  return c.json({ purchase: await one(db, "SELECT * FROM incoming_invoices WHERE id = ?", f.id) });
+  // Facture reçue par la plateforme : la décision du club est renvoyée au fournisseur (statuts acheteur du cycle de vie).
+  let platform: { sent: boolean; code?: string; label?: string; message?: string } | null = null;
+  const code = b.status ? BUYER_STATUS[String(b.status)] : undefined;
+  const full = await one<any>(db, "SELECT source, provider, provider_ref FROM incoming_invoices WHERE id = ?", f.id);
+  if (code && full?.source === "pa" && full.provider_ref) {
+    const p = provider(c.env); const a = await accountFor(c.env, clubId(c));
+    if (!a || full.provider !== p.name || !p.sendStatus) platform = { sent: false, message: "Le fournisseur n'est pas prévenu : la plateforme n'est pas raccordée. Prévenez-le directement." };
+    else {
+      try {
+        await p.sendStatus(c.env, a.acc, full.provider_ref, code, { reason: typeof b.reason === "string" ? b.reason : null });
+        await run(db, "INSERT INTO einvoice_events (id, club_id, incoming_id, code, label, reason, provider_event_id, at) VALUES (?,?,?,?,?,?,NULL,?)",
+          newId("eev"), clubId(c), f.id, code, LIFECYCLE[code] || code, typeof b.reason === "string" ? b.reason.slice(0, 300) : null, nowIso());
+        platform = { sent: true, code, label: LIFECYCLE[code] };
+      } catch (e) {
+        platform = { sent: false, message: e instanceof PaError ? e.message : "La plateforme ne répond pas : prévenez le fournisseur directement." };
+      }
+      if (p.refreshed?.size) for (const [club, cred] of p.refreshed) await run(db, "UPDATE einvoice_accounts SET credentials = ? WHERE club_id = ?", await seal(c.env, cred), club);
+      p.refreshed?.clear();
+    }
+  }
+  return c.json({ purchase: await one(db, "SELECT * FROM incoming_invoices WHERE id = ?", f.id), platform });
+});
+
+/** Dépôt manuel d'une facture fournisseur reçue hors plateforme (Factur-X PDF ou XML CII / UBL, par exemple reçue par e-mail). */
+app.post("/api/accounting/purchases/upload", MANAGERS, async (c) => {
+  const form = await c.req.formData().catch(() => null);
+  const f = form?.get("file") as unknown as File | null;
+  if (!f || typeof (f as any).arrayBuffer !== "function") throw bad("missing_file", "Choisissez le fichier de la facture (PDF Factur-X ou XML).");
+  if (f.size > 10 * 1024 * 1024) throw bad("file_too_large", "Le fichier dépasse 10 Mo.");
+  const buf = new Uint8Array(await f.arrayBuffer());
+  let xml: string | null = null; let pdf: Uint8Array | null = null;
+  if (buf[0] === 0x25 && buf[1] === 0x50 && buf[2] === 0x44 && buf[3] === 0x46) {
+    pdf = buf;
+    xml = (await extractFacturX(buf).catch(() => ({ xml: null }))).xml;
+    if (!xml) throw bad("not_facturx", "Ce PDF ne contient pas de données Factur-X : c'est une facture papier numérisée. Demandez au fournisseur une facture électronique, ou rangez-la dans vos justificatifs.");
+  } else {
+    xml = new TextDecoder().decode(buf);
+    if (!/CrossIndustryInvoice|urn:oasis:names:specification:ubl/.test(xml)) throw bad("not_einvoice", "Format non reconnu : déposez un PDF Factur-X ou un fichier XML de facture électronique (CII ou UBL).");
+  }
+  const ref = "upload-" + (await crypto.subtle.digest("SHA-256", buf).then((h) => [...new Uint8Array(h)].slice(0, 12).map((x) => x.toString(16).padStart(2, "0")).join("")));
+  const dup = await one<any>(c.env.DB, "SELECT id FROM incoming_invoices WHERE club_id = ? AND provider_ref = ?", clubId(c), ref);
+  if (dup) throw new ApiError(409, "duplicate", "Cette facture a déjà été déposée.");
+  const id = await storeIncoming(c.env, clubId(c), { source: "upload", provider: null, provider_ref: ref, xml, pdf });
+  await audit(c.env.DB, { club_id: clubId(c), user_id: userId(c), action: "purchase.upload", target: id });
+  return c.json({ purchase: await one(c.env.DB, "SELECT id, supplier_name, number, issue_date, total_ttc, status FROM incoming_invoices WHERE id = ?", id) }, 201);
 });
 
 /* ================= Factures Stabl (abonnement du club) ================= */

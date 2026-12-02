@@ -109,7 +109,7 @@ describe("facture électronique (plateforme sandbox)", () => {
     expect(periodOf("2026-11-24", "monthly")).toEqual({ start: "2026-11-01", end: "2026-11-30" });
     expect(periodOf("2026-12-03", "bimonthly")).toEqual({ start: "2026-11-01", end: "2026-12-31" });
     const parts = splitByRate(10000, [{ rate_bp: 550, base: 4740, vat: 260, category: "S" }, { rate_bp: 2000, base: 4167, vat: 833, category: "S" }], 10000);
-    expect(parts).toEqual([{ rate_bp: 550, amount: 4739 }, { rate_bp: 2000, amount: 4167 }]);
+    expect(parts).toEqual([{ rate_bp: 550, amount: 4739, ttc: 5000 }, { rate_bp: 2000, amount: 4167, ttc: 5000 }]);
   });
 
   it("chiffre les jetons de la plateforme", async () => {
