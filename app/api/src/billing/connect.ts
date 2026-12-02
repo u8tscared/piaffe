@@ -701,7 +701,7 @@ app.get("/api/pay/mandates", payers, async (c) => {
   const refs = await visibleRefs(c);
   const [w, args] = refFilter(refs);
   const pr = c.req.query("person_ref");
-  const rows = await all<any>(c.env.DB, `SELECT id, person_ref, method, label, autopay, status, created_at FROM payment_mandates WHERE club_id = ? AND status != 'pending'${w}${pr ? " AND person_ref = ?" : ""} ORDER BY created_at DESC LIMIT 200`,
+  const rows = await all<any>(c.env.DB, `SELECT id, person_ref, method, label, autopay, schedule_id, status, created_at FROM payment_mandates WHERE club_id = ? AND status != 'pending'${w}${pr ? " AND person_ref = ?" : ""} ORDER BY created_at DESC LIMIT 200`,
     club.id, ...args, ...(pr ? [pr] : []));
   return c.json({ mandates: rows.map((r) => ({ ...r, autopay: !!r.autopay })) });
 });
