@@ -7,7 +7,7 @@
    Le vétérinaire peut délivrer le certificat depuis son espace (module 97-pro). */
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,E=F.esc,NB=' ',$=P.$;
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 if(!Array.isArray(D.cecs))D.cecs=[];
 function uid(p){return window.PL&&PL.uid?PL.uid(p):p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function today(){return D.iso(DEMO?new Date(D.today):new Date())}

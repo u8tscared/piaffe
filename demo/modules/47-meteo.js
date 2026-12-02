@@ -6,7 +6,7 @@
    Appli : vraie météo du club (coordonnées du club, sinon géocodage de l'adresse par api-adresse.data.gouv.fr). */
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,E=F.esc,NB='\u00a0';
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 ['wxMoves','wxSkips'].forEach(function(k){if(!Array.isArray(D[k]))D[k]=[]});
 var DAYS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 function p2(n){return (n<10?'0':'')+n}

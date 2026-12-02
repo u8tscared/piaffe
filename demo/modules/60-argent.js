@@ -1005,7 +1005,7 @@ var SE={tab:'salaries',grp:'all',day:1,leave:{},punch:false,week:false,exp:null,
 /* club réel (la personne connectée n'est pas la gérante de démo s01) : pas de fin de CDD ni de pointage manquant inventés pour Kévin (s07) ;
    les demandes de congés faites dans l'espace employé (D.empLeaves, seule collection que l'employé peut écrire) arrivent dans D.leaves,
    et la réponse du gérant est enregistrée des deux côtés. */
-function gDemo(){return !D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox)}
+function gDemo(){return !D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox)}
 function syncEmpLeaves(){if(!D.staffer('s07')){SE.dip.cdd=1;SE.punch=true}if(gDemo()||!Array.isArray(D.empLeaves))return;D.leaves=D.leaves||[];
   D.empLeaves.forEach(function(e){if(!e||!e.who||!e.id)return;var id='el-'+e.id,l=D.leaves.find(function(x){return x.id===id||x.src===e.id});
    var st=/valid/.test(e.st||'')?'validé':/refus/.test(e.st||'')?'refusé':'attente';

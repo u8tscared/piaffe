@@ -7,7 +7,7 @@
    Données : practitioners, care, journal, horses, proActs (actes et factures du praticien), proRequests (demandes). */
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,E=F.esc,$=P.$,NB=' ';
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 ['proActs','proRequests','practitioners','care','journal'].forEach(function(k){if(!Array.isArray(D[k]))D[k]=[]});
 function uid(p){return window.PL&&PL.uid?PL.uid(p):p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function now(){return DEMO?new Date(D.today):new Date()}
@@ -377,7 +377,7 @@ function renderPraticiens(el){seed();var Pr=D.practitioners;
   h+='<div class="card" style="margin-bottom:16px">'+(Pr.length?Pr.map(function(p){var on=DEMO?p.id==='p1':!!p.invited;
     return '<div class="pr-row">'+U.av(pv(p))+'<div class="grow"><b>'+E(p.name)+'</b><div class="s mut ellip">'+E(p.job||'')+(p.days?' · '+E(String(p.days).toLowerCase()):'')+'</div><div style="margin-top:6px">'+(on?U.chip(DEMO?'A son espace Stabl':'Invité le '+F.date(p.invited),'ok',true):U.chip('Pas encore invité','',true))+'</div></div>'+
       '<div class="pr-acts">'+(p.phone?'<a class="btn ghost icon sm" href="tel:'+E(String(p.phone).replace(/\s/g,''))+'" title="Appeler">'+ICON('phone','sm')+'</a>':'')+(on?'':'<button class="btn sm" data-inv="'+E(p.id)+'">'+ICON('mail','sm')+'Inviter</button>')+'<button class="btn sm pri" data-ask="'+E(p.id)+'">'+ICON('plus','sm')+'Demander une visite</button></div></div>'}).join(''):U.empty('care','Aucun praticien','Ajoutez votre vétérinaire et votre maréchal depuis l’écran Soins.'))+'</div>';
-  h+='<div class="g2" style="gap:16px;align-items:start"><div class="card"><div class="ch"><h3>Demandes de visite</h3></div>'+(reqs.length?reqs.map(function(r){var p=D.practitioner(r.pro)||{name:''},st=RST[r.status]||[r.status,''];
+  h+='<div class="g2" style="gap:16px;align-items:start"><div class="card"><div class="ch"><h3>Demandes de visite</h3></div>'+(reqs.length?reqs.map(function(r){var p=D.practitioner(r.pro)||{name:''},st=RST[r.status||'nouvelle']||[String(r.status),''];
       return '<div class="pr-row"><span class="ico">'+ICON(r.urgent?'alert':'mail')+'</span><div class="grow"><b>'+E(hName(r.horse))+'</b> <span class="mut s">'+E(p.name)+'</span><div class="s mut ellip">'+E(r.motive||'')+'</div></div>'+U.chip(st[0],st[1],true)+'</div>'}).join(''):'<div class="cb"><p class="s mut">Aucune demande en cours.</p></div>')+'</div>'+
     '<div class="card"><div class="ch"><h3>Derniers actes saisis</h3></div>'+(acts.length?acts.map(function(a){var p=D.practitioner(a.pro)||{name:''};
       return '<div class="pr-row"><span class="ico">'+ICON(KI[a.kind]||'care')+'</span><div class="grow"><b>'+E(hName(a.horse))+'</b> <span class="mut s">'+E(a.kind)+'</span><div class="s mut ellip">'+F.date(a.date)+' · '+E(p.name)+(a.note?' · '+E(a.note):'')+'</div></div></div>'}).join(''):'<div class="cb"><p class="s mut">Les actes saisis par vos praticiens apparaîtront ici.</p></div>')+'</div></div>';
