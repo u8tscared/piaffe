@@ -51,7 +51,7 @@ export const PLANS: Plan[] = [
   {
     key: "domaine", name: "Domaine", tagline: "Grandes structures et multi-activités",
     month_cents: 28900, year_cents: 289000,
-    features: ["Tout Club", "Jusqu'à 3 sites ou activités, comptes séparés", "Élevage et vente de chevaux", "Caméras et capteurs dès leur arrivée (bientôt)", "Rapports par activité et budget", "Rôles et droits sur mesure", "API, Claude et ChatGPT", "Interlocuteur dédié et formation sur place"],
+    features: ["Tout Club", "Jusqu'à 3 sites ou activités, comptes séparés (bientôt)", "Élevage et vente de chevaux", "Caméras et capteurs dès leur arrivée (bientôt)", "Rapports par activité et budget (bientôt)", "Rôles et droits sur mesure (bientôt)", "API, Claude et ChatGPT", "Interlocuteur dédié et formation sur place"],
     limits: { horses: null, users: null, sites: 3 },
   },
 ];
