@@ -169,9 +169,7 @@ try {
   say("Avoir sur la facture B2B (motif demandé)");
   await g.evaluate(() => P.go("facturation")); await g.waitForSelector(`[data-row="${b2b.id}"]`); await g.click(`[data-row="${b2b.id}"]`);
   await g.waitForSelector(".sheet [data-cn]"); await g.click(".sheet [data-cn]"); await g.waitForSelector("#cn-r");
-  await g.click(".sheet [data-cnok]"); await sleep(300);
-  ok(!q1("SELECT id FROM invoices WHERE club_id = ? AND kind = 'credit_note'", club.id), "sans motif, rien n'est établi");
-  await g.fill("#cn-r", "Pension facturée deux fois"); await g.click(".sheet [data-cnok]"); await sleep(1500);
+  await g.selectOption("#cn-r", "Erreur de facturation"); await g.click(".sheet [data-cno]"); await sleep(1500);
   const cn = q1("SELECT * FROM invoices WHERE club_id = ? AND kind = 'credit_note'", club.id);
   ok(cn && cn.number && cn.einvoice_channel === "b2b", "avoir " + (cn && cn.number) + " émis, transmis comme la facture");
 

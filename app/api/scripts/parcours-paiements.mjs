@@ -90,7 +90,7 @@ async function main() {
   await G.waitForSelector("#lv-first");
   await G.fill("#lv-first", "Claire"); await G.fill("#lv-last", "Martin"); await G.fill("#lv-email", E.gerant); await G.fill("#lv-pass", PASS);
   if (await G.$("#lv-cgu")) await G.check("#lv-cgu");
-  ok(/Quatorze jours d’essai complet, sans carte bancaire/.test(await G.textContent(".lv-sub")), "inscription : « Quatorze jours d’essai complet, sans carte bancaire »");
+  ok(/14 jours d’essai complet, sans carte bancaire/.test(await G.textContent(".lv-sub")), "inscription : « 14 jours d’essai complet, sans carte bancaire »");
   await G.click("button[type=submit]");
   await G.waitForSelector("[data-cont], [data-step]", { timeout: 15000 });
   await onboarding(G, { name: "Écurie des Paiements " + RUN, siret: "93473312200014", line1: "12 chemin des Prés", zip: "69380", city: "Lozanne" });
