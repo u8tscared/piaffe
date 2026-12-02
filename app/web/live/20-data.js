@@ -103,7 +103,7 @@ var MO=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','No
 PL.derive=function(){var now=D.today||new Date(),months=[],rev=[],cost=[],occ=[];
   for(var i=11;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(MO[d.getMonth()]);
     var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    rev.push(Math.round((D.invoices||[]).filter(function(x){return x.status!=='brouillon'&&x.status!=='avoir'&&String(x.date||'').slice(0,7)===key}).reduce(function(s,x){return s+(+x.amount||0)},0)));
+    rev.push(Math.round((D.invoices||[]).filter(function(x){return x.status!=='brouillon'&&String(x.date||'').slice(0,7)===key}).reduce(function(s,x){var v=Math.abs(+x.amount||0);return s+(x.status==='avoir'?-v:v)},0)));
     cost.push(Math.round((D.receipts||[]).filter(function(x){return String(x.date||'').slice(0,7)===key}).reduce(function(s,x){return s+(+x.amount||0)},0)));
     occ.push(0)}
   var boxes=+D.club.boxes||0,used=(D.horses||[]).filter(function(h){return h.box}).length;occ[11]=boxes?Math.min(100,Math.round(used/boxes*100)):0;

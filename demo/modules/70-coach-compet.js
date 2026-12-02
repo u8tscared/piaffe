@@ -1727,7 +1727,7 @@ function declSheet(){var f0={name:'',sire:'',chip:'',breed:'',coat:'',born:''},s
     if(!nmv){P.toast('Indiquez le nom du cheval',{icon:'info'});var a=b.querySelector('[data-f="name"]');if(a)a.focus();return}
     if(!/^\d{8}[A-Z]$/.test(sire)){P.toast('Le numéro SIRE compte 8 chiffres et une lettre (ex. 25012477M)',{icon:'info'});var c=b.querySelector('[data-f="sire"]');if(c)c.focus();return}
     if(myHorses().some(function(h){return h.d.sire===sire})){P.toast(nmv+' est déjà déclaré',{icon:'info'});return}
-    var s=stb(st),dc={id:'dc'+(D.declarations.length+1)+'c',by:'c01',link:'Propriétaire (coach)',name:nmv,sire:sire,breed:f0.breed.trim()||'Race non précisée',coat:f0.coat.trim()||'robe non précisée',born:f0.born.trim()||'année non précisée',chip:f0.chip.replace(/\s/g,''),stay:stay,box:null,when:'À l’instant',status:'en attente'};
+    var s=stb(st),dc={id:(window.PL&&PL.uid?PL.uid('dc'):'dc'+(D.declarations.length+1)+'c'),by:'c01',link:'Propriétaire (coach)',name:nmv,sire:sire,breed:f0.breed.trim()||'Race non précisée',coat:f0.coat.trim()||'robe non précisée',born:f0.born.trim()||'année non précisée',chip:f0.chip.replace(/\s/g,''),stay:stay,box:null,when:'À l’instant',status:'en attente'};
     if(st==='e1')D.declarations.push(dc);else PF.horses.push({d:dc,st:st});
     sheet.close();P.rerender();P.toast(st==='e1'?'Déclaration envoyée à '+D.staffer('s01').first:'Déclaration envoyée à '+s.name,{icon:'send'})}});
  },foot:' '})}
