@@ -135,8 +135,18 @@ app.patch("/api/onboarding/club", manager, async (c) => {
   }
   await run(c.env.DB, "UPDATE clubs SET name = ?, siret = COALESCE(?, siret), siren = COALESCE(?, siren), email = COALESCE(?, email), phone = COALESCE(?, phone), ffe_number = COALESCE(?, ffe_number), vat_regime = ?, address = ?, updated_at = ? WHERE id = ?",
     name, siret || null, siret ? siret.slice(0, 9) : null, email || null, t(b.phone, 30) || null, t(b.ffe, 40) || null, vat, address, nowIso(), club.id);
-  await audit(c.env.DB, { club_id: club.id, user_id: c.get("user")!.id, action: "club.update", target: club.id });
-  return c.json({ ok: true, name, vat_regime: vat });
+  // Réglages › Notifications : e-mails automatiques du club (lus par mail/reminders.ts).
+  let mail: Record<string, unknown> | undefined;
+  if (b.mail && typeof b.mail === "object") {
+    const m = b.mail as Record<string, unknown>;
+    const fresh = (await loadClub(c.env.DB, club.id))!;
+    mail = { ...(fresh.settings.mail || {}) };
+    for (const k of ["lesson_reminder", "care_reminder"]) if (typeof m[k] === "boolean") mail[k] = m[k];
+    fresh.settings.mail = mail;
+    await saveSettings(c.env.DB, club.id, fresh.settings);
+  }
+  await audit(c.env.DB, { club_id: club.id, user_id: c.get("user")!.id, action: "club.update", target: club.id, data: mail ? { mail } : undefined });
+  return c.json({ ok: true, name, vat_regime: vat, ...(mail ? { mail } : {}) });
 });
 
 app.post("/api/onboarding/sandbox", requireRole("owner"), async (c) => {

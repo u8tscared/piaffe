@@ -918,7 +918,7 @@ P.mod({id:'compta',role:'gerant',group:'Finances',title:'Comptabilité',icon:'ac
    match:function(b){var rw=b.closest('.cp-rw');match(rw,function(){if(SC.tab==='banque')draw();P.toast('Opération rapprochée et écriture passée',{icon:'checkc'})})},
    matchall:function(b){b.disabled=true;var rs=P.$$('.cp-rw',body),n=rs.length,left=n;rs.forEach(function(rw,i){setTimeout(function(){match(rw,function(){if(--left===0){if(SC.tab==='banque')draw(true);P.toast(n+' opérations rapprochées, la comptabilité est à jour',{icon:'checkc'})}})},P.RM?0:i*260)})},
    other:function(b){openOther(+b.closest('.cp-rw').getAttribute('data-k'))},cat:function(b){openCat(+b.getAttribute('data-k'))},
-   sync:function(){P.go('import',{src:'releve'})},
+   sync:function(){if(P.real()&&window.PL&&PL.bankImport){PL.bankImport();return}P.go('import',{src:'releve'})},
    thr:function(b){b.outerHTML=U.chip('Alerte active sous 20 000 €','ok',true);P.toast('Vous serez prévenue 10 jours avant un passage sous 20 000 €',{icon:'bell'})},
    pdf:function(){P.download('compte-de-resultat-et-bilan-2026.pdf',P.download.docOf(document.querySelector('.view .page'),{title:'Compte de résultat et bilan'}),null,{msg:'Compte de résultat et bilan téléchargés en PDF'})},budget:function(){P.toast('Budget 2026 ouvert en modification : les montants se saisissent ligne par ligne',{icon:'edit'})},
    tvasend:function(b){payBtn(b,'Transmise',function(){SC.tvaSent=true;upd();draw();P.toast('Déclaration d’octobre transmise à Stéphanie Collet',{icon:'send'})})},

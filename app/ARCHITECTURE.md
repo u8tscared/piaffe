@@ -59,7 +59,7 @@ Chaque `src/<lot>/routes.ts` exporte par défaut un `Hono<AppEnv>` monté à la 
 - `POST /auth/password/forgot` `{email}` (réponse identique que l'e-mail existe ou non) ; `POST /auth/password/reset` `{token, password}`.
 - `POST /auth/magic` `{email}` lien de connexion sans mot de passe (pratique pour les parents) ; `GET /auth/magic/callback?token=`.
 - `GET /api/me` → `{user, clubs:[{id,name,role,person_ref}], current_club_id}` ; `PATCH /api/me` ; `POST /api/me/club` `{club_id}` change de club courant.
-- `POST /api/clubs` `{name, kind, …}` → crée un club, l'appelant devient `owner`, essai de 30 jours. Émet `club.created`.
+- `POST /api/clubs` `{name, kind, …}` → crée un club, l’appelant devient `owner`, essai de 14 jours. Émet `club.created`.
 - Invitations : `POST /api/invitations` `{email, role, person_ref?, first?, last?}` (gérant) → e-mail `invitation` ; `GET /auth/invitations/:token` (aperçu public : club, rôle) ; `POST /auth/invitations/:token/accept` (connecté, ou avec `{password, first, last}` pour créer le compte au passage). `GET /api/invitations`, `DELETE /api/invitations/:id`.
 - Équipe d'accès : `GET /api/club/users`, `PATCH /api/club/users/:userId` `{role, status}`, `DELETE …`.
 - Clés d'API : `GET/POST /api/api-keys` `{name, scopes}` (le jeton complet n'est montré qu'une fois), `DELETE /api/api-keys/:id`.

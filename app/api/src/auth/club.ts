@@ -230,6 +230,14 @@ app.patch("/api/club/users/:userId", requireRole("manager"), async (c) => {
   if (t.role === "owner" && (role !== "owner" || status !== "active") && (await activeOwners(c)) <= 1) {
     throw new ApiError(409, "last_owner", "Le club doit garder au moins un gérant titulaire. Nommez-en un autre d'abord.");
   }
+  // Formule Essentiel : passer un adhérent (ou un compte suspendu) dans l'équipe compte comme un nouveau compte.
+  const wasTeam = t.status === "active" && TEAM_ROLES.includes(t.role), willTeam = status === "active" && TEAM_ROLES.includes(role);
+  if (willTeam && !wasTeam) {
+    const lim = await clubLimits(c.env.DB, club.id);
+    if (lim && lim.users !== null && (await teamCount(c.env.DB, club.id, nowIso())) >= lim.users) {
+      throw new ApiError(403, "plan_limit", userLimitMessage(lim), { limit: "users", max: lim.users, plan: lim.plan });
+    }
+  }
   let ref = t.person_ref;
   if (b.person_ref !== undefined) { const r = normRefs(b.person_ref); if (r === "invalid") throw bad("invalid_field", "Référence de fiche invalide.", { field: "person_ref" }); ref = r; }
   await run(c.env.DB, "UPDATE memberships SET role = ?, status = ?, person_ref = ? WHERE user_id = ? AND club_id = ?", role, status, ref, targetId, club.id);
