@@ -7,7 +7,7 @@ import type { Env } from "../env";
 import { all, one, run } from "../lib/db";
 import { newId, nowIso } from "../lib/ids";
 import { isEmail } from "../lib/http";
-import { formatFrom, senderAddress, senderName } from "./brand";
+import { BRAND, formatFrom, senderAddress, senderName } from "./brand";
 import { deliver, maskEmail, type OutgoingMail } from "./providers";
 import { loadClub, renderTemplate } from "./render";
 import { TEMPLATES } from "./templates";
@@ -65,7 +65,8 @@ export async function enqueue(env: Env, m: MailInput, o: EnqueueOpts = {}): Prom
       headers["List-Unsubscribe"] = `<${r.listUnsubscribe}>`;
       headers["List-Unsubscribe-Post"] = "List-Unsubscribe=One-Click";
     }
-    const replyTo = m.reply_to || club?.email || null;
+    // Toujours une adresse de réponse qui existe : une réponse qui rebondit abîme la réputation d'envoi.
+    const replyTo = m.reply_to || club?.email || BRAND.supportEmail;
 
     // Pièces jointes : rangées dans R2 pour que la file reste légère et que les reprises les retrouvent.
     const att: { filename: string; type: string; key: string; size: number }[] = [];

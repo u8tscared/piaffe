@@ -50,11 +50,12 @@ Grille validée le 28/11/2026 (Essentiel 59 € : 25 chevaux et 2 comptes ; Club
 ## 4. E-mails (Resend)
 État au 28/11/2026 : compte Resend de Marceau (connexion Google, marceau.ruis@gmail.com), domaine `mail.stablapp.fr` ajouté en région Irlande (eu-west-1), webhook créé.
 1. Offre gratuite (3 000 par mois, 100 par jour) pour les essais ; passer au Pro (20 $ par mois) dès le premier club migré, car une campagne d'accueil dépasse vite 100 e-mails par jour.
-2. DNS : le DNS de stablapp.fr est **chez Ionos** (pas Cloudflare). Enregistrements à ajouter (Ionos › Domaines › stablapp.fr › DNS) :
+2. DNS : depuis le 28/11 au soir, le DNS de stablapp.fr est **chez Cloudflare** (compte Stabl, zone stablapp.fr), plus chez Ionos. Enregistrements (posés et vérifiés) :
    - TXT `resend._domainkey.mail` : la clé DKIM `p=MIGf…` affichée dans Resend › Domains › mail.stablapp.fr ;
    - MX `send.mail` → `feedback-smtp.eu-west-1.amazonses.com`, priorité 10 ;
    - TXT `send.mail` → `v=spf1 include:amazonses.com ~all`.
-   Ne pas toucher aux MX, SPF, DKIM et DMARC d'Ionos posés sur `stablapp.fr` lui-même (boîtes @stablapp.fr). Le DMARC de stablapp.fr couvre aussi le sous-domaine.
+   Ne pas toucher aux MX, SPF, DKIM et DMARC de Google Workspace posés sur `stablapp.fr` lui-même. Le DMARC de stablapp.fr (`p=none`, rapports vers contact@) couvre aussi le sous-domaine. Contrôle du 02/12 sur un vrai mail reçu dans Gmail : SPF, DKIM (mail.stablapp.fr) et DMARC « PASS », arrivé en boîte de réception.
+   Délivrabilité : ne jamais activer le suivi des ouvertures et des clics dans Resend ; Reply-To toujours vers une vraie boîte (contact@stablapp.fr ou l'e-mail du club) ; passer le DMARC en `p=quarantine` mi-décembre si les rapports sont propres ; inscrire mail.stablapp.fr dans Google Postmaster Tools.
 3. Webhook (fait) : `https://app.stablapp.fr/webhooks/mail`, événements email.bounced, email.complained, email.delivered, email.delivery_delayed. Son secret `whsec_…` se lit à tout moment dans Resend › Webhooks (« Signing secret »).
 4. Réglages : `MAIL_FROM="Stabl <bonjour@mail.stablapp.fr>"` dans wrangler.jsonc (les réponses vont à bonjour@stablapp.fr par le reply-to). `MAIL_PROVIDER` reste `log` en local ; `deployer.sh` publie avec `resend`.
 5. Secrets, au moment du déploiement : créer la clé dans Resend › API keys (droit « Sending access », domaine mail.stablapp.fr ; elle ne s'affiche qu'une fois), puis `export MAIL_API_KEY=re_… MAIL_WEBHOOK_SECRET=whsec_…` avant `bash app/api/scripts/deployer.sh`, qui les enregistre sans les afficher.

@@ -95,7 +95,9 @@ export const BRAND = {
   fontsHref: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,800&family=Inter:wght@400;500;600;700&display=swap",
   /** Mention légale des e-mails envoyés par Stabl lui-même (R123-237 et R526-26 du Code de commerce). Jamais sur les e-mails des clubs. */
   legal: "Stabl est un service de M. Ruis EI · SIREN 934 733 122",
-  supportEmail: "bonjour@stablapp.fr",
+  /** Boîte réelle (Google Workspace) : sert de lien « Aide » et de Reply-To des e-mails de la plateforme.
+   *  Ne jamais mettre une adresse de mail.stablapp.fr : ce sous-domaine n'a pas de boîte, une réponse y rebondirait. */
+  supportEmail: "contact@stablapp.fr",
 };
 
 /** Nom d'expéditeur : « Écurie des Tilleuls via Stabl », ou « Stabl » pour les e-mails de la plateforme. */
