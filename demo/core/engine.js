@@ -179,7 +179,7 @@ P.applyZoom=function(){var d=effDev(),W=window.innerWidth,H=window.innerHeight,k
 /* facteur réel entre les coordonnées à l'écran (getBoundingClientRect, clientX) et les px CSS de l'appli */
 P.zk=function(){if(!app||!app.offsetWidth)return 1;var k=app.getBoundingClientRect().width/app.offsetWidth;return k>0?k:1};
 P.app=function(){return app};
-P.isMobile=function(){return app.classList.contains('mobile')};
+P.isMobile=function(){return app?app.classList.contains('mobile'):window.innerWidth<720};
 
 /* menu latéral : sections nommées, chaque écran sur une ligne (icône, libellé, compteur) ; une section se replie d'un clic sur son titre */
 function curTab(){var m=P.mods[S.route];return m&&m.hidden&&m.tab&&P.mods[m.tab]?m.tab:S.route}
@@ -307,10 +307,11 @@ P.sheet=function(o){/* {title, body (html|fn(el)), foot (html), wide, onClose} *
   P.closeSheets();var mob=P.isMobile(),sc=document.createElement('div');sc.className='scrim';
   var sh=document.createElement('div');sh.className='sheet '+(mob?'bottom':'side-r')+(o.wide?' wide':'');sh.setAttribute('role','dialog');sh.setAttribute('aria-label',o.title||'');
   sh.innerHTML='<div class="sh">'+(o.icon?'<span class="ico">'+ICON(o.icon)+'</span>':'')+'<h2>'+(o.title||'')+'</h2><button class="btn ghost icon sm" data-x title="Fermer">'+ICON('x')+'</button></div><div class="sb"></div>'+(o.foot?'<div class="sf">'+o.foot+'</div>':'');
-  app.appendChild(sc);app.appendChild(sh);var b=$('.sb',sh);if(typeof o.body==='function')o.body(b,sh);else b.innerHTML=o.body||'';P.animate(b);
+  /* une feuille peut s'ouvrir avant que l'appli soit montée (onboarding) : elle se pose alors sur la page */
+  var host=app||document.body;host.appendChild(sc);host.appendChild(sh);var b=$('.sb',sh);if(typeof o.body==='function')o.body(b,sh);else b.innerHTML=o.body||'';P.animate(b);
   function close(){sh.classList.add('closing');sc.style.transition='opacity .3s';sc.style.opacity=0;setTimeout(function(){sh.remove();sc.remove()},280);if(o.onClose)o.onClose()}
   sc.onclick=close;$('[data-x]',sh).onclick=close;sh.close=close;return sh};
-P.closeSheets=function(){$$('.sheet,.scrim,.pop-o',app).forEach(function(e){e.remove()})};
+P.closeSheets=function(){$$('.sheet,.scrim,.pop-o',app||document).forEach(function(e){e.remove()})};
 /* fenêtres passagères (aperçus au survol) : un module les marque data-transient, elles disparaissent au changement d'écran */
 P.closeAll=function(){P.closeSheets();$$('[data-transient]',app).forEach(function(e){e.parentNode.removeChild(e)});var a=$('.aip',app);if(a)a.remove();var pl=$('.pal',app);if(pl)pl.remove()};
 

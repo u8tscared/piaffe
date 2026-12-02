@@ -47,9 +47,10 @@ PL.normalize=function(coll,o){var f=NORM[coll];if(f&&o&&typeof o==='object')PL.m
 PL.defaultClub=function(){return {name:'Mon club',short:'Mon club',city:'',address:'',siret:'',ffe:'',boxes:0,phone:'',email:'',arenas:[],paddocks:[]}};
 PL.applyClub=function(server,ui){var c=D.club;Object.keys(c).forEach(function(k){delete c[k]});Object.assign(c,PL.defaultClub());
   if(server){c.name=server.name||c.name;c.id=server.id;if(server.siret)c.siret=server.siret;if(server.email)c.email=server.email;if(server.phone)c.phone=server.phone;if(server.ffe_number)c.ffe=server.ffe_number;
-    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c._addr=a;c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city}
+    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c._addr=a;c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city;c.line1=a.line1||'';c.zip=a.zip||''}
+    if(server.logo_key){c.logo_key=server.logo_key;c.logo_url='/api/mail/logo/'+server.id+'?v='+encodeURIComponent(String(server.logo_key).slice(-12))}
     if(server.plan)c.plan=server.plan;if(server.plan_status)c.plan_status=server.plan_status;if(server.trial_ends_at)c.trial_ends_at=server.trial_ends_at;if(server.kind)c.kind=server.kind}
-  if(ui&&typeof ui==='object')Object.keys(ui).forEach(function(k){if(k!=='id'&&ui[k]!=null&&ui[k]!=='')c[k]=ui[k]});
+  if(ui&&typeof ui==='object')Object.keys(ui).forEach(function(k){if(k!=='id'&&ui[k]!=null&&ui[k]!==''&&!(server&&/^(logo_key|logo_url)$/.test(k)))c[k]=ui[k]});
   if(server&&server.name)c.name=server.name;
   if(!c.short)c.short=c.name;if(c.short==='Mon club'&&c.name!=='Mon club')c.short=c.name;
   if(!Array.isArray(c.arenas))c.arenas=[];if(!Array.isArray(c.paddocks))c.paddocks=[];
@@ -189,6 +190,12 @@ PL.setPeople=function(me){var u=PL.user||{},role=me.role||'owner',ids=me.person_
   PL.role=role;PL.personRef=ref;
   var self={id:'me',first:u.first||(u.email||'').split('@')[0]||'Vous',last:u.last||'',role:PL.personLabel[role]||'',email:u.email||'',color:'var(--acc)',galop:0,age:null};
   PL.mePerson=self;
+  /* une reprise peut avoir un coach (D.coaches) ou aucun moniteur (« À choisir ») : les écrans lisent D.staffer(l.coach).first
+     sans garde ; on cherche aussi chez les coachs, et une reprise sans moniteur affiche « Moniteur à choisir » au lieu de planter */
+  var s0=D.staffer;if(!s0.__lv){var stf=function(i){return s0(i)||D.coach(i)};
+    var none=function(){return {id:'',first:'Moniteur',last:'à choisir',role:'Moniteur',contract:'',color:'var(--mut-2)',_none:true}};
+    D.staffer=function(i){return stf(i)||(i?undefined:none())};D.staffer.__lv=true;
+    D.person=function(i){return D.member(i)||stf(i)||(i?undefined:none())}}
   var p0=D.person;if(!p0.__lv){D.person=function(i){return p0(i)||(i==='me'||i===PL.personRef?PL.mePerson:undefined)};D.person.__lv=true;
     var n0=D.name;D.name=function(i){var p=D.person(i);return p?((p.first||'')+' '+(p.last||'')).trim():''}}
   var who=ref&&p0(ref)?ref:'me';
