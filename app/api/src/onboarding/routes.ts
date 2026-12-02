@@ -148,9 +148,10 @@ app.patch("/api/onboarding/club", manager, async (c) => {
   if (b.mail && typeof b.mail === "object") {
     const m = b.mail as Record<string, unknown>;
     const fresh = (await loadClub(c.env.DB, club.id))!;
-    mail = { ...(fresh.settings.mail || {}) };
-    for (const k of ["lesson_reminder", "care_reminder"]) if (typeof m[k] === "boolean") mail[k] = m[k];
-    fresh.settings.mail = mail;
+    const next: Record<string, unknown> = { ...(fresh.settings.mail || {}) };
+    for (const k of ["lesson_reminder", "care_reminder"]) if (typeof m[k] === "boolean") next[k] = m[k];
+    mail = next;
+    fresh.settings.mail = next;
     await saveSettings(c.env.DB, club.id, fresh.settings);
   }
   await audit(c.env.DB, { club_id: club.id, user_id: c.get("user")!.id, action: "club.update", target: club.id, data: mail ? { mail } : undefined });
