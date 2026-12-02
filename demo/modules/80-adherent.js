@@ -6,7 +6,7 @@
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,C=P.chart,$=P.$,$$=P.$$;
 /* La démo suit Léa Martin (m001). Dans un vrai club, D.me.adherent est la fiche de la personne connectée : voir « Club réel » en fin de fichier. */
-var DEMO=!D.me||D.me.adherent==='m001'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.adherent==='m001'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 /* Manche 4 : fondu et léger glissement quand un onglet ou un filtre interne redessine un bloc (pas au premier rendu) */
 function swIn(n){if(!n)return;if(n.__sw&&!P.RM){n.classList.remove('ad-sw');void n.offsetWidth;n.classList.add('ad-sw')}n.__sw=1}
 P.css(`.ad-sw{animation:adsw .24s var(--e-out) backwards}@keyframes adsw{from{opacity:0;transform:translateY(10px)}}

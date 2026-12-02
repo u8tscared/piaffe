@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Stabl">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
-<meta name="piaffe-version" content="202612021422">
+<meta name="piaffe-version" content="202612021424">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -1620,7 +1620,7 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 <body class="lv-booting">
 <div id="lv-root" aria-live="polite"></div>
 <noscript><p style="padding:24px;font:16px system-ui">Stabl a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur puis rechargez la page.</p></noscript>
-<script>window.PIAFFE_LIVE={version:"202612021422",probe:false};
+<script>window.PIAFFE_LIVE={version:"202612021424",probe:false};
 /* ===== demo/core/brand.js ===== */
 /* =====================================================================
    STABL · Marque (logo officiel du 26/11/2026 : silhouette marine, sans œil)
@@ -5520,7 +5520,7 @@ PL.modq.push({file:"30-chevaux.js",run:function(){
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,C=P.chart,E=F.esc;
 /* démo publique ou bac à sable : jeu d'exemple complet. Club réel : uniquement ses données (rien d'inventé). */
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function gName(){var id=D.me&&D.me.gerant,p=id&&(D.staffer(id)||D.person(id));var n=p?((p.first||'')+' '+(p.last||'')).trim():'';return n||(window.PL&&PL.user?((PL.user.first||'')+' '+(PL.user.last||'')).trim():'')}
 function gFirst(){return DEMO?'Claire':(gName().split(' ')[0]||'')}
 function clubName(){return DEMO?'Écurie des Tilleuls':(D.club&&D.club.name)||'le club'}
@@ -5621,7 +5621,9 @@ function X(h){var pv=JSON.stringify(P.prefs.get('how:cout-cheval',{}));if(XC[h.i
   x.income=h.owner?x.pension:Math.round(h.work*4.33*V.recH);
   x.incomeL=h.owner?'Pension complète':'Recettes des reprises';
   x.trend=D.months.map(function(m,q){return Math.round(h.costMonth*(.93+((q*5+i)%7)*.02))});x.trend[11]=h.costMonth;
-  x._pv=pv;XC[h.id]=x;return x}
+  x.total=h.costMonth;x._pv=pv;XC[h.id]=x;return x}
+/* coût mensuel affiché : celui de la fiche en démo, l'estimation (ou le coût enregistré) dans un vrai club */
+function CM(h){return X(h).total||0}
 
 var DAYSL=['Lundi 16','Mardi 17','Mercredi 18','Jeudi 19','Vendredi 20','Samedi 21','Dimanche 22'];
 /* club réel : semaine en cours (lundi à dimanche) à la date du jour */
@@ -5643,10 +5645,12 @@ function XL(h){var x={},wk=weekL(h),hrs=0;wk.forEach(function(d){d.forEach(funct
   x.types=hrs?[{l:'Reprises',v:Math.round(hrs*2)/2,c:'var(--acc)'}]:[];x.sensor=false;
   /* coût estimé à partir de la ration saisie (prix de référence de l'aliment), sans main-d'œuvre ni frais inventés */
   var f=feedDay(h),c=[['Foin','hay',f.hay*30.4],['Granulés','feed',f.grain*30.4],['Compléments','pill',f.supp*30.4]].map(function(a){return {l:a[0],i:a[1],v:Math.round(a[2])}}).filter(function(a){return a.v>0});
-  if(+h.costMonth>0&&h._costSet){c=[{l:'Coût saisi',i:'euro',v:+h.costMonth}]}
-  x.costs=c;h.costMonth=c.reduce(function(a,b){return a+b.v},0);
+  /* un coût enregistré (import, API, saisie) est gardé tel quel ; l'estimation reste dans x et n'est jamais écrite dans la fiche
+     (sinon la synchro l'enregistrait comme un vrai coût et écrasait celui du club) */
+  if(+h.costMonth>0){c=[{l:'Coût saisi',i:'euro',v:+h.costMonth}]}
+  x.costs=c;x.total=c.reduce(function(a,b){return a+b.v},0);
   x.pension=+h.pension||0;x.income=x.pension;x.incomeL=h.owner?'Pension':'Recettes';x.est=true;
-  x.trend=D.months.map(function(m,q){return q===D.months.length-1?h.costMonth:0});
+  x.trend=D.months.map(function(m,q){return q===D.months.length-1?x.total:0});
   return x}
 function week(h,i,r){if(!DEMO)return weekL(h);
   if(i===0)return [
@@ -6055,7 +6059,7 @@ function ownerLine(h){if(h.coowners&&h.coowners.length>1)return h.coowners.map(f
    ===================================================================== */
 var LS={q:'',f:'all',sort:'box'};
 var FILTERS=[['all','Tous',function(){return true}],['club','Club',function(h){return h.kind==='club'}],['proprietaire','Propriétaires',function(h){return h.kind==='proprietaire'}],['demi','Demi-pension',function(h){return h.kind==='demi'}],['poney','Poneys',function(h){return h.pony}],['repos','Au repos',isRest],['alerte','Alertes',function(h){return h.status!=='ok'||loadP(h)>100}]];
-var SORTS={box:['Box',function(a,b){return a.box<b.box?-1:1}],name:['Nom',function(a,b){return a.name.localeCompare(b.name,'fr')}],load:['Charge de travail',function(a,b){return loadP(b)-loadP(a)}],cost:['Coût mensuel',function(a,b){return b.costMonth-a.costMonth}],care:['Prochain soin',function(a,b){return nextDue(a).n-nextDue(b).n}]};
+var SORTS={box:['Box',function(a,b){return a.box<b.box?-1:1}],name:['Nom',function(a,b){return a.name.localeCompare(b.name,'fr')}],load:['Charge de travail',function(a,b){return loadP(b)-loadP(a)}],cost:['Coût mensuel',function(a,b){return CM(b)-CM(a)}],care:['Prochain soin',function(a,b){return nextDue(a).n-nextDue(b).n}]};
 
 function horseCard(h){var nd=nextDue(h),R=RULES[nd.k],p=loadP(h),over=p>100,nt=nd.n<0?'bad':nd.n<=RULES[nd.k].soon?'warn':'';
   return '<div class="card hx-c st-'+h.status+'" data-go="cheval" data-id="'+h.id+'" role="link" tabindex="0" aria-label="'+E(h.name)+', box '+h.box+'">'+
@@ -6064,7 +6068,7 @@ function horseCard(h){var nd=nextDue(h),R=RULES[nd.k],p=loadP(h),over=p>100,nt=n
    '<div class="hx-bd"><div><h3 class="ellip">'+E(h.name)+'</h3><div class="hx-sub ellip">'+E([h.breed,(h.coat||'').toLowerCase(),h.age!=null&&!isNaN(h.age)?h.age+' ans':''].filter(Boolean).join(' · '))+'</div></div>'+
    (h.alerts.length?'<div class="hx-al '+(h.status==='bad'?'bad':'')+'">'+ICON('alert','sm')+'<span>'+E(h.alerts[0])+'</span></div>':'<div class="hx-al ok">'+ICON('checkc','sm')+'<span>'+E([h.mood,(h.level||'').toLowerCase()].filter(Boolean).join(', ')||'Rien à signaler')+'</span></div>')+
    '<div class="hx-load"><div class="hrow"><span>Charge de la semaine</span><span><b>'+h.work+' h</b> sur '+h.workMax+' h</span></div>'+U.bar(Math.min(100,p),loadC(h))+'</div></div>'+
-   '<div class="hx-foot"><span class="'+(nt?nt+'c':'')+'">'+ICON(R.icon,'sm')+'<span class="ellip">'+R.l+' '+dueTxt(nd.n)+'</span></span><span class="hx-cost" title="Coût de revient mensuel"><b>'+F.eur(h.costMonth)+'</b>/mois</span></div></div>'}
+   '<div class="hx-foot"><span class="'+(nt?nt+'c':'')+'">'+ICON(R.icon,'sm')+'<span class="ellip">'+R.l+' '+dueTxt(nd.n)+'</span></span><span class="hx-cost" title="Coût de revient mensuel"><b>'+F.eur(CM(h))+'</b>/mois</span></div></div>'}
 
 function horseTable(list){var cs=LS.cols||COLS.map(function(c){return c[0]});function has(k){return cs.indexOf(k)>=0}return T([
   {l:'Cheval',f:function(h){return '<div class="hrow">'+U.hav(h)+'<div style="min-width:0"><div class="b ellip">'+E(h.name)+'</div><div class="xs mut">'+h.breed+' · '+h.age+' ans</div></div></div>'}},
@@ -6073,7 +6077,7 @@ function horseTable(list){var cs=LS.cols||COLS.map(function(c){return c[0]});fun
   has('sante')&&{l:'Santé',f:function(h){return stChip(h)}},
   has('charge')&&{l:'Charge',f:function(h){return '<div class="hx-ld">'+U.bar(loadP(h),loadC(h))+'<span class="xs num"><b>'+h.work+'</b> / '+h.workMax+' h</span></div>'}},
   has('soin')&&{l:'Prochain soin',hide:true,f:function(h){var nd=nextDue(h);return '<span class="'+(nd.n<0?'badc b':nd.n<=RULES[nd.k].soon?'warnc b':'')+'">'+RULES[nd.k].l+' '+dueTxt(nd.n)+'</span>'}},
-  has('cout')&&{l:'Coût par mois',n:true,hide:true,f:function(h){return '<b>'+F.eur(h.costMonth)+'</b>'}},
+  has('cout')&&{l:'Coût par mois',n:true,hide:true,f:function(h){return '<b>'+F.eur(CM(h))+'</b>'}},
   {l:'<span class="hide-s">Épingle</span>',f:function(h){return pinBtn(h)}}].filter(Boolean),list,{click:true})}
 
 var OWNOPT=DEMO?[['m031',D.name('m031')],['m047',D.name('m047')],['m052',D.name('m052')],['m066',D.name('m066')],['m078',D.name('m078')]]:[];
@@ -6321,7 +6325,7 @@ P.mod({id:'chevaux',role:'gerant',group:'Écurie',title:'Chevaux',icon:'horse',n
   var all=D.horses;all.forEach(X);
   var view=P.prefs.get('chevaux:view','cards');
   var nb=all.filter(function(h){return h.status==='bad'}).length,nw=all.filter(function(h){return h.status==='warn'}).length,over=all.filter(function(h){return loadP(h)>100}),
-      avg=all.reduce(function(a,h){return a+h.work},0)/all.length,tot=all.reduce(function(a,h){return a+h.costMonth},0);
+      avg=all.reduce(function(a,h){return a+h.work},0)/all.length,tot=all.reduce(function(a,h){return a+CM(h)},0);
   el.innerHTML=LPH('Chevaux',all.length+' chevaux et poneys suivis · '+all.filter(function(h){return h.kind==='club'}).length+' de club, '+all.filter(function(h){return h.kind!=='club'}).length+' en pension',
      '<button class="btn" data-imp>'+ICON('upload','sm')+'<span class="hide-s">Importer en lot</span><span class="only-s">Importer</span></button><button class="btn pri" data-add>'+ICON('plus','sm')+'Ajouter un cheval</button>')+
    '<div class="stack" style="--g:18px"><div class="lb-bento rise">'+
@@ -6330,7 +6334,7 @@ P.mod({id:'chevaux',role:'gerant',group:'Écurie',title:'Chevaux',icon:'horse',n
     '<div class="card tint d-soins lb-kpi lb-watch"><div class="lab"><span class="ico sm">'+ICON('pulse','sm')+'</span><span class="ellip">À surveiller</span></div><div class="val">'+cnt(nb+nw)+'<small>chevaux</small></div><div class="sub"><b>'+nb+' urgents</b> · '+nw+' à voir cette semaine</div>'+
      '<div class="lb-wl">'+all.filter(function(h){return h.status==='bad'}).map(function(h){return '<button class="lb-wh" data-go="cheval" data-id="'+h.id+'" title="Ouvrir la fiche de '+E(h.name)+'">'+portrait(h,'sm')+'<span>'+E(h.name.split(' ')[0])+'</span></button>'}).join('')+'</div></div>'+
     kpi('Charge moyenne','gauge','<span data-count="'+avg.toFixed(1)+'" data-fmt="1">'+F.num(avg,1)+'</span><small>h par semaine</small>',over.length?'<b class="warnc">'+over.length+' au-dessus du seuil</b> : '+over.map(function(h){return h.name}).slice(0,2).join(', '):'Aucun cheval au-dessus du seuil','travail').replace(/<\/div>$/,'<div class="lb-dist" title="Charge de chaque cheval, du plus chargé au moins chargé">'+all.slice().sort(function(a,b){return loadP(b)-loadP(a)}).map(function(h,i){return '<i style="--h:'+Math.max(6,Math.min(100,loadP(h)))+'%;--c:'+loadC(h)+';--i:'+i+'" title="'+E(h.name)+' : '+h.work+' h sur '+h.workMax+' h"></i>'}).join('')+'</div></div>')+
-    (function(){var cl=all.filter(function(h){return h.kind==='club'}).reduce(function(a,h){return a+h.costMonth},0),pe=tot-cl;
+    (function(){var cl=all.filter(function(h){return h.kind==='club'}).reduce(function(a,h){return a+CM(h)},0),pe=tot-cl;
      return kpi('Coût de revient','euro',cnt(tot,'eur')+'<small>par mois</small>','Moyenne de '+F.eur(Math.round(tot/all.length))+' par cheval','argent').replace(/<\/div>$/,'<div class="lb-split"><i style="--c:var(--mo);width:'+(cl/tot*100).toFixed(1)+'%"></i><i style="--c:var(--rd);width:'+(pe/tot*100).toFixed(1)+'%"></i></div><div class="lb-lg"><span><i style="--c:var(--mo)"></i>Club '+F.eur(cl)+'</span><span><i style="--c:var(--rd)"></i>Pensions '+F.eur(pe)+'</span></div></div>')})()+declBanner()+'</div>'+
    '<div class="lb-tools"><div class="search">'+ICON('search','sm')+'<input class="in" id="hx-q" placeholder="Nom, box, race, propriétaire…" value="'+E(LS.q)+'" autocomplete="off"></div>'+
     '<div class="scroll-x grow hx-tg"><div class="lb-tags">'+FILTERS.map(function(f){return '<button class="tag" data-manual data-f="'+f[0]+'" aria-pressed="'+(LS.f===f[0])+'">'+f[1]+' <b>'+all.filter(f[2]).length+'</b></button>'}).join('')+'</div></div>'+
@@ -6396,7 +6400,7 @@ function dayPlan(h,x){var m=meals(h),ev=[],bad=h.status==='bad',rest=isRest(h);
   return '<div class="fc-day">'+ev.map(function(e){return '<div class="fc-ev'+(e.done?' done':'')+(e.now?' now':'')+'"'+(e.c?' style="--c:'+e.c+'"':'')+'><span class="tm">'+e.t+'</span><span class="dt"></span><div><div class="b">'+E(e.l)+'</div><div class="xs mut">'+E(e.s)+'</div></div></div>'}).join('')+'</div>'}
 
 /* ---------- onglet : vue d'ensemble ---------- */
-function tabVue(h,x){var own=h.owner?D.member(h.owner):null,nx=RK.map(function(k){return {k:k,n:dueN(h,k)}}).sort(function(a,b){return a.n-b.n}).slice(0,3),j=journal(h).concat(D.journalMore.filter(function(e){return e.horse===h.id})),cost=h.costMonth,mg=x.income-cost;
+function tabVue(h,x){var own=h.owner?D.member(h.owner):null,nx=RK.map(function(k){return {k:k,n:dueN(h,k)}}).sort(function(a,b){return a.n-b.n}).slice(0,3),j=journal(h).concat(D.journalMore.filter(function(e){return e.horse===h.id})),cost=CM(h),mg=x.income-cost;
   if(!DEMO){var dash='<span class="mut">À renseigner</span>',pr=function(k){var n=whoFor(h,k);return n?E(n):dash};
     var idnL=[['Nom',E(h.name)],['Numéro SIRE',x.sireNo?'<span class="mono">'+E(x.sireNo)+'</span>':dash],['UELN',x.ueln?'<span class="mono">'+E(x.ueln)+'</span>':dash],['Transpondeur',h.chip?'<span class="mono">'+E(h.chip)+'</span>':dash],['Race',h.breed?E(h.breed):dash],['Robe',h.coat?E(h.coat):dash],['Sexe',E(h.sex||'')],
       ['Naissance',x.born?F.dateY(x.born)+(h.age?' ('+h.age+' ans)':''):h.born?E(String(h.born))+(h.age?' ('+h.age+' ans)':''):dash],['Taille',+h.height?(h.height/100).toFixed(2).replace('.',',')+' m':dash],['Origines',x.father||x.mother?E([x.father,x.mother].filter(Boolean).join(' et ')):dash],['Naisseur',x.breeder?E(x.breeder):dash],['Arrivée au club',x.arrival?F.dateY(x.arrival):dash],
@@ -6548,7 +6552,7 @@ function tabCouts(h,x){CURH=h;if(!DEMO)return tabCoutsL(h,x);var cost=h.costMont
 
 /* ---------- onglet : caméra ---------- */
 /* club réel : coût estimé à partir de la ration, recettes saisies, refacturations des soins réellement payés par le club */
-function tabCoutsL(h,x){CURH=h;var cost=h.costMonth,own=h.owner,lines=own?rebillLines(h):[],todo=lines.filter(function(l){return !ST.rebill[l.id]}),sum=todo.reduce(function(a,l){return a+l.v},0),mx=Math.max.apply(null,x.costs.map(function(c){return c.v}).concat([1])),
+function tabCoutsL(h,x){CURH=h;var cost=x.total||0,own=h.owner,lines=own?rebillLines(h):[],todo=lines.filter(function(l){return !ST.rebill[l.id]}),sum=todo.reduce(function(a,l){return a+l.v},0),mx=Math.max.apply(null,x.costs.map(function(c){return c.v}).concat([1])),
     mo=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][D.day(0).getMonth()],m=own?D.member(own):null;
   return '<div class="fc-cols rise"><div class="stack" style="--g:14px"><div class="card"><div class="ch"><div><h3>Coût estimé de l’alimentation</h3><div class="xs mut">'+mo.charAt(0).toUpperCase()+mo.slice(1)+' '+D.day(0).getFullYear()+', calculé à partir de la ration saisie</div></div><span class="disp bb num" style="font-size:24px">'+F.eur(cost)+'</span></div><div class="cb">'+
     (x.costs.length?x.costs.map(function(c,k){return '<div class="fc-cost"><span class="lb-sq sm mut" style="color:var(--c'+(k%7+1)+')">'+ICON(c.i,'sm')+'</span><div style="min-width:0"><div class="b ellip">'+c.l+'</div></div>'+U.bar(c.v/mx*100,'var(--c'+(k%7+1)+')')+'<b class="num" style="text-align:right">'+F.eur(c.v)+'</b></div>'}).join(''):'<span class="s mut">Saisissez la ration du cheval pour estimer son coût d’alimentation.</span>')+
@@ -6695,7 +6699,7 @@ P.mod({id:'cheval',role:'gerant',group:'Écurie',title:'Fiche cheval',icon:'hors
      '<button class="card fc-st d-travail" data-tabgo="travail"><span class="lab"><span class="ico sm">'+ICON('gauge','sm')+'</span>Travail cette semaine</span><span class="v num">'+h.work+'<small>h sur '+h.workMax+'</small></span>'+U.bar(Math.min(100,p),loadC(h))+'</button>'+
      '<button class="card fc-st d-chevaux" data-tabgo="alim"><span class="lab"><span class="ico sm">'+ICON('weight','sm')+'</span>Poids et état</span><span class="v num">'+(+h.weight||'–')+'<small>kg · '+necTxt(nec(h)).toLowerCase()+'</small></span><span class="fc-nec">'+[1,2,3,4,5].map(function(n){return '<i class="'+(n<nec(h)?'on':n===Math.round(nec(h))?'cur':'')+'"></i>'}).join('')+'</span></button>'+
      '<button class="card fc-st d-soins'+(st!=='ok'?' tint':'')+'" data-tabgo="sante"><span class="lab"><span class="ico sm">'+ICON(R.icon,'sm')+'</span>Prochain soin</span><span class="v">'+R.l+'</span><span class="s">'+cap(dueTxt(nd.n))+(tourOf(h,nd.k)?', tournée planifiée':'')+'</span></button>'+
-     '<button class="card fc-st d-argent" data-tabgo="couts"><span class="lab"><span class="ico sm">'+ICON('euro','sm')+'</span>'+(DEMO?'Coût de revient':'Alimentation estimée')+'</span><span class="v num">'+F.eur(h.costMonth)+'<small>par mois</small></span><span class="s">'+(DEMO||x.income?(x.income-h.costMonth>=0?'Marge de '+F.eur(x.income-h.costMonth):'Perte de '+F.eur(h.costMonth-x.income))+' ce mois-ci':'Selon la ration saisie')+'</span></button></div>'})()+
+     '<button class="card fc-st d-argent" data-tabgo="couts"><span class="lab"><span class="ico sm">'+ICON('euro','sm')+'</span>'+(DEMO?'Coût de revient':'Alimentation estimée')+'</span><span class="v num">'+F.eur(CM(h))+'<small>par mois</small></span><span class="s">'+(DEMO||x.income?(x.income-CM(h)>=0?'Marge de '+F.eur(x.income-CM(h)):'Perte de '+F.eur(CM(h)-x.income))+' ce mois-ci':'Selon la ration saisie')+'</span></button></div>'})()+
    '<div class="fc-tabs">'+U.tabs(tabsFor(h),FS.tab,'data-ct')+'</div><div id="fc-body"></div>';
 
   /* 3D */
@@ -7235,10 +7239,10 @@ function zoneRest(sum,alerts){var al=norm(alerts.join(' '));return sum.split(/(?
 function hCard(h){return '<div class="hrow" style="--g:10px">'+U.hav(h)+'<div class="grow"><b class="s">'+E(h.name)+'</b><div class="xs mut">'+h.box+' · '+ownerLine(h)+'</div></div>'+stChip(h)+'</div>'}
 P.brain.unshift(
  {role:'gerant',re:/co[uû]t|revient|rapporte|rentab|marge/i,reply:function(t){var h=findHorse(t);
-   if(!h){D.horses.forEach(X);var tot=D.horses.reduce(function(a,x){return a+x.costMonth},0),top=D.horses.slice().sort(function(a,b){return b.costMonth-a.costMonth}).slice(0,3);
-     return {text:'Le cheptel coûte '+F.eur(tot)+' par mois, soit '+F.eur(Math.round(tot/D.horses.length))+' par cheval en moyenne. Les trois plus coûteux :',card:top.map(function(x){return '<div class="hrow sp"><span class="s">'+E(x.name)+'</span><b class="s num">'+F.eur(x.costMonth)+'</b></div>'}).join(''),actions:[{label:'Voir le cheptel par coût',run:function(){LS.sort='cost';P.prefs.set('chevaux:view','table');P.go('chevaux');return 'Ouvert'}}]}}
-   var x=X(h),mg=x.income-h.costMonth;
-   return {text:E(h.name)+' revient à <b>'+F.eur(h.costMonth)+' par mois</b>. '+(h.owner?'La pension facturée à '+D.name(h.owner)+' est de '+F.eur(x.pension)+', soit ':'Il rapporte environ '+F.eur(x.income)+' en reprises, soit ')+(mg>=0?F.eur(mg)+' de marge.':F.eur(-mg)+' de perte.'),
+   if(!h){var tot=D.horses.reduce(function(a,x){return a+CM(x)},0),top=D.horses.slice().sort(function(a,b){return CM(b)-CM(a)}).slice(0,3);
+     return {text:'Le cheptel coûte '+F.eur(tot)+' par mois, soit '+F.eur(Math.round(tot/D.horses.length))+' par cheval en moyenne. Les trois plus coûteux :',card:top.map(function(x){return '<div class="hrow sp"><span class="s">'+E(x.name)+'</span><b class="s num">'+F.eur(CM(x))+'</b></div>'}).join(''),actions:[{label:'Voir le cheptel par coût',run:function(){LS.sort='cost';P.prefs.set('chevaux:view','table');P.go('chevaux');return 'Ouvert'}}]}}
+   var x=X(h),mg=x.income-CM(h);
+   return {text:E(h.name)+' revient à <b>'+F.eur(CM(h))+' par mois</b>. '+(h.owner?'La pension facturée à '+D.name(h.owner)+' est de '+F.eur(x.pension)+', soit ':'Il rapporte environ '+F.eur(x.income)+' en reprises, soit ')+(mg>=0?F.eur(mg)+' de marge.':F.eur(-mg)+' de perte.'),
      card:x.costs.slice().sort(function(a,b){return b.v-a.v}).slice(0,5).map(function(c){return '<div class="hrow sp"><span class="s">'+c.l+'</span><b class="s num">'+F.eur(c.v)+'</b></div>'}).join(''),
      actions:[{label:'Ouvrir le détail des coûts',run:function(){P.go('cheval',{id:h.id,tab:'couts'});return 'Fiche ouverte'}}]}}},
  {role:'gerant',re:/ration|foin|granul|mange|aliment|nourri/i,reply:function(t){var h=findHorse(t);
@@ -10008,7 +10012,7 @@ PL.modq.push({file:"45-terrain.js",run:function(){
    Tout marche sans réseau : aucune requête, l'état d'une reprise en cours est gardé sur l'appareil. */
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,E=F.esc,$=P.$,$$=P.$$;
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 var LIVE=!!(window.PL&&PL.live)&&!DEMO;
 var NB='\u00a0';
 
@@ -11091,7 +11095,7 @@ PL.modq.push({file:"46-certificats.js",run:function(){
    Le vétérinaire peut délivrer le certificat depuis son espace (module 97-pro). */
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,E=F.esc,NB=' ',$=P.$;
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 if(!Array.isArray(D.cecs))D.cecs=[];
 function uid(p){return window.PL&&PL.uid?PL.uid(p):p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function today(){return D.iso(DEMO?new Date(D.today):new Date())}
@@ -11206,7 +11210,7 @@ PL.modq.push({file:"47-meteo.js",run:function(){
    Appli : vraie météo du club (coordonnées du club, sinon géocodage de l'adresse par api-adresse.data.gouv.fr). */
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,E=F.esc,NB='\u00a0';
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 ['wxMoves','wxSkips'].forEach(function(k){if(!Array.isArray(D[k]))D[k]=[]});
 var DAYS=['dimanche','lundi','mardi','mercredi','jeudi','vendredi','samedi'];
 function p2(n){return (n<10?'0':'')+n}
@@ -11414,7 +11418,7 @@ function nm(m){return m?m.first+' '+m.last:''}
 function sw(b){if(!b)return;b.classList.remove('cl-sw','fade');void b.offsetWidth;b.classList.add('cl-sw')}
 var NOW='17 nov. 2026 à 9 h 41';
 /* démo publique ou bac à sable : jeu d'exemple complet. Club réel : uniquement ses données (rien d'inventé). */
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function gName(){var id=D.me&&D.me.gerant,p=id&&(D.staffer(id)||D.person(id));var n=p?((p.first||'')+' '+(p.last||'')).trim():'';return n||(window.PL&&PL.user?((PL.user.first||'')+' '+(PL.user.last||'')).trim():'')}
 if(!DEMO)NOW=(function(){var d=new Date();return P.fmt.date(d)+' '+d.getFullYear()+' à '+d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0')})();
 var MALE=/^(Lucas|Hugo|Louis|Arthur|Jules|Nathan|Tom|Paul|Gabriel|Raphaël|Pierre|Malo|Noé)$/;function fe(p){return MALE.test(p.first)?'':'e'}
@@ -15181,7 +15185,7 @@ var SE={tab:'salaries',grp:'all',day:1,leave:{},punch:false,week:false,exp:null,
 /* club réel (la personne connectée n'est pas la gérante de démo s01) : pas de fin de CDD ni de pointage manquant inventés pour Kévin (s07) ;
    les demandes de congés faites dans l'espace employé (D.empLeaves, seule collection que l'employé peut écrire) arrivent dans D.leaves,
    et la réponse du gérant est enregistrée des deux côtés. */
-function gDemo(){return !D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox)}
+function gDemo(){return !D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox)}
 function syncEmpLeaves(){if(!D.staffer('s07')){SE.dip.cdd=1;SE.punch=true}if(gDemo()||!Array.isArray(D.empLeaves))return;D.leaves=D.leaves||[];
   D.empLeaves.forEach(function(e){if(!e||!e.who||!e.id)return;var id='el-'+e.id,l=D.leaves.find(function(x){return x.id===id||x.src===e.id});
    var st=/valid/.test(e.st||'')?'validé':/refus/.test(e.st||'')?'refusé':'attente';
@@ -15594,7 +15598,7 @@ P.xname=function(s){return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,C=P.chart,E=F.esc,I=function(n,k){return ICON(n,k)};
 /* Club réel : la personne connectée n'est pas la coach de démo (c01) → écrans coach branchés sur ses propres données. */
-var DEMO=!D.me||D.me.coach==='c01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.coach==='c01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 /* Manche 4 : fondu et léger glissement quand un onglet, un filtre ou une sélection redessine un bloc (pas au premier rendu) */
 function swIn(n){if(!n)return;if(n.__sw&&!P.RM){n.classList.remove('fx-sw');void n.offsetWidth;n.classList.add('fx-sw')}n.__sw=1}
 P.css(`.fx-sw{animation:fxsw .24s var(--e-out) backwards}@keyframes fxsw{from{opacity:0;transform:translateY(10px)}}
@@ -15827,7 +15831,7 @@ function bookWho(b){return b.riders.length>1?b.riders.length+' cavaliers':nm(b.r
 function coachSheet(id){var c=D.coach(id),d=dealOf(id),ext=c.ext,idays=insDays(c);
  P.sheet({title:c.first+' '+c.last,icon:'coach',body:function(b,sh){
   b.innerHTML='<div class="hrow" style="--g:14px">'+U.av(c,'xl')+'<div class="grow"><div class="hrow wrap" style="--g:6px">'+U.chip(ext?'Coach extérieur':'Moniteur du club',ext?'acc':'')+U.chip(c.spec,'line')+'</div><div class="s mut" style="margin-top:6px">'+c.level+'</div><div class="s" style="margin-top:4px">'+stars(c.rating)+' <b>'+rate(c.rating)+'</b> <span class="mut">· '+c.reviews+' avis</span></div></div></div>'+
-   '<div class="card soft g3" style="--g:0;margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))">'+stat('Cours en novembre',d.n,null)+stat('Encaissé',F.eur(d.ca),null)+stat('Tarif horaire',F.eur(c.rate),null)+'</div>'+
+   '<div class="card soft g3" style="--g:0;margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr))">'+stat('Cours en '+coMonth(),d.n,null)+stat('Encaissé',F.eur(d.ca),null)+stat('Tarif horaire',F.eur(c.rate),null)+'</div>'+
    (ext?sec('Pièces du dossier',idays<30?U.chip('1 pièce à renouveler','warn',true):U.chip('Dossier complet','ok',true))+
     '<div class="card flat list">'+
      '<div class="li">'+sq('shield','ok')+'<div class="grow"><div class="t">Carte professionnelle d’éducateur sportif</div><div class="s">N° '+d.card+' · valable jusqu’au '+F.dateY(d.cardTo)+'</div></div>'+U.chip('Contrôlée','ok')+'</div>'+
@@ -15884,12 +15888,18 @@ function inviteSheet(req){var title=req?'Demande d’accueil':'Inviter un coach'
  },foot:req?'<button class="btn danger" data-a="refuse">Refuser</button><button class="btn pri" data-a="send">Accepter et envoyer la convention</button>':'<button class="btn pri" data-a="send">Envoyer l’invitation</button>'})}
 
 function payoutSheet(id){var c=D.coach(id),d=dealOf(id),cut=clubCut(c);
- P.sheet({title:'Relevé de novembre',icon:'bank',body:
+ P.sheet({title:'Relevé de '+coMonth(),icon:'bank',body:
   '<div class="hrow" style="--g:12px;margin-bottom:14px">'+U.av(c,'lg')+'<div><b>'+c.first+' '+c.last+'</b><div class="s mut">'+dealTxt(c)+'</div></div></div>'+
   '<div class="card flat" style="padding:4px 14px">'+row(d.n+' cours encaissés en ligne','<span class="num">'+F.eur(d.ca)+'</span>')+row(d.mode==='interne'?'Part conservée par le club':'Part du club','<span class="num">−'+F.eur(cut,cut%1?1:0)+'</span>')+row(d.mode==='interne'?'Prime versée sur la paie':'Reversement par virement SEPA','<b class="num">'+F.eur(d.ca-cut,(d.ca-cut)%1?1:0)+'</b>')+'</div>'+
   sec('Derniers cours')+'<div class="card flat list">'+BOOK.filter(function(b){return b.coach===id&&b.status!=='annulée'}).slice(0,5).map(function(b){return '<div class="li"><div class="grow"><div class="t">'+b.type+'</div><div class="s">'+dlab(b.d)+' nov. · '+bookWho(b)+'</div></div><b class="s num">'+F.eur(b.price)+'</b></div>'}).join('')+'</div>',
-  foot:'<button class="btn" data-pdf>'+I('download','sm')+'Télécharger le relevé</button>'}).querySelector('[data-pdf]').onclick=function(){XF('pdf','releve-novembre-'+P.xname(c.first+' '+c.last)+'.pdf',{titre:'Relevé de novembre · '+c.first+' '+c.last,sous:dealTxt(c),lignes:[[d.n+' cours encaissés en ligne',F.eur(d.ca)],['Part du club',F.eur(cut)]],tableau:{cols:['Jour','Cours','Élève','Montant'],rows:BOOK.filter(function(b){return b.coach===id&&b.status!=='annulée'}).map(function(b){return [dlab(b.d)+' nov.',b.type,bookWho(b),F.eur(b.price||0)]})}},'Relevé de '+c.first+' téléchargé')}}
+  foot:'<button class="btn" data-pdf>'+I('download','sm')+'Télécharger le relevé</button>'}).querySelector('[data-pdf]').onclick=function(){XF('pdf','releve-'+coMonth()+'-'+P.xname(c.first+' '+c.last)+'.pdf',{titre:'Relevé de '+coMonth()+' · '+c.first+' '+c.last,sous:dealTxt(c),lignes:[[d.n+' cours encaissés en ligne',F.eur(d.ca)],['Part du club',F.eur(cut)]],tableau:{cols:['Jour','Cours','Élève','Montant'],rows:BOOK.filter(function(b){return b.coach===id&&b.status!=='annulée'}).map(function(b){return [dlab(b.d)+' nov.',b.type,bookWho(b),F.eur(b.price||0)]})}},'Relevé de '+c.first+' téléchargé')}}
 
+/* vrai club : chiffres tirés des données du club (mois en cours, cours comptés, avis réels), jamais ceux de la démo */
+function coMonth(){return DEMO?'novembre':['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][new Date().getMonth()]}
+function coDone(){return DEMO?140:D.coaches.reduce(function(a,c){return a+(+dealOf(c.id).n||0)},0)}
+function coRating(){if(DEMO)return stat('Note moyenne','4,85','600 avis vérifiés',null,'','po','star');
+  var n=0,s=0;D.coaches.forEach(function(c){var r=+c.rating,k=+c.reviews||0;if(r>0&&k>0){n+=k;s+=r*k}});
+  return n?stat('Note moyenne',String(Math.round(s/n*100)/100).replace('.',','),n+' avis',null,'','po','star'):stat('Note moyenne','—','Pas encore d’avis',null,'','po','star')}
 function coTabs(){return [['annuaire','Annuaire'],['pistes','Agenda des pistes'],['resa','Réservations'+(pendB().length?' <span class="chip acc" style="margin-left:4px">'+pendB().length+'</span>':'')],['paie','Reversements'],['avis','Avis']]}
 
 P.mod({id:'coachs',role:'gerant',group:'Club',title:'Coachs',icon:'coach',n:40,
@@ -15899,7 +15909,7 @@ P.mod({id:'coachs',role:'gerant',group:'Club',title:'Coachs',icon:'coach',n:40,
   var ext=D.coaches.filter(function(c){return c.ext}),tot=D.coaches.reduce(function(a,c){return a+dealOf(c.id).ca},0),cut=D.coaches.reduce(function(a,c){return a+clubCut(c)},0),nres=BOOK.filter(function(b){return b.d>=0&&b.d<7&&b.status!=='annulée'}).length,pend=pendB();
   var h=ph('Coachs',D.coaches.length+' coachs réservables en ligne, dont '+ext.length+' extérieurs · '+pend.length+' réservation'+(pend.length>1?'s':'')+' à confirmer',
    '<button class="btn" data-a="rules">'+I('sliders','sm')+'Règles</button><button class="btn pri" data-a="invite">'+I('plus','sm')+'Inviter un coach</button>');
-  h+=stats([stat('Réservations sur 7 jours',nres,'dont '+pend.length+' à confirmer',nres,'','rd','calendar_add'),stat('Coaching encaissé en novembre',F.eur(tot),'140 cours donnés',tot,'eur','mo','wallet'),stat('Part du club',F.eur(cut),Math.round(cut/tot*100)+' % du coaching',Math.round(cut),'eur','tm','percent'),stat('Note moyenne','4,85','600 avis vérifiés',null,'','po','star')]);
+  h+=stats([stat('Réservations sur 7 jours',nres,'dont '+pend.length+' à confirmer',nres,'','rd','calendar_add'),stat('Coaching encaissé en '+coMonth(),F.eur(tot),coDone()+' cours donnés',tot,'eur','mo','wallet'),stat('Part du club',F.eur(cut),tot?Math.round(cut/tot*100)+' % du coaching':'Aucun coaching encaissé',Math.round(cut),'eur','tm','percent'),coRating()]);
   h+='<div class="fx-tabs">'+U.tabs(coTabs(),coTab,'data-t')+'</div><div data-body></div>';
   el.innerHTML=h;var body=el.querySelector('[data-body]');
   function draw(){var s='';
@@ -15909,7 +15919,7 @@ P.mod({id:'coachs',role:'gerant',group:'Club',title:'Coachs',icon:'coach',n:40,
      return '<div class="card hover co-card" role="button" tabindex="0" data-a="'+(c.fresh?'fresh':'coach')+'" data-id="'+c.id+'"><div class="who">'+U.av(c,'lg')+'<div class="grow"><div class="b ellip" style="font-size:15px">'+c.first+' '+c.last+'</div><div class="s mut ellip">'+c.spec+' · '+c.level+'</div></div>'+U.chip(c.ext?'Extérieur':'Club',c.ext?'acc':'')+'</div>'+
       '<div class="meta">'+(c.fresh?'<span>Nouveau profil, convention en cours de signature</span>':stars(c.rating)+'<b>'+rate(c.rating)+'</b><span>'+c.reviews+' avis</span><span>·</span><b class="num">'+F.eur(c.rate)+'</b><span>l’heure</span>')+'</div>'+
       '<div class="hrow wrap" style="--g:6px">'+(c.ext?U.chip('Carte professionnelle','ok',true)+(idays<30?U.chip('Assurance : expire dans '+idays+' j','warn',true):U.chip('Assurance RC pro','ok',true)):U.chip('Salarié du club','',true)+U.chip('Diplôme vérifié','ok',true))+'</div>'+
-      '<div class="deal"><span>'+(c.fresh?'Forfait de passage '+F.eur(RULES.passage):dealTxt(c))+'</span><span><b class="num">'+(c.fresh?0:d.n)+'</b> cours en novembre</span></div></div>'}).join('')+'</div>';
+      '<div class="deal"><span>'+(c.fresh?'Forfait de passage '+F.eur(RULES.passage):dealTxt(c))+'</span><span><b class="num">'+(c.fresh?0:d.n)+'</b> cours en '+coMonth()+'</span></div></div>'}).join('')+'</div>';
    }
    if(coTab==='pistes'){var bl=dayBlocks(coDay),H0=8*60,HT=13*60;
     s+='<div class="hrow sp wrap" style="margin-bottom:12px"><div class="co-days">'+[0,1,2,3,4,5,6].map(function(o){return '<button data-a="day" data-d="'+o+'" aria-selected="'+(o===coDay)+'">'+(o===0?'Auj.':DWS[day(o).getDay()])+'<b>'+day(o).getDate()+'</b></button>'}).join('')+'</div>'+C.legend([['Reprise du club','var(--mut-2)'],['Cours d’un coach','var(--acc)'],['À confirmer','var(--c4)']])+'</div>';
@@ -15950,7 +15960,7 @@ P.mod({id:'coachs',role:'gerant',group:'Club',title:'Coachs',icon:'coach',n:40,
    bok:function(b,e){e.stopPropagation();var x=BOOK.find(function(k){return k.id===b.getAttribute('data-id')});x.status='confirmée';draw();retab();P.toast('Réservation confirmée, '+fst(x.coach)+' et '+bookWho(x)+' sont prévenus',{undo:function(){x.status='à confirmer';draw();retab()}})},
    bno:function(b,e){e.stopPropagation();var x=BOOK.find(function(k){return k.id===b.getAttribute('data-id')});x.status='annulée';draw();retab();P.toast('Demande refusée, acompte remboursé',{icon:'xc',undo:function(){x.status='à confirmer';draw();retab()}})},
    pay:function(){coPaid=true;draw();P.toast('4 virements SEPA programmés pour le 30 novembre',{undo:function(){coPaid=false;draw()}})},
-   exp:function(){XF('csv','reversements-coachs-novembre-2026.csv',[['Coach','Statut','Cours','Encaissé (€)','Part du club (€)']].concat(D.coaches.filter(function(c){return DEAL[c.id]}).map(function(c){var d=dealOf(c.id);return [c.first+' '+c.last,dealTxt(c),d.n,d.ca,clubCut(c)]})),'Reversements de novembre téléchargés')},
+   exp:function(){XF('csv','reversements-coachs-'+coMonth()+'-'+(DEMO?2026:new Date().getFullYear())+'.csv',[['Coach','Statut','Cours','Encaissé (€)','Part du club (€)']].concat(D.coaches.filter(function(c){return DEAL[c.id]}).map(function(c){var d=dealOf(c.id);return [c.first+' '+c.last,dealTxt(c),d.n,d.ca,clubCut(c)]})),'Reversements de novembre téléchargés')},
    pub:function(b){var r=D.coachReviews.find(function(x){return x.id===b.getAttribute('data-id')});r.pub=!r.pub;P.toast(r.pub?'Avis publié sur la page du club':'Avis retiré de la page du club')},
    reply:function(b){var r=D.coachReviews.find(function(x){return x.id===b.getAttribute('data-id')});var sh=P.sheet({title:'Répondre à '+fst(r.by),icon:'chat',body:'<div class="card soft pad s" style="margin-bottom:12px">'+r.text+'</div><label class="field"><span>Votre réponse, visible sous l’avis</span><textarea class="in" rows="4">Merci pour votre retour. Nous avons rappelé aux coachs de prévoir dix minutes entre deux cours pour démarrer à l’heure.</textarea></label>',foot:'<button class="btn pri" data-send>Publier la réponse</button>'});sh.querySelector('[data-send]').onclick=function(){r.replied=true;sh.close();draw();P.toast('Réponse publiée sous l’avis')}}});
  }});
@@ -17386,6 +17396,9 @@ P.tourSteps.push(
    ===================================================================== */
 var LC={},LCB={},lcDayO=0,lcSel=null;
 function lcMe(){var id=D.me&&D.me.coach;return D.coach(id)||D.person(id)||{id:id||'me',first:'',last:''}}
+/* Fiche « coaches » du moniteur connecté : celle du club, ou celle liée à sa fiche salarié ; créée à la première écriture (créneaux, présentation) pour un salarié qui n'en a pas encore. */
+function lcCoachRec(){var me=lcMe(),id=D.me&&D.me.coach;if((D.coaches||[]).indexOf(me)>=0)return {c:me,keep:function(){}};var l=(D.coaches||[]).filter(function(x){return x.staff&&x.staff===id})[0];if(l)return {c:l,keep:function(){}};
+  var c={id:lcUid('c'),staff:me.id,first:me.first||'',last:me.last||'',spec:'',level:'',rate:0,rating:0,reviews:0,ext:false,bio:'',slots:[],color:me.color||''};return {c:c,keep:function(){D.coaches=D.coaches||[];if(D.coaches.indexOf(c)<0)D.coaches.push(c)}}}
 function lcIds(){var me=lcMe(),ids=[me.id];if(me.staff)ids.push(me.staff);((window.PL&&PL.personIds)||[]).forEach(function(i){if(ids.indexOf(i)<0)ids.push(i)});
   (D.coaches||[]).forEach(function(c){if(c.staff&&ids.indexOf(c.staff)>=0&&ids.indexOf(c.id)<0)ids.push(c.id)});return ids}
 function lcFirst(){var m=lcMe();return m.first||((window.PL&&PL.user&&PL.user.first)||'')}
@@ -17482,14 +17495,14 @@ LC['coach-eleves']=function(el,ctx){var S=lcStudents();if(ctx.params.id){lcSel=c
 };
 
 /* ---------- Disponibilités : créneaux de la fiche coach, réservables par les adhérents ---------- */
-LC['coach-dispo']=function(el){var c=lcMe(),sl=(c.slots||[]).slice(),ord=function(s){var p=String(s).split(' ');return ((DWS.indexOf(p[0])+6)%7)*1440+hm(p[1]||'0:0')};
+LC['coach-dispo']=function(el){var CR=lcCoachRec(),c=CR.c,sl=(c.slots||[]).slice(),ord=function(s){var p=String(s).split(' ');return ((DWS.indexOf(p[0])+6)%7)*1440+hm(p[1]||'0:0')};
   sl.sort(function(a,b){return ord(a)-ord(b)});var req=lcReq().length,cf=lcBook().filter(function(b){return b.status==='confirmée'}).length;
   el.innerHTML=ph('Disponibilités',sl.length?sl.length+' créneau'+(sl.length>1?'x':'')+' ouvert'+(sl.length>1?'s':'')+' aux adhérents du club':'Ouvrez des créneaux pour recevoir des demandes de cours','<button class="btn pri" data-a="add">'+I('plus','sm')+'Ouvrir un créneau</button>')+
    '<div class="fx-stats rise">'+tile({dom:'acc',icon:'calendar_add',label:'Créneaux ouverts',value:sl.length,sub:'chaque semaine'})+tile({dom:'rd',icon:'planning',label:'Demandes en attente',value:req,sub:'dans votre agenda'})+tile({dom:'hz',icon:'checkc',label:'Cours acceptés',value:cf,sub:'cours particuliers'})+(c.rate?tile({dom:'mo',icon:'euro',label:'Tarif',value:F.eur(+c.rate),sub:'fixé avec le club'}):'')+'</div>'+
    '<div class="card" style="margin-top:14px"><div class="ch" style="padding-bottom:8px"><div><h3>Créneaux de la semaine</h3><div class="xs mut">Visibles par les adhérents sur la page Coachs de leur espace</div></div></div>'+
     (sl.length?'<div class="list">'+sl.map(function(s){var p=String(s).split(' ');return '<div class="li">'+sq('calendar_add','acc')+'<div class="grow"><div class="t">'+lcEsc(({Dim:'Dimanche',Lun:'Lundi',Mar:'Mardi',Mer:'Mercredi',Jeu:'Jeudi',Ven:'Vendredi',Sam:'Samedi'})[p[0]]||p[0])+' à '+lcEsc(String(p[1]||'').replace(':',' h '))+'</div><div class="s">Cours particulier, '+dur(60)+'</div></div><button class="btn sm ghost" data-a="del" data-s="'+lcEsc(s)+'">'+I('close','sm')+'Fermer</button></div>'}).join('')+'</div>':
      U.empty('calendar_add','Aucun créneau ouvert','Ajoutez les heures où vous pouvez donner un cours particulier : les adhérents pourront vous le demander.'))+'</div>';
-  function save(){c.slots=sl;lcSave();P.rerender()}
+  function save(){c.slots=sl;CR.keep();lcSave();P.rerender()}
   act(el,{del:function(b){var s=b.getAttribute('data-s');sl=sl.filter(function(x){return x!==s});save();P.toast('Créneau fermé',{undo:function(){sl.push(s);save()}})},
    add:function(){var sh=P.sheet({title:'Ouvrir un créneau',icon:'calendar_add',body:'<div class="g2" style="--g:12px;grid-template-columns:1fr 1fr"><label class="field"><span>Jour</span><select class="in" data-d>'+[1,2,3,4,5,6,0].map(function(w){return '<option value="'+DWS[w]+'">'+['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'][w]+'</option>'}).join('')+'</select></label><label class="field"><span>Heure</span><input class="in" type="time" value="14:00" step="900" data-t></label></div>',foot:'<button class="btn pri" data-ok>Ouvrir</button>'});
     sh.querySelector('[data-ok]').onclick=function(){var t=sh.querySelector('[data-t]').value;if(!/^\d{2}:\d{2}$/.test(t)){P.toast('Choisissez une heure',{icon:'info'});return}var s=sh.querySelector('[data-d]').value+' '+t;if(sl.indexOf(s)<0)sl.push(s);sh.close();save();P.toast('Créneau ouvert aux adhérents',{icon:'checkc'})}}});
@@ -17516,16 +17529,16 @@ LC['coach-concours']=function(el){var t=iso(day(0)),ids=lcIds(),st=lcStudents().
 };
 
 /* ---------- Profil : la fiche coach, éditable (le tarif reste fixé avec le club) ---------- */
-LC['coach-profil']=function(el){var c=lcMe(),SPEC=['CSO','Dressage','Cross','Hunter','Éthologie','Travail sur le plat','Coaching de concours','Jeunes chevaux','Enfants'],my=String(c.spec||'').split(/\s*,\s*/).filter(Boolean);
+LC['coach-profil']=function(el){var CR=lcCoachRec(),c=CR.c,SPEC=['CSO','Dressage','Cross','Hunter','Éthologie','Travail sur le plat','Coaching de concours','Jeunes chevaux','Enfants'],my=String(c.spec||'').split(/\s*,\s*/).filter(Boolean);
   el.innerHTML=ph('Profil','Ce que voient les adhérents du club sur la page Coachs','<button class="btn" data-a="bio">'+I('edit','sm')+'Modifier ma présentation</button>')+
    '<div class="g2 rise" style="--g:14px"><div class="card pad"><div class="hrow" style="--g:16px">'+U.av(c,'xl')+'<div class="grow"><b class="l disp" style="font-size:22px">'+lcEsc((c.first||'')+' '+(c.last||''))+'</b><div class="s mut">'+lcEsc(c.level||'Coach')+'</div></div></div>'+
     '<p class="s" style="margin-top:14px;color:var(--ink-2)">'+(c.bio?lcEsc(c.bio):'<span class="mut">Pas encore de présentation.</span>')+'</p>'+
     '<div class="eyebrow" style="margin:16px 0 8px">Spécialités</div><div class="hrow wrap" style="--g:6px">'+SPEC.concat(my.filter(function(s){return SPEC.indexOf(s)<0})).map(function(k){return '<button class="tag" style="height:34px" data-a="spec" data-k="'+lcEsc(k)+'" aria-pressed="'+(my.indexOf(k)>=0)+'">'+lcEsc(k)+'</button>'}).join('')+'</div></div>'+
    '<div class="card"><div class="ch" style="padding-bottom:8px"><h3>Ma fiche au club</h3></div><div class="cb" style="padding-top:0">'+row('Niveau, diplôme',lcEsc(c.level||'non renseigné'))+row('Tarif d’un cours particulier',c.rate?F.eur(+c.rate):'non renseigné')+row('Créneaux ouverts',(c.slots||[]).length+'')+(c.reviews?row('Avis',lcEsc(String(c.rating||'').replace('.',','))+' sur 5 · '+c.reviews+' avis'):'')+
     '<p class="xs mut" style="margin-top:10px">Le tarif est fixé avec le gérant du club : demandez-lui de le modifier.</p></div></div></div>';
-  act(el,{spec:function(b){var k=b.getAttribute('data-k'),i=my.indexOf(k);if(i<0)my.push(k);else my.splice(i,1);b.setAttribute('aria-pressed',i<0);c.spec=my.join(', ');lcSave();P.toast('Spécialités enregistrées',{ms:1500})},
+  act(el,{spec:function(b){var k=b.getAttribute('data-k'),i=my.indexOf(k);if(i<0)my.push(k);else my.splice(i,1);b.setAttribute('aria-pressed',i<0);c.spec=my.join(', ');CR.keep();lcSave();P.toast('Spécialités enregistrées',{ms:1500})},
    bio:function(){var sh=P.sheet({title:'Ma présentation',icon:'edit',body:'<div class="stack" style="--g:12px"><label class="field"><span>Niveau, diplôme</span><input class="in" data-l value="'+lcEsc(c.level||'')+'"></label><label class="field"><span>Présentation, visible par les adhérents</span><textarea class="in" rows="6" data-t>'+lcEsc(c.bio||'')+'</textarea></label></div>',foot:'<button class="btn pri" data-ok>Enregistrer</button>'});
-    sh.querySelector('[data-ok]').onclick=function(){c.bio=sh.querySelector('[data-t]').value.trim();c.level=sh.querySelector('[data-l]').value.trim();lcSave();sh.close();P.rerender();P.toast('Présentation enregistrée',{icon:'checkc'})}}});
+    sh.querySelector('[data-ok]').onclick=function(){c.bio=sh.querySelector('[data-t]').value.trim();c.level=sh.querySelector('[data-l]').value.trim();CR.keep();lcSave();sh.close();P.rerender();P.toast('Présentation enregistrée',{icon:'checkc'})}}});
 };
 
 /* ---------- Pastilles du menu ---------- */
@@ -17574,7 +17587,7 @@ PL.modq.push({file:"80-adherent.js",run:function(){
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,C=P.chart,$=P.$,$$=P.$$;
 /* La démo suit Léa Martin (m001). Dans un vrai club, D.me.adherent est la fiche de la personne connectée : voir « Club réel » en fin de fichier. */
-var DEMO=!D.me||D.me.adherent==='m001'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.adherent==='m001'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 /* Manche 4 : fondu et léger glissement quand un onglet ou un filtre interne redessine un bloc (pas au premier rendu) */
 function swIn(n){if(!n)return;if(n.__sw&&!P.RM){n.classList.remove('ad-sw');void n.offsetWidth;n.classList.add('ad-sw')}n.__sw=1}
 P.css(`.ad-sw{animation:adsw .24s var(--e-out) backwards}@keyframes adsw{from{opacity:0;transform:translateY(10px)}}
@@ -20231,7 +20244,7 @@ PL.modq.push({file:"90-employe.js",run:function(){
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,$=P.$,$$=P.$$;
 /* Club réel : la personne connectée n'est pas l'employée de démo (s05) → écrans branchés sur ses propres données. */
-var DEMO=!D.me||D.me.employe==='s05'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.employe==='s05'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function cap(x){x=String(x||'');return x.charAt(0).toUpperCase()+x.slice(1)}
 
 /* =====================================================================
@@ -22316,7 +22329,7 @@ var CONVS=[
 var AS={tab:'chat',cur:'cv1',dom:'Finances',jf:'all'};
 /* club réel : pas d'historique de conversations inventé, une conversation vide pour commencer */
 if(D.me&&D.me.gerant&&D.me.gerant!=='s01'&&!(window.PL&&PL.sandbox)){CONVS.splice(0,CONVS.length,{id:'cv0',title:'Nouvelle conversation',when:'à l’instant',grp:'Aujourd’hui',msgs:[]});AS.cur='cv0'}
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function gFirst(){var id=D.me&&D.me.gerant,p=id&&(D.staffer(id)||D.person(id));return (p&&p.first)||(window.PL&&PL.user&&PL.user.first)||''}
 
 var DOMS=[['Finances','euro'],['Écurie','horse'],['Club','planning'],['Équipe','team'],['Concours','trophy'],['Plateforme','plug']];
@@ -22728,7 +22741,7 @@ var CX={open:{'Le club':1,'Ajouts':1},tab:'mcp',cat:'Tous',st:'all',q:'',tf:'all
 
 /* ---------- Démonstration animée : une IA externe interroge l’écurie ---------- */
 /* club réel : les réponses de la démonstration sont calculées sur les vraies données du club, sans nom inventé */
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function gFirstC(){var id=D.me&&D.me.gerant,p=id&&(D.staffer(id)||D.person(id));return (p&&p.first)||(window.PL&&PL.user&&PL.user.first)||''}
 function plL(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
 function dueLeft(i){var L=D.facts&&D.facts.leaInvoice;return L&&i.id===L.id?L.left:+i.amount||0}
@@ -24389,7 +24402,7 @@ PL.modq.push({file:"97-pro.js",run:function(){
    Données : practitioners, care, journal, horses, proActs (actes et factures du praticien), proRequests (demandes). */
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,E=F.esc,$=P.$,NB=' ';
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 ['proActs','proRequests','practitioners','care','journal'].forEach(function(k){if(!Array.isArray(D[k]))D[k]=[]});
 function uid(p){return window.PL&&PL.uid?PL.uid(p):p+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function now(){return DEMO?new Date(D.today):new Date()}
@@ -24759,7 +24772,7 @@ function renderPraticiens(el){seed();var Pr=D.practitioners;
   h+='<div class="card" style="margin-bottom:16px">'+(Pr.length?Pr.map(function(p){var on=DEMO?p.id==='p1':!!p.invited;
     return '<div class="pr-row">'+U.av(pv(p))+'<div class="grow"><b>'+E(p.name)+'</b><div class="s mut ellip">'+E(p.job||'')+(p.days?' · '+E(String(p.days).toLowerCase()):'')+'</div><div style="margin-top:6px">'+(on?U.chip(DEMO?'A son espace Stabl':'Invité le '+F.date(p.invited),'ok',true):U.chip('Pas encore invité','',true))+'</div></div>'+
       '<div class="pr-acts">'+(p.phone?'<a class="btn ghost icon sm" href="tel:'+E(String(p.phone).replace(/\s/g,''))+'" title="Appeler">'+ICON('phone','sm')+'</a>':'')+(on?'':'<button class="btn sm" data-inv="'+E(p.id)+'">'+ICON('mail','sm')+'Inviter</button>')+'<button class="btn sm pri" data-ask="'+E(p.id)+'">'+ICON('plus','sm')+'Demander une visite</button></div></div>'}).join(''):U.empty('care','Aucun praticien','Ajoutez votre vétérinaire et votre maréchal depuis l’écran Soins.'))+'</div>';
-  h+='<div class="g2" style="gap:16px;align-items:start"><div class="card"><div class="ch"><h3>Demandes de visite</h3></div>'+(reqs.length?reqs.map(function(r){var p=D.practitioner(r.pro)||{name:''},st=RST[r.status]||[r.status,''];
+  h+='<div class="g2" style="gap:16px;align-items:start"><div class="card"><div class="ch"><h3>Demandes de visite</h3></div>'+(reqs.length?reqs.map(function(r){var p=D.practitioner(r.pro)||{name:''},st=RST[r.status||'nouvelle']||[String(r.status),''];
       return '<div class="pr-row"><span class="ico">'+ICON(r.urgent?'alert':'mail')+'</span><div class="grow"><b>'+E(hName(r.horse))+'</b> <span class="mut s">'+E(p.name)+'</span><div class="s mut ellip">'+E(r.motive||'')+'</div></div>'+U.chip(st[0],st[1],true)+'</div>'}).join(''):'<div class="cb"><p class="s mut">Aucune demande en cours.</p></div>')+'</div>'+
     '<div class="card"><div class="ch"><h3>Derniers actes saisis</h3></div>'+(acts.length?acts.map(function(a){var p=D.practitioner(a.pro)||{name:''};
       return '<div class="pr-row"><span class="ico">'+ICON(KI[a.kind]||'care')+'</span><div class="grow"><b>'+E(hName(a.horse))+'</b> <span class="mut s">'+E(a.kind)+'</span><div class="s mut ellip">'+F.date(a.date)+' · '+E(p.name)+(a.note?' · '+E(a.note):'')+'</div></div></div>'}).join(''):'<div class="cb"><p class="s mut">Les actes saisis par vos praticiens apparaîtront ici.</p></div>')+'</div></div>';

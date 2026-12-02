@@ -2,7 +2,7 @@
 (function(){
 var D=P.D,F=P.fmt,U=P.ui,C=P.chart,E=F.esc;
 /* démo publique ou bac à sable : jeu d'exemple complet. Club réel : uniquement ses données (rien d'inventé). */
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function gName(){var id=D.me&&D.me.gerant,p=id&&(D.staffer(id)||D.person(id));var n=p?((p.first||'')+' '+(p.last||'')).trim():'';return n||(window.PL&&PL.user?((PL.user.first||'')+' '+(PL.user.last||'')).trim():'')}
 function gFirst(){return DEMO?'Claire':(gName().split(' ')[0]||'')}
 function clubName(){return DEMO?'Écurie des Tilleuls':(D.club&&D.club.name)||'le club'}
@@ -103,7 +103,9 @@ function X(h){var pv=JSON.stringify(P.prefs.get('how:cout-cheval',{}));if(XC[h.i
   x.income=h.owner?x.pension:Math.round(h.work*4.33*V.recH);
   x.incomeL=h.owner?'Pension complète':'Recettes des reprises';
   x.trend=D.months.map(function(m,q){return Math.round(h.costMonth*(.93+((q*5+i)%7)*.02))});x.trend[11]=h.costMonth;
-  x._pv=pv;XC[h.id]=x;return x}
+  x.total=h.costMonth;x._pv=pv;XC[h.id]=x;return x}
+/* coût mensuel affiché : celui de la fiche en démo, l'estimation (ou le coût enregistré) dans un vrai club */
+function CM(h){return X(h).total||0}
 
 var DAYSL=['Lundi 16','Mardi 17','Mercredi 18','Jeudi 19','Vendredi 20','Samedi 21','Dimanche 22'];
 /* club réel : semaine en cours (lundi à dimanche) à la date du jour */
@@ -125,10 +127,12 @@ function XL(h){var x={},wk=weekL(h),hrs=0;wk.forEach(function(d){d.forEach(funct
   x.types=hrs?[{l:'Reprises',v:Math.round(hrs*2)/2,c:'var(--acc)'}]:[];x.sensor=false;
   /* coût estimé à partir de la ration saisie (prix de référence de l'aliment), sans main-d'œuvre ni frais inventés */
   var f=feedDay(h),c=[['Foin','hay',f.hay*30.4],['Granulés','feed',f.grain*30.4],['Compléments','pill',f.supp*30.4]].map(function(a){return {l:a[0],i:a[1],v:Math.round(a[2])}}).filter(function(a){return a.v>0});
-  if(+h.costMonth>0&&h._costSet){c=[{l:'Coût saisi',i:'euro',v:+h.costMonth}]}
-  x.costs=c;h.costMonth=c.reduce(function(a,b){return a+b.v},0);
+  /* un coût enregistré (import, API, saisie) est gardé tel quel ; l'estimation reste dans x et n'est jamais écrite dans la fiche
+     (sinon la synchro l'enregistrait comme un vrai coût et écrasait celui du club) */
+  if(+h.costMonth>0){c=[{l:'Coût saisi',i:'euro',v:+h.costMonth}]}
+  x.costs=c;x.total=c.reduce(function(a,b){return a+b.v},0);
   x.pension=+h.pension||0;x.income=x.pension;x.incomeL=h.owner?'Pension':'Recettes';x.est=true;
-  x.trend=D.months.map(function(m,q){return q===D.months.length-1?h.costMonth:0});
+  x.trend=D.months.map(function(m,q){return q===D.months.length-1?x.total:0});
   return x}
 function week(h,i,r){if(!DEMO)return weekL(h);
   if(i===0)return [
@@ -537,7 +541,7 @@ function ownerLine(h){if(h.coowners&&h.coowners.length>1)return h.coowners.map(f
    ===================================================================== */
 var LS={q:'',f:'all',sort:'box'};
 var FILTERS=[['all','Tous',function(){return true}],['club','Club',function(h){return h.kind==='club'}],['proprietaire','Propriétaires',function(h){return h.kind==='proprietaire'}],['demi','Demi-pension',function(h){return h.kind==='demi'}],['poney','Poneys',function(h){return h.pony}],['repos','Au repos',isRest],['alerte','Alertes',function(h){return h.status!=='ok'||loadP(h)>100}]];
-var SORTS={box:['Box',function(a,b){return a.box<b.box?-1:1}],name:['Nom',function(a,b){return a.name.localeCompare(b.name,'fr')}],load:['Charge de travail',function(a,b){return loadP(b)-loadP(a)}],cost:['Coût mensuel',function(a,b){return b.costMonth-a.costMonth}],care:['Prochain soin',function(a,b){return nextDue(a).n-nextDue(b).n}]};
+var SORTS={box:['Box',function(a,b){return a.box<b.box?-1:1}],name:['Nom',function(a,b){return a.name.localeCompare(b.name,'fr')}],load:['Charge de travail',function(a,b){return loadP(b)-loadP(a)}],cost:['Coût mensuel',function(a,b){return CM(b)-CM(a)}],care:['Prochain soin',function(a,b){return nextDue(a).n-nextDue(b).n}]};
 
 function horseCard(h){var nd=nextDue(h),R=RULES[nd.k],p=loadP(h),over=p>100,nt=nd.n<0?'bad':nd.n<=RULES[nd.k].soon?'warn':'';
   return '<div class="card hx-c st-'+h.status+'" data-go="cheval" data-id="'+h.id+'" role="link" tabindex="0" aria-label="'+E(h.name)+', box '+h.box+'">'+
@@ -546,7 +550,7 @@ function horseCard(h){var nd=nextDue(h),R=RULES[nd.k],p=loadP(h),over=p>100,nt=n
    '<div class="hx-bd"><div><h3 class="ellip">'+E(h.name)+'</h3><div class="hx-sub ellip">'+E([h.breed,(h.coat||'').toLowerCase(),h.age!=null&&!isNaN(h.age)?h.age+' ans':''].filter(Boolean).join(' · '))+'</div></div>'+
    (h.alerts.length?'<div class="hx-al '+(h.status==='bad'?'bad':'')+'">'+ICON('alert','sm')+'<span>'+E(h.alerts[0])+'</span></div>':'<div class="hx-al ok">'+ICON('checkc','sm')+'<span>'+E([h.mood,(h.level||'').toLowerCase()].filter(Boolean).join(', ')||'Rien à signaler')+'</span></div>')+
    '<div class="hx-load"><div class="hrow"><span>Charge de la semaine</span><span><b>'+h.work+' h</b> sur '+h.workMax+' h</span></div>'+U.bar(Math.min(100,p),loadC(h))+'</div></div>'+
-   '<div class="hx-foot"><span class="'+(nt?nt+'c':'')+'">'+ICON(R.icon,'sm')+'<span class="ellip">'+R.l+' '+dueTxt(nd.n)+'</span></span><span class="hx-cost" title="Coût de revient mensuel"><b>'+F.eur(h.costMonth)+'</b>/mois</span></div></div>'}
+   '<div class="hx-foot"><span class="'+(nt?nt+'c':'')+'">'+ICON(R.icon,'sm')+'<span class="ellip">'+R.l+' '+dueTxt(nd.n)+'</span></span><span class="hx-cost" title="Coût de revient mensuel"><b>'+F.eur(CM(h))+'</b>/mois</span></div></div>'}
 
 function horseTable(list){var cs=LS.cols||COLS.map(function(c){return c[0]});function has(k){return cs.indexOf(k)>=0}return T([
   {l:'Cheval',f:function(h){return '<div class="hrow">'+U.hav(h)+'<div style="min-width:0"><div class="b ellip">'+E(h.name)+'</div><div class="xs mut">'+h.breed+' · '+h.age+' ans</div></div></div>'}},
@@ -555,7 +559,7 @@ function horseTable(list){var cs=LS.cols||COLS.map(function(c){return c[0]});fun
   has('sante')&&{l:'Santé',f:function(h){return stChip(h)}},
   has('charge')&&{l:'Charge',f:function(h){return '<div class="hx-ld">'+U.bar(loadP(h),loadC(h))+'<span class="xs num"><b>'+h.work+'</b> / '+h.workMax+' h</span></div>'}},
   has('soin')&&{l:'Prochain soin',hide:true,f:function(h){var nd=nextDue(h);return '<span class="'+(nd.n<0?'badc b':nd.n<=RULES[nd.k].soon?'warnc b':'')+'">'+RULES[nd.k].l+' '+dueTxt(nd.n)+'</span>'}},
-  has('cout')&&{l:'Coût par mois',n:true,hide:true,f:function(h){return '<b>'+F.eur(h.costMonth)+'</b>'}},
+  has('cout')&&{l:'Coût par mois',n:true,hide:true,f:function(h){return '<b>'+F.eur(CM(h))+'</b>'}},
   {l:'<span class="hide-s">Épingle</span>',f:function(h){return pinBtn(h)}}].filter(Boolean),list,{click:true})}
 
 var OWNOPT=DEMO?[['m031',D.name('m031')],['m047',D.name('m047')],['m052',D.name('m052')],['m066',D.name('m066')],['m078',D.name('m078')]]:[];
@@ -803,7 +807,7 @@ P.mod({id:'chevaux',role:'gerant',group:'Écurie',title:'Chevaux',icon:'horse',n
   var all=D.horses;all.forEach(X);
   var view=P.prefs.get('chevaux:view','cards');
   var nb=all.filter(function(h){return h.status==='bad'}).length,nw=all.filter(function(h){return h.status==='warn'}).length,over=all.filter(function(h){return loadP(h)>100}),
-      avg=all.reduce(function(a,h){return a+h.work},0)/all.length,tot=all.reduce(function(a,h){return a+h.costMonth},0);
+      avg=all.reduce(function(a,h){return a+h.work},0)/all.length,tot=all.reduce(function(a,h){return a+CM(h)},0);
   el.innerHTML=LPH('Chevaux',all.length+' chevaux et poneys suivis · '+all.filter(function(h){return h.kind==='club'}).length+' de club, '+all.filter(function(h){return h.kind!=='club'}).length+' en pension',
      '<button class="btn" data-imp>'+ICON('upload','sm')+'<span class="hide-s">Importer en lot</span><span class="only-s">Importer</span></button><button class="btn pri" data-add>'+ICON('plus','sm')+'Ajouter un cheval</button>')+
    '<div class="stack" style="--g:18px"><div class="lb-bento rise">'+
@@ -812,7 +816,7 @@ P.mod({id:'chevaux',role:'gerant',group:'Écurie',title:'Chevaux',icon:'horse',n
     '<div class="card tint d-soins lb-kpi lb-watch"><div class="lab"><span class="ico sm">'+ICON('pulse','sm')+'</span><span class="ellip">À surveiller</span></div><div class="val">'+cnt(nb+nw)+'<small>chevaux</small></div><div class="sub"><b>'+nb+' urgents</b> · '+nw+' à voir cette semaine</div>'+
      '<div class="lb-wl">'+all.filter(function(h){return h.status==='bad'}).map(function(h){return '<button class="lb-wh" data-go="cheval" data-id="'+h.id+'" title="Ouvrir la fiche de '+E(h.name)+'">'+portrait(h,'sm')+'<span>'+E(h.name.split(' ')[0])+'</span></button>'}).join('')+'</div></div>'+
     kpi('Charge moyenne','gauge','<span data-count="'+avg.toFixed(1)+'" data-fmt="1">'+F.num(avg,1)+'</span><small>h par semaine</small>',over.length?'<b class="warnc">'+over.length+' au-dessus du seuil</b> : '+over.map(function(h){return h.name}).slice(0,2).join(', '):'Aucun cheval au-dessus du seuil','travail').replace(/<\/div>$/,'<div class="lb-dist" title="Charge de chaque cheval, du plus chargé au moins chargé">'+all.slice().sort(function(a,b){return loadP(b)-loadP(a)}).map(function(h,i){return '<i style="--h:'+Math.max(6,Math.min(100,loadP(h)))+'%;--c:'+loadC(h)+';--i:'+i+'" title="'+E(h.name)+' : '+h.work+' h sur '+h.workMax+' h"></i>'}).join('')+'</div></div>')+
-    (function(){var cl=all.filter(function(h){return h.kind==='club'}).reduce(function(a,h){return a+h.costMonth},0),pe=tot-cl;
+    (function(){var cl=all.filter(function(h){return h.kind==='club'}).reduce(function(a,h){return a+CM(h)},0),pe=tot-cl;
      return kpi('Coût de revient','euro',cnt(tot,'eur')+'<small>par mois</small>','Moyenne de '+F.eur(Math.round(tot/all.length))+' par cheval','argent').replace(/<\/div>$/,'<div class="lb-split"><i style="--c:var(--mo);width:'+(cl/tot*100).toFixed(1)+'%"></i><i style="--c:var(--rd);width:'+(pe/tot*100).toFixed(1)+'%"></i></div><div class="lb-lg"><span><i style="--c:var(--mo)"></i>Club '+F.eur(cl)+'</span><span><i style="--c:var(--rd)"></i>Pensions '+F.eur(pe)+'</span></div></div>')})()+declBanner()+'</div>'+
    '<div class="lb-tools"><div class="search">'+ICON('search','sm')+'<input class="in" id="hx-q" placeholder="Nom, box, race, propriétaire…" value="'+E(LS.q)+'" autocomplete="off"></div>'+
     '<div class="scroll-x grow hx-tg"><div class="lb-tags">'+FILTERS.map(function(f){return '<button class="tag" data-manual data-f="'+f[0]+'" aria-pressed="'+(LS.f===f[0])+'">'+f[1]+' <b>'+all.filter(f[2]).length+'</b></button>'}).join('')+'</div></div>'+
@@ -878,7 +882,7 @@ function dayPlan(h,x){var m=meals(h),ev=[],bad=h.status==='bad',rest=isRest(h);
   return '<div class="fc-day">'+ev.map(function(e){return '<div class="fc-ev'+(e.done?' done':'')+(e.now?' now':'')+'"'+(e.c?' style="--c:'+e.c+'"':'')+'><span class="tm">'+e.t+'</span><span class="dt"></span><div><div class="b">'+E(e.l)+'</div><div class="xs mut">'+E(e.s)+'</div></div></div>'}).join('')+'</div>'}
 
 /* ---------- onglet : vue d'ensemble ---------- */
-function tabVue(h,x){var own=h.owner?D.member(h.owner):null,nx=RK.map(function(k){return {k:k,n:dueN(h,k)}}).sort(function(a,b){return a.n-b.n}).slice(0,3),j=journal(h).concat(D.journalMore.filter(function(e){return e.horse===h.id})),cost=h.costMonth,mg=x.income-cost;
+function tabVue(h,x){var own=h.owner?D.member(h.owner):null,nx=RK.map(function(k){return {k:k,n:dueN(h,k)}}).sort(function(a,b){return a.n-b.n}).slice(0,3),j=journal(h).concat(D.journalMore.filter(function(e){return e.horse===h.id})),cost=CM(h),mg=x.income-cost;
   if(!DEMO){var dash='<span class="mut">À renseigner</span>',pr=function(k){var n=whoFor(h,k);return n?E(n):dash};
     var idnL=[['Nom',E(h.name)],['Numéro SIRE',x.sireNo?'<span class="mono">'+E(x.sireNo)+'</span>':dash],['UELN',x.ueln?'<span class="mono">'+E(x.ueln)+'</span>':dash],['Transpondeur',h.chip?'<span class="mono">'+E(h.chip)+'</span>':dash],['Race',h.breed?E(h.breed):dash],['Robe',h.coat?E(h.coat):dash],['Sexe',E(h.sex||'')],
       ['Naissance',x.born?F.dateY(x.born)+(h.age?' ('+h.age+' ans)':''):h.born?E(String(h.born))+(h.age?' ('+h.age+' ans)':''):dash],['Taille',+h.height?(h.height/100).toFixed(2).replace('.',',')+' m':dash],['Origines',x.father||x.mother?E([x.father,x.mother].filter(Boolean).join(' et ')):dash],['Naisseur',x.breeder?E(x.breeder):dash],['Arrivée au club',x.arrival?F.dateY(x.arrival):dash],
@@ -1030,7 +1034,7 @@ function tabCouts(h,x){CURH=h;if(!DEMO)return tabCoutsL(h,x);var cost=h.costMont
 
 /* ---------- onglet : caméra ---------- */
 /* club réel : coût estimé à partir de la ration, recettes saisies, refacturations des soins réellement payés par le club */
-function tabCoutsL(h,x){CURH=h;var cost=h.costMonth,own=h.owner,lines=own?rebillLines(h):[],todo=lines.filter(function(l){return !ST.rebill[l.id]}),sum=todo.reduce(function(a,l){return a+l.v},0),mx=Math.max.apply(null,x.costs.map(function(c){return c.v}).concat([1])),
+function tabCoutsL(h,x){CURH=h;var cost=x.total||0,own=h.owner,lines=own?rebillLines(h):[],todo=lines.filter(function(l){return !ST.rebill[l.id]}),sum=todo.reduce(function(a,l){return a+l.v},0),mx=Math.max.apply(null,x.costs.map(function(c){return c.v}).concat([1])),
     mo=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][D.day(0).getMonth()],m=own?D.member(own):null;
   return '<div class="fc-cols rise"><div class="stack" style="--g:14px"><div class="card"><div class="ch"><div><h3>Coût estimé de l’alimentation</h3><div class="xs mut">'+mo.charAt(0).toUpperCase()+mo.slice(1)+' '+D.day(0).getFullYear()+', calculé à partir de la ration saisie</div></div><span class="disp bb num" style="font-size:24px">'+F.eur(cost)+'</span></div><div class="cb">'+
     (x.costs.length?x.costs.map(function(c,k){return '<div class="fc-cost"><span class="lb-sq sm mut" style="color:var(--c'+(k%7+1)+')">'+ICON(c.i,'sm')+'</span><div style="min-width:0"><div class="b ellip">'+c.l+'</div></div>'+U.bar(c.v/mx*100,'var(--c'+(k%7+1)+')')+'<b class="num" style="text-align:right">'+F.eur(c.v)+'</b></div>'}).join(''):'<span class="s mut">Saisissez la ration du cheval pour estimer son coût d’alimentation.</span>')+
@@ -1177,7 +1181,7 @@ P.mod({id:'cheval',role:'gerant',group:'Écurie',title:'Fiche cheval',icon:'hors
      '<button class="card fc-st d-travail" data-tabgo="travail"><span class="lab"><span class="ico sm">'+ICON('gauge','sm')+'</span>Travail cette semaine</span><span class="v num">'+h.work+'<small>h sur '+h.workMax+'</small></span>'+U.bar(Math.min(100,p),loadC(h))+'</button>'+
      '<button class="card fc-st d-chevaux" data-tabgo="alim"><span class="lab"><span class="ico sm">'+ICON('weight','sm')+'</span>Poids et état</span><span class="v num">'+(+h.weight||'–')+'<small>kg · '+necTxt(nec(h)).toLowerCase()+'</small></span><span class="fc-nec">'+[1,2,3,4,5].map(function(n){return '<i class="'+(n<nec(h)?'on':n===Math.round(nec(h))?'cur':'')+'"></i>'}).join('')+'</span></button>'+
      '<button class="card fc-st d-soins'+(st!=='ok'?' tint':'')+'" data-tabgo="sante"><span class="lab"><span class="ico sm">'+ICON(R.icon,'sm')+'</span>Prochain soin</span><span class="v">'+R.l+'</span><span class="s">'+cap(dueTxt(nd.n))+(tourOf(h,nd.k)?', tournée planifiée':'')+'</span></button>'+
-     '<button class="card fc-st d-argent" data-tabgo="couts"><span class="lab"><span class="ico sm">'+ICON('euro','sm')+'</span>'+(DEMO?'Coût de revient':'Alimentation estimée')+'</span><span class="v num">'+F.eur(h.costMonth)+'<small>par mois</small></span><span class="s">'+(DEMO||x.income?(x.income-h.costMonth>=0?'Marge de '+F.eur(x.income-h.costMonth):'Perte de '+F.eur(h.costMonth-x.income))+' ce mois-ci':'Selon la ration saisie')+'</span></button></div>'})()+
+     '<button class="card fc-st d-argent" data-tabgo="couts"><span class="lab"><span class="ico sm">'+ICON('euro','sm')+'</span>'+(DEMO?'Coût de revient':'Alimentation estimée')+'</span><span class="v num">'+F.eur(CM(h))+'<small>par mois</small></span><span class="s">'+(DEMO||x.income?(x.income-CM(h)>=0?'Marge de '+F.eur(x.income-CM(h)):'Perte de '+F.eur(CM(h)-x.income))+' ce mois-ci':'Selon la ration saisie')+'</span></button></div>'})()+
    '<div class="fc-tabs">'+U.tabs(tabsFor(h),FS.tab,'data-ct')+'</div><div id="fc-body"></div>';
 
   /* 3D */
@@ -1717,10 +1721,10 @@ function zoneRest(sum,alerts){var al=norm(alerts.join(' '));return sum.split(/(?
 function hCard(h){return '<div class="hrow" style="--g:10px">'+U.hav(h)+'<div class="grow"><b class="s">'+E(h.name)+'</b><div class="xs mut">'+h.box+' · '+ownerLine(h)+'</div></div>'+stChip(h)+'</div>'}
 P.brain.unshift(
  {role:'gerant',re:/co[uû]t|revient|rapporte|rentab|marge/i,reply:function(t){var h=findHorse(t);
-   if(!h){D.horses.forEach(X);var tot=D.horses.reduce(function(a,x){return a+x.costMonth},0),top=D.horses.slice().sort(function(a,b){return b.costMonth-a.costMonth}).slice(0,3);
-     return {text:'Le cheptel coûte '+F.eur(tot)+' par mois, soit '+F.eur(Math.round(tot/D.horses.length))+' par cheval en moyenne. Les trois plus coûteux :',card:top.map(function(x){return '<div class="hrow sp"><span class="s">'+E(x.name)+'</span><b class="s num">'+F.eur(x.costMonth)+'</b></div>'}).join(''),actions:[{label:'Voir le cheptel par coût',run:function(){LS.sort='cost';P.prefs.set('chevaux:view','table');P.go('chevaux');return 'Ouvert'}}]}}
-   var x=X(h),mg=x.income-h.costMonth;
-   return {text:E(h.name)+' revient à <b>'+F.eur(h.costMonth)+' par mois</b>. '+(h.owner?'La pension facturée à '+D.name(h.owner)+' est de '+F.eur(x.pension)+', soit ':'Il rapporte environ '+F.eur(x.income)+' en reprises, soit ')+(mg>=0?F.eur(mg)+' de marge.':F.eur(-mg)+' de perte.'),
+   if(!h){var tot=D.horses.reduce(function(a,x){return a+CM(x)},0),top=D.horses.slice().sort(function(a,b){return CM(b)-CM(a)}).slice(0,3);
+     return {text:'Le cheptel coûte '+F.eur(tot)+' par mois, soit '+F.eur(Math.round(tot/D.horses.length))+' par cheval en moyenne. Les trois plus coûteux :',card:top.map(function(x){return '<div class="hrow sp"><span class="s">'+E(x.name)+'</span><b class="s num">'+F.eur(CM(x))+'</b></div>'}).join(''),actions:[{label:'Voir le cheptel par coût',run:function(){LS.sort='cost';P.prefs.set('chevaux:view','table');P.go('chevaux');return 'Ouvert'}}]}}
+   var x=X(h),mg=x.income-CM(h);
+   return {text:E(h.name)+' revient à <b>'+F.eur(CM(h))+' par mois</b>. '+(h.owner?'La pension facturée à '+D.name(h.owner)+' est de '+F.eur(x.pension)+', soit ':'Il rapporte environ '+F.eur(x.income)+' en reprises, soit ')+(mg>=0?F.eur(mg)+' de marge.':F.eur(-mg)+' de perte.'),
      card:x.costs.slice().sort(function(a,b){return b.v-a.v}).slice(0,5).map(function(c){return '<div class="hrow sp"><span class="s">'+c.l+'</span><b class="s num">'+F.eur(c.v)+'</b></div>'}).join(''),
      actions:[{label:'Ouvrir le détail des coûts',run:function(){P.go('cheval',{id:h.id,tab:'couts'});return 'Fiche ouverte'}}]}}},
  {role:'gerant',re:/ration|foin|granul|mange|aliment|nourri/i,reply:function(t){var h=findHorse(t);

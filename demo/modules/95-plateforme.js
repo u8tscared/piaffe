@@ -375,7 +375,7 @@ var CONVS=[
 var AS={tab:'chat',cur:'cv1',dom:'Finances',jf:'all'};
 /* club réel : pas d'historique de conversations inventé, une conversation vide pour commencer */
 if(D.me&&D.me.gerant&&D.me.gerant!=='s01'&&!(window.PL&&PL.sandbox)){CONVS.splice(0,CONVS.length,{id:'cv0',title:'Nouvelle conversation',when:'à l’instant',grp:'Aujourd’hui',msgs:[]});AS.cur='cv0'}
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function gFirst(){var id=D.me&&D.me.gerant,p=id&&(D.staffer(id)||D.person(id));return (p&&p.first)||(window.PL&&PL.user&&PL.user.first)||''}
 
 var DOMS=[['Finances','euro'],['Écurie','horse'],['Club','planning'],['Équipe','team'],['Concours','trophy'],['Plateforme','plug']];
@@ -787,7 +787,7 @@ var CX={open:{'Le club':1,'Ajouts':1},tab:'mcp',cat:'Tous',st:'all',q:'',tf:'all
 
 /* ---------- Démonstration animée : une IA externe interroge l’écurie ---------- */
 /* club réel : les réponses de la démonstration sont calculées sur les vraies données du club, sans nom inventé */
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function gFirstC(){var id=D.me&&D.me.gerant,p=id&&(D.staffer(id)||D.person(id));return (p&&p.first)||(window.PL&&PL.user&&PL.user.first)||''}
 function plL(n,s,p){return n+' '+(n>1?(p||s+'s'):s)}
 function dueLeft(i){var L=D.facts&&D.facts.leaInvoice;return L&&i.id===L.id?L.left:+i.amount||0}

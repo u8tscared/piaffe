@@ -1,3 +1,4 @@
+import { contactFor } from "../records/contact";
 import { aidsMention, applyAids, pendingAids, selectAids, type Aid } from "./aids";
 import type { Env } from "../env";
 import { all, json, one, run, audit } from "../lib/db";
@@ -136,11 +137,17 @@ export async function memberRecord(db: D1Database, clubId: string, ref: string):
 }
 /** Fiches visibles par un adhérent : la sienne et celles de sa famille (même champ fam). */
 export async function familyRefs(db: D1Database, clubId: string, personRef: string | null): Promise<string[]> {
-  if (!personRef) return [];
-  const me = await memberRecord(db, clubId, personRef);
-  if (!me?.fam) return [personRef];
-  const rows = await all<{ id: string }>(db, "SELECT id FROM records WHERE club_id = ? AND coll = 'members' AND deleted = 0 AND json_extract(data, '$.fam') = ? LIMIT 50", clubId, String(me.fam));
-  return [...new Set([personRef, ...rows.map((r) => r.id)])];
+  // person_ref peut lister plusieurs fiches (« m1,m2,m3 » : un parent et ses enfants), comme dans records/policy.ts.
+  const own = [...new Set((personRef || "").split(",").map((s) => s.trim()).filter(Boolean))].slice(0, 20);
+  if (!own.length) return [];
+  const fams = new Set<string>();
+  for (const ref of own) { const m = await memberRecord(db, clubId, ref); if (m?.fam) fams.add(String(m.fam)); }
+  const out = new Set(own);
+  for (const fam of fams) {
+    const rows = await all<{ id: string }>(db, "SELECT id FROM records WHERE club_id = ? AND coll = 'members' AND deleted = 0 AND json_extract(data, '$.fam') = ? LIMIT 50", clubId, fam);
+    for (const r of rows) out.add(r.id);
+  }
+  return [...out];
 }
 export function memberAddress(m: Record<string, any>): Address | null {
   const a = m.address ?? m.addr;
@@ -225,6 +232,15 @@ async function fillCustomer(db: D1Database, clubId: string, d: DraftInput) {
   if (!m) throw bad("unknown_customer", "La fiche client indiquée est introuvable dans ce club.", { field: "customer_ref" });
   if (!d.customer_name) d.customer_name = [m.first, m.last].filter(Boolean).join(" ").trim() || m.name || null;
   if (!d.customer_email && m.email) d.customer_email = String(m.email);
+  if (!d.customer_email || !d.customer_address) {
+    // Enfant sans adresse ni e-mail : la facture part au parent (même foyer ou compte relié à la fiche).
+    const to = await contactFor(db, clubId, { ...m, id: d.customer_ref });
+    if (!d.customer_email && to) d.customer_email = to.email;
+    if (!d.customer_address && m.fam) {
+      const fam = await all<{ data: string }>(db, "SELECT data FROM records WHERE club_id = ? AND coll = 'members' AND deleted = 0 AND json_extract(data, '$.fam') = ? LIMIT 50", clubId, String(m.fam));
+      for (const r of fam) { const a = memberAddress(json<Record<string, any>>(r.data, {})); if (a) { d.customer_address = a; break; } }
+    }
+  }
   if (!d.customer_address) d.customer_address = memberAddress(m);
 }
 

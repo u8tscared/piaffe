@@ -15,7 +15,7 @@ function nm(m){return m?m.first+' '+m.last:''}
 function sw(b){if(!b)return;b.classList.remove('cl-sw','fade');void b.offsetWidth;b.classList.add('cl-sw')}
 var NOW='17 nov. 2026 à 9 h 41';
 /* démo publique ou bac à sable : jeu d'exemple complet. Club réel : uniquement ses données (rien d'inventé). */
-var DEMO=!D.me||D.me.gerant==='s01'||!!(window.PL&&PL.sandbox);
+var DEMO=!D.me||(D.me.gerant==='s01'&&!(window.PL&&PL.personIds))||!!(window.PL&&PL.sandbox);
 function gName(){var id=D.me&&D.me.gerant,p=id&&(D.staffer(id)||D.person(id));var n=p?((p.first||'')+' '+(p.last||'')).trim():'';return n||(window.PL&&PL.user?((PL.user.first||'')+' '+(PL.user.last||'')).trim():'')}
 if(!DEMO)NOW=(function(){var d=new Date();return P.fmt.date(d)+' '+d.getFullYear()+' à '+d.getHours()+' h '+String(d.getMinutes()).padStart(2,'0')})();
 var MALE=/^(Lucas|Hugo|Louis|Arthur|Jules|Nathan|Tom|Paul|Gabriel|Raphaël|Pierre|Malo|Noé)$/;function fe(p){return MALE.test(p.first)?'':'e'}
