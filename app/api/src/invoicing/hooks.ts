@@ -39,7 +39,7 @@ export function registerHooks() {
     const amt = Math.min(amount, inv.paid_amount);
     if (amt <= 0) return;
     await addPayment(env, clubId, id, {
-      amount: -amt, method: "card", stripe_ref: `rf:${e.stripe_ref}:${(prev?.s || 0) + amt}`, reference: e.payment_id ? String(e.payment_id) : null, note: "Remboursement en ligne",
+      amount: -amt, method: normMethod(e.method || "card"), stripe_ref: `rf:${e.stripe_ref}:${(prev?.s || 0) + amt}`, reference: e.payment_id ? String(e.payment_id) : null, note: "Remboursement en ligne",
     });
   });
 

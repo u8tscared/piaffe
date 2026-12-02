@@ -1,4 +1,5 @@
 import { Hono, type Context } from "hono";
+import { planAccess } from "../billing/access";
 import type { AppEnv } from "../env";
 import { ApiError, bad, body, forbidden, unauthorized } from "../lib/http";
 import { audit, one, rateLimit, run } from "../lib/db";
@@ -60,6 +61,8 @@ app.get("/api/club/bootstrap", slideSession, async (c) => {
     club: clubOut,
     me: { user: u ? publicUser(u) : null, role: p.role, person_ref: p.personRef, person_ids: (p.personRef || "").split(",").filter(Boolean) },
     data, versions, singletons: SINGLETON_COLLS, singleton_id: SINGLETON_ID, server_time: nowIso(), features: features(c.env),
+    // Accès selon l'abonnement Stabl (essai, délai de grâce, lecture seule) : l'appli prévient avant de bloquer.
+    plan_access: await planAccess(c.env.DB, p.clubId),
   });
 });
 

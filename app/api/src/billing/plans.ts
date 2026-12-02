@@ -126,5 +126,8 @@ export const APPLICATION_FEE_PERCENT = 0;
 export const AUTOPAY_NOTICE_DAYS = 3;
 /** Nouvelles tentatives d'un prélèvement échoué avant de prévenir le gérant. */
 export const MAX_CHARGE_ATTEMPTS = 3;
+/** Paiement d'une facture en plusieurs fois par prélèvement SEPA : nombre d'échéances au plus, montant minimal de chacune. */
+export const MAX_INSTALLMENTS = 12;
+export const MIN_INSTALLMENT_CENTS = 1000;
 /** Durée de validité d'un lien de paiement envoyé par le gérant (jours). */
 export const PAY_LINK_DAYS = 30;

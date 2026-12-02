@@ -11,7 +11,7 @@ import { clubSeller, getSettings, parseAddress, platformSeller, validSiren, type
 import type { Snapshot } from "./snapshot";
 import { buildCii } from "./cii";
 import { renderInvoicePdf } from "./pdf";
-import { autopayFor } from "../billing/connect";
+import { autopayFor, invoicePayUrl } from "../billing/connect";
 
 export const PLATFORM_CLUB = "platform";
 
@@ -505,7 +505,8 @@ export async function sendInvoice(env: Env, i: InvoiceRow): Promise<InvoiceRow> 
     data: {
       first: first || undefined, number: i.number, invoice_number: i.number, amount_cents: i.kind === "credit_note" ? i.total_ttc : Math.max(0, balance(i)),
       due_date: i.due_date, label: i.label, invoice_url: `${env.APP_URL}/factures/${i.id}`, sepa,
-      pay_url: !isPlatform && i.kind !== "credit_note" && balance(i) > 0 ? `${env.APP_URL}/payer/${i.id}` : undefined,
+      // Bouton « Payer en ligne » seulement si le club encaisse vraiment en ligne (lien signé, sans connexion).
+      pay_url: !isPlatform && i.kind !== "credit_note" && balance(i) > 0 && !sepa ? await invoicePayUrl(env, i.club_id, i.id).catch(() => undefined) : undefined,
       club_name: i.customer_name, period_start: i.period_start, period_end: i.period_end, plan: i.label,
     },
     attachments: [{ filename: `${i.number}.pdf`, content_b64: b64(pdf), type: "application/pdf" }],
