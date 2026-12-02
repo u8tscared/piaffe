@@ -3499,7 +3499,7 @@ PL.normalize=function(coll,o){var f=NORM[coll];if(f&&o&&typeof o==='object')PL.m
 PL.defaultClub=function(){return {name:'Mon club',short:'Mon club',city:'',address:'',siret:'',ffe:'',boxes:0,phone:'',email:'',arenas:[],paddocks:[]}};
 PL.applyClub=function(server,ui){var c=D.club;Object.keys(c).forEach(function(k){delete c[k]});Object.assign(c,PL.defaultClub());
   if(server){c.name=server.name||c.name;c.id=server.id;if(server.siret)c.siret=server.siret;if(server.email)c.email=server.email;if(server.phone)c.phone=server.phone;if(server.ffe_number)c.ffe=server.ffe_number;
-    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city}
+    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c._addr=a;c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city}
     if(server.plan)c.plan=server.plan;if(server.plan_status)c.plan_status=server.plan_status;if(server.trial_ends_at)c.trial_ends_at=server.trial_ends_at;if(server.kind)c.kind=server.kind}
   if(ui&&typeof ui==='object')Object.keys(ui).forEach(function(k){if(k!=='id'&&ui[k]!=null&&ui[k]!=='')c[k]=ui[k]});
   if(server&&server.name)c.name=server.name;
@@ -3747,7 +3747,7 @@ V.rider=function(o){var el=shell('<button class="lv-back" type="button" data-vie
         el.innerHTML='<div class="ad-done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Merci '+esc(fi)+' !</h2><p class="lv-sub">'+(c?esc(c):'Votre écurie')+' reçoit votre recommandation. Dès qu’elle passe sur '+esc(PL.brandName())+', vous recevrez un e-mail pour activer votre espace.</p><p class="lv-foot"><a href="/" class="lv-a" data-view="login">Revenir à l’accueil</a></p>';bindCommon(el);
         var d=el.querySelector('.ad-done');if(d&&PL.obSparkle){d.style.position='relative';PL.obSparkle(d)}},
         function(x){busy(bt,false);msg(f,x.unavailable?'La recommandation arrive très bientôt. En attendant, parlez-en à l’accueil de votre écurie !':x.status===429?'Une recommandation a déjà été envoyée récemment. Merci !':PL.msg(x))})}}})};
-V.signupClub=function(o){var el=shell('<button class="lv-back" type="button" data-view="signup">'+ICON('back','sm')+'Retour</button><h2>Créez l’espace de votre écurie</h2><p class="lv-sub">Trente jours d’essai complet, sans carte bancaire.</p>'+
+V.signupClub=function(o){var el=shell('<button class="lv-back" type="button" data-view="signup">'+ICON('back','sm')+'Retour</button><h2>Créez l’espace de votre écurie</h2><p class="lv-sub">14 jours d’essai complet, sans carte bancaire.</p>'+
   '<button class="lv-google" data-google type="button">'+GOOGLE+'Continuer avec Google</button><div class="lv-or">ou avec votre e-mail</div>'+
   '<form class="lv-f" novalidate><div class="lv-msgs"></div><div class="lv-row2">'+field('Prénom','<input class="in" id="lv-first" autocomplete="given-name" required>')+field('Nom','<input class="in" id="lv-last" autocomplete="family-name" required>')+'</div>'+
   field('Adresse e-mail','<input class="in" type="email" id="lv-email" autocomplete="email" inputmode="email" required value="'+esc(o.email||'')+'">')+
