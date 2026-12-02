@@ -63,11 +63,12 @@ Grille validée le 28/11/2026 (Essentiel 59 € : 25 chevaux et 2 comptes ; Club
 
 ## 5. Facture électronique (plateforme agréée SUPER PDP conseillée)
 Coût : compte gratuit jusqu'à 1 000 factures par mois ; par l'API 0,01 € HT par facture (une journée d'e-reporting compte pour une facture), vérification d'identité 2 €, minimum 10 € HT par an. Un centre équestre reste dans le gratuit.
+Pas à pas complet et sans jargon : **app/FACTURE-ELECTRONIQUE-MISE-EN-ROUTE.md**.
 1. Ouvrir un compte éditeur chez SUPER PDP (superpdp.tech) et créer l'application OAuth « Stabl », URL de retour `https://app.stablapp.fr/api/einvoicing/callback`.
-2. Secret `EINVOICE_API_KEY` = `client_id:client_secret`, et `EINVOICE_PROVIDER=superpdp` dans wrangler.jsonc.
-3. Sur leur bac à sable, vérifier les routes de l'adaptateur, surtout l'e-reporting (`SUPERPDP_EREPORTING_PATH` dans `app/api/src/invoicing/pa/superpdp.ts`).
+2. Secret `EINVOICE_API_KEY` = `client_id:client_secret`, et `EINVOICE_PROVIDER=superpdp` (`export EINVOICE_API_KEY=… EINVOICE_PROVIDER=superpdp` avant `deployer.sh`, ou à la main dans wrangler.jsonc).
+3. Essai de bout en bout avec une application et une entreprise de test SUPER PDP (étape 4 du pas à pas). L'e-reporting passe par la facture elle-même (dépôt « B2C » puis statut 212 « Encaissée ») : SUPER PDP n'a pas de route d'e-reporting à part, il n'y a plus rien à régler dans l'adaptateur.
 4. Inscrire ton entreprise individuelle sur une plateforme agréée pour **recevoir** tes factures fournisseurs (obligatoire depuis le 1er septembre 2026 ; le compte gratuit SUPER PDP suffit). L'émission électronique de tes factures d'abonnement sera obligatoire en septembre 2027.
-5. Faire passer une facture PDF dans un validateur Factur-X (veraPDF ou le service en ligne de la FNFE) et faire relire le plan de comptes par un expert-comptable.
+5. Validateur Factur-X : fait (Mustang 2.26, règles françaises comprises, 10 cas sur 10 valides). Reste à faire relire le plan de comptes par un expert-comptable.
 6. Décision : la facture légale de l'abonnement est la facture Factur-X émise par Stabl (série PIA-) ; celle de Stripe sert de reçu. Sinon il y aurait deux numérotations.
 
 ## 6. Robot de migration (rien à installer chez le client)

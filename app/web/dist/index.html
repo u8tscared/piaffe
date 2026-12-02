@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Stabl">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
-<meta name="piaffe-version" content="202612021324">
+<meta name="piaffe-version" content="202612021435">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -1237,8 +1237,11 @@ body.lv-booting #demo{display:none}
 .lv-todo-wrap{margin-bottom:18px}
 .lv-inv-act{display:flex;gap:8px;flex-wrap:wrap}
 .lv-lines{display:flex;flex-direction:column;gap:10px}
-.lv-line{display:grid;grid-template-columns:minmax(0,1fr) 110px 96px 40px;gap:8px;align-items:center}
-@container main (max-width:760px){.lv-line{grid-template-columns:minmax(0,1fr) 92px 40px}.lv-line .lv-vat{display:none}}
+.lv-line{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,180px) 40px;gap:8px;align-items:center}
+/* étroit : la nature de la ligne (qui fixe le taux de TVA et la catégorie d'opération) passe sous la désignation, jamais masquée */
+@container main (max-width:760px){.lv-line{grid-template-columns:minmax(0,1fr) 92px 40px}.lv-line .lv-vat{order:4;grid-column:1/-1}}
+.sheet .lv-line{grid-template-columns:minmax(0,1fr) 92px 40px}.sheet .lv-line .lv-vat{order:4;grid-column:1/-1}
+.sheet .lv-line+.lv-line{border-top:1px solid var(--line);padding-top:10px}
 .lv-total{display:flex;justify-content:space-between;font-weight:700;font-size:17px;padding-top:10px;border-top:1px solid var(--line)}
 .lv-note{font-size:14px;color:var(--mut);line-height:1.5}
 .lv-role{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -1333,6 +1336,12 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 .lv-cgu a{font-weight:600}
 .lv-cgu-err{background:rgba(204,58,36,.1);box-shadow:0 0 0 6px rgba(204,58,36,.1)}
 .lv-legal{text-align:center;margin-top:10px;font-size:12.5px}
+/* Facture électronique : étapes de mise en route */
+.lv-ei-step{display:flex;gap:12px;align-items:flex-start}
+.lv-ei-step .grow{flex:1;min-width:0;line-height:1.45}
+.lv-ei-step .grow>b{display:block;margin-bottom:4px}
+.lv-ei-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--mo-bg,#eef1fb);color:var(--mo-ink,#2448d8)}
+.lv-ei-step.done .lv-ei-n{background:var(--ok-bg,#e3f4e8);color:var(--ok,#1f7a3d)}
 
 /* =====================================================================
    STABL LIVE · Onboarding v2 (28/11) : écurie, adhérent, choix à l'inscription
@@ -1620,7 +1629,7 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 <body class="lv-booting">
 <div id="lv-root" aria-live="polite"></div>
 <noscript><p style="padding:24px;font:16px system-ui">Stabl a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur puis rechargez la page.</p></noscript>
-<script>window.PIAFFE_LIVE={version:"202612021324",probe:false};
+<script>window.PIAFFE_LIVE={version:"202612021435",probe:false};
 /* ===== demo/core/brand.js ===== */
 /* =====================================================================
    STABL · Marque (logo officiel du 26/11/2026 : silhouette marine, sans œil)
@@ -27015,7 +27024,7 @@ var IST={draft:['Brouillon',''],issued:['Émise','acc'],sent:['Envoyée','acc'],
 function invChip(x){var s=IST[x.status]||[x.status_label||x.status,''];if(x.kind==='credit_note')s=['Avoir',''];var d=PL.invoiceToDemo(x);if(d.status==='en retard')s=['En retard','bad'];return U.chip(s[0],s[1],true)}
 function who(x){var c=x.customer||{};return c.name||D.name(c.ref)||c.email||'Client de passage'}
 function renderInvoices(el){var filter=P.prefs.get('lv:invf','all');
-  var run=screen(el,ph('Facturation','Factures conformes, numérotées et au format Factur-X, prêtes pour la facture électronique.','<button class="btn pri" data-new data-needs-net>'+ICON('plus','sm')+'Nouvelle facture</button>'),PL.loadInvoices,function(b,list){
+  var run=screen(el,ph('Facturation','Factures conformes, numérotées et au format Factur-X, prêtes pour la facture électronique.',(PL.isManager()?'<button class="btn ghost" data-einv>'+ICON('send','sm')+'Facture électronique</button>':'')+'<button class="btn pri" data-new data-needs-net>'+ICON('plus','sm')+'Nouvelle facture</button>'),PL.loadInvoices,function(b,list){
     var due=list.filter(function(x){return x.kind!=='credit_note'&&x.status!=='draft'&&x.status!=='cancelled'}).reduce(function(s,x){return s+(x.amount_due||0)},0);
     var late=list.filter(function(x){return PL.invoiceToDemo(x).status==='en retard'});
     var month=PL.isoDay().slice(0,7),billed=list.filter(function(x){return x.kind!=='credit_note'&&x.status!=='draft'&&String(x.issue_date||'').slice(0,7)===month}).reduce(function(s,x){return s+(x.total_ttc||0)},0);
@@ -27029,24 +27038,42 @@ function renderInvoices(el){var filter=P.prefs.get('lv:invf','all');
     b.querySelectorAll('[data-f]').forEach(function(x){x.addEventListener('click',function(){filter=x.getAttribute('data-f');P.prefs.set('lv:invf',filter);run()})});
     b.querySelectorAll('[data-row]').forEach(function(r){r.onclick=function(){var x=list.filter(function(y){return y.id===r.getAttribute('data-row')})[0];if(x)PL.invoiceSheet(x,run)}});
     var n2=b.querySelector('[data-new2]');if(n2)n2.onclick=function(){PL.invoiceForm(run)}});
-  el.querySelector('[data-new]').onclick=function(){PL.invoiceForm(run)}}
+  el.querySelector('[data-new]').onclick=function(){PL.invoiceForm(run)};var ei=el.querySelector('[data-einv]');if(ei)ei.onclick=function(){P.go('lv-einvoice')}}
 var CATS=[['lesson','Cours et enseignement'],['boarding','Pension'],['boarding_std','Pension, hébergement et soins (taux normal)'],['course','Stage, animation, randonnée'],['competition','Concours et engagements'],['facilities','Accès aux installations'],['horse_lease','Demi-pension, mise à disposition'],['transport','Transport'],['service','Autre prestation'],['goods','Vente de marchandises']];
-PL.invoiceForm=function(done){var lines=[{label:'',qty:1,price:'',cat:'lesson'}];
+PL.invoiceForm=function(done){var lines=[{label:'',qty:1,price:'',cat:'lesson'}],ctype='member';
+  var PRO_IDS=['iv-pn','iv-ps','iv-pv','iv-pe','iv-pa','iv-pz','iv-pc','iv-pr','iv-dl'];
+  /* client professionnel (propriétaire en SARL, haras, autre club) : SIREN et adresse, la facture passe par la plateforme agréée */
+  function proFields(){return '<div class="lv-row2"><label class="lv-fl"><span>Raison sociale</span><input class="in" id="iv-pn" placeholder="SARL Haras du Bocage"></label><label class="lv-fl"><span>SIREN (9 chiffres)</span><input class="in num" id="iv-ps" inputmode="numeric" placeholder="732 829 320"></label></div>'+
+    '<div class="lv-row2"><label class="lv-fl"><span>N° de TVA (facultatif)</span><input class="in" id="iv-pv" placeholder="FR44732829320"></label><label class="lv-fl"><span>E-mail de facturation</span><input class="in" type="email" id="iv-pe" placeholder="compta@exemple.fr"></label></div>'+
+    '<label class="lv-fl"><span>Adresse</span><input class="in" id="iv-pa" placeholder="1 route du Haras"></label><div class="lv-row2"><label class="lv-fl"><span>Code postal</span><input class="in num" id="iv-pz" inputmode="numeric"></label><label class="lv-fl"><span>Ville</span><input class="in" id="iv-pc"></label></div>'+
+    '<div class="lv-row2"><label class="lv-fl"><span>Référence de commande (facultatif)</span><input class="in" id="iv-pr"></label><label class="lv-fl"><span>Lieu de livraison, si différent</span><input class="in" id="iv-dl" placeholder="Écurie, box 12"></label></div>'+
+    '<p class="lv-note">Le SIREN est obligatoire : la facture est transmise à votre client par la plateforme agréée.</p>'}
+  function partFields(){return '<div class="lv-row2"><label class="lv-fl"><span>Nom du client</span><input class="in" id="iv-pn" placeholder="Léa Durand"></label><label class="lv-fl"><span>E-mail (facultatif)</span><input class="in" type="email" id="iv-pe"></label></div>'}
   var sh=P.sheet({title:'Nouvelle facture',icon:'invoice',wide:true,body:function(b,shEl){
     /* redessiner les lignes ne doit pas effacer le client, l'objet ni l'échéance déjà saisis */
-    function draw(){var kept={};['iv-c','iv-l','iv-d'].forEach(function(id){var x=b.querySelector('#'+id);if(x)kept[id]=x.value});b.innerHTML='<div class="lv-f"><label class="lv-fl"><span>Client</span><select class="in" id="iv-c"><option value="">Choisir un adhérent</option>'+(D.members||[]).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.first+' '+m.last).trim())+'</option>'}).join('')+'</select></label>'+
+    function draw(){var kept={};['iv-c','iv-l','iv-d'].concat(PRO_IDS).forEach(function(id){var x=b.querySelector('#'+id);if(x)kept[id]=x.value});b.innerHTML='<div class="lv-f">'+U.seg([['member','Adhérent'],['pro','Professionnel'],['part','Autre particulier']],ctype,'data-ct')+
+      (ctype==='member'?'<label class="lv-fl"><span>Client</span><select class="in" id="iv-c"><option value="">Choisir un adhérent</option>'+(D.members||[]).map(function(m){return '<option value="'+esc(m.id)+'">'+esc((m.first+' '+m.last).trim())+'</option>'}).join('')+'</select></label>':ctype==='pro'?proFields():partFields())+
       '<div class="lv-row2"><label class="lv-fl"><span>Objet</span><input class="in" id="iv-l" placeholder="Forfait de décembre"></label><label class="lv-fl"><span>Échéance</span><input class="in" type="date" id="iv-d" value="'+PL.isoDay(new Date(Date.now()+15*864e5))+'"></label></div>'+
       '<div class="eyebrow">Lignes</div><div class="lv-lines">'+lines.map(function(l,i){return '<div class="lv-line"><input class="in" data-l="label" data-i="'+i+'" value="'+esc(l.label)+'" placeholder="Désignation"><input class="in num" data-l="price" data-i="'+i+'" value="'+esc(l.price)+'" inputmode="decimal" placeholder="Prix TTC €"><select class="in lv-vat" data-l="cat" data-i="'+i+'">'+CATS.map(function(c){return '<option value="'+c[0]+'"'+(c[0]===l.cat?' selected':'')+'>'+c[1]+'</option>'}).join('')+'</select><button class="btn ghost icon sm" data-rm="'+i+'" title="Retirer la ligne">'+ICON('x','sm')+'</button></div>'}).join('')+'</div>'+
       '<button class="btn ghost sm" data-add>'+ICON('plus','sm')+'Ajouter une ligne</button><div class="lv-total"><span>Total TTC</span><span class="num">'+F.eur(lines.reduce(function(s,l){return s+(parseFloat(String(l.price).replace(',','.'))||0)},0),true)+'</span></div><p class="lv-note">Le taux de TVA suit la nature de chaque ligne et votre régime ; la facture est numérotée à l’émission.</p><div class="lv-fmsg"></div></div>';
       b.querySelectorAll('[data-l]').forEach(function(x){x.addEventListener('change',function(){lines[+x.getAttribute('data-i')][x.getAttribute('data-l')]=x.value;if(x.getAttribute('data-l')==='price')draw()})});
+      b.querySelectorAll('[data-ct]').forEach(function(x){x.addEventListener('click',function(){keep();ctype=x.getAttribute('data-ct');draw()})});
       b.querySelector('[data-add]').onclick=function(){keep();lines.push({label:'',qty:1,price:'',cat:lines[lines.length-1].cat});draw()};
       b.querySelectorAll('[data-rm]').forEach(function(x){x.onclick=function(){keep();if(lines.length>1)lines.splice(+x.getAttribute('data-rm'),1);draw()}});
       Object.keys(kept).forEach(function(id){var x=b.querySelector('#'+id);if(x)x.value=kept[id]})}
     function keep(){b.querySelectorAll('[data-l]').forEach(function(x){lines[+x.getAttribute('data-i')][x.getAttribute('data-l')]=x.value})}
     shEl.keep=keep;draw()},foot:'<button class="btn ghost" data-dr data-needs-net>Enregistrer le brouillon</button><button class="btn pri" data-is data-needs-net>'+ICON('send','sm')+'Émettre et envoyer</button>'});
-  function payload(){sh.keep&&sh.keep();var c=sh.querySelector('#iv-c').value,ls=lines.filter(function(l){return l.label||l.price}).map(function(l){var p=Math.round((parseFloat(String(l.price).replace(',','.'))||0)*100);return {label:l.label||'Prestation',quantity:1,unit_price:p,category:l.cat}});
-    if(!c)throw new Error('Choisissez le client.');if(!ls.length)throw new Error('Ajoutez au moins une ligne.');if(ls.some(function(l){return l.unit_price<=0}))throw new Error('Chaque ligne doit avoir un prix.');
-    return {customer_ref:c,label:sh.querySelector('#iv-l').value.trim()||ls[0].label,due_date:sh.querySelector('#iv-d').value||undefined,price_mode:'ttc',lines:ls}}
+  function val(id){var x=sh.querySelector('#'+id);return x?x.value.trim():''}
+  function payload(){sh.keep&&sh.keep();var c=val('iv-c'),ls=lines.filter(function(l){return l.label||l.price}).map(function(l){var p=Math.round((parseFloat(String(l.price).replace(',','.'))||0)*100);return {label:l.label||'Prestation',quantity:1,unit_price:p,category:l.cat}});
+    var cust;
+    if(ctype==='member'){if(!c)throw new Error('Choisissez le client.');cust={customer_ref:c}}
+    else if(ctype==='pro'){var siren=val('iv-ps').replace(/\s/g,'');if(!val('iv-pn'))throw new Error('Indiquez la raison sociale du client.');if(!/^\d{9}$/.test(siren))throw new Error('Le SIREN du client compte 9 chiffres (il figure sur son Kbis ou ses factures).');
+      if(!val('iv-pa')||!val('iv-pz')||!val('iv-pc'))throw new Error('Indiquez l’adresse du client.');
+      cust={customer_type:'business',customer_name:val('iv-pn'),customer_siren:siren,customer_vat:val('iv-pv').replace(/\s/g,'').toUpperCase()||undefined,customer_email:val('iv-pe')||undefined,
+        customer_address:{line1:val('iv-pa'),zip:val('iv-pz'),city:val('iv-pc'),country:'FR'},buyer_reference:val('iv-pr')||undefined,delivery_address:val('iv-dl')?{line1:val('iv-dl'),zip:val('iv-pz'),city:val('iv-pc'),country:'FR'}:undefined}}
+    else{if(!val('iv-pn'))throw new Error('Indiquez le nom du client.');cust={customer_type:'individual',customer_name:val('iv-pn'),customer_email:val('iv-pe')||undefined}}
+    if(!ls.length)throw new Error('Ajoutez au moins une ligne.');if(ls.some(function(l){return l.unit_price<=0}))throw new Error('Chaque ligne doit avoir un prix.');
+    return Object.assign(cust,{label:val('iv-l')||ls[0].label,due_date:val('iv-d')||undefined,price_mode:'ttc',lines:ls})}
   function go(issue,btn){var p;try{p=payload()}catch(e){sh.querySelector('.lv-fmsg').innerHTML='<div class="lv-msg">'+ICON('alert','sm')+'<span>'+esc(e.message)+'</span></div>';return}
     btnBusy(btn,true);PL.post('/api/invoices',p).then(function(r){var inv=r.invoice||r;return issue?PL.post('/api/invoices/'+inv.id+'/issue',{send:true}).then(function(x){return x.invoice||x}):inv}).then(function(inv){sh.close();P.toast(issue?'Facture '+(inv.number||'')+' émise et envoyée':'Brouillon enregistré');(done||P.rerender)()},function(e){btnBusy(btn,false);sh.querySelector('.lv-fmsg').innerHTML='<div class="lv-msg">'+ICON('alert','sm')+'<span>'+esc(e.unavailable?'La facturation arrive très bientôt sur votre espace.':PL.msg(e))+'</span></div>'})}
   sh.querySelector('[data-dr]').onclick=function(){go(false,this)};sh.querySelector('[data-is]').onclick=function(){go(true,this)}};
@@ -27060,7 +27087,7 @@ PL.importedInvoiceSheet=function(x){var r=x.rec||{},lines=Array.isArray(r.lines)
     foot:'<button class="btn pri" data-ok>Fermer</button>'});sh.querySelector('[data-ok]').onclick=function(){sh.close()}};
 PL.invoiceSheet=function(x,done){if(x&&x.imported)return PL.importedInvoiceSheet(x);var manager=PL.isManager();var sh=P.sheet({title:esc(x.number||'Brouillon'),icon:'invoice',body:function(b){
     b.innerHTML='<div class="stack" style="--g:16px"><div class="hrow sp"><div><div class="big num">'+eur(x.total_ttc)+'</div><div class="mut">'+esc(who(x))+' · '+esc(x.label||'')+'</div></div>'+invChip(x)+'</div>'+
-      '<dl class="lv-kv"><dt>Date</dt><dd>'+(x.issue_date?F.dateY(x.issue_date):'Non émise')+'</dd><dt>Échéance</dt><dd>'+(x.due_date?F.dateY(x.due_date):'–')+'</dd><dt>Reste dû</dt><dd>'+eur(x.amount_due)+'</dd>'+(x.einvoice&&x.einvoice.channel&&x.einvoice.channel!=='none'?'<dt>Facture électronique</dt><dd>'+esc(x.einvoice.channel==='b2b'?'Transmise par la plateforme agréée':'E-reporting')+(x.einvoice.status?' · '+esc(x.einvoice.status):'')+'</dd>':'')+'</dl>'+
+      '<dl class="lv-kv"><dt>Date</dt><dd>'+(x.issue_date?F.dateY(x.issue_date):'Non émise')+'</dd><dt>Échéance</dt><dd>'+(x.due_date?F.dateY(x.due_date):'–')+'</dd><dt>Reste dû</dt><dd>'+eur(x.amount_due)+'</dd>'+(x.einvoice&&x.einvoice.channel&&x.einvoice.channel!=='none'?'<dt>Facture électronique</dt><dd>'+esc(x.einvoice.label||(x.einvoice.channel==='b2b'?'Transmise par la plateforme agréée':'Déclarée à l’administration (e-reporting)'))+'</dd>':'')+'</dl><div class="lv-ei-hist"></div>'+
       '<div class="lv-inv-act">'+(x.has_pdf?'<button class="btn" data-pdf data-needs-net>'+ICON('download','sm')+'PDF Factur-X</button>':'')+
       (manager&&x.status==='draft'?'<button class="btn pri" data-iss data-needs-net>'+ICON('send','sm')+'Émettre et envoyer</button><button class="btn ghost" data-deld data-needs-net style="color:var(--bad)">'+ICON('trash','sm')+'Supprimer</button>':'')+
       (manager&&x.status!=='draft'&&x.amount_due>0?'<button class="btn pri" data-cash data-needs-net>'+ICON('wallet','sm')+'Encaisser</button><button class="btn" data-link data-needs-net>'+ICON('link','sm')+'Lien de paiement</button>':'')+
@@ -27073,7 +27100,12 @@ PL.invoiceSheet=function(x,done){if(x&&x.imported)return PL.importedInvoiceSheet
   on('[data-iss]',function(e){btnBusy(e,true);PL.post('/api/invoices/'+x.id+'/issue',{send:true}).then(function(r){after('Facture '+((r.invoice||r).number||'')+' émise')},function(er){btnBusy(e,false);bad(er)})});
   on('[data-deld]',function(e){PL.del('/api/invoices/'+x.id).then(function(){after('Brouillon supprimé')},bad)});
   on('[data-link]',function(e){btnBusy(e,true);PL.post('/api/pay/link',{invoice_id:x.id,send:true}).then(function(r){btnBusy(e,false);X.innerHTML='<div class="lv-msg ok">'+ICON('checkc','sm')+'<span>'+(r.sent?'Lien envoyé par e-mail. ':'')+'Valable jusqu’au '+F.dateL(String(r.expires_at).slice(0,10))+'.</span></div><div class="lv-secret" style="margin-top:8px">'+esc(r.url)+'</div>';copy(r.url,'Lien de paiement copié')},function(er){btnBusy(e,false);bad(er)})});
-  on('[data-cn]',function(e){btnBusy(e,true);PL.post('/api/invoices/'+x.id+'/credit-note',{}).then(function(){after('Avoir établi')},function(er){btnBusy(e,false);bad(er)})});
+  /* historique des statuts renvoyés par la plateforme agréée */
+  if(x.id&&x.einvoice&&x.einvoice.channel&&x.einvoice.channel!=='none'&&x.status!=='draft')(x.einvoice_events?Promise.resolve({invoice:x}):PL.get('/api/invoices/'+x.id)).then(function(j){var ev=(j&&j.invoice&&j.invoice.einvoice_events)||[],H=sh.querySelector('.lv-ei-hist');if(!H||!ev.length)return;
+    H.innerHTML='<div class="eyebrow">Suivi de la plateforme</div>'+ev.map(function(e){return '<div class="hrow sp" style="padding:5px 0"><span>'+esc(e.label||e.code)+(e.reason?' <span class="mut">· '+esc(e.reason)+'</span>':'')+'</span><span class="mut">'+esc(F.date(String(e.at).slice(0,10)))+'</span></div>'}).join('')},function(){});
+  on('[data-cn]',function(){X.innerHTML='<div class="lv-f" style="margin-top:6px"><label class="lv-fl"><span>Motif de l’avoir</span><input class="in" id="cn-r" placeholder="Prestation annulée"></label><p class="lv-note">L’avoir annule la facture pour son montant restant ; il est numéroté et envoyé au client.</p><button class="btn pri" data-cnok data-needs-net>'+ICON('swap','sm')+'Établir l’avoir</button></div>';
+    var r=X.querySelector('#cn-r');r.focus();X.querySelector('[data-cnok]').onclick=function(){var e=this,why=r.value.trim();if(!why){r.focus();return}btnBusy(e,true);
+      PL.post('/api/invoices/'+x.id+'/credit-note',{reason:why,send:true}).then(function(j){after('Avoir '+((j.credit_note&&j.credit_note.number)||'')+' établi')},function(er){btnBusy(e,false);bad(er)})}});
   on('[data-cash]',function(){X.innerHTML='<div class="lv-f" style="margin-top:6px"><div class="lv-row2"><label class="lv-fl"><span>Montant (€)</span><input class="in num" id="cs-a" inputmode="decimal" value="'+((x.amount_due||0)/100).toFixed(2).replace('.',',')+'"></label><label class="lv-fl"><span>Moyen</span><select class="in" id="cs-m">'+METH.map(function(m){return '<option value="'+m[0]+'">'+m[1]+'</option>'}).join('')+'</select></label></div><label class="lv-fl"><span>Date</span><input class="in" type="date" id="cs-d" value="'+PL.isoDay()+'"></label><button class="btn pri" data-cs data-needs-net>'+ICON('check','sm')+'Enregistrer le paiement</button></div>';
     X.querySelector('[data-cs]').onclick=function(){var a=Math.round(parseFloat(X.querySelector('#cs-a').value.replace(',','.'))*100);if(!(a>0))return bad({message:'Indiquez un montant.'});var me=X.querySelector('#cs-m').value;
       PL.post('/api/invoices/'+x.id+'/payments',{amount:a,amount_cents:a,method:me,paid_at:X.querySelector('#cs-d').value}).then(function(){after('Paiement de '+eur(a)+' enregistré')},bad)}})};
@@ -27145,6 +27177,149 @@ PL.notifPrefs=function(){var sh=P.sheet({title:'E-mails et notifications',icon:'
 })();
 
 }catch(e){console.error("live/70-screens.js",e)}
+
+;
+/* ===== live/72-facture-electronique.js ===== */
+try{
+/* =====================================================================
+   PIAFFE LIVE · Facture électronique (réforme 2026-2027), branchée sur l'API
+   GET /api/einvoicing, POST/DELETE /api/einvoicing/connect, POST /api/einvoicing/sync,
+   PATCH /api/onboarding/club (SIREN, régime de TVA), PUT /api/invoicing/settings (activation),
+   GET/PATCH /api/accounting/purchases, POST /api/accounting/purchases/upload,
+   POST /api/einvoicing/sandbox/incoming (mode essai seulement).
+   Tout est dit en français simple ; ce qui attend la plateforme agréée le dit honnêtement.
+   ===================================================================== */
+(function(){
+var P=window.P,D=window.DATA,PL=window.PL,F=P.fmt,esc=F.esc,U=P.ui;
+var eur=function(c){return F.eur((+c||0)/100,(+c||0)%100!==0)};
+function btnBusy(b,on){if(!b)return;b.disabled=on;b.classList.toggle('busy',on)}
+function msg(kind,html){return '<div class="lv-msg '+(kind||'')+'">'+ICON(kind==='ok'?'checkc':kind==='info'?'info':'alert','sm')+'<span>'+html+'</span></div>'}
+var REGIMES=[['normal','TVA au réel (vous facturez la TVA)'],['franchise','Franchise en base (« TVA non applicable, art. 293 B »)'],['association_exoneree','Association exonérée de TVA']];
+var REP={submitted:['Transmis','ok'],empty:['Rien à déclarer',''],per_invoice:['Déclaré par la plateforme à partir de vos factures','ok'],error:['Échec : nouvel essai automatique','warn'],rejected:['Refusé par la plateforme','bad']};
+var PUR={received:['À vérifier','warn'],approved:['Validée','ok'],disputed:['En litige','warn'],refused:['Refusée','bad'],paid:['Payée','ok']};
+var MONTHS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+function period(r){var a=r.period_start,b=r.period_end;if(a.slice(8)==='01'&&b.slice(0,7)===a.slice(0,7))return MONTHS[+a.slice(5,7)-1]+' '+a.slice(0,4);if(a.slice(0,7)!==b.slice(0,7)&&a.slice(8)==='01')return MONTHS[+a.slice(5,7)-1]+' et '+MONTHS[+b.slice(5,7)-1]+' '+b.slice(0,4);return 'du '+F.date(a)+' au '+F.date(b)}
+
+function step(n,done,title,body){return '<div class="lv-ei-step'+(done?' done':'')+'"><span class="lv-ei-n">'+(done?ICON('check','sm'):n)+'</span><div class="grow"><b>'+title+'</b>'+body+'</div></div>'}
+
+function renderEinvoice(el){
+  var owner=PL.role==='owner',mgr=PL.isManager();
+  var q=new URLSearchParams(location.search);
+  if(q.get('ok')){setTimeout(function(){P.toast('Votre structure est raccordée à la plateforme agréée.')},300)}
+  if(q.get('erreur')){setTimeout(function(){P.toast('Le raccordement n’a pas abouti. Recommencez, ou lisez le message en haut de la page.',{icon:'alert',ms:6000})},300)}
+  if(q.get('ok')||q.get('erreur')){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+  var head=U.ph('Facture électronique','Recevoir les factures de vos fournisseurs et transmettre les vôtres, comme le demande la réforme.');
+  el.innerHTML=head+'<div class="lv-body"><div class="lv-dots" style="padding:24px"><i></i><i></i><i></i></div></div>';
+  var body=el.querySelector('.lv-body');
+  var year=PL.isoDay().slice(0,4);
+  function load(){return Promise.all([PL.get('/api/einvoicing'),PL.get('/api/accounting/purchases?from='+(year-1)+'-01-01&to='+year+'-12-31').catch(function(e){return {purchases:[],__err:e}})])}
+  function run(){load().then(function(d){if(body.isConnected)draw(d[0],d[1].purchases||[])},function(e){if(!body.isConnected)return;body.innerHTML=msg('',esc(PL.msg(e)))+'<button class="btn" data-re style="margin-top:12px">Réessayer</button>';body.querySelector('[data-re]').onclick=run})}
+  run();
+
+  function draw(s,purchases){
+    var acc=s.account||{},connected=acc.status==='connected',club=s.club||{},siren=club.siren||'';
+    var h='';
+    /* 1. Où en est-on ? (honnête sur le mode) */
+    if(s.sandbox)h+=msg('info','<b>Mode essai.</b> '+esc(PL.brandName())+' simule une plateforme agréée : rien n’est transmis à l’administration, ni à vos clients, ni à vos fournisseurs. Vous pouvez tout essayer sans risque. La transmission réelle passera par <b>SUPER PDP</b>, plateforme agréée par l’État, dès son ouverture sur '+esc(PL.brandName())+'.');
+    else if(connected&&acc.test_account)h+=msg('info','<b>Compte de test SUPER PDP.</b> Les factures partent dans le bac à sable de la plateforme : rien n’a de valeur légale.');
+    else if(connected)h+=msg('ok','<b>Raccordé à SUPER PDP</b>, plateforme agréée par l’État'+(acc.company_name?' · compte '+esc(acc.company_name):'')+(acc.last_sync_at?' · dernière synchronisation '+F.date(acc.last_sync_at.slice(0,10))+' à '+acc.last_sync_at.slice(11,16).replace(':','h'):'')+'.');
+    if(acc.status==='error'&&acc.error)h+=msg('','<b>À reprendre :</b> '+esc(acc.error));
+    if(acc.status==='other_provider')h+=msg('','Votre structure était raccordée au mode essai. Raccordez-la maintenant à la plateforme agréée.');
+
+    /* 2. Calendrier de la réforme, appliqué à la structure */
+    h+='<div class="g2" style="gap:16px;margin-top:16px"><div class="card pad"><div class="eyebrow">Ce que dit la loi</div><div class="tl" style="margin-top:10px">'+
+      '<div class="ev" style="--c:'+(connected?'var(--ok)':'var(--warn)')+'"><div class="s b">Depuis le 1er septembre 2026 : recevoir</div><div class="xs mut">Toutes les entreprises doivent pouvoir recevoir les factures électroniques de leurs fournisseurs (foin, maréchal, vétérinaire…). '+(connected?(s.sandbox?'Prêt en mode essai.':'C’est en place.'):'À faire : étape 3 ci-dessous.')+'</div></div>'+
+      '<div class="ev" style="--c:var(--acc)"><div class="s b">1er septembre 2027 : émettre</div><div class="xs mut">Pour les PME et micro-entreprises (presque tous les centres équestres) : vos factures aux professionnels partent par la plateforme. Grandes entreprises et ETI : depuis septembre 2026.</div></div>'+
+      '<div class="ev" style="--c:var(--acc);padding-bottom:0"><div class="s b">Même date : e-reporting</div><div class="xs mut">Pour les ventes aux particuliers (cours, forfaits, stages), seuls des totaux partent à l’administration, sans nom de cavalier. Les encaissements des prestations aussi.</div></div></div></div>';
+
+    /* 3. Les étapes */
+    var regime=club.vat_regime||'normal';
+    h+='<div class="card pad"><div class="eyebrow">Mise en route</div><div class="stack lv-ei-steps" style="--g:14px;margin-top:12px">'+
+      step(1,!!siren,'Le SIREN de votre structure','<div class="xs mut">9 chiffres, sur votre avis de situation Insee ou votre Kbis. C’est votre adresse dans l’annuaire de la facture électronique.</div>'+
+        (mgr?'<div class="lv-row2" style="margin-top:8px"><input class="in num" id="ei-siren" inputmode="numeric" maxlength="11" placeholder="123 456 789" value="'+esc(siren.replace(/(\d{3})(?=\d)/g,'$1 '))+'"><select class="in" id="ei-reg" aria-label="Régime de TVA">'+REGIMES.map(function(r){return '<option value="'+r[0]+'"'+(r[0]===regime?' selected':'')+'>'+r[1]+'</option>'}).join('')+'</select></div><button class="btn sm" data-siren style="margin-top:8px">'+ICON('check','sm')+'Enregistrer</button>':'<div class="s" style="margin-top:4px">'+(siren?esc(siren):'Non renseigné')+'</div>'))+
+      step(2,s.enabled,'Facture électronique activée','<div class="hrow sp" style="margin-top:6px;gap:10px"><span class="xs mut">'+(regime==='association_exoneree'?'Association exonérée : vos ventes ne sont pas concernées, mais vous devez recevoir vos factures fournisseurs.':s.enabled?'Vos factures partent à la plateforme dès leur émission, une fois la structure raccordée.':'Désactivée : vos factures restent conformes (PDF Factur-X) mais rien ne part à la plateforme.')+'</span>'+(mgr?U.tog(!!s.enabled,'ei-on'):'')+'</div>')+
+      step(3,connected,'Raccorder votre structure à la plateforme agréée',
+        '<div class="xs mut">'+(s.sandbox?'En mode essai, le raccordement est simulé et immédiat.':'Vous serez dirigé vers SUPER PDP pour créer votre compte gratuit (ou vous connecter) et autoriser '+esc(PL.brandName())+' à transmettre vos factures. Retour ici automatiquement.')+'</div>'+
+        (connected&&acc.directory?'<div class="xs" style="margin-top:6px">'+(acc.directory==='created'||acc.directory==='exists'?ICON('checkc','sm')+' Inscrite à l’annuaire : vos fournisseurs peuvent vous envoyer leurs factures.':acc.directory==='pending'?ICON('hourglass','sm')+' Inscription à l’annuaire en cours (quelques heures en général).':ICON('alert','sm')+' Inscription à l’annuaire à vérifier sur votre compte SUPER PDP.')+'</div>':'')+
+        '<div class="hrow wrap" style="--g:8px;margin-top:8px">'+(owner&&!connected?'<button class="btn pri sm" data-con'+(siren?'':' disabled')+'>'+ICON('plug','sm')+'Raccorder</button>':'')+
+        (connected&&mgr?'<button class="btn sm" data-sync>'+ICON('refresh','sm')+'Synchroniser maintenant</button>':'')+(connected&&owner?'<button class="btn ghost sm" data-dis>Déconnecter</button>':'')+
+        (!owner&&!connected?'<span class="xs mut">Seul le gérant titulaire peut raccorder la structure.</span>':'')+'</div>')+
+      '</div></div></div>';
+
+    /* 4. Factures transmises */
+    var inv=s.invoices||[];
+    h+='<div class="card" style="margin-top:16px"><div class="ch"><div><h3>Vos factures</h3><div class="xs mut">Aux professionnels : transmises au client par la plateforme. Aux particuliers : comptées dans l’e-reporting.</div></div></div>'+
+      (inv.length?'<div class="list">'+inv.map(function(x){return '<div class="li" data-inv="'+esc(x.id)+'" style="cursor:pointer"><span class="ico">'+ICON(x.channel==='b2b'?'invoice':'user')+'</span><div class="grow" style="min-width:0"><div class="t ellip"><b class="num">'+esc(x.number)+'</b> · '+esc(x.customer_name||'')+'</div><div class="s ellip">'+(x.kind==='credit_note'?'Avoir · ':'')+(x.channel==='b2b'?'Client professionnel':'Particulier')+' · '+(x.kind==='credit_note'?'− ':'')+eur(x.total_ttc)+(x.error?' · <span style="color:var(--bad)">'+esc(x.error)+'</span>':'')+'</div></div><div class="r">'+U.chip(esc(x.label),x.tone,true)+'</div></div>'}).join('')+'</div>'
+        :'<div class="cb">'+U.empty('invoice','Pas encore de facture émise','Émettez une facture depuis Facturation : elle apparaît ici avec son état.','<button class="btn sm" data-go="facturation">Aller à Facturation</button>')+'</div>')+'</div>';
+
+    /* 5. E-reporting */
+    var reps=(s.reports||[]).filter(function(r){return r.status!=='empty'});
+    h+='<div class="card" style="margin-top:16px"><div class="ch"><div><h3>E-reporting</h3><div class="xs mut">'+(s.ereporting==='per_invoice'?'La plateforme calcule les totaux à partir de vos factures aux particuliers et de vos encaissements.':'Totaux des ventes aux particuliers et des encaissements, par période, le lendemain de chaque fin de période.')+'</div></div></div>'+
+      (reps.length?'<div class="list">'+reps.map(function(r){var st=REP[r.status]||[r.status,''];if(s.sandbox&&r.status==='submitted')st=['Calculé (mode essai : non transmis)',''];
+        return '<div class="li"><span class="ico">'+ICON(r.kind==='payments'?'wallet':'grid')+'</span><div class="grow"><div class="t">'+(r.kind==='payments'?'Encaissements':'Ventes aux particuliers')+' · '+esc(period(r))+'</div>'+(r.error?'<div class="s" style="color:var(--bad)">'+esc(r.error)+'</div>':'')+'</div><div class="r">'+U.chip(esc(st[0]),st[1],true)+'</div></div>'}).join('')+'</div>'
+        :'<div class="cb"><p class="lv-note" style="margin:0">Rien à déclarer pour l’instant. '+(connected?'La première période sera traitée le lendemain de sa fin.':'L’e-reporting démarre une fois la structure raccordée.')+'</p></div>')+'</div>';
+
+    /* 6. Factures fournisseurs reçues */
+    h+='<div class="card" style="margin-top:16px"><div class="ch"><div><h3>Factures de vos fournisseurs</h3><div class="xs mut">Reçues par la plateforme, ou déposées par vous (PDF Factur-X ou XML reçu par e-mail). Rangées dans vos achats pour le comptable.</div></div>'+
+      (mgr?'<div class="hrow wrap" style="--g:6px"><label class="btn sm" style="cursor:pointer">'+ICON('upload','sm')+'Déposer une facture<input type="file" accept=".pdf,.xml,application/pdf,application/xml,text/xml" data-up hidden></label>'+(s.sandbox?'<button class="btn ghost sm" data-sim>Simuler une réception</button>':'')+'</div>':'')+'</div>'+
+      (purchases.length?'<div class="list">'+purchases.map(function(p){var st=PUR[p.status]||[p.status,''];
+        return '<div class="li" data-pur="'+esc(p.id)+'" style="cursor:pointer"><span class="ico">'+ICON('doc')+'</span><div class="grow" style="min-width:0"><div class="t ellip"><b>'+esc(p.supplier_name||'Fournisseur')+'</b> · '+esc(p.number||'')+'</div><div class="s ellip">'+(p.issue_date?F.date(p.issue_date)+' · ':'')+eur(p.total_ttc)+(p.platform_status?' · fournisseur prévenu : '+esc(p.platform_status):'')+(p.source==='pa'?' · reçue par la plateforme':p.source==='upload'?' · déposée à la main':'')+'</div></div><div class="r">'+U.chip(esc(st[0]),st[1],true)+'</div></div>'}).join('')+'</div>'
+        :'<div class="cb">'+U.empty('doc','Aucune facture fournisseur pour l’instant',connected?'Elles arrivent ici toutes seules dès qu’un fournisseur vous en envoie une.':'Raccordez la structure pour les recevoir automatiquement, ou déposez un fichier reçu par e-mail.')+'</div>')+'</div>';
+
+    body.innerHTML=h;P.animate&&P.animate(body);
+    bind(s,purchases);
+  }
+
+  function bind(s,purchases){
+    var on=function(sel,f){var e=body.querySelector(sel);if(e)e.onclick=function(ev){f(e,ev)}};
+    on('[data-siren]',function(b){var v=(body.querySelector('#ei-siren').value||'').replace(/\D/g,''),reg=body.querySelector('#ei-reg').value;
+      if(v&&v.length!==9&&v.length!==14){P.toast('Le SIREN compte 9 chiffres (ou 14 pour un SIRET).',{icon:'alert'});return}
+      var p={vat_regime:reg};if(v.length===14)p.siret=v;else if(v)p.siren=v;
+      btnBusy(b,true);PL.patch('/api/onboarding/club',p).then(function(){P.toast('Enregistré');if(D.club){D.club.siret=v.length===14?v:D.club.siret}run()},function(e){btnBusy(b,false);PL.fail(e)})});
+    var t=body.querySelector('#ei-on');if(t){t.setAttribute('data-manual','');t.onclick=function(){var v=t.getAttribute('aria-checked')!=='true';t.setAttribute('aria-checked',v);
+      PL.put('/api/invoicing/settings',{einvoicing_enabled:v}).then(function(){P.toast(v?'Facture électronique activée':'Facture électronique désactivée');run()},function(e){t.setAttribute('aria-checked',!v);PL.fail(e)})}}
+    on('[data-con]',function(b){btnBusy(b,true);PL.post('/api/einvoicing/connect',{}).then(function(r){
+      if(r.authorize_url){P.toast('Ouverture de SUPER PDP…');PL.openUrl(r.authorize_url);return}
+      P.toast(r.status==='connected'?'Structure raccordée'+(s.sandbox?' (mode essai)':''):'Raccordement en cours');run()},function(e){btnBusy(b,false);PL.fail(e,'Raccordement')})});
+    on('[data-dis]',function(b){if(!confirm('Déconnecter la structure de la plateforme ? Vos factures ne partiront plus et vous ne recevrez plus celles de vos fournisseurs dans '+PL.brandName()+'.'))return;
+      btnBusy(b,true);PL.del('/api/einvoicing/connect').then(function(){P.toast('Structure déconnectée');run()},function(e){btnBusy(b,false);PL.fail(e)})});
+    on('[data-sync]',function(b){btnBusy(b,true);PL.post('/api/einvoicing/sync',{}).then(function(){P.toast('Synchronisé');run()},function(e){btnBusy(b,false);PL.fail(e)})});
+    on('[data-sim]',function(b){btnBusy(b,true);PL.post('/api/einvoicing/sandbox/incoming',{}).then(function(){return s.account&&s.account.status==='connected'?PL.post('/api/einvoicing/sync',{}):null}).then(function(){P.toast(s.account&&s.account.status==='connected'?'Facture de test reçue (mode essai)':'Facture de test déposée : raccordez la structure pour la recevoir.');run()},function(e){btnBusy(b,false);PL.fail(e)})});
+    var up=body.querySelector('[data-up]');if(up)up.onchange=function(){var f=up.files&&up.files[0];if(!f)return;if(f.size>10*1024*1024){P.toast('Fichier trop lourd (10 Mo au plus).',{icon:'alert'});return}
+      var fd=new FormData();fd.append('file',f,f.name);P.toast('Lecture de la facture…',{icon:'upload'});
+      PL.post('/api/accounting/purchases/upload',fd).then(function(r){var p=r.purchase||{};P.toast('Facture '+(p.number||'')+' de '+(p.supplier_name||'votre fournisseur')+' rangée dans vos achats');run()},function(e){up.value='';PL.fail(e,'Dépôt')})};
+    body.querySelectorAll('[data-inv]').forEach(function(r){r.onclick=function(){PL.get('/api/invoices/'+r.getAttribute('data-inv')).then(function(j){PL.invoiceSheet(j.invoice||j,run)},function(e){PL.fail(e)})}});
+    body.querySelectorAll('[data-pur]').forEach(function(r){r.onclick=function(){var p=purchases.filter(function(x){return x.id===r.getAttribute('data-pur')})[0];if(p)purchaseSheet(p,run)}});
+    body.querySelectorAll('[data-go]').forEach(function(b){b.onclick=function(){P.go(b.getAttribute('data-go'))}});
+  }
+}
+
+/* Fiche d'une facture fournisseur : valider, contester, refuser ; le fournisseur est prévenu par la plateforme. */
+function purchaseSheet(p,done){var mgr=PL.isManager(),st=PUR[p.status]||[p.status,''];
+  var vb=(p.vat_breakdown||[]).filter(function(v){return v.base||v.vat});
+  var sh=P.sheet({title:esc(p.supplier_name||'Facture fournisseur'),icon:'doc',body:'<div class="stack" style="--g:14px"><div class="hrow sp"><div><div class="big num">'+eur(p.total_ttc)+'</div><div class="mut">'+esc(p.number||'')+(p.issue_date?' · '+F.dateY(p.issue_date):'')+'</div></div>'+U.chip(esc(st[0]),st[1],true)+'</div>'+
+    '<dl class="lv-kv"><dt>Fournisseur</dt><dd>'+esc(p.supplier_name||'')+(p.supplier_siren?' · SIREN '+esc(p.supplier_siren):'')+'</dd><dt>Hors taxes</dt><dd>'+eur(p.total_ht)+'</dd><dt>TVA</dt><dd>'+eur(p.total_vat)+(vb.length?' ('+vb.map(function(v){return (v.rate_bp/100).toString().replace('.',',')+' %'}).join(', ')+')':'')+'</dd>'+(p.due_date?'<dt>Échéance</dt><dd>'+F.dateY(p.due_date)+'</dd>':'')+'<dt>Compte</dt><dd>'+esc(p.account||'')+'</dd>'+(p.platform_status?'<dt>Fournisseur prévenu</dt><dd>'+esc(p.platform_status)+'</dd>':'')+'</dl>'+
+    '<div class="lv-inv-act">'+(p.has_pdf?'<button class="btn" data-pdf>'+ICON('download','sm')+'PDF</button>':'')+'<button class="btn ghost" data-xml>'+ICON('download','sm')+'Données XML</button></div>'+
+    (mgr?'<div class="eyebrow">Votre décision</div><p class="lv-note" style="margin:0">'+(p.source==='pa'?'Elle est transmise au fournisseur par la plateforme.':'Facture déposée à la main : prévenez le fournisseur vous-même si besoin.')+'</p>'+
+      '<label class="lv-fl"><span>Motif (pour un litige ou un refus)</span><input class="in" id="pu-r" maxlength="200" placeholder="Ex. livraison incomplète, prix différent du devis"></label>'+
+      '<div class="hrow wrap" style="--g:8px"><button class="btn pri" data-st="approved">'+ICON('check','sm')+'Valider</button><button class="btn" data-st="paid">'+ICON('wallet','sm')+'Marquer payée</button><button class="btn" data-st="disputed">Contester</button><button class="btn ghost" data-st="refused" style="color:var(--bad)">Refuser</button></div>':'')+
+    '<div class="lv-x"></div></div>',foot:''});
+  var X=sh.querySelector('.lv-x');
+  var pdf=sh.querySelector('[data-pdf]');if(pdf)pdf.onclick=function(){PL.download('/api/accounting/purchases/'+p.id+'/pdf').catch(function(e){PL.fail(e)})};
+  sh.querySelector('[data-xml]').onclick=function(){PL.download('/api/accounting/purchases/'+p.id+'/xml').catch(function(e){PL.fail(e)})};
+  sh.querySelectorAll('[data-st]').forEach(function(b){b.onclick=function(){var v=b.getAttribute('data-st'),r=(sh.querySelector('#pu-r').value||'').trim();
+    if((v==='refused'||v==='disputed')&&!r){X.innerHTML=msg('','Indiquez le motif : il est transmis au fournisseur.');sh.querySelector('#pu-r').focus();return}
+    btnBusy(b,true);PL.patch('/api/accounting/purchases/'+p.id,{status:v,reason:r||undefined}).then(function(j){var pl=j.platform;
+      sh.close();P.toast((PUR[v]||[v])[0]+(pl?(pl.sent?' · fournisseur prévenu ('+pl.label+')':' · '+pl.message):''),{ms:pl&&!pl.sent?6500:3500,icon:pl&&!pl.sent?'info':undefined});(done||P.rerender)()},function(e){btnBusy(b,false);X.innerHTML=msg('',esc(PL.msg(e)))})}});
+}
+PL.purchaseSheet=purchaseSheet;
+
+P.mod({id:'lv-einvoice',role:'gerant',group:'Finances',title:'Facture électronique',icon:'invoice',n:12,phoneTitle:'Facture électronique',render:renderEinvoice});
+P.mod({id:'cpt-einvoice',role:'comptable',group:'Comptabilité',title:'Facture électronique',icon:'invoice',n:25,short:'Facture élec.',render:renderEinvoice});
+PL.PATHS=PL.PATHS||{};PL.PATHS['/reglages/facture-electronique']='lv-einvoice';PL.PATHS['/facture-electronique']='lv-einvoice';
+})();
+
+}catch(e){console.error("live/72-facture-electronique.js",e)}
 
 ;
 /* ===== live/75-public.js ===== */
