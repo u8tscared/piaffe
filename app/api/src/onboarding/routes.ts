@@ -139,6 +139,41 @@ app.patch("/api/onboarding/club", manager, async (c) => {
   return c.json({ ok: true, name, vat_regime: vat });
 });
 
+/* Logo du club (Réglages › Identité) : PNG ou JPEG, 1 Mo au plus. Il est repris sur les factures PDF
+   (pdf-lib n'intègre que PNG et JPEG) et dans les e-mails (/api/mail/logo/:clubId). */
+const LOGO_MAX = 1_000_000;
+function logoType(b: Uint8Array): "png" | "jpg" | null {
+  if (b.length > 8 && b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "png";
+  if (b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "jpg";
+  return null;
+}
+app.post("/api/onboarding/logo", manager, async (c) => {
+  const club = needClub(c);
+  let form: FormData;
+  try { form = await c.req.formData(); } catch { throw bad("invalid_form", "Envoyez le logo dans un formulaire (multipart)."); }
+  const f = form.get("file") as unknown as File | null;
+  if (!f || typeof f === "string" || typeof (f as File).arrayBuffer !== "function") throw bad("missing_file", "Choisissez une image pour le logo.");
+  if (f.size > LOGO_MAX) throw new ApiError(413, "too_large", "Le logo dépasse 1 Mo : choisissez une image plus légère.");
+  const bytes = new Uint8Array(await f.arrayBuffer());
+  const type = logoType(bytes);
+  if (!type) throw bad("invalid_type", "Le logo doit être une image PNG ou JPEG.");
+  const old = await c.env.DB.prepare("SELECT logo_key FROM clubs WHERE id = ?").bind(club.id).first<{ logo_key: string | null }>();
+  const key = `clubs/${club.id}/logo-${Date.now().toString(36)}.${type}`;
+  await c.env.FILES.put(key, bytes, { httpMetadata: { contentType: type === "png" ? "image/png" : "image/jpeg" }, customMetadata: { club: club.id } });
+  await run(c.env.DB, "UPDATE clubs SET logo_key = ?, updated_at = ? WHERE id = ?", key, nowIso(), club.id);
+  if (old?.logo_key && old.logo_key !== key) await c.env.FILES.delete(old.logo_key).catch(() => {});
+  await audit(c.env.DB, { club_id: club.id, user_id: c.get("user")!.id, action: "club.logo", target: club.id });
+  return c.json({ ok: true, logo_key: key, url: `/api/mail/logo/${club.id}?v=${Date.now().toString(36)}` }, 201);
+});
+app.delete("/api/onboarding/logo", manager, async (c) => {
+  const club = needClub(c);
+  const old = await c.env.DB.prepare("SELECT logo_key FROM clubs WHERE id = ?").bind(club.id).first<{ logo_key: string | null }>();
+  if (old?.logo_key) await c.env.FILES.delete(old.logo_key).catch(() => {});
+  await run(c.env.DB, "UPDATE clubs SET logo_key = NULL, updated_at = ? WHERE id = ?", nowIso(), club.id);
+  await audit(c.env.DB, { club_id: club.id, user_id: c.get("user")!.id, action: "club.logo.delete", target: club.id });
+  return c.json({ ok: true });
+});
+
 app.post("/api/onboarding/sandbox", requireRole("owner"), async (c) => {
   const club = needClub(c);
   const cur = (await loadClub(c.env.DB, club.id))!;

@@ -950,7 +950,7 @@ P.css(`
 function foalMare(){return D.horses.find(function(h){return h.foaling})}
 function foalDue(m){var f=m.foaling,d=f&&typeof f==='object'&&(f.due||f.term)||m.due;return d||D.iso(D.day(12))}
 function foalCam(m){var c=D.cameras.find(function(x){return x.box===m.box});
-  if(!c){var b=boxById(m.box)||{x:0,z:0,ry:0};c={id:'cam'+(D.cameras.length+1),name:'Box '+m.box+' · '+m.name.split(' ')[0],box:m.box,mobile:true};D.cameras.push(c);
+  if(!c){var b=boxById(m.box)||{x:0,z:0,ry:0};c={id:(window.PL&&PL.uid?PL.uid('cam'):'cam'+(D.cameras.length+1)),name:'Box '+m.box+' · '+m.name.split(' ')[0],box:m.box,mobile:true};D.cameras.push(c);
     CAMX[c.id]={sc:'box',horse:m.id,zone:b.bldName||'Écurie principale',kind:'Box',yaw:1.4,pos:[b.x,b.z],dir:.8,rng:5,fov:1.6,mask:'Caméra mobile posée sur la porte du box'};if(b)b.cam=c.id}
   else if(CAMX[c.id])CAMX[c.id].horse=m.id;
   c.alert='Poulinage';c.foal=m.id;

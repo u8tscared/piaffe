@@ -108,11 +108,15 @@ PL.reloadData=function(){var f=PL.sync&&PL.sync.flush?PL.sync.flush().catch(func
   Object.keys(PL.server).forEach(function(k){if(k==='club')return;PL.setColl(k,PL.server[k])});PL.derive();
   if(PL.sync&&PL.sync.takeSnapshot&&!PL.sync.pending())PL.sync.takeSnapshot();try{P.rerender()}catch(e){}return b})};
 /* fiche légale du club (Réglages) → colonnes du club côté serveur */
-PL.saveClubLegal=function(c){c=c||D.club||{};if(!PL.isManager||!PL.isManager())return Promise.resolve();
+PL.saveClubLegal=function(c,strict){c=c||D.club||{};if(!PL.isManager||!PL.isManager())return Promise.resolve();
   var siret=String(c.siret||'').replace(/\D/g,''),body={name:c.name||undefined,email:c.email||undefined,phone:c.phone||undefined,ffe:c.ffe||undefined};
   if(siret.length===14)body.siret=siret;if(c.tva)body.vat_number=c.tva;
-  if(c.addr||c.address){var a=typeof c.address==='object'&&c.address?c.address:{line1:c.addr||c.address};body.address=a}
-  return PL.patch('/api/onboarding/club',body).catch(function(e){if(e&&e.status===400)try{P.toast(esc(PL.msg(e)),{icon:'alert'})}catch(x){}})};
+  /* adresse structurée (rue, code postal, ville) : obligatoire sur les factures. Une adresse en une seule ligne
+     ne remplace jamais la fiche du serveur (on perdrait le code postal et la ville). */
+  if(typeof c.address==='object'&&c.address)body.address=c.address;
+  else if(c.line1!=null&&(c.zip||c.city))body.address={line1:c.line1||'',zip:c.zip||'',city:c.city||'',country:'FR'};
+  var p=PL.patch('/api/onboarding/club',body);
+  return strict?p:p.catch(function(e){if(e&&e.status===400)try{P.toast(esc(PL.msg(e)),{icon:'alert'})}catch(x){}})};
 
 /* lancement de l'application */
 function launch(b,role){if(b.features)PL.setFeatures(b.features);
