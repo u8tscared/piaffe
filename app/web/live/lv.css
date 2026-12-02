@@ -229,7 +229,7 @@ body.lv-booting #demo{display:none}
 .lv-inv-act{display:flex;gap:8px;flex-wrap:wrap}
 .lv-lines{display:flex;flex-direction:column;gap:10px}
 .lv-line{display:grid;grid-template-columns:minmax(0,1fr) 110px 96px 40px;gap:8px;align-items:center}
-@container main (max-width:760px){.lv-line{grid-template-columns:minmax(0,1fr) 92px 40px}.lv-line .lv-vat{display:none}}
+@container main (max-width:760px){.lv-line{grid-template-columns:minmax(0,1fr) 92px 40px}.lv-line .lv-vat{grid-column:1 / -1;grid-row:2}}
 .lv-total{display:flex;justify-content:space-between;font-weight:700;font-size:17px;padding-top:10px;border-top:1px solid var(--line)}
 .lv-note{font-size:14px;color:var(--mut);line-height:1.5}
 .lv-role{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
