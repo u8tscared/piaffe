@@ -85,7 +85,7 @@ function actSheet(h,c){var p=me(),kinds=(p.kinds&&p.kinds.length?p.kinds:['Vét�
     '<label class="field"><span>Message pour '+(o?E(o.first)+' (propriétaire)':'le club')+' <span class="mut">visible dans le journal du cheval</span></span><textarea class="in" data-f="msg" rows="2" placeholder="Repos 3 jours au box, puis pas en main."></textarea></label>'+
     '<div class="g2" style="--g:12px"><label class="field"><span>Prix HT</span><input class="in" data-f="price" inputmode="decimal" value="'+(prices[k0]||'')+'"></label>'+
     '<label class="field"><span>Prochaine visite <span class="mut">facultatif</span></span><input class="in" type="date" data-f="next"></label></div>'+
-    '<label class="field"><span>Facture à</span><select class="in" data-f="bill">'+(o?'<option value="owner"'+(profile().bill!=='club'?' selected':'')+'>'+E(o.first+' '+o.last)+' (propriétaire)</option>':'')+'<option value="club"'+(!o||profile().bill==='club'?' selected':'')+'>'+E(D.club.name)+' (le club)</option></select></label></div>',
+    '<label class="field"><span>Facture à</span><select class="in" data-f="bill">'+(o||(h&&h.owner)?'<option value="owner"'+(profile().bill!=='club'?' selected':'')+'>'+(o?E(o.first+' '+o.last)+' (propriétaire)':'Le propriétaire du cheval')+'</option>':'')+'<option value="club"'+(!(o||(h&&h.owner))||profile().bill==='club'?' selected':'')+'>'+E(D.club.name)+' (le club)</option></select></label></div>',
     foot:'<button class="btn ghost" data-x>Annuler</button><button class="btn pri" data-ok>'+ICON('check','sm')+'Enregistrer l’acte</button>'});
   $('[data-f="kind"]',sh).onchange=function(e){var v=prices[e.target.value];if(v!=null)$('[data-f="price"]',sh).value=v};
   $('[data-x]',sh).onclick=function(){sh.close()};
@@ -192,6 +192,7 @@ function fetchPro(force){if(DEMO||SRV.busy||!(window.PL&&PL.get))return;if(!forc
 var AUTO_L={day:'Chaque matin, pour les actes de la veille',month:'Une fois par mois, le 1er',off:'À la main seulement'};
 function payerOf(a,pf){var h=D.horse(a.horse),o=owner(h),want=a.bill==='club'||a.bill==='owner'?a.bill:pf.bill;
   if(want==='owner'&&o)return {bill_to:'owner',name:((o.first||'')+' '+(o.last||'')).trim()||'Propriétaire',email:o.email||''};
+  if(want==='owner'&&h&&h.owner)return {bill_to:'owner',name:'Propriétaire de '+(h.name||'ce cheval'),email:''};
   return {bill_to:'club',name:D.club.name,email:D.club.email||''}}
 function nextNo(){var y=now().getFullYear(),mx=0;D.proActs.forEach(function(a){var m=String(a.inv||'').match(/^PRO-(\d{4})-(\d+)$/);if(m&&+m[1]===y)mx=Math.max(mx,+m[2])});
   DEMO_OTHER_INV.forEach(function(i){var m=i.number.match(/-(\d+)$/);if(m)mx=Math.max(mx,+m[1])});return 'PRO-'+y+'-'+String(mx+1).padStart(5,'0')}
