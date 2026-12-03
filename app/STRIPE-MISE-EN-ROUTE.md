@@ -2,7 +2,7 @@
 
 Tout le reste est déjà programmé et testé. Comptez une heure. Les noms des menus sont ceux du tableau de bord Stripe en anglais (entre parenthèses, le libellé français quand le tableau de bord est en français).
 
-État au 02/12/2026 : clé de **test** posée, webhook « plateforme » posé, **webhook Connect absent**, `BILLING_ADMIN_SECRET` absent.
+État au 03/12/2026 : clé de **test** posée. Depuis le 03/12, **l'appli crée elle-même les deux webhooks et le catalogue** dans les 10 minutes qui suivent la pose d'une clé (test ou réelle) : il n'y a plus de secret `whsec_…` à copier ni de script à lancer. L'état se lit dans l'admin, Réglages, carte Stripe.
 
 ---
 
@@ -26,51 +26,29 @@ Rien d'autre : chaque club crée son compte depuis l'appli (écran « Paiements 
 ## 3. Créer la clé secrète du mode réel
 
 1. Passez le tableau de bord en mode réel (interrupteur « Test mode » / bac à sable désactivé).
-2. **Developers › API keys** (Développeurs › Clés API) › **Create restricted key** (Créer une clé restreinte), nom « Stabl serveur ». Mettez en **Write** (écriture) : Customers, Checkout Sessions, Customer portal, Products, Prices, Coupons, Promotion codes, Tax rates, Subscriptions, Payment Intents, Setup Intents, Payment Methods, Refunds, Accounts, Account Links, Customer balance transactions. Laissez le reste à **None**.
+2. **Developers › API keys** (Développeurs › Clés API) › **Create restricted key** (Créer une clé restreinte), nom « Stabl serveur ». Mettez en **Write** (écriture) : Customers, Checkout Sessions, Customer portal, Products, Prices, Coupons, Promotion codes, Tax rates, Subscriptions, Payment Intents, Setup Intents, Payment Methods, Refunds, Accounts, Account Links, Customer balance transactions, **Webhook Endpoints**. Laissez le reste à **None**.
    Si un jour Stripe refuse une action « au nom d'un compte connecté », remplacez simplement cette clé par la clé secrète standard (`sk_live_…`) de la même page.
 3. Copiez la clé (`rk_live_…`) et enregistrez-la sur le serveur, depuis `app/api` :
    ```
    npx wrangler secret put STRIPE_SECRET_KEY
    ```
 
-## 4. Créer les deux webhooks (mode réel)
+## 4. Webhooks et offres : automatiques
 
-**Developers › Webhooks** (Workbench › Webhooks) › **Create new destination** (Créer une destination). Faites-le deux fois.
+Rien à faire. Dans les 10 minutes qui suivent la pose de la clé, le serveur :
+- crée le webhook « plateforme » (`https://app.stablapp.fr/webhooks/stripe`) et le webhook « Connect » (`https://app.stablapp.fr/webhooks/stripe-connect`) avec exactement les bons événements, et garde leurs secrets de signature en base ;
+- crée les produits Essentiel, Club et Domaine, leurs prix mensuels et annuels et les coupons (sans doublon).
 
-**Webhook n° 1 : votre compte (abonnements des clubs)**
-1. API version : **2026-11-18.endive**. Choisissez **Events on your account** (Événements sur votre compte).
-2. Cochez exactement : `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`, `customer.subscription.deleted`, `customer.subscription.trial_will_end`, `invoice.paid`, `invoice.payment_failed`. **Continue**.
-3. **Webhook**, Endpoint URL : `https://app.stablapp.fr/webhooks/stripe`. **Create destination**.
-4. Sur la page du webhook, **Signing secret** › **Reveal** (Afficher), copiez `whsec_…`, puis :
-   ```
-   npx wrangler secret put STRIPE_WEBHOOK_SECRET
-   ```
+Un webhook qui existe déjà à la bonne adresse n'est pas recréé. En cas d'échec (clé sans le droit Webhook Endpoints, par exemple), le serveur réessaie toutes les heures. Les variables `STRIPE_WEBHOOK_SECRET` et `STRIPE_CONNECT_WEBHOOK_SECRET` restent acceptées si elles sont posées.
 
-**Webhook n° 2 : comptes connectés (paiements des adhérents aux clubs)** : c'est celui qui manque aujourd'hui.
-1. API version : **2026-11-18.endive**. Choisissez **Events on connected accounts** (Événements sur les comptes connectés).
-2. Cochez exactement : `account.updated`, `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `checkout.session.async_payment_failed`, `checkout.session.expired`, `payment_intent.processing`, `payment_intent.succeeded`, `payment_intent.payment_failed`, `charge.refunded`, `setup_intent.succeeded`, `mandate.updated`. **Continue**.
-3. **Webhook**, Endpoint URL : `https://app.stablapp.fr/webhooks/stripe-connect`. **Create destination**.
-4. **Signing secret** › **Reveal**, copiez, puis :
-   ```
-   npx wrangler secret put STRIPE_CONNECT_WEBHOOK_SECRET
-   ```
+Sans le webhook Connect, l'argent arriverait bien chez le club, mais Stabl ne le saurait pas : c'est pour cela qu'il est maintenant créé tout seul.
 
-Sans ce second webhook, l'argent arrive bien chez le club, mais Stabl ne le sait pas : la facture reste « à payer », rien n'est passé en comptabilité, et ni les prélèvements SEPA ni les remboursements ne remontent.
-
-## 5. Créer les offres dans Stripe (script, une commande)
-
-Depuis `app/api`, avec la clé du mode réel :
-```
-STRIPE_SECRET_KEY=rk_live_… node scripts/setup-stripe.mjs
-```
-Le script crée les produits Essentiel, Club et Domaine, leurs prix mensuels et annuels et les coupons. Vous pouvez le relancer sans risque (il ne crée pas de doublon).
-
-## 6. Facultatif
+## 5. Facultatif
 
 - **Secret d'administration** (accorder un tarif spécial à un club) : `npx wrangler secret put BILLING_ADMIN_SECRET` avec 24 caractères ou plus au hasard.
 - **Codes promo** : **Product catalog › Coupons** (Catalogue de produits › Coupons), ouvrez « Lancement Stabl » › **Create promotion code** (Créer un code promotionnel).
 
-## 7. Vérifier (5 minutes)
+## 6. Vérifier (5 minutes)
 
 1. Dans l'appli, compte gérant d'essai : **Abonnement** › **Choisir Club** : la page Stripe s'ouvre, l'essai est repris (aucun débit avant sa fin).
 2. **Paiements en ligne** › **Activer avec Stripe** : le formulaire Stripe s'ouvre ; au retour, l'écran affiche « En attente de vérification par Stripe », puis « Les paiements en ligne sont actifs ».

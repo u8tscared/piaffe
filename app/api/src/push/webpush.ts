@@ -110,8 +110,9 @@ export async function vapidJwt(v: Vapid, audience: string, now = Date.now()): Pr
   return token;
 }
 
-export function vapidFromEnv(env: { VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_KEY?: string; VAPID_SUBJECT?: string; APP_URL?: string }): Vapid | null {
-  const pub = (env.VAPID_PUBLIC_KEY || "").trim(), priv = (env.VAPID_PRIVATE_KEY || "").trim();
+export function vapidFromEnv(env: { VAPID_PUBLIC_KEY?: string; VAPID_PRIVATE_KEY?: string; VAPID_SUBJECT?: string; APP_URL?: string }, stored?: { pub: string; priv: string } | null): Vapid | null {
+  let pub = (env.VAPID_PUBLIC_KEY || "").trim(), priv = (env.VAPID_PRIVATE_KEY || "").trim();
+  if ((!pub || !priv) && stored) { pub = stored.pub; priv = stored.priv; }
   if (!pub || !priv) return null;
   let subject = (env.VAPID_SUBJECT || "").trim();
   if (!subject) subject = /^https:/.test(env.APP_URL || "") ? env.APP_URL! : "mailto:contact@stablapp.fr";
@@ -132,4 +133,12 @@ export async function buildPushRequest(sub: Subscription, payload: unknown, v: V
   };
   if (o.topic) h.topic = o.topic.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 32);
   return new Request(sub.endpoint, { method: "POST", headers: h, body });
+}
+
+/** Nouvelle paire de clés VAPID (P-256) : publique = point non compressé, privée = « d », en base64url. */
+export async function generateVapidKeys(): Promise<{ pub: string; priv: string }> {
+  const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]) as CryptoKeyPair;
+  const raw = new Uint8Array(await crypto.subtle.exportKey("raw", kp.publicKey) as ArrayBuffer);
+  const jwk = await crypto.subtle.exportKey("jwk", kp.privateKey) as JsonWebKey;
+  return { pub: b64url(raw), priv: String(jwk.d) };
 }

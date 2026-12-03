@@ -77,7 +77,9 @@ Pas à pas complet et sans jargon : **app/FACTURE-ELECTRONIQUE-MISE-EN-ROUTE.md*
 Il tourne sur Cloudflare Browser Rendering. Palier gratuit : 10 minutes de navigateur par jour (une ou deux migrations). Workers Paid : 10 h de navigateur par mois, puis 0,09 $ par heure, soit environ 20 à 40 migrations par mois sans frais en plus. Rien d'autre à activer : le binding suffit et `wrangler deploy` crée le Durable Object. Réglages (sessions par club et par heure, délai d'inactivité) dans `app/api/src/robot/reglages.ts`.
 
 ## 7. Notifications sur le téléphone (rappels « Rentrer Caramel au box · 16 h 30 »)
-Web Push standard : gratuit, aucun compte à ouvrir (ni Firebase, ni Apple Developer, ni OneSignal). Il faut seulement une paire de clés « VAPID », créée **une seule fois** (en changer désabonne tous les téléphones) :
+Web Push standard : gratuit, aucun compte à ouvrir (ni Firebase, ni Apple Developer, ni OneSignal).
+
+**Depuis le 03/12/2026 : rien à faire.** Le serveur crée sa paire de clés « VAPID » au premier besoin et la garde en base (table `server_secrets`). Ne posez donc plus les secrets ci-dessous après coup : une autre paire désabonnerait tous les téléphones déjà abonnés. Ancienne méthode, gardée pour mémoire (une paire créée **une seule fois**) :
 ```
 cd app/api
 node scripts/vapid-keys.mjs          # affiche les 3 valeurs (à garder dans un gestionnaire de mots de passe)

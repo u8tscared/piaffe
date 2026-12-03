@@ -3,6 +3,7 @@ import { env, call, seed } from "./helpers";
 import { b64url, b64urlDecode } from "../src/lib/crypto";
 import { encryptPayload, decryptPayload, importPrivate, vapidJwt, buildPushRequest, vapidFromEnv } from "../src/push/webpush";
 import { setFetch, sendDueReminders, cron, deviceLabel } from "../src/push/routes";
+import { vapidFor, resetVapidCache } from "../src/push/vapid-store";
 
 /* RFC 8291, annexe A */
 const V = {
@@ -244,13 +245,27 @@ describe("tâche planifiée : envoi des rappels dus", () => {
     expect(r2.sent).toBe(2);
     for (const id of ids) expect(await status(id)).toBe("sent");
   });
-  it("sans clés VAPID : rien n'est envoyé, rien n'est perdu", async () => {
+  it("sans clés VAPID dans Cloudflare : l'appli crée sa paire une fois, la garde, et envoie", async () => {
+    resetVapidCache();
+    await env.DB.prepare("DELETE FROM server_secrets WHERE name LIKE 'vapid_%'").run();
     await env.DB.prepare("UPDATE reminders SET status = 'cancelled' WHERE status = 'pending'").run();
     const s = await seed("staff");
-    await call("/api/push/subscriptions", { method: "POST", token: s.token, json: sub() });
+    const bare = { ...env, VAPID_PUBLIC_KEY: "", VAPID_PRIVATE_KEY: "" };
+    const v1 = await vapidFor(bare as any);
+    expect(v1).not.toBeNull();
+    expect(b64urlDecode(v1!.publicKey).length).toBe(65);
+    resetVapidCache();
+    const v2 = await vapidFor(bare as any);
+    expect(v2!.publicKey).toBe(v1!.publicKey);
+    expect(v2!.privateKey).toBe(v1!.privateKey);
+    /* la paire signe un jeton valable */
+    const jwt = await vapidJwt(v1!, "https://fcm.googleapis.com");
+    expect(jwt.split(".").length).toBe(3);
     const a = await insert(s.clubId, s.userId, inMin(-1));
-    await sendDueReminders({ ...env, VAPID_PUBLIC_KEY: "", VAPID_PRIVATE_KEY: "" });
-    expect(sent.length).toBe(0);
-    expect(await status(a)).toBe("pending");
+    await call("/api/push/subscriptions", { method: "POST", token: s.token, json: sub() });
+    await sendDueReminders(bare as any);
+    expect(sent.length).toBe(1);
+    expect(await status(a)).toBe("sent");
+    resetVapidCache();
   });
 });
