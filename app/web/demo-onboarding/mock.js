@@ -32,6 +32,10 @@ function route(m,p,url,b){
   if(p==='/api/onboarding/siret'){var q=(url.searchParams.get('q')||'').trim(),nm=/\d{9}/.test(q.replace(/\s/g,''))?CLUB:q.replace(/^\S/,function(x){return x.toUpperCase()});
     return {b:{results:[{name:nm,siret:'12345678900012',siren:'123456789',legal_form:'sas',naf:'93.12Z',active:true,address:{line1:'12 chemin des Prés',zip:'69380',city:'Lozanne',country:'FR'}},
       {name:nm+' (ancien établissement)',siret:'12345678900020',siren:'123456789',legal_form:'sas',naf:'93.12Z',active:false,address:{line1:'4 route de Lyon',zip:'69380',city:'Lozanne',country:'FR'}}]},ms:700}}
+  if(p==='/api/onboarding/site-logos'){var svg=function(x){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)};
+    var mono='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="#1d3a8a"/><circle cx="200" cy="200" r="168" fill="none" stroke="#c8a24a" stroke-width="6"/><text x="200" y="245" font-family="Georgia,serif" font-size="150" font-weight="700" text-anchor="middle" fill="#fff">EM</text></svg>';
+    var wide='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200"><rect width="640" height="200" fill="#fff"/><circle cx="100" cy="100" r="70" fill="#1d3a8a"/><text x="100" y="125" font-family="Georgia,serif" font-size="70" font-weight="700" text-anchor="middle" fill="#fff">M</text><text x="200" y="115" font-family="Georgia,serif" font-size="54" fill="#1d3a8a">Écurie du Moulin</text></svg>';
+    return {b:{site:'https://'+(url.searchParams.get('site')||'ecurie-du-moulin.fr'),name:CLUB,candidates:[{url:'w',kind:'logo',src:svg(wide)},{url:'m',kind:'apple',src:svg(mono)}]},ms:900}}
   if(p==='/api/clubs'&&m==='POST'){S.club=b.name||CLUB;return {b:{club:{id:'c1',name:S.club}}}}
   if(p==='/api/onboarding/complete'){S.done='ecurie';return {b:{ok:true},ms:2600}}
   if(p==='/auth/invitations/demo'&&m==='GET')return {b:{invitation:{status:'pending',club:{name:CLUB},role:'member',email:'lea.durand@exemple.fr',first:'Léa',last:'Durand',inviter_name:'Claire Martin',account_exists:false}},ms:500};

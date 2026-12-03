@@ -5,7 +5,7 @@ const fs = require('fs'), path = require('path');
 const HERE = __dirname, WEB = path.join(HERE, '..'), ROOT = path.join(WEB, '..', '..'), DEMO = path.join(ROOT, 'demo');
 const rd = (p) => fs.readFileSync(p, 'utf8');
 const core = ['brand.js', 'horse.inc.js', 'icons.js', 'data.js', 'engine.js'].filter((f) => fs.existsSync(path.join(DEMO, 'core', f))).map((f) => rd(path.join(DEMO, 'core', f)));
-const live = ['00-pre.js', '10-api.js', '15-store.js', '20-data.js', '50-auth.js', '55-migration.js', '60-onboarding.js', '62-bienvenue.js'].map((f) => 'try{\n' + rd(path.join(WEB, 'live', f)) + '\n}catch(e){console.error("' + f + '",e)}');
+const live = ['00-pre.js', '10-api.js', '15-store.js', '20-data.js', '50-auth.js', '55-migration.js', '60-onboarding.js', '62-bienvenue.js', '63-logo-site.js'].map((f) => 'try{\n' + rd(path.join(WEB, 'live', f)) + '\n}catch(e){console.error("' + f + '",e)}');
 const css = [path.join(DEMO, 'core', 'tokens.css'), path.join(DEMO, 'core', 'shell.css')].concat(fs.readdirSync(path.join(WEB, 'live')).filter((f) => f.endsWith('.css')).sort().map((f) => path.join(WEB, 'live', f))).concat([path.join(HERE, 'demo.css')]).map(rd).join('\n');
 /* catalogue et logos des logiciels (repris de la page construite par app/web/build.js) */
 const built = rd(path.join(WEB, 'dist', 'index.html'));

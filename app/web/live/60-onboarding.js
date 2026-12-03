@@ -340,6 +340,10 @@ var STEPS=[
        function(e){box.innerHTML='<div class="lv-msg info">'+ICON('info','sm')+'<span>'+(e.unavailable?'La recherche n’est pas encore disponible : saisissez simplement le nom.':esc(PL.msg(e)))+'</span></div>'})}
      q.querySelector('[data-find]').onclick=find;s.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();find()}}},
    ok:function(){return (A.name||'').trim().length>=2&&(!!PL.clubId||!!A.cgv)},leave:ensureClub},
+ {id:'logo',cap:'Votre logo figure sur vos factures, vos e-mails et l’espace de vos cavaliers.',skip:function(){return !PL.siteLogo||!PL.clubId},render:function(){
+   return '<div class="eyebrow">Votre logo</div><h1>Avez-vous un site internet ?</h1><p class="lv-sub">Tapez son adresse : nous y retrouvons votre logo, vous choisissez le bon. Pas de site ? Ajoutez une image, ou continuez simplement : tout se change ensuite dans Réglages.</p>'+
+   '<div class="lv-f" style="max-width:640px" data-sl-host></div>'},
+   bind:function(q){PL.siteLogo.mount(q.querySelector('[data-sl-host]'),{site:A.website,auto:!!A.website&&!A.logo,onSite:function(v){A.website=v||undefined;saveLocal()},onSaved:function(){A.logo=true;saveLocal();foot()}})}},
  {id:'sizes',cap:'Vos chiffres préparent le bon nombre de boxes, de pistes au planning et l’offre adaptée.',render:function(){
    if(coach())return '<div class="eyebrow">Votre activité</div><h1>Combien d’élèves suivez-vous ?</h1><p class="lv-sub">Une estimation suffit.</p><div class="lv-nums">'+[['members','Élèves suivis','members'],['horses','Chevaux de vos élèves','horse']].map(function(f,i){return num(f,i)}).join('')+'</div>';
    return '<div class="eyebrow">Votre écurie en chiffres</div><h1>Combien êtes-vous, et sur quelles installations ?</h1><p class="lv-sub">Une estimation suffit : elle sert à préparer vos boxes, vos pistes au planning et la bonne offre.</p>'+

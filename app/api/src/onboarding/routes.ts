@@ -7,6 +7,7 @@ import { nowIso } from "../lib/ids";
 import { sanitize } from "./plan";
 import { complete, loadClub, saveOnboarding, saveSettings, tasksWithState } from "./store";
 import { searchCompanies } from "./siret";
+import { fetchImage, findLogos } from "./sitelogo";
 import { validSiren } from "../invoicing/settings";
 import { csrf } from "../auth/csrf";
 
@@ -16,6 +17,8 @@ import { csrf } from "../auth/csrf";
  *   PUT    /api/onboarding                 {answers, step} enregistre l'avancement (gérant)
  *   POST   /api/onboarding/complete        {answers?} configure le club (gérant), idempotent
  *   GET    /api/onboarding/siret?q=        recherche d'entreprise (gérant connecté), limitée
+ *   GET    /api/onboarding/site-logos?site=  logos candidats trouvés sur le site du club (gérant connecté), limitée
+ *   GET    /api/onboarding/site-logos/image?u=  relais d'une image candidate (affichage et conversion en PNG)
  *   POST   /api/onboarding/tasks/:id       {done?, dismissed?} coche une étape de démarrage
  *   PUT    /api/onboarding/modules         {modulesOff:{gerant:[…],…}} écrans masqués pour tout le club
  *   PATCH  /api/onboarding/club            fiche du club (nom, adresse, SIRET… et forme d'affichage)
@@ -88,6 +91,34 @@ app.get("/api/onboarding/siret", requireUser, async (c) => {
     if (m === "busy") throw new ApiError(503, "upstream_busy", "Le service de recherche des entreprises est très sollicité. Réessayez dans un instant ou saisissez les informations à la main.");
     throw new ApiError(502, "upstream_error", "La recherche des entreprises est indisponible pour le moment. Saisissez les informations à la main.");
   }
+});
+
+app.get("/api/onboarding/site-logos", requireUser, async (c) => {
+  const site = (c.req.query("site") || "").trim();
+  if (site.length < 4) throw bad("missing_site", "Saisissez l'adresse de votre site, par exemple ecurie-du-moulin.fr.");
+  const u = c.get("user")!;
+  const ip = c.req.header("cf-connecting-ip") || "local";
+  if (!(await rateLimit(c.env.DB, "slogo:u:" + u.id, 20, 600)) || !(await rateLimit(c.env.DB, "slogo:ip:" + ip, 40, 600)))
+    throw new ApiError(429, "rate_limited", "Trop de recherches d'un coup. Réessayez dans quelques minutes.");
+  try {
+    return c.json(await findLogos(site));
+  } catch (e) {
+    const m = String((e as Error).message || "");
+    if (m === "bad_url") throw bad("invalid_site", "Cette adresse ne ressemble pas à un site internet. Exemple : ecurie-du-moulin.fr");
+    throw new ApiError(422, "site_unreachable", "Nous n'arrivons pas à ouvrir ce site. Vérifiez l'adresse, ou ajoutez votre logo depuis votre ordinateur.");
+  }
+});
+
+app.get("/api/onboarding/site-logos/image", requireUser, async (c) => {
+  const url = c.req.query("u") || "";
+  const u = c.get("user")!;
+  if (!(await rateLimit(c.env.DB, "slogoimg:u:" + u.id, 200, 600))) throw new ApiError(429, "rate_limited", "Trop d'images d'un coup. Réessayez dans quelques minutes.");
+  let img: { bytes: Uint8Array; type: string };
+  try { img = await fetchImage(url); } catch { throw new ApiError(404, "image_unavailable", "Image introuvable."); }
+  return new Response(img.bytes, { headers: {
+    "content-type": img.type, "cache-control": "private, max-age=600", "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox", "content-disposition": "inline",
+  } });
 });
 
 app.post("/api/onboarding/tasks/:id", manager, async (c) => {

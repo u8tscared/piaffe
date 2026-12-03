@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="Stabl">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="robots" content="noindex">
-<meta name="piaffe-version" content="202612021707">
+<meta name="piaffe-version" content="202612030848">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <link rel="apple-touch-icon" href="/icon-180.png">
@@ -1623,13 +1623,31 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 @keyframes lvPushRing{0%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(7deg)}80%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
 @keyframes lvPushPulse{0%{box-shadow:0 0 0 0 var(--acc-line)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.lv-push,.lv-push-go,.lv-push-row,.lv-push-bell,.lv-push-bell .i,.lv-push-load .lv-push-bell{animation:none}}
+
+/* Logo du club retrouvé sur son site (live/63-logo-site.js) */
+.lv-sl{display:flex;flex-direction:column;gap:14px;width:100%}
+.lv-sl-h{font-size:13.5px;color:var(--mut);margin:2px 0 8px}
+.lv-sl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.lv-sl-t{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--t-2),background var(--t-2),transform var(--t-2);animation:lvIn .4s var(--e-out) both;position:relative;text-align:center}
+.lv-sl-t:hover{background:var(--surface-2);transform:translateY(-1px)}
+.lv-sl-t[aria-pressed="true"]{background:var(--acc-pale);box-shadow:inset 0 0 0 2px var(--acc)}
+.lv-sl-t .im{height:84px;border-radius:10px;display:grid;place-items:center;padding:8px;overflow:hidden;
+  background:#fff;background-image:linear-gradient(45deg,#f1f3f7 25%,transparent 25%,transparent 75%,#f1f3f7 75%),linear-gradient(45deg,#f1f3f7 25%,transparent 25%,transparent 75%,#f1f3f7 75%);background-size:14px 14px;background-position:0 0,7px 7px}
+.lv-sl-t .im img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lv-sl-t small{font-size:12px;color:var(--mut);line-height:1.3}
+.lv-sl-t.busy{opacity:.6;pointer-events:none}
+.lv-sl-t[aria-pressed="true"]::after{content:"";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat}
+.lv-sl-own{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.lv-sl-st{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mut)}
+.lv-sl-st.ok{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.lv-sl-t{animation:none}.lv-sl-t:hover{transform:none}}
 </style>
 <script src="/vendor/three-r128.min.js" defer></script>
 </head>
 <body class="lv-booting">
 <div id="lv-root" aria-live="polite"></div>
 <noscript><p style="padding:24px;font:16px system-ui">Stabl a besoin de JavaScript pour fonctionner. Activez-le dans votre navigateur puis rechargez la page.</p></noscript>
-<script>window.PIAFFE_LIVE={version:"202612021707",probe:false};
+<script>window.PIAFFE_LIVE={version:"202612030848",probe:false};
 /* ===== demo/core/brand.js ===== */
 /* =====================================================================
    STABL · Marque (logo officiel du 26/11/2026 : silhouette marine, sans œil)
@@ -24049,7 +24067,7 @@ function secClubR(){var c=D.club||{},a=c._addr||{};
    '<div class="card pad"><div class="g2" style="--g:12px">'+rIn('rc-name','Nom du club',c.name)+rIn('rc-siret','SIRET',c.siret,{im:'numeric',ph:'14 chiffres'})+rIn('rc-line1','Adresse',a.line1||(!c._addr?c.address:''),{span:1})+rIn('rc-zip','Code postal',a.zip,{im:'numeric'})+rIn('rc-city','Ville',a.city||c.city)+rIn('rc-email','E-mail du club',c.email,{im:'email'})+rIn('rc-phone','Téléphone',c.phone,{im:'tel'})+rIn('rc-ffe','Numéro FFE',c.ffe)+'</div></div>'+
    /* logo du club : vrai envoi (POST /api/onboarding/logo), repris sur les factures et les e-mails */
    '<div class="card pad stack" style="--g:12px"><b class="s">Logo du club</b><div class="hrow wrap" style="--g:14px"><span style="width:64px;height:64px;border-radius:14px;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;flex:none;background:var(--card)">'+(c.logo_url?'<img src="'+esc(c.logo_url)+'" alt="Logo du club" style="width:100%;height:100%;object-fit:contain">':ICON('image'))+'</span>'+
-    '<div class="grow s mut" style="min-width:180px">PNG ou JPEG, 1 Mo au plus. Il figure sur vos factures et vos e-mails.</div><label class="btn sm" data-logo style="cursor:pointer">'+ICON('upload','sm')+(c.logo_url?'Changer':'Ajouter')+'<input type="file" accept="image/png,image/jpeg" data-logo-file hidden></label>'+(c.logo_url?'<button class="btn ghost sm" data-logo-del>'+ICON('trash','sm')+'Retirer</button>':'')+'</div><div data-cf-msg></div></div>'+
+    '<div class="grow s mut" style="min-width:180px">PNG ou JPEG, 1 Mo au plus. Il figure sur vos factures et vos e-mails.</div><label class="btn sm" data-logo style="cursor:pointer">'+ICON('upload','sm')+(c.logo_url?'Changer':'Ajouter')+'<input type="file" accept="image/png,image/jpeg" data-logo-file hidden></label>'+(window.PL&&PL.siteLogo?'<button class="btn sm" data-logo-site>'+ICON('globe','sm')+'Depuis mon site</button>':'')+(c.logo_url?'<button class="btn ghost sm" data-logo-del>'+ICON('trash','sm')+'Retirer</button>':'')+'</div><div data-cf-msg></div></div>'+
    '<div class="card pad stack" style="--g:10px"><div class="hrow" style="gap:8px"><b class="s">Couleur et adresse du portail adhérent</b>'+P.soon('Pas encore disponible')+'</div><p class="s mut" style="margin:0">Vos adhérents ouvrent Stabl avec le lien de leur invitation. La couleur du club sur leur espace arrive bientôt.</p></div>'}
 function secEtabR(){var cl=(window.PL&&PL.clubs)||[],RF={owner:'Gérant titulaire',manager:'Gérant',staff:'Équipe',coach:'Coach',member:'Adhérent',accountant:'Comptable',provider:'Praticien'};
   return head('Établissement et rôle','Un seul compte pour tous vos établissements. Chacun garde ses réglages, ses données et ses droits.',null,true)+
@@ -24152,6 +24170,10 @@ function renderSet(el,ctx){
       if(!/^image\/(png|jpeg)$/.test(f.type))return lmsg('Le logo doit être une image PNG ou JPEG.');if(f.size>1e6)return lmsg('Le logo dépasse 1 Mo : choisissez une image plus légère.');
       var fd=new FormData();fd.append('file',f,f.name||'logo');P.toast('Envoi du logo…',{icon:'upload'});
       PL.post('/api/onboarding/logo',fd).then(function(r){D.club.logo_key=r.logo_key;D.club.logo_url=r.url;P.toast('Logo enregistré : il figure sur vos prochaines factures',{icon:'image'});keep(P.rerender)},function(e){lmsg(PL.msg(e))})};
+    on(el,'[data-logo-site]',function(){var site=null;try{site=localStorage.getItem('stabl.site')}catch(e){}
+      P.sheet({title:'Logo depuis votre site',icon:'globe',body:function(b){b.innerHTML='<p class="s mut" style="margin:0 0 14px">Tapez l’adresse de votre site : nous y retrouvons votre logo. Touchez le bon pour l’enregistrer.</p><div data-sl-host></div>';
+        PL.siteLogo.mount(b.querySelector('[data-sl-host]'),{site:site||(PL.onbAnswers&&PL.onbAnswers().website)||'',auto:true,onSite:function(v){try{localStorage.setItem('stabl.site',v)}catch(e){}},
+          onSaved:function(r){D.club.logo_key=r.logo_key;D.club.logo_url=r.url;P.toast('Logo enregistré : il figure sur vos prochaines factures',{icon:'image'});var sh=sheet();setTimeout(function(){if(sh&&sh.close)sh.close();else P.closeSheets();keep(P.rerender)},700)}})}})});
     on(el,'[data-logo-del]',function(){PL.del('/api/onboarding/logo').then(function(){D.club.logo_key=null;D.club.logo_url=null;P.toast('Logo retiré');keep(P.rerender)},function(e){lmsg(PL.msg(e))})})}
   if(SR==='etab'&&P.real())on(el,'[data-rclub]',function(b){PL.post('/api/me/club',{club_id:b.getAttribute('data-rclub')}).then(function(){location.reload()},function(e){PL.fail(e)})});
   if(S==='notifs'&&P.real())on(el,'[data-mk]',function(b){var k=b.getAttribute('data-mk'),v=b.getAttribute('aria-pressed')!=='true',o={};o[k]=v;b.setAttribute('aria-pressed',v);b.disabled=true;
@@ -26495,6 +26517,10 @@ var STEPS=[
        function(e){box.innerHTML='<div class="lv-msg info">'+ICON('info','sm')+'<span>'+(e.unavailable?'La recherche n’est pas encore disponible : saisissez simplement le nom.':esc(PL.msg(e)))+'</span></div>'})}
      q.querySelector('[data-find]').onclick=find;s.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();find()}}},
    ok:function(){return (A.name||'').trim().length>=2&&(!!PL.clubId||!!A.cgv)},leave:ensureClub},
+ {id:'logo',cap:'Votre logo figure sur vos factures, vos e-mails et l’espace de vos cavaliers.',skip:function(){return !PL.siteLogo||!PL.clubId},render:function(){
+   return '<div class="eyebrow">Votre logo</div><h1>Avez-vous un site internet ?</h1><p class="lv-sub">Tapez son adresse : nous y retrouvons votre logo, vous choisissez le bon. Pas de site ? Ajoutez une image, ou continuez simplement : tout se change ensuite dans Réglages.</p>'+
+   '<div class="lv-f" style="max-width:640px" data-sl-host></div>'},
+   bind:function(q){PL.siteLogo.mount(q.querySelector('[data-sl-host]'),{site:A.website,auto:!!A.website&&!A.logo,onSite:function(v){A.website=v||undefined;saveLocal()},onSaved:function(){A.logo=true;saveLocal();foot()}})}},
  {id:'sizes',cap:'Vos chiffres préparent le bon nombre de boxes, de pistes au planning et l’offre adaptée.',render:function(){
    if(coach())return '<div class="eyebrow">Votre activité</div><h1>Combien d’élèves suivez-vous ?</h1><p class="lv-sub">Une estimation suffit.</p><div class="lv-nums">'+[['members','Élèves suivis','members'],['horses','Chevaux de vos élèves','horse']].map(function(f,i){return num(f,i)}).join('')+'</div>';
    return '<div class="eyebrow">Votre écurie en chiffres</div><h1>Combien êtes-vous, et sur quelles installations ?</h1><p class="lv-sub">Une estimation suffit : elle sert à préparer vos boxes, vos pistes au planning et la bonne offre.</p>'+
@@ -26827,6 +26853,90 @@ PL.bienvenue={
 })();
 
 }catch(e){console.error("live/62-bienvenue.js",e)}
+
+;
+/* ===== live/63-logo-site.js ===== */
+try{
+/* =====================================================================
+   Logo du club retrouvé sur son site internet
+   Utilisé par l'onboarding (étape « Votre logo ») et par Réglages › Identité.
+   1. GET /api/onboarding/site-logos?site=   → images candidates trouvées sur la page d'accueil
+   2. chaque candidate s'affiche via GET /api/onboarding/site-logos/image?u= (relais, même origine)
+   3. le gérant choisit : l'image est redessinée en PNG (canvas) puis envoyée à POST /api/onboarding/logo
+   Les images trop petites ou introuvables disparaissent d'elles-mêmes.
+   ===================================================================== */
+(function(){
+var PL=window.PL;if(!PL)return;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var IC=function(n){try{return window.ICON?ICON(n,'sm'):''}catch(e){return ''}};
+var FREE=/^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|mac|aol|gmx|proton|protonmail|pm|orange|wanadoo|free|sfr|neuf|laposte|bbox|numericable|club-internet|aliceadsl|voila|tutanota|zoho|mail|yandex|hotmail\.co|stablapp|exemple|example)\./i;
+var RANK={logo:0,schema:1,apple:2,icon:3,og:4,favicon:5};
+var LABEL={logo:'Logo du site',schema:'Logo déclaré',apple:'Icône du site',icon:'Icône du site',og:'Image de partage',favicon:'Petite icône'};
+
+/* adresse devinée depuis l'e-mail du gérant, si ce n'est pas une messagerie grand public */
+function guess(){var e=((PL.user&&PL.user.email)||'').toLowerCase(),d=e.split('@')[1]||'';return d&&!FREE.test(d)&&/\.[a-z]{2,}$/.test(d)?d:''}
+function clean(v){return String(v||'').trim().replace(/\s+/g,'').replace(/^https?:\/\//i,'').replace(/\/$/,'')}
+function proxied(c){return c.src||('/api/onboarding/site-logos/image?u='+encodeURIComponent(c.url))}
+
+/* image chargée → PNG (600 px au plus de côté, 1 Mo au plus) */
+function toPng(img){return new Promise(function(res,rej){
+  var w=img.naturalWidth||512,h=img.naturalHeight||512,max=600;
+  function go(lim){var k=Math.min(1,lim/Math.max(w,h)),cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k));
+    var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;var x=cv.getContext('2d');x.imageSmoothingQuality='high';
+    try{x.drawImage(img,0,0,cw,ch)}catch(e){return rej(e)}
+    try{cv.toBlob(function(b){if(!b)return rej(new Error('toBlob'));if(b.size>950000&&lim>160)return go(Math.round(lim*.7));res(b)},'image/png')}catch(e){rej(e)}}
+  go(max)})}
+function upload(blob){var fd=new FormData();fd.append('file',blob,'logo.png');return PL.post('/api/onboarding/logo',fd)}
+function fileToImg(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){res(i)};i.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
+
+/* o : {site, auto, onSite(v), onSaved(r), current (url du logo actuel)} */
+function mount(host,o){o=o||{};var site=clean(o.site||guess()),guessed=!o.site&&!!site,busy=false,seq=0;
+  host.innerHTML='<div class="lv-sl">'+
+    '<label class="lv-fl"><span>Adresse de votre site <span class="lv-hint">facultatif</span></span><div class="hrow"><input class="in" data-sl-site value="'+esc(site)+'" placeholder="ecurie-du-moulin.fr" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300"><button class="btn" type="button" data-sl-go>'+IC('search')+'<span>Trouver mon logo</span></button></div></label>'+
+    '<div class="lv-sl-out" data-sl-out aria-live="polite"></div>'+
+    '<div class="lv-sl-own"><label class="btn ghost sm" style="cursor:pointer">'+IC('upload')+'<span>Ajouter une image depuis mon appareil</span><input type="file" accept="image/*" data-sl-file hidden></label><span class="lv-sl-st" data-sl-st></span></div></div>';
+  var inp=host.querySelector('[data-sl-site]'),out=host.querySelector('[data-sl-out]'),st=host.querySelector('[data-sl-st]');
+  function status(t,ok){st.innerHTML=t?(ok?IC('checkc'):'')+'<span>'+esc(t)+'</span>':'';st.className='lv-sl-st'+(ok?' ok':'')}
+  function msg(t){out.innerHTML='<div class="lv-msg info">'+IC('info')+'<span>'+esc(t)+'</span></div>'}
+  function saved(r,from){status(from==='site'?'Logo enregistré. Vous pouvez en choisir un autre.':'Logo enregistré.',true);if(o.onSaved)o.onSaved(r)}
+  function choose(btn,img){if(busy)return;busy=true;out.querySelectorAll('.lv-sl-t').forEach(function(x){x.setAttribute('aria-pressed',x===btn)});btn.classList.add('busy');status('Enregistrement du logo…');
+    toPng(img).then(upload).then(function(r){busy=false;btn.classList.remove('busy');saved(r,'site')},function(e){busy=false;btn.classList.remove('busy');btn.setAttribute('aria-pressed','false');
+      status('');msg(e&&e.code?PL.msg(e):'Cette image ne peut pas être reprise. Choisissez-en une autre, ou ajoutez votre logo depuis votre appareil.')})}
+  function find(silent){var v=clean(inp.value);if(v.length<4||v.indexOf('.')<0){if(!silent)msg('Saisissez l’adresse de votre site, par exemple ecurie-du-moulin.fr.');return}
+    if(o.onSite)o.onSite(v);var my=++seq;
+    out.innerHTML='<div class="lv-dots" style="padding:12px"><i></i><i></i><i></i></div>';
+    PL.get('/api/onboarding/site-logos?site='+encodeURIComponent(v)).then(function(j){if(my!==seq)return;var C=(j&&j.candidates)||[];
+      if(!C.length){if(silent){out.innerHTML='';return}msg('Aucun logo trouvé sur ce site. Ajoutez-le depuis votre appareil.');return}
+      out.innerHTML='<div class="lv-sl-h">Touchez votre logo pour le choisir</div><div class="lv-sl-g" role="list"></div><div class="lv-sl-none" hidden></div>';
+      var g=out.querySelector('.lv-sl-g'),left=C.length,shown=0;
+      function settle(){if(--left>0)return;if(!shown){if(silent){out.innerHTML='';return}msg('Aucune image exploitable sur ce site. Ajoutez votre logo depuis votre appareil.')}}
+      C.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.className='lv-sl-t';b.setAttribute('aria-pressed','false');b.setAttribute('role','listitem');b.hidden=true;
+        b.innerHTML='<span class="im"></span><small>'+esc(LABEL[c.kind]||'Image')+'</small>';
+        var img=new Image();img.alt='';img.decoding='async';
+        img.onload=function(){if(my!==seq)return;var w=img.naturalWidth,h=img.naturalHeight,svg=!w&&!h;
+          if(!svg&&(Math.min(w,h)<24||(c.kind!=='og'&&Math.max(w,h)>4000))){b.remove();settle();return}
+          var sz=svg?512:Math.min(w,h),r=RANK[c.kind]==null?6:RANK[c.kind];if(c.kind==='icon'&&sz>=128)r=2;if(sz<64)r+=6;
+          b.style.order=String(r*10000-Math.min(sz,9999));b.querySelector('.im').appendChild(img);b.hidden=false;shown++;
+          if(!svg)b.querySelector('small').textContent=(LABEL[c.kind]||'Image')+' · '+w+'×'+h;
+          b.onclick=function(){choose(b,img)};settle()};
+        img.onerror=function(){b.remove();settle()};
+        g.appendChild(b);img.src=proxied(c)})},
+      function(e){if(my!==seq)return;if(silent){out.innerHTML='';return}msg(e&&e.unavailable?'La recherche de logo n’est pas encore disponible : ajoutez-le depuis votre appareil.':PL.msg(e))})}
+  host.querySelector('[data-sl-go]').onclick=function(){find(false)};
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();find(false)}};
+  inp.oninput=function(){if(o.onSite)o.onSite(clean(inp.value))};
+  var fi=host.querySelector('[data-sl-file]');fi.onchange=function(){var f=fi.files&&fi.files[0];fi.value='';if(!f)return;
+    if(!/^image\//.test(f.type)){status('Choisissez une image (PNG, JPEG, SVG…).');return}
+    status('Enregistrement du logo…');out.querySelectorAll('.lv-sl-t').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    var direct=/^image\/(png|jpeg)$/.test(f.type)&&f.size<=950000;
+    (direct?upload(f):fileToImg(f).then(toPng).then(upload)).then(function(r){saved(r,'file')},function(e){status(e&&e.code?PL.msg(e):'Cette image ne peut pas être lue. Essayez un fichier PNG ou JPEG.')})};
+  if(site&&(o.auto||guessed))find(guessed);
+  return {find:find}}
+
+PL.siteLogo={mount:mount,guess:guess};
+})();
+
+}catch(e){console.error("live/63-logo-site.js",e)}
 
 ;
 /* ===== live/65-medias.js ===== */

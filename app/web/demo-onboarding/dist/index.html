@@ -1199,8 +1199,11 @@ body.lv-booting #demo{display:none}
 .lv-todo-wrap{margin-bottom:18px}
 .lv-inv-act{display:flex;gap:8px;flex-wrap:wrap}
 .lv-lines{display:flex;flex-direction:column;gap:10px}
-.lv-line{display:grid;grid-template-columns:minmax(0,1fr) 110px 96px 40px;gap:8px;align-items:center}
-@container main (max-width:760px){.lv-line{grid-template-columns:minmax(0,1fr) 92px 40px}.lv-line .lv-vat{display:none}}
+.lv-line{display:grid;grid-template-columns:minmax(0,1fr) 110px minmax(0,180px) 40px;gap:8px;align-items:center}
+/* étroit : la nature de la ligne (qui fixe le taux de TVA et la catégorie d'opération) passe sous la désignation, jamais masquée */
+@container main (max-width:760px){.lv-line{grid-template-columns:minmax(0,1fr) 92px 40px}.lv-line .lv-vat{order:4;grid-column:1/-1}}
+.sheet .lv-line{grid-template-columns:minmax(0,1fr) 92px 40px}.sheet .lv-line .lv-vat{order:4;grid-column:1/-1}
+.sheet .lv-line+.lv-line{border-top:1px solid var(--line);padding-top:10px}
 .lv-total{display:flex;justify-content:space-between;font-weight:700;font-size:17px;padding-top:10px;border-top:1px solid var(--line)}
 .lv-note{font-size:14px;color:var(--mut);line-height:1.5}
 .lv-role{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -1295,6 +1298,12 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 .lv-cgu a{font-weight:600}
 .lv-cgu-err{background:rgba(204,58,36,.1);box-shadow:0 0 0 6px rgba(204,58,36,.1)}
 .lv-legal{text-align:center;margin-top:10px;font-size:12.5px}
+/* Facture électronique : étapes de mise en route */
+.lv-ei-step{display:flex;gap:12px;align-items:flex-start}
+.lv-ei-step .grow{flex:1;min-width:0;line-height:1.45}
+.lv-ei-step .grow>b{display:block;margin-bottom:4px}
+.lv-ei-n{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--mo-bg,#eef1fb);color:var(--mo-ink,#2448d8)}
+.lv-ei-step.done .lv-ei-n{background:var(--ok-bg,#e3f4e8);color:var(--ok,#1f7a3d)}
 
 /* =====================================================================
    STABL LIVE · Onboarding v2 (28/11) : écurie, adhérent, choix à l'inscription
@@ -1576,6 +1585,24 @@ body:has(.app.mobile) .lv-a2hs{bottom:calc(84px + env(safe-area-inset-bottom,0px
 @keyframes lvPushRing{0%{transform:rotate(0)}20%{transform:rotate(16deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(7deg)}80%{transform:rotate(-3deg)}100%{transform:rotate(0)}}
 @keyframes lvPushPulse{0%{box-shadow:0 0 0 0 var(--acc-line)}70%{box-shadow:0 0 0 12px transparent}100%{box-shadow:0 0 0 0 transparent}}
 @media (prefers-reduced-motion:reduce){.lv-push,.lv-push-go,.lv-push-row,.lv-push-bell,.lv-push-bell .i,.lv-push-load .lv-push-bell{animation:none}}
+
+/* Logo du club retrouvé sur son site (live/63-logo-site.js) */
+.lv-sl{display:flex;flex-direction:column;gap:14px;width:100%}
+.lv-sl-h{font-size:13.5px;color:var(--mut);margin:2px 0 8px}
+.lv-sl-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.lv-sl-t{display:flex;flex-direction:column;gap:8px;align-items:stretch;padding:10px;border-radius:14px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow var(--t-2),background var(--t-2),transform var(--t-2);animation:lvIn .4s var(--e-out) both;position:relative;text-align:center}
+.lv-sl-t:hover{background:var(--surface-2);transform:translateY(-1px)}
+.lv-sl-t[aria-pressed="true"]{background:var(--acc-pale);box-shadow:inset 0 0 0 2px var(--acc)}
+.lv-sl-t .im{height:84px;border-radius:10px;display:grid;place-items:center;padding:8px;overflow:hidden;
+  background:#fff;background-image:linear-gradient(45deg,#f1f3f7 25%,transparent 25%,transparent 75%,#f1f3f7 75%),linear-gradient(45deg,#f1f3f7 25%,transparent 25%,transparent 75%,#f1f3f7 75%);background-size:14px 14px;background-position:0 0,7px 7px}
+.lv-sl-t .im img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lv-sl-t small{font-size:12px;color:var(--mut);line-height:1.3}
+.lv-sl-t.busy{opacity:.6;pointer-events:none}
+.lv-sl-t[aria-pressed="true"]::after{content:"";position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--acc) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/13px no-repeat}
+.lv-sl-own{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px}
+.lv-sl-st{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mut)}
+.lv-sl-st.ok{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){.lv-sl-t{animation:none}.lv-sl-t:hover{transform:none}}
 
 /* Démo des parcours d'inscription : écrans propres à la démo (choix du parcours, boîte e-mail, fin) */
 .dm-hub{position:fixed;inset:0;overflow:auto;background:#0a1636;color:#fff}
@@ -2382,7 +2409,7 @@ P.fitCharts=function(root){$$('svg.chart[data-vw]',root||app).forEach(function(s
 
 /* ---------- Rôles ---------- */
 P.roles={
-  gerant:{label:'Gérant',icon:'stable',who:'s01',home:'cockpit',tabs:['cockpit','planning','chevaux','adherents']},
+  gerant:{label:'Gérant',icon:'stable',who:'s01',home:'cockpit',tabs:['cockpit','planning','chevaux','facturation']},
   employe:{label:'Employé',icon:'upkeep',who:'s05',home:'emp-jour',tabs:['emp-jour','emp-tournee','emp-chevaux','emp-planning']},
   adherent:{label:'Adhérent',icon:'helmet',who:'m001',home:'adh-accueil',tabs:['adh-accueil','adh-reserver','adh-cheval','adh-paiements']},
   coach:{label:'Coach',icon:'whistle',who:'c01',home:'coach-agenda',tabs:['coach-agenda','coach-eleves','coach-dispo','coach-revenus']}
@@ -2446,7 +2473,7 @@ P.applyZoom=function(){var d=effDev(),W=window.innerWidth,H=window.innerHeight,k
 /* facteur réel entre les coordonnées à l'écran (getBoundingClientRect, clientX) et les px CSS de l'appli */
 P.zk=function(){if(!app||!app.offsetWidth)return 1;var k=app.getBoundingClientRect().width/app.offsetWidth;return k>0?k:1};
 P.app=function(){return app};
-P.isMobile=function(){return app.classList.contains('mobile')};
+P.isMobile=function(){return app?app.classList.contains('mobile'):window.innerWidth<720};
 
 /* menu latéral : sections nommées, chaque écran sur une ligne (icône, libellé, compteur) ; une section se replie d'un clic sur son titre */
 function curTab(){var m=P.mods[S.route];return m&&m.hidden&&m.tab&&P.mods[m.tab]?m.tab:S.route}
@@ -2491,9 +2518,9 @@ P.navFly=function(g,row){var G=navGroupsOf(),l=G.by[g];if(!l)return;clearTimeout
   $$('.side .sec',app).forEach(function(x){x.classList.toggle('hov',x===row)})};
 P.navFlyClose=function(){if(!app)return;var f=$('.navfly',app);if(f){f.classList.toggle('show',false);f.removeAttribute('data-g')}$$('.side .sec.hov',app).forEach(function(x){x.classList.toggle('hov',false)})};
 function navSwitchHTML(){var cur=P.navModes.filter(function(x){return x[0]===P.navMode()})[0];return '<div class="navsw"><div class="nsh"><b>Choisissez un menu</b><span>'+cur[2]+'</span></div><div class="nsb">'+P.navModes.map(function(x,i){return '<button data-navmode="'+x[0]+'" aria-pressed="'+(x[0]===cur[0])+'"><i>'+(i+1)+'</i>'+x[1]+'</button>'}).join('')+'</div></div>'}
-P.tabShort={cockpit:'Accueil'};
+P.tabShort={cockpit:'Accueil',facturation:'Factures'};
 function tabsHTML(){var role=S.role,R=P.roles[role],cur=curTab();var tabs=R.tabs.filter(function(t){return P.mods[t]&&P.prefs.off(role).indexOf(t)<0}).slice(0,4);
-  return tabs.map(function(t){var m=P.mods[t],b=badgeOf(m);return '<button class="d-'+P.domOf(m)+'" data-go="'+t+'" aria-current="'+(cur===t?'page':'false')+'">'+ICON(m.icon)+'<span>'+(m.short||P.tabShort[t]||m.title)+'</span>'+(b&&b.hot?bdgHTML(b):'')+'</button>'}).join('')+'<button class="more" data-more title="Tous les écrans" aria-label="Tous les écrans">'+ICON('grid')+'</button>'}
+  return tabs.map(function(t){var m=P.mods[t],b=badgeOf(m);return '<button class="d-'+P.domOf(m)+'" data-go="'+t+'" aria-current="'+(cur===t?'page':'false')+'">'+ICON(m.icon)+'<span>'+(m.short||P.tabShort[t]||m.title)+'</span>'+(b&&b.hot?bdgHTML(b):'')+'</button>'}).join('')+'<button class="more" data-more title="Tous les écrans" aria-label="Tous les écrans">'+ICON('grid')+'<span>Plus</span></button>'}
 function crumbHTML(m){return '<span class="dt"></span>'+(m.group&&m.group!==m.title?'<span>'+m.group+'</span>'+ICON('right'):'')+'<b>'+(m.title||'')+'</b>'}
 function setDom(m){app.className=app.className.replace(/\s?d-[a-z]+/g,'')+' d-'+P.domOf(m)}
 P.renderShell=function(){
@@ -2574,10 +2601,11 @@ P.sheet=function(o){/* {title, body (html|fn(el)), foot (html), wide, onClose} *
   P.closeSheets();var mob=P.isMobile(),sc=document.createElement('div');sc.className='scrim';
   var sh=document.createElement('div');sh.className='sheet '+(mob?'bottom':'side-r')+(o.wide?' wide':'');sh.setAttribute('role','dialog');sh.setAttribute('aria-label',o.title||'');
   sh.innerHTML='<div class="sh">'+(o.icon?'<span class="ico">'+ICON(o.icon)+'</span>':'')+'<h2>'+(o.title||'')+'</h2><button class="btn ghost icon sm" data-x title="Fermer">'+ICON('x')+'</button></div><div class="sb"></div>'+(o.foot?'<div class="sf">'+o.foot+'</div>':'');
-  app.appendChild(sc);app.appendChild(sh);var b=$('.sb',sh);if(typeof o.body==='function')o.body(b,sh);else b.innerHTML=o.body||'';P.animate(b);
+  /* une feuille peut s'ouvrir avant que l'appli soit montée (onboarding) : elle se pose alors sur la page */
+  var host=app||document.body;host.appendChild(sc);host.appendChild(sh);var b=$('.sb',sh);if(typeof o.body==='function')o.body(b,sh);else b.innerHTML=o.body||'';P.animate(b);
   function close(){sh.classList.add('closing');sc.style.transition='opacity .3s';sc.style.opacity=0;setTimeout(function(){sh.remove();sc.remove()},280);if(o.onClose)o.onClose()}
   sc.onclick=close;$('[data-x]',sh).onclick=close;sh.close=close;return sh};
-P.closeSheets=function(){$$('.sheet,.scrim,.pop-o',app).forEach(function(e){e.remove()})};
+P.closeSheets=function(){$$('.sheet,.scrim,.pop-o',app||document).forEach(function(e){e.remove()})};
 /* fenêtres passagères (aperçus au survol) : un module les marque data-transient, elles disparaissent au changement d'écran */
 P.closeAll=function(){P.closeSheets();$$('[data-transient]',app).forEach(function(e){e.parentNode.removeChild(e)});var a=$('.aip',app);if(a)a.remove();var pl=$('.pal',app);if(pl)pl.remove()};
 
@@ -3499,9 +3527,10 @@ PL.normalize=function(coll,o){var f=NORM[coll];if(f&&o&&typeof o==='object')PL.m
 PL.defaultClub=function(){return {name:'Mon club',short:'Mon club',city:'',address:'',siret:'',ffe:'',boxes:0,phone:'',email:'',arenas:[],paddocks:[]}};
 PL.applyClub=function(server,ui){var c=D.club;Object.keys(c).forEach(function(k){delete c[k]});Object.assign(c,PL.defaultClub());
   if(server){c.name=server.name||c.name;c.id=server.id;if(server.siret)c.siret=server.siret;if(server.email)c.email=server.email;if(server.phone)c.phone=server.phone;if(server.ffe_number)c.ffe=server.ffe_number;
-    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city}
+    var a=server.address;if(typeof a==='string'){try{a=JSON.parse(a)}catch(e){a={line1:a}}}if(a&&typeof a==='object'){c._addr=a;c.address=[a.line1,a.line2,[a.zip,a.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');c.city=a.city||c.city;c.line1=a.line1||'';c.zip=a.zip||''}
+    if(server.logo_key){c.logo_key=server.logo_key;c.logo_url='/api/mail/logo/'+server.id+'?v='+encodeURIComponent(String(server.logo_key).slice(-12))}
     if(server.plan)c.plan=server.plan;if(server.plan_status)c.plan_status=server.plan_status;if(server.trial_ends_at)c.trial_ends_at=server.trial_ends_at;if(server.kind)c.kind=server.kind}
-  if(ui&&typeof ui==='object')Object.keys(ui).forEach(function(k){if(k!=='id'&&ui[k]!=null&&ui[k]!=='')c[k]=ui[k]});
+  if(ui&&typeof ui==='object')Object.keys(ui).forEach(function(k){if(k!=='id'&&ui[k]!=null&&ui[k]!==''&&!(server&&/^(logo_key|logo_url)$/.test(k)))c[k]=ui[k]});
   if(server&&server.name)c.name=server.name;
   if(!c.short)c.short=c.name;if(c.short==='Mon club'&&c.name!=='Mon club')c.short=c.name;
   if(!Array.isArray(c.arenas))c.arenas=[];if(!Array.isArray(c.paddocks))c.paddocks=[];
@@ -3555,7 +3584,7 @@ var MO=['Janv','Févr','Mars','Avr','Mai','Juin','Juil','Août','Sept','Oct','No
 PL.derive=function(){var now=D.today||new Date(),months=[],rev=[],cost=[],occ=[];
   for(var i=11;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push(MO[d.getMonth()]);
     var key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-    rev.push(Math.round((D.invoices||[]).filter(function(x){return x.status!=='brouillon'&&x.status!=='avoir'&&String(x.date||'').slice(0,7)===key}).reduce(function(s,x){return s+(+x.amount||0)},0)));
+    rev.push(Math.round((D.invoices||[]).filter(function(x){return x.status!=='brouillon'&&String(x.date||'').slice(0,7)===key}).reduce(function(s,x){var v=Math.abs(+x.amount||0);return s+(x.status==='avoir'?-v:v)},0)));
     cost.push(Math.round((D.receipts||[]).filter(function(x){return String(x.date||'').slice(0,7)===key}).reduce(function(s,x){return s+(+x.amount||0)},0)));
     occ.push(0)}
   var boxes=+D.club.boxes||0,used=(D.horses||[]).filter(function(h){return h.box}).length;occ[11]=boxes?Math.min(100,Math.round(used/boxes*100)):0;
@@ -3641,6 +3670,12 @@ PL.setPeople=function(me){var u=PL.user||{},role=me.role||'owner',ids=me.person_
   PL.role=role;PL.personRef=ref;
   var self={id:'me',first:u.first||(u.email||'').split('@')[0]||'Vous',last:u.last||'',role:PL.personLabel[role]||'',email:u.email||'',color:'var(--acc)',galop:0,age:null};
   PL.mePerson=self;
+  /* une reprise peut avoir un coach (D.coaches) ou aucun moniteur (« À choisir ») : les écrans lisent D.staffer(l.coach).first
+     sans garde ; on cherche aussi chez les coachs, et une reprise sans moniteur affiche « Moniteur à choisir » au lieu de planter */
+  var s0=D.staffer;if(!s0.__lv){var stf=function(i){return s0(i)||D.coach(i)};
+    var none=function(){return {id:'',first:'Moniteur',last:'à choisir',role:'Moniteur',contract:'',color:'var(--mut-2)',_none:true}};
+    D.staffer=function(i){return stf(i)||(i?undefined:none())};D.staffer.__lv=true;
+    D.person=function(i){return D.member(i)||stf(i)||(i?undefined:none())}}
   var p0=D.person;if(!p0.__lv){D.person=function(i){return p0(i)||(i==='me'||i===PL.personRef?PL.mePerson:undefined)};D.person.__lv=true;
     var n0=D.name;D.name=function(i){var p=D.person(i);return p?((p.first||'')+' '+(p.last||'')).trim():''}}
   var who=ref&&p0(ref)?ref:'me';
@@ -3747,7 +3782,7 @@ V.rider=function(o){var el=shell('<button class="lv-back" type="button" data-vie
         el.innerHTML='<div class="ad-done"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Merci '+esc(fi)+' !</h2><p class="lv-sub">'+(c?esc(c):'Votre écurie')+' reçoit votre recommandation. Dès qu’elle passe sur '+esc(PL.brandName())+', vous recevrez un e-mail pour activer votre espace.</p><p class="lv-foot"><a href="/" class="lv-a" data-view="login">Revenir à l’accueil</a></p>';bindCommon(el);
         var d=el.querySelector('.ad-done');if(d&&PL.obSparkle){d.style.position='relative';PL.obSparkle(d)}},
         function(x){busy(bt,false);msg(f,x.unavailable?'La recommandation arrive très bientôt. En attendant, parlez-en à l’accueil de votre écurie !':x.status===429?'Une recommandation a déjà été envoyée récemment. Merci !':PL.msg(x))})}}})};
-V.signupClub=function(o){var el=shell('<button class="lv-back" type="button" data-view="signup">'+ICON('back','sm')+'Retour</button><h2>Créez l’espace de votre écurie</h2><p class="lv-sub">Trente jours d’essai complet, sans carte bancaire.</p>'+
+V.signupClub=function(o){var el=shell('<button class="lv-back" type="button" data-view="signup">'+ICON('back','sm')+'Retour</button><h2>Créez l’espace de votre écurie</h2><p class="lv-sub">14 jours d’essai complet, sans carte bancaire.</p>'+
   '<button class="lv-google" data-google type="button">'+GOOGLE+'Continuer avec Google</button><div class="lv-or">ou avec votre e-mail</div>'+
   '<form class="lv-f" novalidate><div class="lv-msgs"></div><div class="lv-row2">'+field('Prénom','<input class="in" id="lv-first" autocomplete="given-name" required>')+field('Nom','<input class="in" id="lv-last" autocomplete="family-name" required>')+'</div>'+
   field('Adresse e-mail','<input class="in" type="email" id="lv-email" autocomplete="email" inputmode="email" required value="'+esc(o.email||'')+'">')+
@@ -4298,6 +4333,10 @@ var STEPS=[
        function(e){box.innerHTML='<div class="lv-msg info">'+ICON('info','sm')+'<span>'+(e.unavailable?'La recherche n’est pas encore disponible : saisissez simplement le nom.':esc(PL.msg(e)))+'</span></div>'})}
      q.querySelector('[data-find]').onclick=find;s.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();find()}}},
    ok:function(){return (A.name||'').trim().length>=2&&(!!PL.clubId||!!A.cgv)},leave:ensureClub},
+ {id:'logo',cap:'Votre logo figure sur vos factures, vos e-mails et l’espace de vos cavaliers.',skip:function(){return !PL.siteLogo||!PL.clubId},render:function(){
+   return '<div class="eyebrow">Votre logo</div><h1>Avez-vous un site internet ?</h1><p class="lv-sub">Tapez son adresse : nous y retrouvons votre logo, vous choisissez le bon. Pas de site ? Ajoutez une image, ou continuez simplement : tout se change ensuite dans Réglages.</p>'+
+   '<div class="lv-f" style="max-width:640px" data-sl-host></div>'},
+   bind:function(q){PL.siteLogo.mount(q.querySelector('[data-sl-host]'),{site:A.website,auto:!!A.website&&!A.logo,onSite:function(v){A.website=v||undefined;saveLocal()},onSaved:function(){A.logo=true;saveLocal();foot()}})}},
  {id:'sizes',cap:'Vos chiffres préparent le bon nombre de boxes, de pistes au planning et l’offre adaptée.',render:function(){
    if(coach())return '<div class="eyebrow">Votre activité</div><h1>Combien d’élèves suivez-vous ?</h1><p class="lv-sub">Une estimation suffit.</p><div class="lv-nums">'+[['members','Élèves suivis','members'],['horses','Chevaux de vos élèves','horse']].map(function(f,i){return num(f,i)}).join('')+'</div>';
    return '<div class="eyebrow">Votre écurie en chiffres</div><h1>Combien êtes-vous, et sur quelles installations ?</h1><p class="lv-sub">Une estimation suffit : elle sert à préparer vos boxes, vos pistes au planning et la bonne offre.</p>'+
@@ -4629,6 +4668,88 @@ PL.bienvenue={
 
 }catch(e){console.error("62-bienvenue.js",e)}
 ;
+try{
+/* =====================================================================
+   Logo du club retrouvé sur son site internet
+   Utilisé par l'onboarding (étape « Votre logo ») et par Réglages › Identité.
+   1. GET /api/onboarding/site-logos?site=   → images candidates trouvées sur la page d'accueil
+   2. chaque candidate s'affiche via GET /api/onboarding/site-logos/image?u= (relais, même origine)
+   3. le gérant choisit : l'image est redessinée en PNG (canvas) puis envoyée à POST /api/onboarding/logo
+   Les images trop petites ou introuvables disparaissent d'elles-mêmes.
+   ===================================================================== */
+(function(){
+var PL=window.PL;if(!PL)return;
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var IC=function(n){try{return window.ICON?ICON(n,'sm'):''}catch(e){return ''}};
+var FREE=/^(gmail|googlemail|yahoo|ymail|hotmail|outlook|live|msn|icloud|me|mac|aol|gmx|proton|protonmail|pm|orange|wanadoo|free|sfr|neuf|laposte|bbox|numericable|club-internet|aliceadsl|voila|tutanota|zoho|mail|yandex|hotmail\.co|stablapp|exemple|example)\./i;
+var RANK={logo:0,schema:1,apple:2,icon:3,og:4,favicon:5};
+var LABEL={logo:'Logo du site',schema:'Logo déclaré',apple:'Icône du site',icon:'Icône du site',og:'Image de partage',favicon:'Petite icône'};
+
+/* adresse devinée depuis l'e-mail du gérant, si ce n'est pas une messagerie grand public */
+function guess(){var e=((PL.user&&PL.user.email)||'').toLowerCase(),d=e.split('@')[1]||'';return d&&!FREE.test(d)&&/\.[a-z]{2,}$/.test(d)?d:''}
+function clean(v){return String(v||'').trim().replace(/\s+/g,'').replace(/^https?:\/\//i,'').replace(/\/$/,'')}
+function proxied(c){return c.src||('/api/onboarding/site-logos/image?u='+encodeURIComponent(c.url))}
+
+/* image chargée → PNG (600 px au plus de côté, 1 Mo au plus) */
+function toPng(img){return new Promise(function(res,rej){
+  var w=img.naturalWidth||512,h=img.naturalHeight||512,max=600;
+  function go(lim){var k=Math.min(1,lim/Math.max(w,h)),cw=Math.max(1,Math.round(w*k)),ch=Math.max(1,Math.round(h*k));
+    var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;var x=cv.getContext('2d');x.imageSmoothingQuality='high';
+    try{x.drawImage(img,0,0,cw,ch)}catch(e){return rej(e)}
+    try{cv.toBlob(function(b){if(!b)return rej(new Error('toBlob'));if(b.size>950000&&lim>160)return go(Math.round(lim*.7));res(b)},'image/png')}catch(e){rej(e)}}
+  go(max)})}
+function upload(blob){var fd=new FormData();fd.append('file',blob,'logo.png');return PL.post('/api/onboarding/logo',fd)}
+function fileToImg(f){return new Promise(function(res,rej){var u=URL.createObjectURL(f),i=new Image();i.onload=function(){res(i)};i.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};i.src=u})}
+
+/* o : {site, auto, onSite(v), onSaved(r), current (url du logo actuel)} */
+function mount(host,o){o=o||{};var site=clean(o.site||guess()),guessed=!o.site&&!!site,busy=false,seq=0;
+  host.innerHTML='<div class="lv-sl">'+
+    '<label class="lv-fl"><span>Adresse de votre site <span class="lv-hint">facultatif</span></span><div class="hrow"><input class="in" data-sl-site value="'+esc(site)+'" placeholder="ecurie-du-moulin.fr" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" maxlength="300"><button class="btn" type="button" data-sl-go>'+IC('search')+'<span>Trouver mon logo</span></button></div></label>'+
+    '<div class="lv-sl-out" data-sl-out aria-live="polite"></div>'+
+    '<div class="lv-sl-own"><label class="btn ghost sm" style="cursor:pointer">'+IC('upload')+'<span>Ajouter une image depuis mon appareil</span><input type="file" accept="image/*" data-sl-file hidden></label><span class="lv-sl-st" data-sl-st></span></div></div>';
+  var inp=host.querySelector('[data-sl-site]'),out=host.querySelector('[data-sl-out]'),st=host.querySelector('[data-sl-st]');
+  function status(t,ok){st.innerHTML=t?(ok?IC('checkc'):'')+'<span>'+esc(t)+'</span>':'';st.className='lv-sl-st'+(ok?' ok':'')}
+  function msg(t){out.innerHTML='<div class="lv-msg info">'+IC('info')+'<span>'+esc(t)+'</span></div>'}
+  function saved(r,from){status(from==='site'?'Logo enregistré. Vous pouvez en choisir un autre.':'Logo enregistré.',true);if(o.onSaved)o.onSaved(r)}
+  function choose(btn,img){if(busy)return;busy=true;out.querySelectorAll('.lv-sl-t').forEach(function(x){x.setAttribute('aria-pressed',x===btn)});btn.classList.add('busy');status('Enregistrement du logo…');
+    toPng(img).then(upload).then(function(r){busy=false;btn.classList.remove('busy');saved(r,'site')},function(e){busy=false;btn.classList.remove('busy');btn.setAttribute('aria-pressed','false');
+      status('');msg(e&&e.code?PL.msg(e):'Cette image ne peut pas être reprise. Choisissez-en une autre, ou ajoutez votre logo depuis votre appareil.')})}
+  function find(silent){var v=clean(inp.value);if(v.length<4||v.indexOf('.')<0){if(!silent)msg('Saisissez l’adresse de votre site, par exemple ecurie-du-moulin.fr.');return}
+    if(o.onSite)o.onSite(v);var my=++seq;
+    out.innerHTML='<div class="lv-dots" style="padding:12px"><i></i><i></i><i></i></div>';
+    PL.get('/api/onboarding/site-logos?site='+encodeURIComponent(v)).then(function(j){if(my!==seq)return;var C=(j&&j.candidates)||[];
+      if(!C.length){if(silent){out.innerHTML='';return}msg('Aucun logo trouvé sur ce site. Ajoutez-le depuis votre appareil.');return}
+      out.innerHTML='<div class="lv-sl-h">Touchez votre logo pour le choisir</div><div class="lv-sl-g" role="list"></div><div class="lv-sl-none" hidden></div>';
+      var g=out.querySelector('.lv-sl-g'),left=C.length,shown=0;
+      function settle(){if(--left>0)return;if(!shown){if(silent){out.innerHTML='';return}msg('Aucune image exploitable sur ce site. Ajoutez votre logo depuis votre appareil.')}}
+      C.forEach(function(c,i){var b=document.createElement('button');b.type='button';b.className='lv-sl-t';b.setAttribute('aria-pressed','false');b.setAttribute('role','listitem');b.hidden=true;
+        b.innerHTML='<span class="im"></span><small>'+esc(LABEL[c.kind]||'Image')+'</small>';
+        var img=new Image();img.alt='';img.decoding='async';
+        img.onload=function(){if(my!==seq)return;var w=img.naturalWidth,h=img.naturalHeight,svg=!w&&!h;
+          if(!svg&&(Math.min(w,h)<24||(c.kind!=='og'&&Math.max(w,h)>4000))){b.remove();settle();return}
+          var sz=svg?512:Math.min(w,h),r=RANK[c.kind]==null?6:RANK[c.kind];if(c.kind==='icon'&&sz>=128)r=2;if(sz<64)r+=6;
+          b.style.order=String(r*10000-Math.min(sz,9999));b.querySelector('.im').appendChild(img);b.hidden=false;shown++;
+          if(!svg)b.querySelector('small').textContent=(LABEL[c.kind]||'Image')+' · '+w+'×'+h;
+          b.onclick=function(){choose(b,img)};settle()};
+        img.onerror=function(){b.remove();settle()};
+        g.appendChild(b);img.src=proxied(c)})},
+      function(e){if(my!==seq)return;if(silent){out.innerHTML='';return}msg(e&&e.unavailable?'La recherche de logo n’est pas encore disponible : ajoutez-le depuis votre appareil.':PL.msg(e))})}
+  host.querySelector('[data-sl-go]').onclick=function(){find(false)};
+  inp.onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();e.stopPropagation();find(false)}};
+  inp.oninput=function(){if(o.onSite)o.onSite(clean(inp.value))};
+  var fi=host.querySelector('[data-sl-file]');fi.onchange=function(){var f=fi.files&&fi.files[0];fi.value='';if(!f)return;
+    if(!/^image\//.test(f.type)){status('Choisissez une image (PNG, JPEG, SVG…).');return}
+    status('Enregistrement du logo…');out.querySelectorAll('.lv-sl-t').forEach(function(x){x.setAttribute('aria-pressed','false')});
+    var direct=/^image\/(png|jpeg)$/.test(f.type)&&f.size<=950000;
+    (direct?upload(f):fileToImg(f).then(toPng).then(upload)).then(function(r){saved(r,'file')},function(e){status(e&&e.code?PL.msg(e):'Cette image ne peut pas être lue. Essayez un fichier PNG ou JPEG.')})};
+  if(site&&(o.auto||guessed))find(guessed);
+  return {find:find}}
+
+PL.siteLogo={mount:mount,guess:guess};
+})();
+
+}catch(e){console.error("63-logo-site.js",e)}
+;
 /* =====================================================================
    STABL · Démo des parcours d'inscription (stablapp.fr/onboarding/)
    Le VRAI code de l'onboarding (live/50-auth.js, 60-onboarding.js, 62-bienvenue.js), branché sur un
@@ -4663,6 +4784,10 @@ function route(m,p,url,b){
   if(p==='/api/onboarding/siret'){var q=(url.searchParams.get('q')||'').trim(),nm=/\d{9}/.test(q.replace(/\s/g,''))?CLUB:q.replace(/^\S/,function(x){return x.toUpperCase()});
     return {b:{results:[{name:nm,siret:'12345678900012',siren:'123456789',legal_form:'sas',naf:'93.12Z',active:true,address:{line1:'12 chemin des Prés',zip:'69380',city:'Lozanne',country:'FR'}},
       {name:nm+' (ancien établissement)',siret:'12345678900020',siren:'123456789',legal_form:'sas',naf:'93.12Z',active:false,address:{line1:'4 route de Lyon',zip:'69380',city:'Lozanne',country:'FR'}}]},ms:700}}
+  if(p==='/api/onboarding/site-logos'){var svg=function(x){return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(x)};
+    var mono='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><circle cx="200" cy="200" r="190" fill="#1d3a8a"/><circle cx="200" cy="200" r="168" fill="none" stroke="#c8a24a" stroke-width="6"/><text x="200" y="245" font-family="Georgia,serif" font-size="150" font-weight="700" text-anchor="middle" fill="#fff">EM</text></svg>';
+    var wide='<svg xmlns="http://www.w3.org/2000/svg" width="640" height="200" viewBox="0 0 640 200"><rect width="640" height="200" fill="#fff"/><circle cx="100" cy="100" r="70" fill="#1d3a8a"/><text x="100" y="125" font-family="Georgia,serif" font-size="70" font-weight="700" text-anchor="middle" fill="#fff">M</text><text x="200" y="115" font-family="Georgia,serif" font-size="54" fill="#1d3a8a">Écurie du Moulin</text></svg>';
+    return {b:{site:'https://'+(url.searchParams.get('site')||'ecurie-du-moulin.fr'),name:CLUB,candidates:[{url:'w',kind:'logo',src:svg(wide)},{url:'m',kind:'apple',src:svg(mono)}]},ms:900}}
   if(p==='/api/clubs'&&m==='POST'){S.club=b.name||CLUB;return {b:{club:{id:'c1',name:S.club}}}}
   if(p==='/api/onboarding/complete'){S.done='ecurie';return {b:{ok:true},ms:2600}}
   if(p==='/auth/invitations/demo'&&m==='GET')return {b:{invitation:{status:'pending',club:{name:CLUB},role:'member',email:'lea.durand@exemple.fr',first:'Léa',last:'Durand',inviter_name:'Claire Martin',account_exists:false}},ms:500};

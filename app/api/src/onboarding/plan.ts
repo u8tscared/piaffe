@@ -27,6 +27,8 @@ export interface Answers {
   online_payments?: boolean; pay_methods?: string[];
   vat_regime?: string;
   email?: string; phone?: string;
+  /** Site internet du club (sert à retrouver son logo). */
+  website?: string;
 }
 
 export interface MigrationTool { id: string; name: string; action: "replace" | "integrate" }
@@ -83,6 +85,8 @@ export function sanitize(raw: unknown): Answers {
   const mail = s(a.email, 200).toLowerCase();
   if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) out.email = mail;
   if (s(a.phone)) out.phone = s(a.phone, 30);
+  const web = s(a.website, 300);
+  if (web && /^(https?:\/\/)?[\w.-]+\.[a-z]{2,}(\/\S*)?$/i.test(web)) out.website = web;
   return out;
 }
 
