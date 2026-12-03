@@ -26,6 +26,7 @@ import { ApiError, bad, body, forbidden, notFound, str, unauthorized } from "../
 import { newId, nowIso } from "../lib/ids";
 import { b64urlDecode } from "../lib/crypto";
 import { buildPushRequest, vapidFromEnv, type Subscription } from "./webpush";
+import { vapidFor } from "./vapid-store";
 
 /** Appels sortants injectables (tests). */
 let doFetch: (r: Request) => Promise<Response> = (r) => fetch(r);
@@ -54,9 +55,9 @@ function ctx(c: Context<AppEnv>) {
 }
 
 /* ---------- Abonnements ---------- */
-app.get("/api/push/key", (c) => {
+app.get("/api/push/key", async (c) => {
   if (!c.get("user")) throw unauthorized();
-  const v = vapidFromEnv(c.env);
+  const v = await vapidFor(c.env);
   return c.json({ enabled: !!v, key: v ? v.publicKey : null });
 });
 
@@ -68,7 +69,7 @@ app.get("/api/push/subscriptions", async (c) => {
 
 app.post("/api/push/subscriptions", async (c) => {
   const w = ctx(c);
-  if (!vapidFromEnv(c.env)) throw new ApiError(409, "push_not_enabled", "Les notifications ne sont pas encore activées sur ce serveur.");
+  if (!(await vapidFor(c.env))) throw new ApiError(409, "push_not_enabled", "Les notifications ne sont pas encore activées sur ce serveur.");
   const b = await body<any>(c);
   const endpoint = str(b.endpoint, "endpoint", { max: 1000 });
   if (!PUSH_HOST.test(endpoint)) throw bad("invalid_endpoint", "Adresse de notification invalide.");
@@ -100,7 +101,7 @@ app.delete("/api/push/subscriptions", async (c) => {
 
 app.post("/api/push/test", async (c) => {
   const w = ctx(c);
-  const v = vapidFromEnv(c.env);
+  const v = await vapidFor(c.env);
   if (!v) throw new ApiError(409, "push_not_enabled", "Les notifications ne sont pas encore activées sur ce serveur.");
   if (!(await rateLimit(c.env.DB, "push-test:" + w.user.id, 5, 600))) throw new ApiError(429, "rate_limited", "Trop d'essais. Réessayez dans quelques minutes.");
   const subs = await all<SubRow>(c.env.DB, "SELECT id, user_id, endpoint, p256dh, auth, fail_count FROM push_subscriptions WHERE user_id = ?", w.user.id);
@@ -267,7 +268,7 @@ function maxPerRun(env: Env): number {
  * gratuit) : une lecture des rappels, une des abonnements, une réservation, un lot de mises à jour.
  */
 export async function sendDueReminders(env: Env, now = Date.now()): Promise<{ sent: number; reminders: number; expired: number }> {
-  const v = vapidFromEnv(env);
+  const v = await vapidFor(env);
   const nowIsoS = new Date(now).toISOString();
   const db = env.DB;
   /* rattrapage : rappel resté « sending » (passage interrompu), rappels trop en retard */

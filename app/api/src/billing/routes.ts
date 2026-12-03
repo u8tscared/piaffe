@@ -4,6 +4,7 @@ import subscriptionRoutes, { subscriptionCron } from "./subscription";
 import connectRoutes, { chargeDueInstallments } from "./connect";
 import webhookRoutes from "./webhooks";
 import { installBillingHooks } from "./hooks";
+import { stripeAutoSetup } from "./auto-setup";
 
 /*
  * Lot B · Stripe
@@ -25,5 +26,8 @@ export { requireActivePlan, planAccess, planGuard } from "./access";
 /** Cron : toutes les 10 minutes, prélèvements des échéances ; chaque matin, rappels de fin d'essai. */
 export async function cron(env: AppEnv["Bindings"], expr: string): Promise<void> {
   if (expr === "0 6 * * *") await subscriptionCron(env);
-  else await chargeDueInstallments(env);
+  else {
+    await stripeAutoSetup(env).catch((e) => console.error("stripe auto-setup", e));
+    await chargeDueInstallments(env);
+  }
 }

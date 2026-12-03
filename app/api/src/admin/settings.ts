@@ -8,7 +8,7 @@ import { adminEmails } from "./access";
 const app = new Hono<AppEnv>();
 type St = "ok" | "test" | "missing";
 
-export function integrations(env: Env) {
+export function integrations(env: Env, stored: Record<string, boolean> = {}) {
   const e = env as any;
   const has = (k: string) => typeof e[k] === "string" && e[k].length > 0;
   const sk = String(e.STRIPE_SECRET_KEY || "");
@@ -18,7 +18,7 @@ export function integrations(env: Env) {
   return [
     { key: "stripe", name: "Stripe (abonnements et paiements)", status: stripe,
       detail: stripe === "missing" ? "Clé secrète absente." : stripe === "test" ? "Clé de test : aucun vrai paiement." : "Clé de production.",
-      checks: [["Clé secrète", !!sk], ["Webhook plateforme", has("STRIPE_WEBHOOK_SECRET")], ["Webhook Connect", has("STRIPE_CONNECT_WEBHOOK_SECRET")], ["Secret d'administration", has("BILLING_ADMIN_SECRET")]] },
+      checks: [["Clé secrète", !!sk], ["Webhook plateforme", has("STRIPE_WEBHOOK_SECRET") || !!stored.whPlatform], ["Webhook Connect", has("STRIPE_CONNECT_WEBHOOK_SECRET") || !!stored.whConnect], ["Catalogue et webhooks créés par l'appli", !!stored.setup], ["Secret d'administration", has("BILLING_ADMIN_SECRET")]] },
     { key: "mail", name: "E-mails", status: (mailP === "log" ? "test" : has("MAIL_API_KEY") ? "ok" : "missing") as St,
       detail: mailP === "log" ? "Mode journal : les e-mails sont écrits dans la file sans partir." : `Fournisseur : ${mailP}.`,
       checks: [["Fournisseur", mailP !== "log"], ["Clé d'API", has("MAIL_API_KEY")], ["Webhook des rebonds", has("MAIL_WEBHOOK_SECRET")], ["Expéditeur", has("MAIL_FROM")]] },
@@ -31,8 +31,18 @@ export function integrations(env: Env) {
     { key: "robot", name: "Robot de migration", status: (env.BROWSER && env.ROBOT ? "ok" : "missing") as St,
       detail: env.BROWSER && env.ROBOT ? "Navigateur et sessions disponibles." : "Browser Rendering ou Durable Object absent.",
       checks: [["Navigateur (Browser Rendering)", !!env.BROWSER], ["Sessions (Durable Object)", !!env.ROBOT]] },
+    { key: "push", name: "Notifications sur téléphone", status: (has("VAPID_PUBLIC_KEY") || stored.vapid ? "ok" : "test") as St,
+      detail: has("VAPID_PUBLIC_KEY") ? "Clés posées dans Cloudflare." : stored.vapid ? "Clés créées et gardées par l'appli." : "Les clés seront créées à la première demande d'un téléphone.",
+      checks: [["Clés de notification", has("VAPID_PUBLIC_KEY") || !!stored.vapid]] },
     { key: "files", name: "Fichiers (R2)", status: (env.FILES ? "ok" : "missing") as St, detail: env.FILES ? "Stockage des PDF et des captures disponible." : "Stockage absent.", checks: [["Bucket R2", !!env.FILES]] },
   ].map((x) => ({ ...x, checks: x.checks.map(([label, ok]) => ({ label, ok })) }));
+}
+
+async function storedFlags(env: Env) {
+  const k = String((env as any).STRIPE_SECRET_KEY || ""), mode = /^(sk|rk)_live_/.test(k) ? "live" : "test";
+  const rows = await all<{ name: string }>(env.DB, "SELECT name FROM server_secrets");
+  const n = new Set(rows.map((r) => r.name));
+  return { vapid: n.has("vapid_public"), whPlatform: n.has(`stripe_whsec_platform_${mode}`), whConnect: n.has(`stripe_whsec_connect_${mode}`), setup: !!k && n.has(`stripe_setup_${mode}`) };
 }
 
 app.get("/admin/api/reglages", async (c) => {
@@ -48,7 +58,7 @@ app.get("/admin/api/reglages", async (c) => {
       PLATFORM_LEGAL_NAME: env.PLATFORM_LEGAL_NAME, PLATFORM_TRADE_NAME: env.PLATFORM_TRADE_NAME, PLATFORM_SIREN: env.PLATFORM_SIREN,
       PLATFORM_SIRET: env.PLATFORM_SIRET, PLATFORM_ADDRESS: env.PLATFORM_ADDRESS, PLATFORM_VAT_REGIME: env.PLATFORM_VAT_REGIME,
     },
-    integrations: integrations(env),
+    integrations: integrations(env, await storedFlags(env)),
     admins: { count: adminEmails(env).length },
   });
 });

@@ -5,6 +5,7 @@ import { nowIso } from "../lib/ids";
 import { verifyStripeSignature } from "./stripe";
 import { handlePlatformEvent } from "./subscription";
 import { handleConnectEvent } from "./connect";
+import { webhookSecrets } from "./auto-setup";
 
 type Source = "platform" | "connect";
 type Ctx = { waitUntil(p: Promise<unknown>): void } | null;
@@ -26,7 +27,7 @@ export const CONNECT_EVENTS = [
  * que Stripe réessaie, et la nouvelle tentative le retraite.
  */
 export async function processWebhook(env: Env, ctx: Ctx, source: Source, raw: string, sig: string | undefined) {
-  const secret = source === "platform" ? env.STRIPE_WEBHOOK_SECRET : env.STRIPE_CONNECT_WEBHOOK_SECRET;
+  const secret = await webhookSecrets(env, source);
   if (!(await verifyStripeSignature(raw, sig, secret))) return { status: 400 as const, body: { error: { code: "invalid_signature", message: "Signature invalide." } } };
   let evt: any;
   try { evt = JSON.parse(raw); } catch { return { status: 400 as const, body: { error: { code: "invalid_json", message: "Corps invalide." } } }; }
