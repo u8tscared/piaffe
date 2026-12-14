@@ -260,7 +260,8 @@ app.get("/admin/api/annuaire", async (c) => {
       COUNT(DISTINCT email) AS emails_uniques FROM annuaire`);
   const regions = await all<any>(db, `SELECT COALESCE(region, 'Hors annuaire FFE') AS region, COUNT(*) AS total, SUM(email IS NOT NULL) AS avec_email FROM annuaire GROUP BY 1 ORDER BY total DESC`);
   const optout = await one<{ n: number }>(db, "SELECT COUNT(*) AS n FROM annuaire_optout");
-  return c.json({ points: pts, totals: t, regions, optout: optout?.n || 0 });
+  const notes = await all<any>(db, "SELECT substr(crawl_note, 1, 40) AS note, COUNT(*) AS n FROM annuaire WHERE crawl_status IN ('erreur','aucun','robots') GROUP BY 1 ORDER BY n DESC LIMIT 12");
+  return c.json({ points: pts, totals: t, regions, optout: optout?.n || 0, notes });
 });
 
 app.post("/admin/api/annuaire/lancer", async (c) => {
@@ -297,7 +298,7 @@ app.get("/admin/api/annuaire/lignes", async (c) => {
   const tout = c.req.query("tout") === "1";
   const apres = c.req.query("apres") || "";
   const rows = await all<any>(c.env.DB, `SELECT id, origin, name, ffe_status, address, postcode, city, dep, region, phone, phone2, website, email, email_source, email_origin, emails_other,
-      ffe_number, labels, ffe_contact_url, crawl_status, lat, lng FROM annuaire
+      ffe_number, labels, ffe_contact_url, crawl_status, crawl_note, lat, lng FROM annuaire
     WHERE id > ? AND ${tout ? "1" : "email IS NOT NULL"} AND (email IS NULL OR email NOT IN (SELECT email FROM annuaire_optout)) ORDER BY id LIMIT 1000`, apres);
   if (!apres) await adminLog(c, "annuaire.export", { data: { tout } });
   return c.json({ rows, suite: rows.length === 1000 ? rows[rows.length - 1].id : null });
