@@ -816,8 +816,9 @@
       baseRun.steps++;
       baseRun.last = (ETAPE[r.etape] || r.etape) + (r.emails != null ? ' · ' + r.emails + '/' + r.sites + ' e-mails' : '') + ' · ' + baseRun.steps + ' étapes';
       var el = $('#b-last'); if (el) el.textContent = 'Accélération en cours · ' + baseRun.last;
-      if (r.etape === 'fini') { baseStop(); toast('Collecte terminée.'); if (parse().view === 'base') refreshBehind(); return; }
-      setTimeout(function () { baseLoop(quoi); }, r.etape === 'osm' ? 4000 : 400);
+      if (r.etape === 'fini' && quoi === 'auto') { baseStop(); toast('Collecte terminée.'); if (parse().view === 'base') refreshBehind(); return; }
+      // les lecteurs de sites attendent que l'annuaire leur donne des sites à lire
+      setTimeout(function () { baseLoop(quoi); }, r.etape === 'fini' ? 15000 : r.etape === 'osm' ? 4000 : 400);
     }).catch(function () { setTimeout(function () { baseLoop(quoi); }, 8000); });
   }
   function baseStart() {
