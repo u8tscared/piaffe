@@ -26,7 +26,8 @@ const app = new Hono<AppEnv>();
 
 export const UA = "Mozilla/5.0 (compatible; StablBot/1.0; +https://stablapp.fr)";
 const FFE_API = "https://www.ffe.com/api/locator/";
-const OVERPASS = "https://overpass-api.de/api/interpreter";
+// Serveurs publics Overpass (OpenStreetMap), essayés tour à tour : ils saturent souvent.
+const OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter", "https://overpass.private.coffee/api/interpreter"];
 const FFE_PER_STEP = 2, SITES_PER_STEP = 1, PAGE_MAX = 150_000, TIMEOUT = 8000;
 const FFE_CAP = 150; // l'annuaire plafonne à 152 réponses : au-delà de 150, on resserre la grille
 
@@ -106,13 +107,20 @@ async function ffePoint(env: Env, p: { id: number; lat: number; lng: number; siz
 
 /* ---------- 2. OpenStreetMap ---------- */
 
+/** Serveur saturé : on réessaiera plus tard, sans compter d'échec. */
+class Busy extends Error {}
+
 async function osmTile(env: Env, p: { id: number; lat: number; lng: number; size: number }) {
   const bb = `${p.lat},${p.lng},${p.lat + p.size},${p.lng + p.size}`;
   const q = `[out:json][timeout:50];(nwr["leisure"="horse_riding"][~"^(contact:)?(email|website)$"~"."](${bb});nwr["sport"="equestrian"][~"^(contact:)?(email|website)$"~"."](${bb}););out center tags;`;
-  const r = await fetch(OVERPASS, { method: "POST", headers: { "user-agent": UA, "content-type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(60000) });
-  if (r.status === 429 || r.status === 504) throw new Error("Overpass occupé (" + r.status + ")");
+  const server = OVERPASS[Math.floor(Date.now() / 60e3) % OVERPASS.length];
+  const r = await fetch(server, { method: "POST", headers: { "user-agent": UA, "content-type": "application/x-www-form-urlencoded" }, body: "data=" + encodeURIComponent(q), signal: AbortSignal.timeout(60000) });
+  if (r.status === 429 || r.status >= 500) throw new Busy("Overpass occupé (" + r.status + ")");
   if (!r.ok) throw new Error("Overpass " + r.status);
-  const j = (await r.json()) as { elements?: any[] };
+  const txt = await r.text();
+  // un serveur en panne répond parfois 200 avec un message d'erreur en XML
+  if (!txt.trimStart().startsWith("{")) throw new Busy("Overpass indisponible");
+  const j = JSON.parse(txt) as { elements?: any[] };
   const stmts: D1PreparedStatement[] = [];
   for (const e of j.elements || []) {
     const t = e.tags || {};
@@ -256,6 +264,7 @@ export async function step(env: Env, quoi: "auto" | "crawl" = "auto") {
     const tile = await one<any>(db, "SELECT id, lat, lng, size, found FROM annuaire_points WHERE kind = 'osm' AND status = 'todo' ORDER BY id LIMIT 1");
     if (tile) {
       try { return { etape: "osm", fiches: await osmTile(env, tile) }; } catch (e) {
+        if (e instanceof Busy) return { etape: "osm", attente: true, erreurs: [String(e.message)] };
         await run(db, "UPDATE annuaire_points SET status = CASE WHEN COALESCE(found, 0) <= -3 THEN 'erreur' ELSE 'todo' END, found = COALESCE(found, 0) - 1, note = ? WHERE id = ?", String((e as Error).message).slice(0, 120), tile.id);
         return { etape: "osm", erreurs: [String((e as Error).message)] };
       }
