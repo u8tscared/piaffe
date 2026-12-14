@@ -327,6 +327,8 @@ app.post("/admin/api/annuaire/relire", async (c) => {
   needConfirm(b);
   const st = b.statut === "aucun" ? "aucun" : "erreur";
   await run(c.env.DB, "UPDATE annuaire SET crawl_status = 'site_ffe', crawl_note = NULL WHERE crawl_status IN ('todo','erreur','en_cours') AND site_host LIKE '%.ffe.com'");
+  // les tuiles OpenStreetMap en échec sont reprises aussi
+  await run(c.env.DB, "UPDATE annuaire_points SET status = 'todo', found = NULL WHERE kind = 'osm' AND status = 'erreur'");
   const r = await run(c.env.DB, "UPDATE annuaire SET crawl_status = 'todo', crawl_note = NULL WHERE crawl_status = ?", st);
   await adminLog(c, "annuaire.relire", { data: { statut: st, n: r.meta.changes } });
   return c.json({ ok: true, n: r.meta.changes });
