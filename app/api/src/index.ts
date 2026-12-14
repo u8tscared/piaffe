@@ -19,6 +19,7 @@ import { cron as mcpCron } from "./mcp/routes";
 import { cron as mediaCron } from "./media/routes";
 import { cron as proCron } from "./pro/routes";
 import { cron as pushCron, CRON_EVERY_MINUTE } from "./push/routes";
+import { cron as annuaireCron } from "./admin/annuaire";
 
 /*
  * Plan des URL :
@@ -111,8 +112,8 @@ export default {
   async scheduled(ev: ScheduledController, rawEnv: Env, ctx: ExecutionContext) {
     const env = withSecrets(rawEnv);
     if (!env) { console.error("cron ignoré : SESSION_SECRET manquant"); return; }
-    /* tâche de chaque minute : seulement les rappels sur téléphone (les autres lots gardent leur rythme de 10 minutes) */
-    const jobs = ev.cron === CRON_EVERY_MINUTE ? [pushCron]
+    /* tâche de chaque minute : rappels sur téléphone et collecte de la Base France (admin) ; les autres lots gardent leur rythme de 10 minutes */
+    const jobs = ev.cron === CRON_EVERY_MINUTE ? [pushCron, annuaireCron]
       : [authCron, recordsCron, billingCron, invoicingCron, mailCron, icsCron, importCron, onboardingCron, robotCron, mcpCron, mediaCron, proCron, pushCron];
     for (const f of jobs) {
       ctx.waitUntil(f(env, ev.cron).catch((e) => console.error("cron", e)));

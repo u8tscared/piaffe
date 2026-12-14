@@ -22,6 +22,7 @@ import dashboard from "./dashboard";
 import clubs from "./clubs";
 import migrations from "./migrations";
 import prospects from "./prospects";
+import annuaire from "./annuaire";
 import settings from "./settings";
 import { adminSupport, publicSupport } from "./support";
 
@@ -105,6 +106,7 @@ app.route("/", clubs);
 app.route("/", migrations);
 app.route("/", adminSupport);
 app.route("/", prospects);
+app.route("/", annuaire);
 app.route("/", settings);
 app.all("/admin/api/*", () => { throw notFoundJson(); });
 

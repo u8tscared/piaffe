@@ -117,7 +117,7 @@
   /* ---------- Coque ---------- */
   var NAV = [
     ['dashboard', 'Tableau de bord', 'home'], ['clubs', 'Clubs', 'clubs'], ['migrations', 'Migrations', 'migr'],
-    ['support', 'Support', 'support'], ['prospection', 'Prospection', 'prosp'], ['reglages', 'Réglages', 'settings'], ['journal', 'Journal', 'journal']
+    ['support', 'Support', 'support'], ['prospection', 'Prospection', 'prosp'], ['base', 'Base France', 'web'], ['reglages', 'Réglages', 'settings'], ['journal', 'Journal', 'journal']
   ];
   var state = { supportNew: 0 };
   function renderNav(cur) {
@@ -771,6 +771,87 @@
     });
   }
 
+  /* ---------- Base France (toutes les structures équestres et leur e-mail public) ---------- */
+  var baseRun = { on: false, loops: 0, last: '', steps: 0, timer: null };
+  var ETAPE = { ffe: 'annuaire FFE', osm: 'OpenStreetMap', fusion: 'fusion FFE + OpenStreetMap', sites: 'lecture des sites', fini: 'terminé' };
+  function vBase() {
+    return api('/admin/api/annuaire').then(function (d) {
+      var t = d.totals || {}, P = {};
+      (d.points || []).forEach(function (p) { P[p.kind] = P[p.kind] || { todo: 0, ok: 0, erreur: 0 }; P[p.kind][p.status] = p.n; });
+      var started = (d.points || []).length > 0;
+      var pct = function (a, b) { return b ? Math.round(100 * a / b) + NB + '%' : '—'; };
+      var tools = started ? '<button class="btn" id="b-run">' + (baseRun.on ? 'Arrêter l’accélération' : 'Accélérer ici') + '</button><button class="btn" id="b-csv">E-mails (CSV)</button><button class="btn pri" id="b-all">Tout (CSV)</button>' : '';
+      var h = head('Base France', 'Toutes les structures équestres de France et leur e-mail public, avec l’origine de chaque adresse. Rien ne part d’ici.', tools);
+      if (!started) {
+        return { html: h + '<div class="card"><h2>Lancer la collecte</h2><p>Annuaire officiel FFE, OpenStreetMap, puis le site de chaque club (accueil, contact, mentions légales), en respectant son robots.txt. La collecte avance seule chaque minute ; « Accélérer ici » la fait aller plus vite tant que la page reste ouverte.</p><button class="btn pri" id="b-go">Lancer la collecte</button></div>',
+          after: function () { $('#b-go').onclick = function () { api('/admin/api/annuaire/lancer', { json: { confirm: true } }).then(function () { toast('Collecte lancée.'); refreshBehind(); }).catch(fail); }; } };
+      }
+      var f = P.ffe || { todo: 0, ok: 0, erreur: 0 }, o = P.osm || { todo: 0, ok: 0, erreur: 0 }, fu = P.fusion || { todo: 0, ok: 0 };
+      var lus = (t.lus_ok || 0) + (t.lus_sans || 0) + (t.robots || 0) + (t.erreurs || 0), aLire = (t.a_lire || 0) + (t.en_cours || 0);
+      h += '<div class="grid kpis fade">' +
+        kpi('Structures', num(t.total), num(t.ffe) + ' FFE · ' + num(t.osm) + ' OpenStreetMap', 't-navy') +
+        kpi('Avec un site', num(t.avec_site), pct(t.avec_site, t.total) + (t.reseau_social ? ' · ' + num(t.reseau_social) + ' Facebook seul' : ''), '') +
+        kpi('Avec un e-mail', num(t.avec_email), pct(t.avec_email, t.total) + ' des structures', 't-hz') +
+        kpi('E-mails uniques', num(t.emails_uniques), num(t.email_site) + ' sites · ' + num(t.email_osm) + ' OSM', 't-tm') +
+        kpi('Désinscrits', num(d.optout), 'jamais exportés', '') + '</div>';
+      h += '<section class="card fade"><h2>Avancement</h2><ul class="rows">' +
+        '<li><span class="nm">1. Annuaire FFE</span><span class="r">' + num(f.ok) + ' / ' + num(f.ok + f.todo + f.erreur) + ' cercles' + (f.erreur ? ' · ' + num(f.erreur) + ' en erreur' : '') + '</span></li>' +
+        '<li><span class="nm">2. OpenStreetMap</span><span class="r">' + num(o.ok) + ' / ' + num(o.ok + o.todo + o.erreur) + ' tuiles' + (o.erreur ? ' · ' + num(o.erreur) + ' en erreur' : '') + '</span></li>' +
+        '<li><span class="nm">3. Fusion</span><span class="r">' + (fu.ok ? 'faite' : 'à faire') + '</span></li>' +
+        '<li><span class="nm">4. Sites des clubs</span><span class="r">' + num(lus) + ' lus · ' + num(aLire) + ' à lire · ' + num(t.lus_ok) + ' avec e-mail · ' + num(t.robots) + ' refusés par robots.txt · ' + num(t.erreurs) + ' injoignables</span></li>' +
+        '</ul><p class="empty" id="b-last">' + (baseRun.on ? 'Accélération en cours · ' + esc(baseRun.last) : 'La collecte avance seule chaque minute.') + '</p></section>';
+      h += table(['Région', 'Structures', 'Avec e-mail', 'Part'], (d.regions || []).map(function (r) {
+        return { num: [1, 2, 3], cells: ['<b>' + esc(r.region) + '</b>', num(r.total), num(r.avec_email), pct(r.avec_email, r.total)] };
+      }), 'Aucune structure pour l’instant.');
+      return { html: h, after: function () {
+        $('#b-run').onclick = function () { baseRun.on ? baseStop() : baseStart(); refreshBehind(); };
+        $('#b-csv').onclick = function () { baseCsv(false); };
+        $('#b-all').onclick = function () { baseCsv(true); };
+      } };
+    });
+  }
+  function baseLoop(quoi) {
+    if (!baseRun.on) return;
+    api('/admin/api/annuaire/avancer', { json: { quoi: quoi } }).then(function (r) {
+      baseRun.steps++;
+      baseRun.last = (ETAPE[r.etape] || r.etape) + (r.emails != null ? ' · ' + r.emails + '/' + r.sites + ' e-mails' : '') + ' · ' + baseRun.steps + ' étapes';
+      var el = $('#b-last'); if (el) el.textContent = 'Accélération en cours · ' + baseRun.last;
+      if (r.etape === 'fini') { baseStop(); toast('Collecte terminée.'); if (parse().view === 'base') refreshBehind(); return; }
+      setTimeout(function () { baseLoop(quoi); }, r.etape === 'osm' ? 4000 : 400);
+    }).catch(function () { setTimeout(function () { baseLoop(quoi); }, 8000); });
+  }
+  function baseStart() {
+    baseRun.on = true; baseRun.steps = 0;
+    baseLoop('auto'); ['crawl', 'crawl', 'crawl'].forEach(function (q, i) { setTimeout(function () { baseLoop(q); }, 700 * (i + 1)); });
+    baseRun.timer = setInterval(function () { if (parse().view === 'base' && !$('#drawer.open')) refreshBehind(); }, 60000);
+  }
+  function baseStop() { baseRun.on = false; clearInterval(baseRun.timer); }
+  function baseCsv(tout) {
+    var COLS = [['Nom', 'name'], ['Type FFE', 'ffe_status'], ['Adresse', 'address'], ['Code postal', 'postcode'], ['Ville', 'city'], ['Département', 'dep'], ['Région', 'region'],
+      ['Téléphone', 'phone'], ['Téléphone 2', 'phone2'], ['Site web', 'website'], ['E-mail', 'email'], ['Origine de l’e-mail', 'email_source'], ['Autres e-mails', 'emails_other'],
+      ['Même e-mail sur N structures', 'shared'], ['Numéro FFE', 'ffe_number'], ['Labels FFE', 'labels'], ['Formulaire de contact FFE', 'ffe_contact_url'], ['Source de la fiche', 'fiche'],
+      ['Lecture du site', 'crawl_status'], ['Latitude', 'lat'], ['Longitude', 'lng']];
+    var rows = [];
+    toast('Préparation du fichier…');
+    (function page(apres) {
+      api('/admin/api/annuaire/lignes?' + (tout ? 'tout=1&' : '') + 'apres=' + encodeURIComponent(apres || '')).then(function (d) {
+        rows = rows.concat(d.rows);
+        if (d.suite) return page(d.suite);
+        var n = {}; rows.forEach(function (r) { if (r.email) n[r.email] = (n[r.email] || 0) + 1; });
+        var cell = function (v) { var x = v == null ? '' : String(v); return /[";\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+        var out = [COLS.map(function (c) { return c[0]; }).join(';')].concat(rows.map(function (r) {
+          r.shared = r.email ? n[r.email] : ''; r.fiche = r.origin === 'ffe' ? 'Annuaire FFE (ffe.com/trouver-un-club)' : 'OpenStreetMap (© contributeurs OSM, ODbL)';
+          return COLS.map(function (c) { return cell(r[c[1]]); }).join(';');
+        }));
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob(['﻿' + out.join('\r\n') + '\r\n'], { type: 'text/csv;charset=utf-8' }));
+        a.download = 'stabl-base-france-' + new Date().toISOString().slice(0, 10) + (tout ? '-tout' : '-emails') + '.csv';
+        document.body.appendChild(a); a.click(); a.remove();
+        toast(plural(rows.length, 'ligne exportée', 'lignes exportées') + '.');
+      }).catch(fail);
+    })('');
+  }
+
   /* ---------- Tableaux génériques ---------- */
   function table(cols, rows, empty) {
     var numCols = rows[0] && rows[0].num || [];
@@ -786,7 +867,7 @@
   }
 
   /* ---------- Routeur ---------- */
-  var VIEWS = { dashboard: vDashboard, clubs: vClubs, migrations: vMigrations, support: vSupport, prospection: vProspection, reglages: vReglages, journal: vJournal };
+  var VIEWS = { dashboard: vDashboard, clubs: vClubs, migrations: vMigrations, support: vSupport, prospection: vProspection, base: vBase, reglages: vReglages, journal: vJournal };
   function qs(o) { var p = Object.keys(o).filter(function (k) { return o[k]; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(o[k]); }); return p.length ? '?' + p.join('&') : ''; }
   function parse() {
     var h = (location.hash || '#/dashboard').slice(2), qi = h.indexOf('?'), query = {};
