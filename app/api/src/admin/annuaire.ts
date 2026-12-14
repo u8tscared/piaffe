@@ -27,7 +27,7 @@ const app = new Hono<AppEnv>();
 export const UA = "Mozilla/5.0 (compatible; StablBot/1.0; +https://stablapp.fr)";
 const FFE_API = "https://www.ffe.com/api/locator/";
 const OVERPASS = "https://overpass-api.de/api/interpreter";
-const FFE_PER_STEP = 2, SITES_PER_STEP = 2, PAGE_MAX = 150_000, TIMEOUT = 8000;
+const FFE_PER_STEP = 2, SITES_PER_STEP = 1, PAGE_MAX = 150_000, TIMEOUT = 8000;
 const FFE_CAP = 150; // l'annuaire plafonne à 152 réponses : au-delà de 150, on resserre la grille
 
 /* ---------- Réseau ---------- */
@@ -242,7 +242,10 @@ export async function step(env: Env, quoi: "auto" | "crawl" = "auto") {
   const db = env.DB;
   if (quoi === "auto") {
     // fiches restées « en cours » (étape coupée) : on les reprend
-    await run(db, "UPDATE annuaire SET crawl_status = 'todo' WHERE crawl_status = 'en_cours' AND crawl_at < ?", new Date(Date.now() - 4 * 60e3).toISOString());
+    // (une page trop lourde pour le palier gratuit coupe l'étape : 2e échec = on la laisse de côté)
+    await run(db, `UPDATE annuaire SET crawl_status = CASE WHEN crawl_note = 'relance' THEN 'erreur' ELSE 'todo' END,
+      crawl_note = CASE WHEN crawl_note = 'relance' THEN 'page trop lourde ou trop lente' ELSE 'relance' END
+      WHERE crawl_status = 'en_cours' AND crawl_at < ?`, new Date(Date.now() - 4 * 60e3).toISOString());
     const pts = await all<any>(db, "SELECT id, lat, lng, size FROM annuaire_points WHERE kind = 'ffe' AND status = 'todo' ORDER BY id LIMIT ?", FFE_PER_STEP);
     if (pts.length) {
       const r = await Promise.allSettled(pts.map((p) => ffePoint(env, p)));

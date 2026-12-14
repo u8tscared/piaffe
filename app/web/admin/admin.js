@@ -823,7 +823,7 @@
   }
   function baseStart() {
     baseRun.on = true; baseRun.steps = 0;
-    baseLoop('auto'); ['crawl', 'crawl', 'crawl'].forEach(function (q, i) { setTimeout(function () { baseLoop(q); }, 700 * (i + 1)); });
+    baseLoop('auto'); ['crawl', 'crawl', 'crawl', 'crawl', 'crawl', 'crawl'].forEach(function (q, i) { setTimeout(function () { baseLoop(q); }, 700 * (i + 1)); });
     baseRun.timer = setInterval(function () { if (parse().view === 'base' && !$('#drawer.open')) refreshBehind(); }, 60000);
   }
   function baseStop() { baseRun.on = false; clearInterval(baseRun.timer); }
