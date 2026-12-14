@@ -5,6 +5,7 @@
  *   POST /admin/api/annuaire/lancer          {confirm: true}  prépare la grille FFE et les tuiles OpenStreetMap (une seule fois)
  *   POST /admin/api/annuaire/avancer         {quoi?: auto|crawl}  une étape (aussi lancée chaque minute par le cron)
  *   GET  /admin/api/annuaire/lignes          ?tout=1&apres=<id>  lignes par 1000 (l'appli en fait le CSV)
+ *   POST /admin/api/annuaire/relire          {statut: erreur|aucun, confirm: true}  remet ces sites à lire
  *   POST /admin/api/annuaire/optout          {email, reason?}  désinscription : plus jamais exportée
  * Étapes, dans l'ordre : 1) annuaire FFE par cercles (resserrés là où il y a plus de 150 clubs),
  * 2) OpenStreetMap par tuiles de 1°, 3) fusion des deux (même site, ou même endroit à 400 m près),
@@ -164,11 +165,13 @@ export async function crawlSite(website: string): Promise<{ status: string; note
   } catch { /* pas de robots.txt lisible : tout est permis */ }
   const path = (u: string) => { try { const x = new URL(u); return x.pathname + x.search; } catch { return "/"; } };
   if (!robotsAllows(rules, path(url))) return { status: "robots", note: "robots.txt interdit la lecture" };
+  // certificat invalide (525/526 vus par Cloudflare) ou https absent : on retente en http
+  const plain = url.startsWith("https://") ? "http://" + url.slice(8) : null;
   try { home = await getText(url); } catch (e) {
-    if (url.startsWith("https://")) {
-      try { home = await getText("http://" + url.slice(8)); } catch { return { status: "erreur", note: String((e as Error).message || e).slice(0, 80) }; }
-    } else return { status: "erreur", note: String((e as Error).message || e).slice(0, 80) };
+    if (!plain) return { status: "erreur", note: String((e as Error).message || e).slice(0, 80) };
+    try { home = await getText(plain); } catch { return { status: "erreur", note: String((e as Error).message || e).slice(0, 80) }; }
   }
+  if (!home.ok && plain && [525, 526, 530].includes(home.status)) { try { home = await getText(plain); } catch { /* on garde la première réponse */ } }
   if (!home.ok) return { status: "erreur", note: "HTTP " + home.status };
   const host = hostOf(home.url);
   const found = new Map<string, { s: number; src: string }>();
@@ -182,7 +185,10 @@ export async function crawlSite(website: string): Promise<{ status: string; note
   add(home.text, home.url, false);
   const bestNow = Math.max(-9, ...[...found.values()].map((v) => v.s));
   if (bestNow < 5) {
-    for (const link of contactLinks(home.text, home.url)) {
+    let links = contactLinks(home.text, home.url);
+    // site sans liens lisibles (menu en JavaScript) : on essaie les adresses habituelles
+    if (!links.length) { try { const o = new URL(home.url).origin; links = [o + "/contact", o + "/mentions-legales"]; } catch { /* rien */ } }
+    for (const link of links) {
       if (!robotsAllows(rules, path(link))) continue;
       try { const p = await getText(link); if (p.ok) add(p.text, p.url, true); } catch { /* page suivante */ }
     }
@@ -282,6 +288,16 @@ app.post("/admin/api/annuaire/lancer", async (c) => {
 app.post("/admin/api/annuaire/avancer", async (c) => {
   const b = await body<{ quoi?: unknown }>(c).catch(() => ({} as { quoi?: unknown }));
   return c.json(await step(c.env, b.quoi === "crawl" ? "crawl" : "auto"));
+});
+
+/** Relire des sites déjà lus (après une amélioration de la lecture) : {statut: erreur|aucun, confirm: true}. */
+app.post("/admin/api/annuaire/relire", async (c) => {
+  const b = await body<{ statut?: unknown; confirm?: unknown }>(c);
+  needConfirm(b);
+  const st = b.statut === "aucun" ? "aucun" : "erreur";
+  const r = await run(c.env.DB, "UPDATE annuaire SET crawl_status = 'todo', crawl_note = NULL WHERE crawl_status = ?", st);
+  await adminLog(c, "annuaire.relire", { data: { statut: st, n: r.meta.changes } });
+  return c.json({ ok: true, n: r.meta.changes });
 });
 
 app.post("/admin/api/annuaire/optout", async (c) => {
