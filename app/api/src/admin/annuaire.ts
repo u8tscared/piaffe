@@ -27,7 +27,7 @@ const app = new Hono<AppEnv>();
 export const UA = "Mozilla/5.0 (compatible; StablBot/1.0; +https://stablapp.fr)";
 const FFE_API = "https://www.ffe.com/api/locator/";
 const OVERPASS = "https://overpass-api.de/api/interpreter";
-const FFE_PER_STEP = 4, SITES_PER_STEP = 4, PAGE_MAX = 220_000, TIMEOUT = 8000;
+const FFE_PER_STEP = 2, SITES_PER_STEP = 2, PAGE_MAX = 150_000, TIMEOUT = 8000;
 const FFE_CAP = 150; // l'annuaire plafonne à 152 réponses : au-delà de 150, on resserre la grille
 
 /* ---------- Réseau ---------- */
@@ -74,9 +74,12 @@ async function ffePoint(env: Env, p: { id: number; lat: number; lng: number; siz
       x.lat ? +x.lat : null, x.long ? +x.long : null, x.tel1 || null, x.tel2 && x.tel2 !== x.tel1 ? x.tel2 : null,
       site.url, site.url ? hostOf(site.url) : null, typeof x.email === "string" && /^https?:/i.test(x.email) ? x.email : null,
       email, email ? "Annuaire FFE (ffe.com/trouver-un-club)" : null, email ? "ffe" : null,
-      site.url ? (site.social ? "reseau_social" : "todo") : "sans_site"));
+      site.url ? (site.social ? "reseau_social" : /\.ffe\.com$/.test(hostOf(site.url) || "") ? "site_ffe" : "todo") : "sans_site"));
   }
-  if (list.length >= FFE_CAP && p.size > 0.04) {
+  // Plafond atteint avant de couvrir la case : on la coupe en 4 (sinon les 152 réponses couvrent déjà toute la case).
+  const far = Math.max(0, ...list.map((x) => Math.hypot((+x.lat - p.lat) * 111, (+x.long - p.lng) * 111 * Math.cos(p.lat * Math.PI / 180))).filter(Number.isFinite));
+  const halfDiag = p.size * 111 * 0.9;
+  if (list.length >= FFE_CAP && far < halfDiag && p.size > 0.04) {
     const h = p.size / 4;
     for (const [a, b] of [[-h, -h], [-h, h], [h, -h], [h, h]])
       stmts.push(env.DB.prepare("INSERT INTO annuaire_points (kind, lat, lng, size) VALUES ('ffe',?,?,?)").bind(+(p.lat + a).toFixed(5), +(p.lng + b * 1.4).toFixed(5), p.size / 2));
@@ -262,7 +265,7 @@ app.get("/admin/api/annuaire", async (c) => {
   const t = await one<any>(db, `SELECT COUNT(*) AS total, SUM(origin = 'ffe') AS ffe, SUM(origin = 'osm') AS osm, SUM(website IS NOT NULL) AS avec_site,
       SUM(email IS NOT NULL) AS avec_email, SUM(email_origin = 'site') AS email_site, SUM(email_origin = 'osm') AS email_osm, SUM(email_origin = 'ffe') AS email_ffe,
       SUM(crawl_status = 'todo') AS a_lire, SUM(crawl_status = 'en_cours') AS en_cours, SUM(crawl_status = 'ok') AS lus_ok, SUM(crawl_status = 'aucun') AS lus_sans,
-      SUM(crawl_status = 'robots') AS robots, SUM(crawl_status = 'erreur') AS erreurs, SUM(crawl_status = 'sans_site') AS sans_site, SUM(crawl_status = 'reseau_social') AS reseau_social,
+      SUM(crawl_status = 'robots') AS robots, SUM(crawl_status = 'erreur') AS erreurs, SUM(crawl_status = 'sans_site') AS sans_site, SUM(crawl_status = 'reseau_social') AS reseau_social, SUM(crawl_status = 'site_ffe') AS site_ffe,
       COUNT(DISTINCT email) AS emails_uniques FROM annuaire`);
   const regions = await all<any>(db, `SELECT COALESCE(region, 'Hors annuaire FFE') AS region, COUNT(*) AS total, SUM(email IS NOT NULL) AS avec_email FROM annuaire GROUP BY 1 ORDER BY total DESC`);
   const optout = await one<{ n: number }>(db, "SELECT COUNT(*) AS n FROM annuaire_optout");
@@ -295,6 +298,7 @@ app.post("/admin/api/annuaire/relire", async (c) => {
   const b = await body<{ statut?: unknown; confirm?: unknown }>(c);
   needConfirm(b);
   const st = b.statut === "aucun" ? "aucun" : "erreur";
+  await run(c.env.DB, "UPDATE annuaire SET crawl_status = 'site_ffe', crawl_note = NULL WHERE crawl_status IN ('todo','erreur','en_cours') AND site_host LIKE '%.ffe.com'");
   const r = await run(c.env.DB, "UPDATE annuaire SET crawl_status = 'todo', crawl_note = NULL WHERE crawl_status = ?", st);
   await adminLog(c, "annuaire.relire", { data: { statut: st, n: r.meta.changes } });
   return c.json({ ok: true, n: r.meta.changes });

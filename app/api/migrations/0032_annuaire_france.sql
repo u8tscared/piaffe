@@ -29,7 +29,7 @@ CREATE TABLE annuaire (
   email_source TEXT,                      -- page exacte où elle a été lue, ou « OpenStreetMap … »
   email_origin TEXT,                      -- site | osm
   emails_other TEXT,                      -- autres adresses trouvées, séparées par |
-  crawl_status TEXT,                      -- todo | en_cours | ok | aucun | robots | erreur | sans_site | reseau_social
+  crawl_status TEXT,                      -- todo | en_cours | ok | aucun | robots | erreur | sans_site | reseau_social | site_ffe (mini-site FFE, pas d'e-mail publié)
   crawl_note TEXT,
   crawl_at TEXT,
   created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))

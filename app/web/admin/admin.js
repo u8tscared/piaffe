@@ -798,7 +798,7 @@
         '<li><span class="nm">1. Annuaire FFE</span><span class="r">' + num(f.ok) + ' / ' + num(f.ok + f.todo + f.erreur) + ' cercles' + (f.erreur ? ' · ' + num(f.erreur) + ' en erreur' : '') + '</span></li>' +
         '<li><span class="nm">2. OpenStreetMap</span><span class="r">' + num(o.ok) + ' / ' + num(o.ok + o.todo + o.erreur) + ' tuiles' + (o.erreur ? ' · ' + num(o.erreur) + ' en erreur' : '') + '</span></li>' +
         '<li><span class="nm">3. Fusion</span><span class="r">' + (fu.ok ? 'faite' : 'à faire') + '</span></li>' +
-        '<li><span class="nm">4. Sites des clubs</span><span class="r">' + num(lus) + ' lus · ' + num(aLire) + ' à lire · ' + num(t.lus_ok) + ' avec e-mail · ' + num(t.robots) + ' refusés par robots.txt · ' + num(t.erreurs) + ' injoignables</span></li>' +
+        '<li><span class="nm">4. Sites des clubs</span><span class="r">' + num(lus) + ' lus · ' + num(aLire) + ' à lire · ' + num(t.lus_ok) + ' avec e-mail · ' + num(t.robots) + ' refusés par robots.txt · ' + num(t.erreurs) + ' injoignables' + (t.site_ffe ? ' · ' + num(t.site_ffe) + ' mini-sites FFE sans e-mail' : '') + '</span></li>' +
         '</ul><p class="empty" id="b-last">' + (baseRun.on ? 'Accélération en cours · ' + esc(baseRun.last) : 'La collecte avance seule chaque minute.') + '</p></section>';
       h += table(['Région', 'Structures', 'Avec e-mail', 'Part'], (d.regions || []).map(function (r) {
         return { num: [1, 2, 3], cells: ['<b>' + esc(r.region) + '</b>', num(r.total), num(r.avec_email), pct(r.avec_email, r.total)] };
