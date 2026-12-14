@@ -56,6 +56,19 @@ async function getText(url: string, max = PAGE_MAX, accept = "text/html,applicat
 
 const title = (s: string) => s.toLowerCase().replace(/(^|[\s'’\-(])([a-zà-ÿ])/g, (_m, a, b) => a + b.toUpperCase()).replace(/\b(De|Du|Des|La|Le|Les|Et|En|D'|L')\b/g, (w) => w.toLowerCase()).replace(/^./, (c) => c.toUpperCase());
 
+/** Combien des fiches renvoyées ne sont pas encore dans la base (une seule requête groupée). */
+async function countNew(env: Env, list: any[]): Promise<number> {
+  const ids = list.filter((x) => x && x.numpublic).map((x) => "ffe" + x.numpublic);
+  if (!ids.length) return 0;
+  let known = 0;
+  for (let i = 0; i < ids.length; i += 90) {
+    const part = ids.slice(i, i + 90);
+    const r = await one<{ n: number }>(env.DB, `SELECT COUNT(*) AS n FROM annuaire WHERE id IN (${part.map(() => "?").join(",")})`, ...part);
+    known += r?.n || 0;
+  }
+  return ids.length - known;
+}
+
 async function ffePoint(env: Env, p: { id: number; lat: number; lng: number; size: number }) {
   const r = await fetch(`${FFE_API}${p.lat}/${p.lng}`, { headers: { "user-agent": UA, accept: "application/json" }, signal: AbortSignal.timeout(15000) });
   if (!r.ok) throw new Error("FFE " + r.status);
@@ -79,7 +92,9 @@ async function ffePoint(env: Env, p: { id: number; lat: number; lng: number; siz
   // Plafond atteint avant de couvrir la case : on la coupe en 4 (sinon les 152 réponses couvrent déjà toute la case).
   const far = Math.max(0, ...list.map((x) => Math.hypot((+x.lat - p.lat) * 111, (+x.long - p.lng) * 111 * Math.cos(p.lat * Math.PI / 180))).filter(Number.isFinite));
   const halfDiag = p.size * 111 * 0.9;
-  if (list.length >= FFE_CAP && far < halfDiag && p.size > 0.04) {
+  // On n'a que le nombre de fiches nouvelles après coup : un point qui n'apporte presque rien ne se recoupe plus.
+  const fresh = p.size >= 0.3 ? 99 : await countNew(env, list);
+  if (list.length >= FFE_CAP && far < halfDiag && p.size > 0.04 && fresh >= 5) {
     const h = p.size / 4;
     for (const [a, b] of [[-h, -h], [-h, h], [h, -h], [h, h]])
       stmts.push(env.DB.prepare("INSERT INTO annuaire_points (kind, lat, lng, size) VALUES ('ffe',?,?,?)").bind(+(p.lat + a).toFixed(5), +(p.lng + b * 1.4).toFixed(5), p.size / 2));
@@ -227,7 +242,7 @@ export async function step(env: Env, quoi: "auto" | "crawl" = "auto") {
   const db = env.DB;
   if (quoi === "auto") {
     // fiches restées « en cours » (étape coupée) : on les reprend
-    await run(db, "UPDATE annuaire SET crawl_status = 'todo' WHERE crawl_status = 'en_cours' AND crawl_at < ?", new Date(Date.now() - 10 * 60e3).toISOString());
+    await run(db, "UPDATE annuaire SET crawl_status = 'todo' WHERE crawl_status = 'en_cours' AND crawl_at < ?", new Date(Date.now() - 4 * 60e3).toISOString());
     const pts = await all<any>(db, "SELECT id, lat, lng, size FROM annuaire_points WHERE kind = 'ffe' AND status = 'todo' ORDER BY id LIMIT ?", FFE_PER_STEP);
     if (pts.length) {
       const r = await Promise.allSettled(pts.map((p) => ffePoint(env, p)));
