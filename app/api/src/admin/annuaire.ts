@@ -6,6 +6,7 @@
  *   POST /admin/api/annuaire/avancer         {quoi?: auto|crawl}  une étape (aussi lancée chaque minute par le cron)
  *   GET  /admin/api/annuaire/lignes          ?tout=1&apres=<id>  lignes par 1000 (l'appli en fait le CSV)
  *   POST /admin/api/annuaire/relire          {statut: erreur|aucun, confirm: true}  remet ces sites à lire
+ *   POST /admin/api/annuaire/nettoyer        {confirm: true}  repasse les filtres sur les adresses gardées
  *   POST /admin/api/annuaire/optout          {email, reason?}  désinscription : plus jamais exportée
  * Étapes, dans l'ordre : 1) annuaire FFE par cercles (resserrés là où il y a plus de 150 clubs),
  * 2) OpenStreetMap par tuiles de 1°, 3) fusion des deux (même site, ou même endroit à 400 m près),
@@ -18,7 +19,7 @@ import { bad, body } from "../lib/http";
 import { nowIso } from "../lib/ids";
 import { adminLog, needConfirm } from "./access";
 import {
-  contactLinks, extractEmails, ffeGrid, hostOf, nameSimilarity, normalizeSite, osmTiles, robotsAllows, robotsRules, scoreEmail,
+  contactLinks, extractEmails, ffeGrid, hostOf, plausibleEmail, nameSimilarity, normalizeSite, osmTiles, robotsAllows, robotsRules, scoreEmail,
 } from "./annuaire-extract";
 
 type Env = AppEnv["Bindings"];
@@ -329,6 +330,25 @@ app.post("/admin/api/annuaire/relire", async (c) => {
   const r = await run(c.env.DB, "UPDATE annuaire SET crawl_status = 'todo', crawl_note = NULL WHERE crawl_status = ?", st);
   await adminLog(c, "annuaire.relire", { data: { statut: st, n: r.meta.changes } });
   return c.json({ ok: true, n: r.meta.changes });
+});
+
+/** Repasse les filtres sur les adresses déjà gardées (adresses d'agences web, exemples) : {confirm: true}. */
+app.post("/admin/api/annuaire/nettoyer", async (c) => {
+  needConfirm(await body<{ confirm?: unknown }>(c));
+  const db = c.env.DB;
+  const rows = await all<{ id: string; email: string; emails_other: string | null }>(db, "SELECT id, email, emails_other FROM annuaire WHERE email IS NOT NULL");
+  const upd: D1PreparedStatement[] = [];
+  for (const r of rows) {
+    const others = (r.emails_other || "").split("|").filter(Boolean);
+    const okOthers = others.filter(plausibleEmail);
+    if (plausibleEmail(r.email) && okOthers.length === others.length) continue;
+    const main = plausibleEmail(r.email) ? r.email : okOthers.shift() || null;
+    upd.push(db.prepare("UPDATE annuaire SET email = ?, emails_other = ?, email_source = CASE WHEN ? IS NULL THEN NULL ELSE email_source END, email_origin = CASE WHEN ? IS NULL THEN NULL ELSE email_origin END, crawl_status = CASE WHEN ? IS NULL AND crawl_status = 'ok' THEN 'aucun' ELSE crawl_status END WHERE id = ?")
+      .bind(main, okOthers.filter((x) => x !== main).join("|") || null, main, main, main, r.id));
+  }
+  for (let i = 0; i < upd.length; i += 200) await db.batch(upd.slice(i, i + 200));
+  await adminLog(c, "annuaire.nettoyer", { data: { corriges: upd.length } });
+  return c.json({ ok: true, corriges: upd.length });
 });
 
 app.post("/admin/api/annuaire/optout", async (c) => {

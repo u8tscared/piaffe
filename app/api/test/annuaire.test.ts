@@ -6,13 +6,13 @@ describe("Base France · lecture des pages", () => {
   it("trouve les adresses en clair, cachées et Cloudflare, sans les fausses", () => {
     const cf = (e: string, k = 0x42) => k.toString(16).padStart(2, "0") + [...e].map((c) => (c.charCodeAt(0) ^ k).toString(16).padStart(2, "0")).join("");
     const html = `<a href="mailto:Contact@Ecurie-Bleue.fr">écrire</a> secretariat [at] ecurie-bleue [dot] fr
-      <img src="logo@2x.png"> noreply@ecurie-bleue.fr support@ovh.com jean@example.com
+      <img src="logo@2x.png"> noreply@ecurie-bleue.fr support@ovh.com jean@example.com contact@local.fr utilisateur@domaine.com service@linkeo.com
       <span data-cfemail="${cf("club.poney@gmail.com")}">[email protected]</span> x&#64;wixpress.com`;
     const e = extractEmails(html);
     expect(e).toContain("contact@ecurie-bleue.fr");
     expect(e).toContain("secretariat@ecurie-bleue.fr");
     expect(e).toContain("club.poney@gmail.com");
-    expect(e.some((x) => /2x\.png|noreply|ovh|example|wixpress/.test(x))).toBe(false);
+    expect(e.some((x) => /2x\.png|noreply|ovh|example|wixpress|local\.fr|domaine\.com|linkeo/.test(x))).toBe(false);
   });
   it("préfère l'adresse du domaine du club", () => {
     expect(scoreEmail("contact@ecurie-bleue.fr", "ecurie-bleue.fr", false)).toBeGreaterThan(scoreEmail("agence@webdesign.fr", "ecurie-bleue.fr", true));

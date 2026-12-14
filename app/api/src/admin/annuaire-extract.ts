@@ -6,14 +6,14 @@
 
 /** Domaines qui ne sont jamais l'adresse du club : hébergeurs, créateurs de sites, administrations, fédération. */
 const BAD_DOMAINS = [
-  "example.com", "exemple.fr", "exemple.com", "domain.com", "domaine.fr", "email.com", "votre-domaine.fr", "votredomaine.fr", "monsite.fr", "mail.com",
+  "example.com", "exemple.fr", "local.fr", "domaine.com", "linkeo.com", "visicod.com", "equivil.fr", "votresite.fr", "monsite.com", "site.com", "nom.fr", "test.com", "exemple.com", "domain.com", "domaine.fr", "email.com", "votre-domaine.fr", "votredomaine.fr", "monsite.fr", "mail.com",
   "sentry.io", "sentry-next.wixpress.com", "wixpress.com", "wix.com", "jimdo.com", "squarespace.com", "wordpress.com", "wordpress.org", "webflow.io", "weebly.com", "e-monsite.com", "site-solocal.com", "solocal.com", "pagesjaunes.fr",
   "ovh.com", "ovh.net", "ovhcloud.com", "ionos.fr", "ionos.com", "1and1.fr", "1and1.com", "o2switch.fr", "gandi.net", "hostinger.com", "hostinger.fr", "lws.fr", "planethoster.info", "infomaniak.com", "online.net", "scaleway.com", "amazon.com", "google.com", "godaddy.com", "shopify.com", "hubspot.com", "mailchimp.com",
   "cnil.fr", "gouv.fr", "service-public.fr", "ffe.com", "ffecompet.ffe.com", "facebook.com", "instagram.com", "sncf.com", "apple.com", "microsoft.com", "cloudflare.com", "w3.org", "schema.org", "jquery.com", "github.com", "gravatar.com",
 ];
 const FREE_MAIL = ["gmail.com", "orange.fr", "wanadoo.fr", "free.fr", "sfr.fr", "neuf.fr", "laposte.net", "hotmail.fr", "hotmail.com", "outlook.fr", "outlook.com", "live.fr", "yahoo.fr", "yahoo.com", "icloud.com", "aliceadsl.fr", "bbox.fr", "numericable.fr", "club-internet.fr", "aol.com", "gmx.fr", "me.com"];
 const GOOD_LOCAL = /^(contact|info|infos|information|accueil|secretariat|secr[ée]tariat|club|ecurie|ecuries|centre|centreequestre|equitation|direction|bonjour|hello|reservation|reservations|poneyclub|haras|pension|administration|admin|asso|association|bureau)\b/;
-const BAD_LOCAL = /^(no-?reply|ne-?pas-?repondre|donotreply|mailer-daemon|postmaster|abuse|webmaster|wordpress|privacy|rgpd|dpo|support|hostmaster|test|user|nom|prenom|votre|your|name|email|e-mail|mail|xxx|sentry)$/;
+const BAD_LOCAL = /^(no-?reply|ne-?pas-?repondre|donotreply|mailer-daemon|postmaster|abuse|webmaster|wordpress|privacy|rgpd|dpo|support|hostmaster|test|user|nom|prenom|votre|your|name|email|e-mail|mail|xxx|sentry|utilisateur|exemple|example|prenom\.nom|nom\.prenom)$/;
 const ASSET = /\.(png|jpe?g|gif|webp|svg|ico|css|js|pdf|mp4|woff2?|ttf)$/i;
 
 export function hostOf(url: string | null | undefined): string | null {
@@ -41,6 +41,13 @@ function cfDecode(hex: string): string {
 }
 
 const EMAIL_RE = /[a-z0-9][a-z0-9._%+-]{0,63}@[a-z0-9](?:[a-z0-9-]{0,62}\.)+[a-z]{2,15}/gi;
+
+/** true si l'adresse peut être celle d'un club (mêmes filtres que la lecture des pages). */
+export function plausibleEmail(e: string): boolean {
+  const [local, dom] = e.toLowerCase().split("@");
+  if (!local || !dom || ASSET.test(e) || BAD_LOCAL.test(local) || /^[0-9a-f]{16,}$/.test(local)) return false;
+  return !BAD_DOMAINS.some((d) => dom === d || dom.endsWith("." + d));
+}
 
 /** Toutes les adresses plausibles d'une page HTML (en minuscules, sans doublon). */
 export function extractEmails(html: string): string[] {
