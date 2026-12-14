@@ -775,7 +775,8 @@
   var baseRun = { on: false, loops: 0, last: '', steps: 0, timer: null };
   var ETAPE = { ffe: 'annuaire FFE', osm: 'OpenStreetMap', fusion: 'fusion FFE + OpenStreetMap', sites: 'lecture des sites', fini: 'terminé' };
   function vBase() {
-    return api('/admin/api/annuaire').then(function (d) {
+    return Promise.all([api('/admin/api/annuaire'), api('/admin/api/envois').catch(function () { return null; })]).then(function (both) {
+      var d = both[0], ev = both[1];
       var t = d.totals || {}, P = {};
       (d.points || []).forEach(function (p) { P[p.kind] = P[p.kind] || { todo: 0, ok: 0, erreur: 0 }; P[p.kind][p.status] = p.n; });
       var started = (d.points || []).length > 0;
@@ -800,15 +801,60 @@
         '<li><span class="nm">3. Fusion</span><span class="r">' + (fu.ok ? 'faite' : 'à faire') + '</span></li>' +
         '<li><span class="nm">4. Sites des clubs</span><span class="r">' + num(lus) + ' lus · ' + num(aLire) + ' à lire · ' + num(t.lus_ok) + ' avec e-mail · ' + num(t.robots) + ' refusés par robots.txt · ' + num(t.erreurs) + ' injoignables' + (t.site_ffe ? ' · ' + num(t.site_ffe) + ' mini-sites FFE sans e-mail' : '') + '</span></li>' +
         '</ul><p class="empty" id="b-last">' + (baseRun.on ? 'Accélération en cours · ' + esc(baseRun.last) : 'La collecte avance seule chaque minute.') + '</p></section>';
+      if (ev) h += envoiCard(ev);
       h += table(['Région', 'Structures', 'Avec e-mail', 'Part'], (d.regions || []).map(function (r) {
         return { num: [1, 2, 3], cells: ['<b>' + esc(r.region) + '</b>', num(r.total), num(r.avec_email), pct(r.avec_email, r.total)] };
       }), 'Aucune structure pour l’instant.');
       return { html: h, after: function () {
+        if (ev) bindEnvoi(ev);
         $('#b-run').onclick = function () { baseRun.on ? baseStop() : baseStart(); refreshBehind(); };
         $('#b-csv').onclick = function () { baseCsv(false); };
         $('#b-all').onclick = function () { baseCsv(true); };
       } };
     });
+  }
+  /* Envoi de la prospection : rien ne part avant « Lancer ». */
+  var ETAT = { brouillon: ['Pas encore lancé', 'mut'], active: ['En cours', 'ok'], pause: ['En pause', 'warn'] };
+  function envoiCard(ev) {
+    var c = ev.campagne, F = {};
+    (ev.file || []).forEach(function (x) { F[x.statut + x.etape] = x.n; });
+    var aFaire = (F.a_envoyer1 || 0) + (F.a_envoyer2 || 0), envoyes = (F.envoye1 || 0) + (F.envoye2 || 0);
+    var st = ETAT[c.etat] || [c.etat, 'mut'], s = ev.sante || {};
+    var fld = function (k, label, area) { return '<label class="f">' + label + (area ? '<textarea id="ev-' + k + '" style="min-height:' + (k === 'body' ? 210 : 120) + 'px">' + esc(c[k]) + '</textarea>' : '<input type="text" id="ev-' + k + '" value="' + esc(c[k]) + '">') + '</label>'; };
+    var h = '<section class="card fade" id="envoi"><h2>Envoi des mails <span class="tag ' + st[1] + '">' + st[0] + '</span></h2>' +
+      (c.paused_reason ? '<p><b>' + esc(c.paused_reason) + '</b></p>' : '') +
+      '<ul class="rows">' +
+      '<li><span class="nm">File</span><span class="r">' + num(aFaire) + ' à envoyer · ' + num(envoyes) + ' envoyés (dont ' + num(F.envoye2 || 0) + ' relances) · ' + num((F.ecarte1 || 0) + (F.ecarte2 || 0)) + ' écartés · ' + num((F.erreur1 || 0) + (F.erreur2 || 0)) + ' en erreur</span></li>' +
+      '<li><span class="nm">Aujourd’hui</span><span class="r">' + num(ev.aujourdhui) + ' / ' + num(ev.plafond) + ' · ' + esc(ev.fenetre) + '</span></li>' +
+      '<li><span class="nm">Retours</span><span class="r">' + num(ev.repondu) + ' réponses · ' + num(s.optouts) + ' désinscriptions · ' + num(s.bounces) + ' adresses invalides · ' + num(s.complaints) + ' plaintes</span></li>' +
+      '</ul>' +
+      (ev.fournisseur !== 'resend' ? '<p class="empty">Fournisseur d’e-mail : ' + esc(ev.fournisseur) + ' (rien ne sort réellement).</p>' : '') +
+      '<div class="end" style="margin:12px 0">' +
+      '<button class="btn" id="ev-prep">Préparer le lot</button><button class="btn" id="ev-essai">M’envoyer un essai</button>' +
+      (c.etat === 'active' ? '<button class="btn danger" id="ev-pause">Mettre en pause</button>' : '<button class="btn pri" id="ev-go"' + (aFaire ? '' : ' disabled') + '>Lancer l’envoi</button>') + '</div>';
+    if (ev.apercu) h += '<h3 style="margin:18px 0 6px">Aperçu du prochain mail</h3><p class="empty">À ' + esc(ev.apercu.nom) + ' · ' + esc(ev.apercu.to) + '</p><p><b>Objet :</b> ' + esc(ev.apercu.subject) + '</p><pre style="white-space:pre-wrap;background:var(--surface-2,#f6f7fb);border-radius:12px;padding:14px;font:14px/1.5 Inter,system-ui,sans-serif">' + esc(ev.apercu.text) + '</pre>';
+    if ((ev.prochains || []).length) h += '<p class="empty">Prochains : ' + ev.prochains.slice(0, 10).map(function (x) { return esc(x.name) + (x.etape === 2 ? ' (relance)' : ''); }).join(', ') + '…</p>';
+    h += '<details style="margin-top:14px"><summary><b>Modifier le mail</b></summary><div class="grid cols-2" style="margin-top:10px">' + fld('from_name', 'Nom de l’expéditeur') + fld('from_address', 'Adresse d’envoi') + fld('reply_to', 'Les réponses arrivent à') + fld('subject', 'Objet') + '</div>' +
+      fld('body', 'Texte du 1er mail ({nom} et {ville} sont remplacés)', true) + fld('relance_subject', 'Objet de la relance') + fld('relance_body', 'Texte de la relance (7 jours après)', true) +
+      '<p class="empty">Le pied de page (origine de l’adresse, SIREN, lien de désinscription) s’ajoute tout seul.</p><button class="btn pri" id="ev-save">Enregistrer</button></details>' +
+      '<div class="end" style="margin-top:14px"><input type="email" id="ev-rep" placeholder="Adresse d’une structure qui a répondu" style="max-width:340px"><button class="btn" id="ev-repb">A répondu (pas de relance)</button></div>';
+    if ((ev.erreurs || []).length) h += '<p class="empty">Dernières erreurs : ' + ev.erreurs.map(function (x) { return esc(x.email + ' : ' + x.error); }).join(' · ') + '</p>';
+    return h + '</section>';
+  }
+  function bindEnvoi(ev) {
+    var on = function (id, f) { var b = $('#' + id); if (b) b.onclick = f; };
+    on('ev-prep', function () { api('/admin/api/envois/preparer', { json: { confirm: true } }).then(function (r) { toast(plural(r.ajoutes, 'adresse ajoutée', 'adresses ajoutées') + ' à la file.'); refreshBehind(); }).catch(fail); });
+    on('ev-essai', function () { api('/admin/api/envois/essai', { json: {} }).then(function (r) { toast('Essai envoyé à ' + r.to + '.'); }).catch(fail); });
+    on('ev-pause', function () { api('/admin/api/envois/pause', { json: {} }).then(function () { toast('Envoi en pause.'); refreshBehind(); }).catch(fail); });
+    on('ev-go', function () {
+      confirmDlg({ title: 'Lancer l’envoi', text: 'Les mails partiront du mardi au jeudi entre 9 h et 11 h, ' + ev.plafond + ' par jour au plus pour commencer, puis de plus en plus. Vous pouvez mettre en pause à tout moment.', ok: 'Lancer' })
+        .then(function (ok) { if (ok) api('/admin/api/envois/lancer', { json: { confirm: true } }).then(function () { toast('Envoi lancé.'); refreshBehind(); }).catch(fail); });
+    });
+    on('ev-save', function () {
+      var v = {}; ['from_name', 'from_address', 'reply_to', 'subject', 'body', 'relance_subject', 'relance_body'].forEach(function (k) { v[k] = $('#ev-' + k).value; });
+      api('/admin/api/envois', { method: 'PATCH', json: v }).then(function () { toast('Mail enregistré.'); refreshBehind(); }).catch(fail);
+    });
+    on('ev-repb', function () { var e = $('#ev-rep').value.trim(); if (e) api('/admin/api/envois/repondu', { json: { email: e } }).then(function () { toast('Noté : pas de relance.'); refreshBehind(); }).catch(fail); });
   }
   function baseLoop(quoi) {
     if (!baseRun.on) return;

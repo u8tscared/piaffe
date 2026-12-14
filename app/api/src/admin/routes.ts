@@ -23,6 +23,7 @@ import clubs from "./clubs";
 import migrations from "./migrations";
 import prospects from "./prospects";
 import annuaire from "./annuaire";
+import envois, { publicStop } from "./envois";
 import settings from "./settings";
 import { adminSupport, publicSupport } from "./support";
 
@@ -39,6 +40,7 @@ function html(c: Context<AppEnv>, body: string, status: 200 | 404 = 200) {
 }
 
 app.route("/", publicSupport);
+app.route("/", publicStop); // désinscription de la prospection (public, lien signé)
 
 const page = async (c: Context<AppEnv>) => {
   if (isAdmin(c)) return html(c, ADMIN_HTML);
@@ -107,6 +109,7 @@ app.route("/", migrations);
 app.route("/", adminSupport);
 app.route("/", prospects);
 app.route("/", annuaire);
+app.route("/", envois);
 app.route("/", settings);
 app.all("/admin/api/*", () => { throw notFoundJson(); });
 

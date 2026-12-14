@@ -20,6 +20,7 @@ import { cron as mediaCron } from "./media/routes";
 import { cron as proCron } from "./pro/routes";
 import { cron as pushCron, CRON_EVERY_MINUTE } from "./push/routes";
 import { cron as annuaireCron } from "./admin/annuaire";
+import { cron as envoisCron } from "./admin/envois";
 
 /*
  * Plan des URL :
@@ -51,7 +52,7 @@ app.use("*", R.adminGuard); // vue admin en lecture seule, clubs suspendus, jour
 /* Protection CSRF sur toute l'API et l'authentification (chaque lot la pose aussi sur ses routes, mais
    plusieurs routes de paiement et de facturation l'avaient oubliée). Exceptions : la désinscription en un clic
    (RFC 8058, envoyée par le client de messagerie sans en-tête Origin), protégée par son jeton signé. */
-const CSRF_EXEMPT = /^\/api\/(mail\/unsubscribe|contact)$/; // + formulaire de contact du site stablapp.fr (champ piège, limite de débit)
+const CSRF_EXEMPT = /^\/api\/(mail\/unsubscribe|contact|prospection\/stop)$/; // + formulaire de contact du site stablapp.fr (champ piège, limite de débit)
 app.use("/api/*", async (c, next) => (CSRF_EXEMPT.test(c.req.path) ? next() : csrf(c, next)));
 app.use("/auth/*", csrf);
 /* Lecture seule quand l'abonnement Stabl du club est bloqué (essai ou impayé au-delà du délai de grâce, résiliation
@@ -113,7 +114,7 @@ export default {
     const env = withSecrets(rawEnv);
     if (!env) { console.error("cron ignoré : SESSION_SECRET manquant"); return; }
     /* tâche de chaque minute : rappels sur téléphone et collecte de la Base France (admin) ; les autres lots gardent leur rythme de 10 minutes */
-    const jobs = ev.cron === CRON_EVERY_MINUTE ? [pushCron, annuaireCron]
+    const jobs = ev.cron === CRON_EVERY_MINUTE ? [pushCron, annuaireCron, (e: Env) => envoisCron(e)]
       : [authCron, recordsCron, billingCron, invoicingCron, mailCron, icsCron, importCron, onboardingCron, robotCron, mcpCron, mediaCron, proCron, pushCron];
     for (const f of jobs) {
       ctx.waitUntil(f(env, ev.cron).catch((e) => console.error("cron", e)));
